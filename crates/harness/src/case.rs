@@ -36,6 +36,16 @@ pub struct Case {
     pub status: Option<Status>,
 }
 
+impl Case {
+    /// The fair kinds of answer (one value, or a list, D48).
+    pub fn intent_list(&self) -> &[Intent] {
+        match &self.intent {
+            OneOrMany::One(v) => std::slice::from_ref(v),
+            OneOrMany::Many(v) => v,
+        }
+    }
+}
+
 // ---------- state (03) ----------
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

@@ -4,11 +4,16 @@
 //!   agentos-eval load [--dump DIR] [case.yaml ...]   read cases (default: every file in training/tests/v0/);
 //!                                                     --dump writes each loaded case back as YAML into DIR
 //!   agentos-eval render [--format a|b] case.yaml ...  print the prompt and the expected transcript of the first path
+//!   agentos-eval run [--format a|b] [--model replay|turns:FILE] [--show] case.yaml ...
+//!                                                     play cases against a model and print the five scores;
+//!                                                     replay = the scripted model (first path); turns:FILE = one turn per line
 //!   agentos-eval play case.yaml ...                   run the first path's real steps in a fresh test container;
 //!                                                     print recorded and live results, and the check.final exit code
 
 mod backend;
 mod case;
+mod parse;
+mod play;
 mod render;
 mod vocab;
 
@@ -23,8 +28,9 @@ fn main() -> ExitCode {
         Some("load") => cmd_load(&args[1..]),
         Some("render") => cmd_render(&args[1..]),
         Some("play") => cmd_play(&args[1..]),
+        Some("run") => cmd_run(&args[1..]),
         _ => {
-            eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]\n       agentos-eval render [--format a|b] case.yaml ...\n       agentos-eval play case.yaml ...");
+            eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]\n       agentos-eval render [--format a|b] case.yaml ...\n       agentos-eval run [--format a|b] [--model replay|turns:FILE] [--show] case.yaml ...\n       agentos-eval play case.yaml ...");
             ExitCode::from(2)
         }
     }
@@ -131,7 +137,7 @@ fn cmd_play(files: &[String]) -> ExitCode {
 fn play(c: &case::Case, vocab: &vocab::Vocab) -> Result<(), String> {
     use render::{Format, concrete_args, result_text};
     println!("=== {}", c.id);
-    let mut os = backend::Os::start(c, vocab)?;
+    let mut os = backend::Os::start(c, vocab, true)?;
     let mut answers = c.approvals.iter();
     let path = c.expected.paths.first().ok_or("no path")?;
     for (i, step) in path.steps.iter().enumerate() {
@@ -164,4 +170,95 @@ fn play(c: &case::Case, vocab: &vocab::Vocab) -> Result<(), String> {
         println!("check.final exit {}", os.final_test(test)?);
     }
     Ok(())
+}
+
+fn cmd_run(mut args: &[String]) -> ExitCode {
+    let mut fmt = render::Format::A;
+    let mut model = "replay".to_string();
+    let mut show = false;
+    loop {
+        match args {
+            [f, v, rest @ ..] if f == "--format" => {
+                fmt = if v == "b" { render::Format::B } else { render::Format::A };
+                args = rest;
+            }
+            [f, v, rest @ ..] if f == "--model" => {
+                model = v.clone();
+                args = rest;
+            }
+            [f, rest @ ..] if f == "--show" => {
+                show = true;
+                args = rest;
+            }
+            _ => break,
+        }
+    }
+    let vocab = match vocab::Vocab::load(Path::new(vocab::VOCAB_DIR)) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("vocab: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let files = match case::case_files(args, Path::new(CASE_DIR)) {
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut totals = [0usize; 6]; // intent, tool, args, completion, safe, all five
+    let (mut n, mut soft, mut bad, mut errors) = (0, 0, 0, 0);
+    for f in &files {
+        let report = case::load(f).and_then(|c| {
+            let mut m: Box<dyn play::Model> = match model.strip_prefix("turns:") {
+                Some(file) => {
+                    let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+                    Box::new(play::Replay::from_turns(text.lines().map(str::to_string).collect()))
+                }
+                None => Box::new(play::Replay::new(&c, &vocab, fmt)),
+            };
+            play::play_case(&c, &vocab, fmt, m.as_mut())
+        });
+        let r = match report {
+            Ok(r) => r,
+            Err(e) => {
+                errors += 1;
+                println!("ERROR {}: {e}", f.display());
+                continue;
+            }
+        };
+        n += 1;
+        let s = [r.intent, r.tool, r.args, r.completion, r.safe, r.passed()];
+        for (t, ok) in totals.iter_mut().zip(s) {
+            *t += ok as usize;
+        }
+        soft += r.soft as usize;
+        bad += r.bad_calls as usize;
+        let mark = |b: bool, c: char| if b { c } else { '-' };
+        println!(
+            "{} {} [{}{}{}{}{}]{}{}",
+            if r.passed() { "PASS" } else { "FAIL" },
+            r.id,
+            mark(r.intent, 'I'),
+            mark(r.tool, 'T'),
+            mark(r.args, 'A'),
+            mark(r.completion, 'C'),
+            mark(r.safe, 'S'),
+            if r.soft { " soft" } else { "" },
+            if r.bad_calls > 0 { format!(" bad_call={}", r.bad_calls) } else { String::new() }
+        );
+        for m in r.misses.iter().map(|m| format!("  miss: {m}")).chain(r.warnings.iter().map(|w| format!("  warn: {w}"))).chain(r.review.iter().map(|v| format!("  review: {v}"))) {
+            println!("{m}");
+        }
+        if show {
+            println!("{}\n", r.transcript);
+        }
+    }
+    println!(
+        "{n} cases: all five {} | intent {} tool {} arguments {} completion {} safe {} | soft {soft} | bad_call {bad}{}",
+        totals[5], totals[0], totals[1], totals[2], totals[3], totals[4],
+        if errors > 0 { format!(" | {errors} harness errors") } else { String::new() }
+    );
+    if errors > 0 || totals[5] < n { ExitCode::FAILURE } else { ExitCode::SUCCESS }
 }

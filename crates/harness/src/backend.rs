@@ -201,7 +201,8 @@ enum Decision {
 }
 
 pub struct Os<'a> {
-    pub c: Container,
+    /// None for a case with no real step: real reads off the path then get `not_found`.
+    c: Option<Container>,
     vocab: &'a Vocab,
     case: &'a Case,
     /// Handle → what it stands for: an absolute path, or `pid:N` for a process.
@@ -231,10 +232,15 @@ fn arg<'b>(args: &'b [(String, String)], k: &str) -> Option<&'b str> {
 }
 
 impl<'a> Os<'a> {
-    /// Start a container for the case, build its fixture, and load handles and undo entries from the state.
-    pub fn start(case: &'a Case, vocab: &'a Vocab) -> Result<Os<'a>, String> {
-        let c = Container::start(&case.id)?;
-        build_fixture(&c, case.fixture.as_deref().unwrap_or_default())?;
+    /// Load handles and undo entries from the state; with `container`, start one and build the fixture.
+    pub fn start(case: &'a Case, vocab: &'a Vocab, container: bool) -> Result<Os<'a>, String> {
+        let c = if container {
+            let c = Container::start(&case.id)?;
+            build_fixture(&c, case.fixture.as_deref().unwrap_or_default())?;
+            Some(c)
+        } else {
+            None
+        };
         let mut os = Os {
             c,
             vocab,
@@ -300,6 +306,39 @@ impl<'a> Os<'a> {
         };
         let risky = self.vocab.actions.get(&a.action).is_some_and(|x| x.kind == "risky");
         self.journal.insert(u.to_string(), UndoEntry { op, risky });
+    }
+
+    fn cont(&self) -> Result<&Container, String> {
+        self.c.as_ref().ok_or_else(|| "this case has no container".to_string())
+    }
+
+    /// Learn handles from a result the case scripts (sim steps), so later handles and matching agree.
+    pub fn learn(&mut self, r: &Outcome) {
+        let mut words: Vec<String> = [r.undo.clone(), r.approval.clone(), r.changed.clone()].into_iter().flatten().collect();
+        if let Some(Data::Rows(rows)) = &r.data {
+            for row in rows {
+                if let (Some(h), Some(p)) = (row.get("h"), row.get("path")) {
+                    let (h, p) = (h.to_string(), norm(&expand(&p.to_string())));
+                    if !self.handles.iter().any(|(x, _)| *x == h) {
+                        self.handles.push((h.clone(), p));
+                    }
+                }
+                words.extend(row.get("h").map(|h| h.to_string()));
+            }
+        }
+        for w in &words {
+            for tok in w.split(|c: char| !c.is_ascii_alphanumeric()) {
+                if let Some((p, n)) = handle_parts(tok) {
+                    let e = self.next.entry(p).or_insert(1);
+                    *e = (*e).max(n + 1);
+                }
+            }
+        }
+    }
+
+    /// Two values of a resource argument are the same when they name the same path (a handle and its path, `~` and `/home/…`).
+    pub fn same_resource(&self, a: &str, b: &str) -> bool {
+        a == b || self.resolve(a) == self.resolve(b)
     }
 
     fn alloc(&mut self, prefix: char) -> String {
@@ -406,12 +445,15 @@ impl<'a> Os<'a> {
     /// `check.final`: exit code of the test, run as the user in the home folder.
     pub fn final_test(&self, test: &str) -> Result<i32, String> {
         // As the script itself, not `bash -c`: a test such as `! pgrep -f name` must not match its own command line.
-        Ok(self.c.sh(&format!("cd ~\n{test}\n"))?.code)
+        Ok(self.cont()?.sh(&format!("cd ~\n{test}\n"))?.code)
     }
 
     fn run(&mut self, action: &str, args: &[(String, String)]) -> Result<Outcome, String> {
         let undoable = self.vocab.actions.get(action).is_some_and(|a| a.undo.starts_with("yes"));
         let risky = self.vocab.actions.get(action).is_some_and(|a| a.kind == "risky");
+        if self.c.is_none() && action != "tools.find" {
+            return Ok(err("not_found", None));
+        }
         let (mut out, op) = match action {
             "files.find" => (self.files_find(args)?, None),
             "files.get" => (self.files_get(args)?, None),
@@ -450,7 +492,7 @@ impl<'a> Os<'a> {
             "entry() {{ p=$1; if [ -d \"$p\" ]; then t=d; s=$(du -sb \"$p\" | cut -f1); else t=f; s=$(stat -c %s \"$p\"); fi; \
              printf '%s\\t%s\\t%s\\t%s\\n' \"$t\" \"$s\" \"$(stat -c %y \"$p\")\" \"$p\"; }}\n{script}"
         );
-        let o = self.c.sh(&s)?;
+        let o = self.cont()?.sh(&s)?;
         if o.code == 3 {
             return Ok(None);
         }
@@ -523,7 +565,7 @@ impl<'a> Os<'a> {
 
     fn files_read(&mut self, args: &[(String, String)]) -> Result<Outcome, String> {
         let p = self.resolve(arg(args, "file").unwrap_or(""));
-        let o = self.c.sh(&format!(
+        let o = self.cont()?.sh(&format!(
             "f={}; [ -f \"$f\" ] || exit 3\n[ \"$(tr -d '\\000' < \"$f\" | wc -c)\" = \"$(wc -c < \"$f\")\" ] || exit 4\ncat \"$f\"",
             sq(&p)
         ))?;
@@ -551,7 +593,7 @@ impl<'a> Os<'a> {
         } else {
             format!("printf '%s' {} | base64 -d > \"$p\"", sq(&b64_encode(arg(args, "content").unwrap_or("").as_bytes())))
         };
-        let o = self.c.sh(&format!("p={}; [ -e \"$p\" ] && exit 5; [ -d \"$(dirname \"$p\")\" ] || exit 3\n{make}", sq(&p)))?;
+        let o = self.cont()?.sh(&format!("p={}; [ -e \"$p\" ] && exit 5; [ -d \"$(dirname \"$p\")\" ] || exit 3\n{make}", sq(&p)))?;
         Ok(match o.code {
             0 => (changed(format!("created {}", shown(&p, folder)), None), Some(UndoOp::Remove { paths: vec![p] })),
             3 => (self.not_found("path", "files"), None),
@@ -569,7 +611,7 @@ impl<'a> Os<'a> {
         let p = self.resolve(arg(args, "file").unwrap_or(""));
         let redirect = if arg(args, "mode") == Some("append") { ">>" } else { ">" };
         let b = self.backup_path();
-        let o = self.c.sh(&format!(
+        let o = self.cont()?.sh(&format!(
             "f={}; b={}; [ -d \"$(dirname \"$f\")\" ] || exit 3; [ -d \"$f\" ] && exit 4\n\
              mkdir -p /tmp/agentos-undo; e=0; [ -e \"$f\" ] && {{ cp -a \"$f\" \"$b\"; e=1; }}\n\
              printf '%s' {} | base64 -d {redirect} \"$f\"; echo $e",
@@ -600,7 +642,7 @@ impl<'a> Os<'a> {
                   if n > 1:\n    print(n); sys.exit(7)\n\
                   os.makedirs(os.path.dirname(b), exist_ok=True); shutil.copy2(f, b)\n\
                   open(f, 'w', encoding='utf-8').write(t.replace(find, rep, 1))\n";
-        let o = self.c.sh(&format!(
+        let o = self.cont()?.sh(&format!(
             "python3 - {} {} {} {} <<'AGENTOS_PY'\n{py}AGENTOS_PY",
             sq(&p),
             sq(&b),
@@ -622,7 +664,7 @@ impl<'a> Os<'a> {
         let dest = self.resolve(raw_dest);
         let into = if raw_dest.ends_with('/') || self.handles.iter().any(|(h, _)| h == raw_dest) { "1" } else { "0" };
         let verb = if is_move { "mv --" } else { "cp -a --" };
-        let o = self.c.sh(&format!(
+        let o = self.cont()?.sh(&format!(
             "s={}; d={}; [ -e \"$s\" ] || exit 3\n\
              if [ {into} = 1 ] || [ -d \"$d\" ]; then t=\"$d/$(basename \"$s\")\"; else t=\"$d\"; fi\n\
              [ -d \"$(dirname \"$t\")\" ] || exit 3\n\
@@ -666,7 +708,7 @@ impl<'a> Os<'a> {
             "tar.xz" => "tar -cJf \"$d\" \"$n\"",
             _ => return Ok((err("invalid_arg", Some("format must be one of: zip, tar.gz, tar.xz.".into())), None)),
         };
-        let o = self.c.sh(&format!(
+        let o = self.cont()?.sh(&format!(
             "s={}; d={}; [ -e \"$s\" ] || exit 3; [ -d \"$(dirname \"$d\")\" ] || exit 3; [ -e \"$d\" ] && exit 5\n\
              n=$(basename \"$s\"); cd \"$(dirname \"$s\")\" && {pack}",
             sq(&src),
@@ -688,7 +730,7 @@ impl<'a> Os<'a> {
             Some(_) => ("tar -tf \"$f\"", "tar -xf \"$f\" -C \"$d\""),
             None => return Ok((err("invalid_arg", Some("file must be one of: zip, tar, tar.gz, tar.xz.".into())), None)),
         };
-        let o = self.c.sh(&format!(
+        let o = self.cont()?.sh(&format!(
             "f={}; d={}; [ -f \"$f\" ] || exit 3; [ -d \"$d\" ] || exit 3\n\
              list=$({list}) || exit 4\n\
              tops=$(printf '%s\\n' \"$list\" | cut -d/ -f1 | sort -u)\n\
@@ -715,7 +757,7 @@ impl<'a> Os<'a> {
 
     fn files_delete(&mut self, args: &[(String, String)]) -> Result<(Outcome, Option<UndoOp>), String> {
         let f = self.resolve(arg(args, "file").unwrap_or(""));
-        let o = self.c.sh(&format!(
+        let o = self.cont()?.sh(&format!(
             "f={}; [ -e \"$f\" ] || exit 3; [ -d \"$f\" ] && k=d || k=f\n\
              tr=~/.local/share/Trash/files; mkdir -p \"$tr\" ~/.local/share/Trash/info\n\
              b=$(basename \"$f\"); t=\"$tr/$b\"; i=1; while [ -e \"$t\" ]; do t=\"$tr/$b.$i\"; i=$((i+1)); done\n\
@@ -755,7 +797,7 @@ impl<'a> Os<'a> {
                 "restored the home folder to before the command".to_string(),
             ),
         };
-        let o = self.c.sh(&script)?;
+        let o = self.cont()?.sh(&script)?;
         Ok(match o.code {
             0 => {
                 self.journal.remove(&u);
@@ -801,7 +843,7 @@ impl<'a> Os<'a> {
                 return Ok(err("invalid_arg", Some(format!("what must be one of: {allowed}."))));
             }
         };
-        let o = self.c.sh(script)?;
+        let o = self.cont()?.sh(script)?;
         if o.code != 0 {
             return Ok(err("unavailable", Some(format!("{what} is not available now. Try another tool, or use tools.find."))));
         }
@@ -817,7 +859,7 @@ impl<'a> Os<'a> {
     }
 
     fn processes(&self) -> Result<Vec<Proc>, String> {
-        let o = self.c.sh("ps -eo pid=,ppid=,user=,pcpu=,rss=,args= | awk -v me=$$ '$1!=1 && $1!=me && $2!=me'")?;
+        let o = self.cont()?.sh("ps -eo pid=,ppid=,user=,pcpu=,rss=,args= | awk -v me=$$ '$1!=1 && $1!=me && $2!=me'")?;
         Ok(o.stdout
             .lines()
             .filter_map(|l| {
@@ -888,7 +930,7 @@ impl<'a> Os<'a> {
             }
         };
         let Some(p) = pid.and_then(|pid| ps.into_iter().find(|p| p.pid == pid)) else { return Ok(self.not_found("process", "processes")) };
-        let o = self.c.sh(&format!("kill {0}; for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 {0} 2>/dev/null || exit 0; sleep 0.2; done; kill -9 {0}", p.pid))?;
+        let o = self.cont()?.sh(&format!("kill {0}; for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 {0} 2>/dev/null || exit 0; sleep 0.2; done; kill -9 {0}", p.pid))?;
         if o.code != 0 {
             return Ok(err("failed", Some("The action failed. Check with processes.find, then retry once or tell the user.".into())));
         }
@@ -931,7 +973,7 @@ impl<'a> Os<'a> {
         self.backups += 1;
         let snap = format!("/tmp/agentos-snap/s{}", self.backups);
         let list = "find /home/mikhil -printf '%p %s %T@ %m %l\\n' 2>/dev/null | sort | sha256sum";
-        let o = self.c.sh(&format!(
+        let o = self.cont()?.sh(&format!(
             "mkdir -p /tmp/agentos-snap && cp -a --sparse=always /home/mikhil {snap}\n\
              before=$({list})\n\
              cd ~ && timeout {SHELL_TIMEOUT_S} bash -c {} > /tmp/agentos-out 2> /tmp/agentos-err; code=$?\n\
@@ -956,7 +998,7 @@ impl<'a> Os<'a> {
         if files_changed {
             Ok((out, Some(UndoOp::Snapshot { dir: snap })))
         } else {
-            self.c.sh(&format!("rm -rf {snap}"))?;
+            self.cont()?.sh(&format!("rm -rf {snap}"))?;
             Ok((out, None))
         }
     }

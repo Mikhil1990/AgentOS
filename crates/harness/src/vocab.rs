@@ -20,6 +20,7 @@ pub struct Action {
     pub args: Vec<Arg>,
     pub kind: String,
     pub undo: String,
+    pub run: String,
     pub about: String,
 }
 
@@ -76,7 +77,7 @@ impl Vocab {
                 }
             }
             let about = about.remove(&name).ok_or(format!("07 has no about text for `{name}`"))?;
-            let act = Action { args, kind: c[2].clone(), undo: c[3].clone(), about };
+            let act = Action { args, kind: c[2].clone(), undo: c[3].clone(), run: c[4].clone(), about };
             let note = kind_note(&act);
             if !act.about.ends_with(note) {
                 return Err(format!("07: about of `{name}` must end with `{note}`"));
