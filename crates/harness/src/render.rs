@@ -304,7 +304,7 @@ fn a_value(v: &str) -> String {
     format!("\"{}\"", v.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n"))
 }
 
-fn json_str(v: &str) -> String {
+pub fn json_str(v: &str) -> String {
     let mut s = String::from("\"");
     for c in v.chars() {
         match c {

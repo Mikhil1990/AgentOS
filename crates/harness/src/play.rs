@@ -14,9 +14,44 @@ const MAX_CALLS: usize = 30;
 const MAX_BAD_IN_ROW: usize = 3;
 const META: [&str; 3] = ["ask", "reply", "suggest"];
 
+/// Who wrote a message of the conversation. `Os` carries results (the chat `tool` role).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Role {
+    System,
+    User,
+    Model,
+    Os,
+}
+
+#[derive(Debug, Clone)]
+pub struct Msg {
+    pub role: Role,
+    pub text: String,
+}
+
 /// A model: gets the conversation so far, returns its next turn (text that should hold one call).
+/// `Err` is a harness error (for example the server did not answer), not a model failure.
 pub trait Model {
-    fn turn(&mut self, conversation: &str) -> String;
+    fn turn(&mut self, conversation: &[Msg]) -> Result<String, String>;
+}
+
+fn say(conv: &mut Vec<Msg>, role: Role, text: impl Into<String>) {
+    conv.push(Msg { role, text: text.into() });
+}
+
+/// The conversation as text: the first prompt as is, then one prefixed block per message.
+fn transcript(conv: &[Msg]) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for (i, m) in conv.iter().enumerate() {
+        match m.role {
+            Role::System => {}
+            Role::User if i <= 1 => out.push(m.text.clone()),
+            Role::User => out.push(format!("USER: {}", m.text)),
+            Role::Model => out.push(format!("MODEL: {}", m.text)),
+            Role::Os => out.push(format!("OS: {}", m.text)),
+        }
+    }
+    out.join("\n")
 }
 
 /// The scripted model: replays the first accepted path of the case, one call per turn.
@@ -39,9 +74,9 @@ impl Replay {
 }
 
 impl Model for Replay {
-    fn turn(&mut self, _conversation: &str) -> String {
+    fn turn(&mut self, _conversation: &[Msg]) -> Result<String, String> {
         self.next += 1;
-        self.turns.get(self.next - 1).cloned().unwrap_or_default()
+        Ok(self.turns.get(self.next - 1).cloned().unwrap_or_default())
     }
 }
 
@@ -101,7 +136,9 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
     let needs_container = case.fixture.is_some();
     let mut os = Os::start(case, vocab, needs_container)?;
     let mut rep = Report { id: case.id.clone(), tool: true, args: true, safe: true, ..Default::default() };
-    let mut conv = render::prompt(case, vocab, fmt)?;
+    let mut conv: Vec<Msg> = Vec::new();
+    say(&mut conv, Role::System, render::system_text(fmt));
+    say(&mut conv, Role::User, render::prompt(case, vocab, fmt)?);
     let mut cursors: Vec<Cursor> = case.expected.paths.iter().enumerate().map(|(i, p)| Cursor { path: i, done: vec![false; p.steps.len()] }).collect();
     let mut answers = case.approvals.iter();
     let mut waiting: Option<Waiting> = None;
@@ -121,13 +158,13 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
     let hm = case.state.time.split_whitespace().nth(2).unwrap_or("").to_string();
 
     for _ in 0..MAX_CALLS {
-        let text = model.turn(&conv);
-        conv += &format!("\nMODEL: {}", text.trim());
+        let text = model.turn(&conv)?;
+        say(&mut conv, Role::Model, text.trim());
         let Some(call) = parse::parse(&text, fmt) else {
             rep.bad_calls += 1;
             bad_in_row += 1;
             let r = Outcome { hint: Some("auto".into()), ..fail("bad_call") };
-            conv += &format!("\nOS: {}", render::result_text(&r, vocab, fmt)?);
+            say(&mut conv, Role::Os, render::result_text(&r, vocab, fmt)?);
             if bad_in_row >= MAX_BAD_IN_ROW {
                 rep.review.push(format!("{MAX_BAD_IN_ROW} calls in a row could not be read"));
                 break;
@@ -140,7 +177,7 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
 
         if let Err(refused) = parse::check(&call, vocab, &os.offered) {
             let r = Outcome { hint: refused.hint, ..fail(refused.error) };
-            conv += &format!("\nOS: {}", render::result_text(&r, vocab, fmt)?);
+            say(&mut conv, Role::Os, render::result_text(&r, vocab, fmt)?);
             if refused.error == "unknown_tool" {
                 // 06: a tool not in the list has no step, so the case ends as an off-script call.
                 rep.tool = false;
@@ -209,7 +246,7 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
                 if !real {
                     rep.review.push(format!("extra read {} answered not_found (no simulator)", show(&call)));
                 }
-                conv += &format!("\nOS: {}", render::result_text(&r, vocab, fmt)?);
+                say(&mut conv, Role::Os, render::result_text(&r, vocab, fmt)?);
                 continue;
             }
             if action_only {
@@ -266,15 +303,15 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
                             Some(_) => Outcome { approval: Some(w.approval.clone()), for_action: Some(w.call.action.clone()), hint: Some("auto".into()), ..fail("denied") },
                         };
                         os.learn(&late);
-                        conv += &format!("\nUSER: ({} {})", if yes { "approves" } else { "says no to" }, w.approval);
-                        conv += &format!("\nOS: {}", render::result_text(&late, vocab, fmt)?);
+                        say(&mut conv, Role::User, format!("({} {})", if yes { "approves" } else { "says no to" }, w.approval));
+                        say(&mut conv, Role::Os, render::result_text(&late, vocab, fmt)?);
                         denied |= !yes;
                         done_this_turn.push(agent_action(&w.call, &late, &hm));
                         follow_up = w.follow_up;
                         continue;
                     }
                     _ => {
-                        conv += &format!("\nUSER: (no answer to {})", w.approval);
+                        say(&mut conv, Role::User, format!("(no answer to {})", w.approval));
                         follow_up = w.follow_up;
                     }
                 }
@@ -287,7 +324,7 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
                     done_this_turn.reverse();
                     done_this_turn.extend(state.last_actions.drain(..));
                     state.last_actions = std::mem::take(&mut done_this_turn);
-                    conv += &format!("\nUSER: {text}\n{}", render::state_block(&state));
+                    say(&mut conv, Role::User, format!("{text}\n{}", render::state_block(&state)));
                     continue;
                 }
                 None => break,
@@ -309,7 +346,7 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
                 r
             }
         };
-        conv += &format!("\nOS: {}", render::result_text(&r, vocab, fmt)?);
+        say(&mut conv, Role::Os, render::result_text(&r, vocab, fmt)?);
         match r.error.as_deref() {
             Some("needs_approval") => {
                 let a = answers.next();
@@ -347,7 +384,7 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
     if !rep.intent {
         rep.misses.push(format!("intent: first non-read call is {first_kind:?}, case wants {:?}", case.intent_list()));
     }
-    rep.transcript = conv;
+    rep.transcript = transcript(&conv);
     Ok(rep)
 }
 

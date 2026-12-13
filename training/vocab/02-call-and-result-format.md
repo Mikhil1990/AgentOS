@@ -208,5 +208,5 @@ Call format: one JSON object with "action" and "args". Use standard JSON escapes
 ## Open points
 
 - Row keys for each read action are fixed in `06-case-schema.md` (one table). `email.get` and `notes.get` return a header row and `text` together.
-- Which role the harness uses for `<result>` (tool role or user role) depends on each model's chat template. The text stays the same.
+- Role of `<result>` (2026-12-14): the harness sends it in the chat **`tool` role**; requests, state blocks and approval answers go in `user`. Both chat templates take `tool` and wrap it in `<tool_response>…</tool_response>`: Granite 4.0-H-Tiny renders it as a user turn, Ling-mini-2.0 as its `OBSERVATION` role. The text stays the same. Not yet checked: that llama-server accepts a `tool` message with no `tool_call_id`; if not, the fallback is `user`.
 - Hint templates are not fixed yet for `bad_call`. Fixed text: `The call could not be read. Send one call: the action name, then its arguments.`

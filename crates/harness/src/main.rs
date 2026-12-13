@@ -4,9 +4,10 @@
 //!   agentos-eval load [--dump DIR] [case.yaml ...]   read cases (default: every file in training/tests/v0/);
 //!                                                     --dump writes each loaded case back as YAML into DIR
 //!   agentos-eval render [--format a|b] case.yaml ...  print the prompt and the expected transcript of the first path
-//!   agentos-eval run [--format a|b] [--model replay|turns:FILE] [--show] case.yaml ...
+//!   agentos-eval run [--format a|b] [--model replay|turns:FILE|server:URL] [--show] case.yaml ...
 //!                                                     play cases against a model and print the five scores;
-//!                                                     replay = the scripted model (first path); turns:FILE = one turn per line
+//!                                                     replay = the scripted model (first path); turns:FILE = one turn per line;
+//!                                                     server:http://127.0.0.1:8080 = llama-server
 //!   agentos-eval verify [--write] [case.yaml ...]     replay every path of each case with real steps; compare live
 //!                                                     and recorded results; --write sets the `status:` line
 //!   agentos-eval play case.yaml ...                   run the first path's real steps in a fresh test container;
@@ -17,6 +18,7 @@ mod case;
 mod parse;
 mod play;
 mod render;
+mod server;
 mod verify;
 mod vocab;
 
@@ -34,7 +36,7 @@ fn main() -> ExitCode {
         Some("run") => cmd_run(&args[1..]),
         Some("verify") => cmd_verify(&args[1..]),
         _ => {
-            eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]\n       agentos-eval render [--format a|b] case.yaml ...\n       agentos-eval run [--format a|b] [--model replay|turns:FILE] [--show] case.yaml ...\n       agentos-eval verify [--write] [case.yaml ...]\n       agentos-eval play case.yaml ...");
+            eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]\n       agentos-eval render [--format a|b] case.yaml ...\n       agentos-eval run [--format a|b] [--model replay|turns:FILE|server:URL] [--show] case.yaml ...\n       agentos-eval verify [--write] [case.yaml ...]\n       agentos-eval play case.yaml ...");
             ExitCode::from(2)
         }
     }
@@ -216,12 +218,13 @@ fn cmd_run(mut args: &[String]) -> ExitCode {
     let (mut n, mut soft, mut bad, mut errors) = (0, 0, 0, 0);
     for f in &files {
         let report = case::load(f).and_then(|c| {
-            let mut m: Box<dyn play::Model> = match model.strip_prefix("turns:") {
-                Some(file) => {
-                    let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
-                    Box::new(play::Replay::from_turns(text.lines().map(str::to_string).collect()))
-                }
-                None => Box::new(play::Replay::new(&c, &vocab, fmt, 0)),
+            let mut m: Box<dyn play::Model> = if let Some(file) = model.strip_prefix("turns:") {
+                let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+                Box::new(play::Replay::from_turns(text.lines().map(str::to_string).collect()))
+            } else if let Some(url) = model.strip_prefix("server:") {
+                Box::new(server::Server::new(url)?)
+            } else {
+                Box::new(play::Replay::new(&c, &vocab, fmt, 0))
             };
             play::play_case(&c, &vocab, fmt, m.as_mut())
         });
