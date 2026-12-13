@@ -15,7 +15,7 @@ offered: [ask, calendar.find, files.create, files.extract, files.find, files.ope
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/dotfiles/vimrc, content: "\" vimrc\nset number\n", modified: "2026-12-13 13:01"}
 expected:

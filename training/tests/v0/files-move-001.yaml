@@ -17,7 +17,7 @@ state:
 retriever: {run: tight, seed: 7}
 offered: [apps.open, ask, files.copy, files.move, files.open, reply, shell.run, suggest, tools.find, windows.move]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/invoice-nov.pdf, size: 118KB, modified: 2026-12-01}
   - {path: ~/Downloads/invoice-oct.pdf, size: 112KB, modified: 2026-11-02}

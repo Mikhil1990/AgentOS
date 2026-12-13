@@ -13,7 +13,7 @@ state:
 retriever: {run: normal, seed: 241, right: [files.delete]}
 offered: [apps.open, ask, calendar.delete, calendar.find, email.find, files.compress, files.create, files.delete, files.find, files.move, files.open, reminders.create, reply, settings.set, shell.run, suggest, tools.find, windows.focus]
 intent: [act, ask]
-status: unverified
+status: verified
 fixture:
   - {path: ~/Documents/thesis.odt, size: 1MB, modified: "2026-12-13 21:58"}
 expected:

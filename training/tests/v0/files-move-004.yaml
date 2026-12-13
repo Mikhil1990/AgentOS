@@ -14,7 +14,7 @@ state:
 retriever: {run: normal, seed: 119}
 offered: [apps.open, ask, files.edit, files.extract, files.move, files.open, files.write, reply, shell.run, suggest, system.get, tools.find, web.open, windows.move]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/report.pdf, size: 300KB, modified: "2026-12-13 17:40"}
   - {path: ~/Documents/Archive/, type: folder}

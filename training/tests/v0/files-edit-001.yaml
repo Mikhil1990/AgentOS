@@ -15,7 +15,7 @@ state:
 retriever: {run: normal, seed: 115}
 offered: [ask, files.compress, files.edit, files.move, files.write, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/projects/agentos/config.toml, content: "[server]\nhost = \"127.0.0.1\"\nport = 8080\n"}
   - {path: ~/projects/agentos/README.md, content: "# AgentOS\n"}

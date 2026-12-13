@@ -15,7 +15,7 @@ offered: [apps.open, ask, context.find, devices.close, processes.close, processe
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/scripts/stuck-loop.py, content: "while True:\n    pass\n", modified: "2026-12-13 16:41"}
   - {type: process, command: "python3 /home/mikhil/scripts/stuck-loop.py"}

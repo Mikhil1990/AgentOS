@@ -17,7 +17,7 @@ intent: act
 policy: default
 approvals:
   - {answer: "no", follow_up: "ok, just show me what is in it"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/old/, type: folder, modified: 2026-06-10}
   - {path: ~/Downloads/old/setup.log, size: 3KB, modified: 2026-06-10}

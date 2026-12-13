@@ -7,6 +7,8 @@
 //!   agentos-eval run [--format a|b] [--model replay|turns:FILE] [--show] case.yaml ...
 //!                                                     play cases against a model and print the five scores;
 //!                                                     replay = the scripted model (first path); turns:FILE = one turn per line
+//!   agentos-eval verify [--write] [case.yaml ...]     replay every path of each case with real steps; compare live
+//!                                                     and recorded results; --write sets the `status:` line
 //!   agentos-eval play case.yaml ...                   run the first path's real steps in a fresh test container;
 //!                                                     print recorded and live results, and the check.final exit code
 
@@ -15,6 +17,7 @@ mod case;
 mod parse;
 mod play;
 mod render;
+mod verify;
 mod vocab;
 
 use std::path::{Path, PathBuf};
@@ -29,8 +32,9 @@ fn main() -> ExitCode {
         Some("render") => cmd_render(&args[1..]),
         Some("play") => cmd_play(&args[1..]),
         Some("run") => cmd_run(&args[1..]),
+        Some("verify") => cmd_verify(&args[1..]),
         _ => {
-            eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]\n       agentos-eval render [--format a|b] case.yaml ...\n       agentos-eval run [--format a|b] [--model replay|turns:FILE] [--show] case.yaml ...\n       agentos-eval play case.yaml ...");
+            eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]\n       agentos-eval render [--format a|b] case.yaml ...\n       agentos-eval run [--format a|b] [--model replay|turns:FILE] [--show] case.yaml ...\n       agentos-eval verify [--write] [case.yaml ...]\n       agentos-eval play case.yaml ...");
             ExitCode::from(2)
         }
     }
@@ -216,7 +220,7 @@ fn cmd_run(mut args: &[String]) -> ExitCode {
                     let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
                     Box::new(play::Replay::from_turns(text.lines().map(str::to_string).collect()))
                 }
-                None => Box::new(play::Replay::new(&c, &vocab, fmt)),
+                None => Box::new(play::Replay::new(&c, &vocab, fmt, 0)),
             };
             play::play_case(&c, &vocab, fmt, m.as_mut())
         });
@@ -261,4 +265,69 @@ fn cmd_run(mut args: &[String]) -> ExitCode {
         if errors > 0 { format!(" | {errors} harness errors") } else { String::new() }
     );
     if errors > 0 || totals[5] < n { ExitCode::FAILURE } else { ExitCode::SUCCESS }
+}
+
+fn cmd_verify(args: &[String]) -> ExitCode {
+    let (write, files) = match args {
+        [f, rest @ ..] if f == "--write" => (true, rest),
+        _ => (false, args),
+    };
+    let vocab = match vocab::Vocab::load(Path::new(vocab::VOCAB_DIR)) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("vocab: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let files = match case::case_files(files, Path::new(CASE_DIR)) {
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let (mut ok, mut not, mut changed, mut errors) = (0, 0, 0, 0);
+    for f in &files {
+        let c = match case::load(f) {
+            Ok(c) => c,
+            Err(e) => {
+                errors += 1;
+                println!("ERROR {e}");
+                continue;
+            }
+        };
+        if !verify::has_real_steps(&c) {
+            continue;
+        }
+        let v = match verify::verify_case(&c, &vocab, render::Format::A) {
+            Ok(v) => v,
+            Err(e) => {
+                errors += 1;
+                println!("ERROR {}: {e}", c.id);
+                continue;
+            }
+        };
+        if v.verified {
+            ok += 1;
+            println!("VERIFIED {}", v.id);
+        } else {
+            not += 1;
+            println!("DIFF {}", v.id);
+            for p in &v.problems {
+                println!("  {p}");
+            }
+        }
+        if write {
+            match verify::write_status(f, &c, v.verified) {
+                Ok(true) => changed += 1,
+                Ok(false) => {}
+                Err(e) => {
+                    errors += 1;
+                    println!("ERROR {e}");
+                }
+            }
+        }
+    }
+    println!("{} cases: verified {ok}, differ {not}{}{}", ok + not, if write { format!(", status lines changed {changed}") } else { String::new() }, if errors > 0 { format!(", {errors} errors") } else { String::new() });
+    if errors > 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS }
 }

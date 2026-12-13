@@ -17,7 +17,7 @@ offered: [ask, calendar.delete, calendar.find, email.find, files.delete, files.e
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/big-video.mkv, size: 1.4GB, modified: 2026-10-30}
 expected:

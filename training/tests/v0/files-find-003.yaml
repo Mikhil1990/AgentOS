@@ -14,7 +14,7 @@ state:
 retriever: {run: normal, seed: 102}
 offered: [apps.open, ask, calendar.find, context.find, files.compress, files.find, files.move, files.open, reply, shell.run, suggest, tools.find]
 intent: answer
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/Fedora-Workstation-Live-45.iso, size: 2.3GB, modified: 2026-11-20}
   - {path: ~/Downloads/talk-recording.mp4, size: 640MB, modified: 2026-12-05}

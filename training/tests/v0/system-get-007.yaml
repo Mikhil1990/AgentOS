@@ -12,7 +12,7 @@ state:
 retriever: {run: tight, seed: 179}
 offered: [ask, calendar.find, email.find, email.get, reply, screen.get, shell.run, suggest, system.get, tools.find]
 intent: answer
-status: unverified
+status: verified
 fixture: []
 expected:
   paths:

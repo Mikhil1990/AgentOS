@@ -16,7 +16,7 @@ offered: [ask, calendar.delete, email.find, files.delete, files.extract, reply, 
 intent: act
 approvals:
   - {answer: "no"}
-status: unverified
+status: verified
 fixture:
   - {path: "~/Pictures/IMG_2041 (1).jpg", size: 3MB, modified: "2026-12-13 20:31"}
   - {path: ~/Pictures/IMG_2041.jpg, size: 3MB, modified: "2026-12-13 20:30"}

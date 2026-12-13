@@ -15,7 +15,7 @@ offered: [apps.open, ask, email.get, files.compress, files.copy, files.edit, fil
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/Fedora-Workstation-Live-45.iso, content: "test iso\n", modified: 2026-11-20}
 expected:

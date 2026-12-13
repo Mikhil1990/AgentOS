@@ -13,7 +13,7 @@ state:
 retriever: {run: normal, seed: 167, right: [context.find]}
 offered: [ask, context.find, context.get, disks.find, files.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open, windows.find]
 intent: answer
-status: unverified
+status: verified
 fixture:
   - {path: ~/projects/agentos/src/main.rs, content: "fn main() {}\n"}
   - {path: ~/Downloads/rust-ownership-guide.pdf, size: 2MB, modified: 2026-11-28}

@@ -15,7 +15,7 @@ retriever: {run: normal, seed: 125, drop: [files.extract], right: [files.find]}
 offered: [ask, calendar.find, devices.find, files.compress, files.find, files.get, logs.find, reply, settings.set, shell.run, suggest, tools.find, web.open]
 find_results: [files.extract]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/fonts-inter-4.1.tar.gz, type: archive, members: [fonts-inter-4.1/Inter-Regular.ttf, fonts-inter-4.1/Inter-Bold.ttf], modified: "2026-12-13 16:38"}
   - {path: ~/Downloads/boarding-pass.pdf, size: 92KB}

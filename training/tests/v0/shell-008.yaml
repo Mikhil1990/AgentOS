@@ -14,7 +14,7 @@ offered: [ask, email.get, files.copy, files.delete, files.find, files.get, files
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Videos/talk.mp4, size: 3MB}
   - {path: ~/Videos/clip.mp4, size: 500KB}

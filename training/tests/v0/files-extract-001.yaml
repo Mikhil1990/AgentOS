@@ -14,7 +14,7 @@ state:
 retriever: {run: normal, seed: 124}
 offered: [apps.open, ask, email.find, files.copy, files.edit, files.extract, files.get, files.open, reply, shell.run, suggest, system.get, tools.find, windows.focus]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/fonts-inter-4.1.tar.gz, type: archive, members: [fonts-inter-4.1/Inter-Regular.ttf, fonts-inter-4.1/Inter-Bold.ttf], modified: "2026-12-13 16:38"}
   - {path: ~/Downloads/boarding-pass.pdf, size: 92KB}

@@ -15,7 +15,7 @@ offered: [ask, email.find, files.find, files.get, files.open, files.write, remin
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: /etc/hosts, content: "127.0.0.1 localhost\n::1 localhost\n"}
   - {path: ~/projects/agentos/config.toml, content: "port = 8080\n"}

@@ -11,7 +11,7 @@ state:
 retriever: {run: tight, seed: 112}
 offered: [ask, files.create, files.find, files.get, reminders.create, reply, shell.run, suggest, tools.find, windows.focus]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/Desktop/, type: folder}
 expected:

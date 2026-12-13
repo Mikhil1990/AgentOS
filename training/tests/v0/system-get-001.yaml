@@ -12,7 +12,7 @@ state:
 retriever: {run: normal, seed: 175}
 offered: [ask, clipboard.get, devices.get, email.find, email.get, files.find, files.get, reminders.create, reply, screen.get, settings.get, shell.run, suggest, system.get, tools.find, web.get, web.open]
 intent: answer
-status: unverified
+status: verified
 fixture: []
 expected:
   paths:

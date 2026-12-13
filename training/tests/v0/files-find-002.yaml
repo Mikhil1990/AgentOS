@@ -15,7 +15,7 @@ state:
 retriever: {run: normal, seed: 101}
 offered: [approval.find, apps.open, ask, files.copy, files.create, files.edit, files.find, files.get, files.write, logs.find, printers.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
 intent: answer
-status: unverified
+status: verified
 fixture:
   - {path: ~/Pictures/2025-11-anita-wedding/, type: folder, modified: 2025-11-23}
   - {path: ~/Pictures/2025-11-anita-wedding/IMG_0001.jpg, size: 4MB, modified: 2025-11-23}

@@ -14,7 +14,7 @@ offered: [apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove,
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture: []
 expected:
   paths:

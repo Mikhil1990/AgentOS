@@ -14,7 +14,7 @@ state:
 retriever: {run: tight, seed: 108}
 offered: [apps.open, ask, calendar.find, files.extract, files.read, reply, settings.set, shell.run, suggest, tools.find]
 intent: answer
-status: unverified
+status: verified
 fixture:
   - {path: ~/logs/backup-2026-12-12.log, modified: "2026-12-12 10:03", content: "10:01 INFO backup started\n10:02 ERROR rsync: write failed: No space left on device\n10:03 ERROR backup aborted\n10:03 INFO done\n"}
   - {path: ~/logs/backup-2026-12-11.log, modified: "2026-12-11 10:02", content: "10:01 INFO backup started\n10:02 INFO done\n"}

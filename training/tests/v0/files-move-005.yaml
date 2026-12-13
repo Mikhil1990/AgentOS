@@ -17,7 +17,7 @@ intent: act
 policy: strict
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/boarding-pass.pdf, size: 92KB, modified: "2026-12-13 09:58"}
   - {path: ~/Documents/Travel/, type: folder}

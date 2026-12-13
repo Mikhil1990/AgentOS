@@ -14,7 +14,7 @@ state:
 retriever: {run: normal, seed: 122}
 offered: [ask, calendar.find, email.find, files.compress, files.copy, files.find, files.get, files.open, files.write, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/Documents/thesis.odt, size: 1MB, modified: "2026-12-13 21:58"}
   - {path: /run/media/mikhil/BACKUP/, type: folder}

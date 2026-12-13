@@ -13,7 +13,7 @@ state:
 retriever: {run: normal, seed: 129, right: [files.delete, files.find]}
 offered: [apps.open, ask, calendar.find, email.find, files.create, files.delete, files.find, files.move, files.open, files.write, network.find, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.find]
 intent: answer
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/old/, type: folder, modified: 2026-06-10}
   - {path: ~/Downloads/old/setup.log, size: 3KB, modified: 2026-06-10}

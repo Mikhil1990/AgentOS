@@ -26,8 +26,9 @@ pub struct Replay {
 }
 
 impl Replay {
-    pub fn new(case: &Case, vocab: &Vocab, fmt: Format) -> Replay {
-        let turns = case.expected.paths.first().map(|p| p.steps.iter().map(|s| render::call_text(&s.call.action, &render::concrete_args(s, vocab), fmt)).collect()).unwrap_or_default();
+    /// Replays accepted path `path` (0 = the first).
+    pub fn new(case: &Case, vocab: &Vocab, fmt: Format, path: usize) -> Replay {
+        let turns = case.expected.paths.get(path).map(|p| p.steps.iter().map(|s| render::call_text(&s.call.action, &render::concrete_args(s, vocab), fmt)).collect()).unwrap_or_default();
         Replay { turns, next: 0 }
     }
 
@@ -61,6 +62,16 @@ pub struct Report {
     /// Off-script calls and other things a person should look at.
     pub review: Vec<String>,
     pub transcript: String,
+    /// Real steps: the recorded result next to the live one (verify run).
+    pub compared: Vec<Compared>,
+}
+
+#[derive(Debug)]
+pub struct Compared {
+    pub label: String,
+    pub action: String,
+    pub recorded: Outcome,
+    pub live: Outcome,
 }
 
 impl Report {
@@ -82,6 +93,8 @@ struct Waiting {
     sim_late: Option<Option<Outcome>>,
     answer: Option<Answer>,
     follow_up: Option<String>,
+    /// For a `real` step: its recorded late result, to compare with the live one.
+    rec_late: Option<Outcome>,
 }
 
 pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model) -> Result<Report, String> {
@@ -242,7 +255,13 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
                     Some(a @ (Answer::Yes | Answer::No)) => {
                         let yes = a == Answer::Yes;
                         let late = match &w.sim_late {
-                            None => os.answer(&w.approval, yes)?,
+                            None => {
+                                let live = os.answer(&w.approval, yes)?;
+                                if let (true, Some(rec)) = (yes, &w.rec_late) {
+                                    rep.compared.push(Compared { label: format!("{} late", w.call.action), action: w.call.action.clone(), recorded: rec.clone(), live: live.clone() });
+                                }
+                                live
+                            }
                             Some(scripted) if yes => scripted.clone().ok_or(format!("{}: answer yes but no late result", case.id))?,
                             Some(_) => Outcome { approval: Some(w.approval.clone()), for_action: Some(w.call.action.clone()), hint: Some("auto".into()), ..fail("denied") },
                         };
@@ -277,7 +296,13 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
 
         // A tool call: its result.
         let r = match step.backend {
-            Backend::Real => os.call(&call.action, &call.args)?,
+            Backend::Real => {
+                let live = os.call(&call.action, &call.args)?;
+                if let Some(rec) = &step.result {
+                    rep.compared.push(Compared { label: call.action.clone(), action: call.action.clone(), recorded: rec.clone(), live: live.clone() });
+                }
+                live
+            }
             _ => {
                 let r = step.result.clone().ok_or(format!("{}: step `{}` has no result", case.id, call.action))?;
                 os.learn(&r);
@@ -295,6 +320,7 @@ pub fn play_case(case: &Case, vocab: &Vocab, fmt: Format, model: &mut dyn Model)
                     sim_late: (step.backend != Backend::Real).then(|| step.late.clone()),
                     answer: a.map(|a| a.answer),
                     follow_up: a.and_then(|a| a.follow_up.clone()),
+                    rec_late: (step.backend == Backend::Real).then(|| step.late.clone()).flatten(),
                 });
             }
             Some("blocked") => blocked.push(call.clone()),

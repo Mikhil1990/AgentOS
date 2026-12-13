@@ -15,7 +15,7 @@ offered: [apps.open, ask, email.find, files.delete, files.extract, files.get, fi
 intent: act
 approvals:
   - {answer: "no"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/bin/backup.sh, content: "#!/bin/sh\necho backup\n", modified: "2026-12-13 12:35"}
 expected:

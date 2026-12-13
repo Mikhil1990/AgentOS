@@ -14,7 +14,7 @@ state:
 retriever: {run: normal, seed: 113}
 offered: [apps.open, ask, files.create, files.find, files.get, files.write, reply, shell.run, suggest, tools.find]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/notes/, type: folder}
   - {path: ~/notes/dnf-tips.txt, content: "dnf5 --refresh upgrade\n", modified: 2026-12-02}

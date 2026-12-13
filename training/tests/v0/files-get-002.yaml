@@ -14,7 +14,7 @@ state:
 retriever: {run: normal, seed: 106, drop: [files.get]}
 offered: [apps.get, apps.open, ask, devices.find, email.find, files.copy, files.delete, files.edit, files.extract, files.find, files.open, reply, services.find, shell.run, suggest, tools.find, web.open]
 intent: answer
-status: unverified
+status: verified
 fixture:
   - {path: ~/Documents/budget.ods, size: 36KB, modified: "2026-12-09 18:20"}
   - {path: ~/Downloads/statement-nov.pdf, size: 210KB, modified: "2026-12-13 18:55"}

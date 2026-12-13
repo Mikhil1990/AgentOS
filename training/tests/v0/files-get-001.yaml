@@ -15,7 +15,7 @@ state:
 retriever: {run: normal, seed: 105, right: [files.get]}
 offered: [approval.get, apps.open, ask, calendar.find, files.delete, files.find, files.get, files.move, files.open, files.write, media.get, reminders.create, reply, services.get, settings.set, shell.run, suggest, tools.find, web.open]
 intent: answer
-status: unverified
+status: verified
 fixture:
   - {path: ~/Documents/report-q4.odt, size: 48KB, modified: "2026-12-13 10:31"}
   - {path: ~/Downloads/boarding-pass.pdf, size: 92KB, modified: "2026-12-13 09:58"}

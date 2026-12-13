@@ -16,7 +16,7 @@ offered: [apps.open, ask, calendar.delete, email.find, files.create, files.delet
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/invoice-oct-copy.pdf, size: 112KB, modified: 2026-11-02}
   - {path: ~/Downloads/invoice-oct.pdf, size: 112KB, modified: 2026-11-02}

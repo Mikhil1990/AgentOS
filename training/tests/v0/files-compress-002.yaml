@@ -13,7 +13,7 @@ state:
 retriever: {run: normal, seed: 123}
 offered: [apps.open, ask, calendar.find, files.compress, files.open, notifications.create, reply, shell.run, suggest, tools.find]
 intent: act
-status: unverified
+status: verified
 fixture:
   - {path: ~/logs/, type: folder}
   - {path: ~/logs/backup-2026-12-12.log, content: "10:01 INFO backup started\n"}

@@ -15,7 +15,7 @@ offered: [apps.open, ask, calendar.find, email.find, files.create, files.delete,
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Documents/names.txt, content: "Priya\nAnil\nPriya\nMeera\n", modified: "2026-12-13 14:52"}
 expected:

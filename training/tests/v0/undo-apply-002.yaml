@@ -18,7 +18,7 @@ offered: [apps.open, ask, calendar.find, email.find, files.find, files.open, rem
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Documents/cv-2026.pdf, size: 90KB, modified: 2026-12-11}
   - {path: ~/.local/share/Trash/files/old-cv.pdf, size: 85KB, modified: 2025-03-02}

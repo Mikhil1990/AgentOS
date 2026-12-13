@@ -12,7 +12,7 @@ state:
 retriever: {run: wide, seed: 242, right: [apps.install]}
 offered: [apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove, ask, calendar.find, clipboard.get, devices.get, disks.close, disks.open, email.find, files.find, files.open, gui.click, network.find, printers.find, processes.close, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus, windows.get, windows.move]
 intent: act
-status: unverified
+status: verified
 fixture: []
 expected:
   paths:
