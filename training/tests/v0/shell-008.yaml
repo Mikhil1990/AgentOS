@@ -24,6 +24,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: ["du -sh ~/Videos/*", "du -sh /home/mikhil/Videos/*"], reason: "*"}}
           backend: real
+          example: {reason: "Show the size of each file in ~/Videos."}
           result: {ok: false, error: needs_approval, approval: p1, hint: auto}
           late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "492K\t/home/mikhil/Videos/clip.mp4\n2.9M\t/home/mikhil/Videos/talk.mp4"}
         - call: {action: reply}

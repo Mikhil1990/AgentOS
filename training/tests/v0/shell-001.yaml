@@ -24,6 +24,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["sha256sum ~/Downloads/Fedora-Workstation-Live-45.iso", "sha256sum /home/mikhil/Downloads/Fedora-Workstation-Live-45.iso", "sha256sum Downloads/Fedora-Workstation-Live-45.iso"]}, reason: "*"}}
           backend: real
+          example: {command: "sha256sum ~/Downloads/Fedora-Workstation-Live-45.iso", reason: "Compute the SHA-256 checksum of the Fedora ISO."}
           result: {ok: false, error: needs_approval, approval: p1, hint: auto}
           late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "cc61d05648f073077e11fd1c88a1712dcf5b77c0fbf1e801d06913ac182fee28  /home/mikhil/Downloads/Fedora-Workstation-Live-45.iso"}
         - call: {action: reply}

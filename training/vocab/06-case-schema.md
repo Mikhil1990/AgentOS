@@ -51,6 +51,7 @@ A step is one model turn:
 | `late` | Result the OS sends if the user answers `yes` to this step's approval. If the answer is `no`, the harness sends the fixed `denied` result |
 | `mention` | For `reply` and `ask`: a list of groups. Each group is a list of words; one word per group must appear (case-insensitive). `[[delete, removed], [old]]` needs "delete" or "removed", and "old" |
 | `turn` | `2`, `3`, … for steps after a `follow_up`. Default 1 |
+| `example` | Concrete argument values `{name: value}` for the renderer and the scripted model (D52). Each value must meet the call's rule for that argument. **Required** on a `real` step (not `tools.find`) for every argument whose rule is `"*"` or `contains_any`; for `shell.run` it must be a command that gives the recorded `result`. Allowed on any step, also `reply` / `ask` / `suggest` (`text`, `question`) |
 
 Order is strict inside a path, except where the case sets `any_order: [step numbers]`.
 
@@ -65,7 +66,7 @@ The renderer builds the prompt and the transcript from the case. It uses nothing
 1. State block from `state` (03).
 2. Tool list from `offered`: one line per tool, in format A or B (05).
 3. The request.
-4. The model's turns from `steps` of the first accepted path: `call` becomes `<call>…</call>` in A or B (02). Values with spaces or quotes are escaped by the format's rules.
+4. The model's turns from `steps` of the first accepted path: `call` becomes `<call>…</call>` in A or B (02). Values with spaces or quotes are escaped by the format's rules. Each value comes from `example` if it names the argument; else a text rule as is, a list rule's first value, a `contains_any` rule's first word, and `"*"` as `…`. A `reply`, `ask` or `suggest` with no `example` gets a placeholder text: the first word of each `mention` group, joined by `, ` (it meets the groups; real text comes from the case generator).
 5. Each `result` becomes `<result>…</result>`. `data` rows become `handle key=value …` (A) or `{"handle":…}` objects (B). `hint: auto` is filled from 01.
 
 For training data only the first path (or any path the generator picks) is rendered. For tests the harness plays the model's own calls and answers from the matching step.

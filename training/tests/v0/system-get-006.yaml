@@ -34,6 +34,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["df -h"]}, reason: "*"}}
           backend: real
+          example: {command: "df -h", reason: "Show the used and free space of each mounted file system."}
           result: {ok: false, error: needs_approval, approval: p1, hint: auto}
           late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "Filesystem Size Used Avail Use% Mounted on\noverlay 476G 210G 262G 45% /"}
         - call: {action: reply}

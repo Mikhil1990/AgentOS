@@ -24,6 +24,7 @@ expected:
       steps:
         - call: {action: files.compress, args: {source: [f1, ~/logs/, ~/logs], dest: {contains_any: [".tar.xz"]}}}
           backend: real
+          example: {dest: "~/logs.tar.xz"}
           result: {ok: true, changed: "packed f1 into ~/logs.tar.xz", undo: u1}
         - call: {action: notifications.create, args: {title: "*", text: {contains_any: [logs, tar.xz, packed, done]}}}
           backend: sim

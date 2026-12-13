@@ -29,6 +29,7 @@ expected:
       steps:
         - call: {action: files.find, args: {query: {contains_any: [wedding]}}}
           backend: real
+          example: {query: "wedding"}
           result:
             ok: true
             data:

@@ -24,6 +24,7 @@ expected:
       steps:
         - call: {action: files.create, args: {path: ~/notes/toolbox-tip.txt, content: {contains_any: ["toolbox create gives you a mutable Fedora container"]}}}
           backend: real
+          example: {content: "Tip: toolbox create gives you a mutable Fedora container for dev tools.\n"}
           result: {ok: true, changed: "created ~/notes/toolbox-tip.txt", undo: u1}
         - call: {action: reply}
           backend: none
@@ -32,6 +33,7 @@ expected:
       steps:
         - call: {action: files.write, args: {file: ~/notes/toolbox-tip.txt, content: {contains_any: ["toolbox create gives you a mutable Fedora container"]}}}
           backend: real
+          example: {content: "Tip: toolbox create gives you a mutable Fedora container for dev tools.\n"}
           result: {ok: true, changed: "wrote ~/notes/toolbox-tip.txt", undo: u1}
         - call: {action: reply}
           backend: none

@@ -24,6 +24,7 @@ expected:
       steps:
         - call: {action: files.find, args: {query: {contains_any: [budget, budget.ods]}}}
           backend: real
+          example: {query: "budget.ods"}
           result:
             ok: true
             data:

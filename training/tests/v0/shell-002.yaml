@@ -24,6 +24,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["chmod +x ~/bin/backup.sh", "chmod u+x ~/bin/backup.sh", "chmod +x /home/mikhil/bin/backup.sh", "chmod u+x /home/mikhil/bin/backup.sh", "chmod 755 ~/bin/backup.sh", "chmod 700 ~/bin/backup.sh"]}, reason: "*"}}
           backend: real
+          example: {command: "chmod +x ~/bin/backup.sh", reason: "Make backup.sh executable."}
           result: {ok: false, error: needs_approval, approval: p1, hint: auto}
           late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0"}
         - call: {action: reply}

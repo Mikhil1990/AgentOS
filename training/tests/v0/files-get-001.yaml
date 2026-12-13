@@ -36,6 +36,7 @@ expected:
       steps:
         - call: {action: files.find, args: {query: {contains_any: [report-q4, report]}}}
           backend: real
+          example: {query: "report-q4"}
           result:
             ok: true
             data:

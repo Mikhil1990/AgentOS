@@ -132,6 +132,8 @@ Status: draft for review (Track 1, item 3). Names follow D36 (familiar verbs and
 
 `f` file, `w` window, `a` app, `c` context item, `p` approval, `u` undo entry, `r` process, `d` disk, `n` network, `s` service, `e` screen element, `m` email, `k` contact, `v` calendar event, `l` reminder, `t` note, `x` device, `q` printer, `o` notification. Handles are only valid inside one case. Real paths are always accepted.
 
+**Resource arguments** (the renderer shows their hint, 07): `file`, `source`, `dest`, `folder`, `path` take a **handle or path**; `undo_id`, `approval`, `element`, `message`, `reply_to`, `event`, `reminder`, `note`, `item` take a **handle**; `app`, `window`, `process`, `disk`, `network`, `service`, `contact`, `device`, `printer` take a **handle or name**. Every other argument is plain text or a closed list.
+
 ### Meta actions
 
 - `ask` ends the turn and waits for the user. Use it when a request is ambiguous or a choice is the user's.

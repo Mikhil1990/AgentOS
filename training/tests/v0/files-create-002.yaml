@@ -20,6 +20,7 @@ expected:
       steps:
         - call: {action: files.create, args: {path: ~/Desktop/todo.txt, content: {contains_any: [buy milk]}}}
           backend: real
+          example: {content: "buy milk\n"}
           result: {ok: true, changed: "created ~/Desktop/todo.txt", undo: u1}
         - call: {action: reply}
           backend: none

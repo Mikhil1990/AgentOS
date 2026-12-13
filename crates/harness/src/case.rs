@@ -264,6 +264,9 @@ pub struct Step {
     pub mention: Option<Vec<Vec<String>>>,
     #[serde(default = "first_turn")]
     pub turn: u32,
+    /// Concrete argument values for the renderer and the scripted model (D52).
+    #[serde(default)]
+    pub example: Ordered<String>,
 }
 
 fn first_turn() -> u32 {

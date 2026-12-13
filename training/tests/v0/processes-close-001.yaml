@@ -25,6 +25,7 @@ expected:
       steps:
         - call: {action: processes.find, args: {query: {contains_any: [python, python3, stuck-loop]}}}
           backend: real
+          example: {query: "stuck-loop"}
           result:
             ok: true
             data:

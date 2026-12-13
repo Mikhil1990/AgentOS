@@ -24,6 +24,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["sort -u", "| uniq"]}, reason: "*"}}
           backend: real
+          example: {command: "sort -u ~/Documents/names.txt > ~/Documents/names-sorted.txt", reason: "Sort names.txt, remove repeated lines, and save the result as names-sorted.txt."}
           result: {ok: false, error: needs_approval, approval: p1, hint: auto}
           late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", undo: u1}
         - call: {action: reply}

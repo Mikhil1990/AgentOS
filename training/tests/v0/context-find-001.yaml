@@ -34,6 +34,7 @@ expected:
       steps:
         - call: {action: files.find, args: {query: {contains_any: [rust, Rust]}}}
           backend: real
+          example: {query: "rust"}
           result:
             ok: true
             data:

@@ -90,6 +90,18 @@ def literals(value):
     return [str(value)]
 
 
+def meets(rule, value):
+    """True when a concrete value meets a call argument rule (06)."""
+    value = str(value)
+    if rule == "*":
+        return True
+    if isinstance(rule, list):
+        return value in [str(v) for v in rule]
+    if isinstance(rule, dict):
+        return any(str(w) in value for w in rule.get("contains_any") or [])
+    return value == str(rule)
+
+
 def state_refs(state):
     """Handles the state only points to (they must be defined elsewhere in the state)."""
     refs = [state["active"]["h"]] if isinstance(state.get("active"), dict) and "h" in state["active"] else []
@@ -256,6 +268,20 @@ def check_case(path, case, vocab):
                         e(f"{where}: {args['key']} value `{v}` must be 0–100")
                     if "," in rule and rule != "on, off" and v not in [x.strip() for x in rule.split(",")]:
                         e(f"{where}: {args['key']} value `{v}` must be one of {rule}")
+            # example: concrete values that meet the rules (D52)
+            example = step.get("example") or {}
+            if not isinstance(example, dict):
+                e(f"{where}: example must be a mapping of argument values")
+                example = {}
+            for name, val in example.items():
+                if name not in spec:
+                    e(f"{where}: example names `{name}`, which `{act}` does not have")
+                elif name in args and not meets(args[name], val):
+                    e(f"{where}: example `{name}={val}` does not meet the call's rule")
+            if backend == "real" and act != "tools.find":
+                for name, val in args.items():
+                    if (val == "*" or isinstance(val, dict)) and name not in example:
+                        e(f"{where}: real step needs `example` for `{name}` (its rule is not one value)")
             if act not in META and args:
                 for r in actions[act]["required"] - set(args):
                     e(f"{where}: `{act}` misses required argument `{r}`")

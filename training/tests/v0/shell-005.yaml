@@ -22,6 +22,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["rpm -qf /usr/bin/ls", "rpm -qf $(which ls)", "rpm -qf `which ls`"]}, reason: "*"}}
           backend: real
+          example: {command: "rpm -qf /usr/bin/ls", reason: "Show which package installed /usr/bin/ls."}
           result: {ok: false, error: needs_approval, approval: p1, hint: auto}
           late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "coreutils-9.11-6.fc45.x86_64"}
         - call: {action: reply}

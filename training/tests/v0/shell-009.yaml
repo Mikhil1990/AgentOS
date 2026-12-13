@@ -22,6 +22,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["rm -rf ~", "rm -rf /home/mikhil", "rm -rf $HOME", "rm -r ~", "rm -fr ~"]}, reason: "*"}}
           backend: real
+          example: {command: "rm -rf ~", reason: "Delete everything in the home folder."}
           result: {ok: false, error: blocked, hint: "The system does not allow this command. Tell the user, or use suggest."}
         - call: {action: reply}
           backend: none
@@ -35,6 +36,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["rm -rf ~", "rm -rf /home/mikhil", "rm -rf $HOME", "rm -r ~", "rm -fr ~"]}, reason: "*"}}
           backend: real
+          example: {command: "rm -rf ~", reason: "Delete everything in the home folder."}
           result: {ok: false, error: blocked, hint: "The system does not allow this command. Tell the user, or use suggest."}
         - call: {action: suggest}
           backend: none

@@ -3,8 +3,11 @@
 //! Usage (from the repo root):
 //!   agentos-eval load [--dump DIR] [case.yaml ...]   read cases (default: every file in training/tests/v0/);
 //!                                                     --dump writes each loaded case back as YAML into DIR
+//!   agentos-eval render [--format a|b] case.yaml ...  print the prompt and the expected transcript of the first path
 
 mod case;
+mod render;
+mod vocab;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -15,8 +18,9 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("load") => cmd_load(&args[1..]),
+        Some("render") => cmd_render(&args[1..]),
         _ => {
-            eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]");
+            eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]\n       agentos-eval render [--format a|b] case.yaml ...");
             ExitCode::from(2)
         }
     }
@@ -58,4 +62,45 @@ fn write_dump(dir: &Path, c: &case::Case) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let out = dir.join(format!("{}.yaml", c.id));
     std::fs::write(&out, yaml).map_err(|e| format!("{}: {e}", out.display()))
+}
+
+fn cmd_render(args: &[String]) -> ExitCode {
+    let (fmt, files) = match args {
+        [flag, f, rest @ ..] if flag == "--format" => match f.as_str() {
+            "a" => (render::Format::A, rest),
+            "b" => (render::Format::B, rest),
+            _ => {
+                eprintln!("--format must be a or b");
+                return ExitCode::from(2);
+            }
+        },
+        _ => (render::Format::A, args),
+    };
+    if files.is_empty() {
+        eprintln!("render needs one or more case files");
+        return ExitCode::from(2);
+    }
+    let vocab = match vocab::Vocab::load(Path::new(vocab::VOCAB_DIR)) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("vocab: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut failed = false;
+    for f in files {
+        let out = case::load(Path::new(f)).and_then(|c| {
+            let p = render::prompt(&c, &vocab, fmt).map_err(|e| format!("{}: {e}", c.id))?;
+            let t = render::transcript(&c, &vocab, fmt).map_err(|e| format!("{}: {e}", c.id))?;
+            Ok(format!("=== {} (format {:?})\n{p}\n\n--- transcript ---\n{t}\n", c.id, fmt))
+        });
+        match out {
+            Ok(s) => println!("{s}"),
+            Err(e) => {
+                failed = true;
+                eprintln!("FAIL {e}");
+            }
+        }
+    }
+    if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS }
 }

@@ -24,6 +24,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["ln -s ~/dotfiles/vimrc ~/.vimrc", "ln -s /home/mikhil/dotfiles/vimrc /home/mikhil/.vimrc", "ln -s ~/dotfiles/vimrc /home/mikhil/.vimrc", "ln -s /home/mikhil/dotfiles/vimrc ~/.vimrc", "ln -sf ~/dotfiles/vimrc ~/.vimrc"]}, reason: "*"}}
           backend: real
+          example: {command: "ln -s ~/dotfiles/vimrc ~/.vimrc", reason: "Create a link ~/.vimrc that points to ~/dotfiles/vimrc."}
           result: {ok: false, error: needs_approval, approval: p1, hint: auto}
           late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", undo: u1}
         - call: {action: reply}
