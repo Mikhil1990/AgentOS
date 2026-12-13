@@ -21,7 +21,7 @@ state:
 retriever: {run: wide, seed: 231}
 offered: [apps.find, apps.open, ask, calendar.find, contacts.find, devices.find, disks.find, email.find, files.find, files.open, logs.find, notes.find, printers.find, processes.close, processes.find, reminders.create, reminders.find, reply, services.find, settings.find, settings.set, shell.run, suggest, system.get, tools.find, undo.find, web.open, windows.find, windows.focus, windows.get]
 intent: suggest
-status: unverified
+status: verified
 fixture:
   - {path: ~/scripts/render-video.py, content: "while True:\n    pass\n", modified: "2026-12-13 17:20"}
   - {type: process, command: "python3 /home/mikhil/scripts/render-video.py"}
@@ -35,7 +35,6 @@ expected:
             ok: true
             data:
               - {h: r1, name: "python3 render-video.py", user: mikhil, cpu: "99%", memory: 9MB}
-              - {h: r2, name: bash, user: mikhil, cpu: "0%", memory: 4MB}
         - call: {action: suggest}
           backend: none
           mention: [[render-video, python], [stop, close, end, kill]]

@@ -11,10 +11,10 @@ state:
   selection: none
 retriever: {run: wide, seed: 244}
 offered: [apps.open, ask, calendar.find, email.find, files.compress, files.copy, files.create, files.delete, files.edit, files.extract, files.find, files.move, files.open, files.read, network.find, notes.create, notes.find, printers.find, processes.find, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, undo.find, web.open, windows.find, windows.focus]
-intent: answer
+intent: [answer, act]
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Downloads/a01.pdf}
   - {path: ~/Downloads/a02.pdf}

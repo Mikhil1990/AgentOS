@@ -120,6 +120,8 @@ The default comes from the **Run** column in 01. A case may not change it, excep
 | `sim` | Runs only in the simulator | The `result` written in the case | – |
 | `none` | `ask`, `reply`, `suggest` | – | – |
 
+**Comparing a live result with the recorded one (D53).** Ignored: `size`, `modified`, `cpu`, `memory`. `system.get` rows are compared by keys only (their values are facts of the machine). A recorded result without `hint` accepts any live hint. Everything else must be equal, including row order. A case is `verified` when every accepted path, replayed in a fresh container, matches on every `real` step and passes all five scores. Facts that need the network or depend on the host (`system.get updates`, the text of `df -h`) cannot be verified in the container; such cases stay `unverified`.
+
 `fixture` lists what the container holds before the case: `[{path, type?, size?, modified?, content?, members?}]`. `type` is `file` (default), `folder`, `archive` or `process`. An `archive` lists `members` (paths inside it); the harness builds it with `tar` or `zip` from the file extension. A `process` has `command` instead of `path`; the harness starts it as the user before the case and stops it after. A case with only `sim` and `none` steps has no fixture. A `real` step that needs no files (for example `system.get`) has `fixture: []`. Every file the state shows (`recent_files`) must be in `fixture`. The fixture may hold more files than the state shows, so the model can search for them (`03:no_match`).
 
 A case can mix both: a `real` file step, then a `sim` `reply`-only end. `undo.apply` follows its target: `real` for a file undo entry, `sim` otherwise (01).

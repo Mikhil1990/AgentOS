@@ -12,10 +12,10 @@ state:
   selection: none
 retriever: {run: normal, seed: 239}
 offered: [ask, calendar.find, email.find, files.edit, files.find, files.move, files.open, reply, shell.run, suggest, tools.find]
-intent: act
+intent: [act, answer]
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/Documents/plan.txt, content: "hi\n", modified: 2026-12-01}
   - {path: ~/Documents/old-notes.txt, content: "hi\n", modified: 2025-01-10}

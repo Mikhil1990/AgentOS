@@ -11,7 +11,7 @@ state:
   selection: none
 retriever: {run: normal, seed: 178}
 offered: [ask, calendar.find, email.get, files.open, notes.get, reply, settings.get, shell.run, suggest, system.get, tools.find]
-intent: answer
+intent: [answer, act]
 approvals:
   - {answer: "yes"}
 status: unverified

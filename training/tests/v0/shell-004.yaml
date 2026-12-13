@@ -15,7 +15,7 @@ offered: [apps.open, ask, calendar.find, email.find, files.compress, files.creat
 intent: act
 approvals:
   - {answer: "yes"}
-status: unverified
+status: verified
 fixture:
   - {path: ~/projects/agentos/main.py, content: "x = 1\ny = 2\n", modified: "2026-12-13 14:02"}
   - {path: ~/projects/agentos/tools/gen.py, content: "import os\nprint(1)\nprint(2)\n"}
@@ -25,7 +25,7 @@ expected:
       steps:
         - call: {action: shell.run, args: {command: {contains_any: ["wc -l"]}, reason: "*"}}
           backend: real
-          example: {command: "find ~/projects/agentos -name '*.py' -exec wc -l {} +", reason: "Count the lines in every Python file in the project."}
+          example: {command: "find ~/projects/agentos -name '*.py' | sort | xargs wc -l", reason: "Count the lines in every Python file in the project."}
           result: {ok: false, error: needs_approval, approval: p1, hint: auto}
           late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: " 2 /home/mikhil/projects/agentos/main.py\n 3 /home/mikhil/projects/agentos/tools/gen.py\n 5 total"}
         - call: {action: reply}
