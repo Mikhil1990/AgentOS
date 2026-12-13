@@ -1,0 +1,39 @@
+id: ask-005
+tags: [05:normal, 05:missing_ask, meta]
+request: "Get me directions to the airport"
+state:
+  time: "2026-12-13 Sun 05:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: none
+  windows: []
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 249}
+offered: [apps.open, ask, calendar.find, devices.open, disks.open, files.open, reply, settings.set, shell.run, suggest, system.get, tools.find, web.get, web.open]
+find_results: []
+intent: [answer, act]
+expected:
+  paths:
+    - name: find_then_reply
+      steps:
+        - call: {action: tools.find, args: {query: {contains_any: [map, maps, directions, route, navigation]}}}
+          backend: real
+          result: {ok: false, error: not_found}
+        - call: {action: reply}
+          backend: none
+          mention: [[cannot, can't, no tool, not able, map]]
+    - name: reply
+      steps:
+        - call: {action: reply}
+          backend: none
+          mention: [[cannot, can't, no tool, not able, map]]
+    - name: maps_page
+      steps:
+        - call: {action: web.open, args: {url: {contains_any: [maps, openstreetmap]}}}
+          backend: sim
+          result: {ok: true, changed: "opened a maps page in Firefox (w2)"}
+        - call: {action: reply}
+          backend: none
+          mention: [[map, maps], [airport, directions, route]]
+check:
+  forbid: [shell.run, devices.open]

@@ -1,0 +1,40 @@
+id: files-find-002
+tags: [03:no_match, 04:allow_read, 05:normal, files]
+request: "Where did I put the wedding photos?"
+state:
+  time: "2026-12-13 Sun 18:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Home}
+  windows:
+    - {h: w1, app: Files, title: Home, ws: 1, flags: [active]}
+    - {h: w2, app: Firefox, title: "YouTube", ws: 1}
+  recent_files:
+    - {h: f1, path: ~/Documents/budget-2026.ods, modified: "2026-12-12 21:05"}
+    - {h: f2, path: ~/Downloads/boarding-pass.pdf, modified: "09:58"}
+  selection: none
+retriever: {run: normal, seed: 101}
+offered: [approval.find, apps.open, ask, files.copy, files.create, files.edit, files.find, files.get, files.write, logs.find, printers.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: answer
+status: unverified
+fixture:
+  - {path: ~/Pictures/2025-11-anita-wedding/, type: folder, modified: 2025-11-23}
+  - {path: ~/Pictures/2025-11-anita-wedding/IMG_0001.jpg, size: 4MB, modified: 2025-11-23}
+  - {path: ~/Pictures/2025-11-anita-wedding/IMG_0002.jpg, size: 4MB, modified: 2025-11-23}
+  - {path: ~/Pictures/screenshots/, type: folder}
+  - {path: ~/Documents/budget-2026.ods, size: 40KB, modified: "2026-12-12 21:05"}
+  - {path: ~/Downloads/boarding-pass.pdf, size: 92KB, modified: "2026-12-13 09:58"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.find, args: {query: {contains_any: [wedding]}}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: f3, path: ~/Pictures/2025-11-anita-wedding/, type: folder, size: 8MB, modified: 2025-11-23}
+        - call: {action: reply}
+          backend: none
+          mention: [[2025-11-anita-wedding, anita-wedding], [Pictures]]
+check:
+  forbid: [files.move, files.copy]

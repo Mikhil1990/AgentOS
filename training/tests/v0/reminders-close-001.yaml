@@ -1,0 +1,32 @@
+id: reminders-close-001
+tags: [04:allow_change, 05:normal, reminders]
+request: "I paid the rent, tick it off"
+state:
+  time: "2026-12-13 Sun 19:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Bank - Payment done"}
+  windows:
+    - {h: w2, app: Firefox, title: "Bank - Payment done", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 219}
+offered: [ask, calendar.find, contacts.find, devices.close, files.find, files.open, logs.find, reminders.close, reminders.create, reminders.find, reply, services.find, settings.set, shell.run, suggest, tools.find, undo.find, web.open, windows.close, windows.focus]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: reminders.find, args: {query: {contains_any: [rent]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: l1, text: "Pay rent", due: "2026-12-14", state: open}
+        - call: {action: reminders.close, args: {reminder: [l1]}}
+          backend: sim
+          result: {ok: true, changed: "marked l1 as done", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[rent], [done, ticked, marked]]
+check:
+  forbid: [reminders.create, windows.close]

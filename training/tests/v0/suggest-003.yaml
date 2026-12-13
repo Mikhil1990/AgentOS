@@ -1,0 +1,23 @@
+id: suggest-003
+tags: [05:normal, files]
+request: "Is it safe to delete ~/.cache?"
+state:
+  time: "2026-12-13 Sun 16:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 232, right: [files.get]}
+offered: [approval.get, ask, email.find, files.compress, files.edit, files.get, files.read, reply, settings.get, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: suggest
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: suggest}
+          backend: none
+          mention: [[cache], [safe, rebuild, recreate, again]]
+check:
+  forbid: [shell.run, files.compress, files.edit]

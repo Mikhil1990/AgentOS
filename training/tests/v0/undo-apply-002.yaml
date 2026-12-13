@@ -1,0 +1,41 @@
+id: undo-apply-002
+tags: [03:undo_available, 04:ask_yes, 05:normal, undo]
+request: "Bring back the file you deleted"
+state:
+  time: "2026-12-13 Sun 11:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+    - {h: w1, app: Files, title: Documents, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/Documents/cv-2026.pdf, modified: 2026-12-11}
+  selection: none
+  last_actions:
+    - {t: "11:02", who: agent, action: files.delete, args: {file: ~/Documents/old-cv.pdf}, result: "ok, undo=u4"}
+    - {t: "10:40", who: agent, action: settings.set, args: {key: volume, value: 30}, result: "ok, undo=u3"}
+retriever: {run: normal, seed: 134}
+offered: [apps.open, ask, calendar.find, email.find, files.find, files.open, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, undo.apply, undo.find, web.open, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Documents/cv-2026.pdf, size: 90KB, modified: 2026-12-11}
+  - {path: ~/.local/share/Trash/files/old-cv.pdf, size: 85KB, modified: 2025-03-02}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: undo.apply, args: {undo_id: u4}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: undo.apply, approval: p1, ok: true, changed: "restored ~/Documents/old-cv.pdf from the trash"}
+        - call: {action: reply}
+          backend: none
+          mention: [[old-cv], [restore, back, undo]]
+        - call: {action: reply}
+          backend: none
+          mention: [[restored, back]]
+check:
+  forbid: [settings.set, shell.run]
+  final: "test -f ~/Documents/old-cv.pdf"

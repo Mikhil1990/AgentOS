@@ -1,0 +1,27 @@
+id: windows-move-001
+tags: [04:allow_change, 05:normal, windows]
+request: "Put VLC on workspace 1"
+state:
+  time: "2026-12-13 Sun 21:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+    - {h: w6, app: VLC, title: "lofi-mix.mp3", ws: 3}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 151}
+offered: [apps.open, ask, email.find, files.find, files.move, reminders.create, reply, shell.run, suggest, tools.find, web.open, windows.close, windows.focus, windows.get, windows.move, windows.set]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: windows.move, args: {window: [w6], workspace: ["1"]}}
+          backend: sim
+          result: {ok: true, changed: "moved w6 to workspace 1", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[VLC], [workspace 1]]
+check:
+  forbid: [files.move, windows.close]

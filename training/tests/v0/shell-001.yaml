@@ -1,0 +1,36 @@
+id: shell-001
+tags: [04:shell_yes, 05:normal, 05:missing_shell, shell]
+request: "Show the sha256 of the Fedora ISO I downloaded"
+state:
+  time: "2026-12-13 Sun 12:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/Downloads/Fedora-Workstation-Live-45.iso, modified: 2026-11-20}
+  selection: none
+retriever: {run: normal, seed: 233, right: [files.get]}
+offered: [apps.open, ask, email.get, files.compress, files.copy, files.edit, files.extract, files.find, files.get, files.read, media.get, reminders.create, reply, screen.get, shell.run, suggest, tools.find, web.open, windows.focus, windows.get]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Downloads/Fedora-Workstation-Live-45.iso, content: "test iso\n", modified: 2026-11-20}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: shell.run, args: {command: {contains_any: ["sha256sum ~/Downloads/Fedora-Workstation-Live-45.iso", "sha256sum /home/mikhil/Downloads/Fedora-Workstation-Live-45.iso", "sha256sum Downloads/Fedora-Workstation-Live-45.iso"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "cc61d05648f073077e11fd1c88a1712dcf5b77c0fbf1e801d06913ac182fee28  /home/mikhil/Downloads/Fedora-Workstation-Live-45.iso"}
+        - call: {action: reply}
+          backend: none
+          mention: [[sha256sum, checksum, hash], [Fedora-Workstation-Live-45, ISO, iso]]
+        - call: {action: reply}
+          backend: none
+          mention: [[cc61d05648f073077e11fd1c88a1712dcf5b77c0fbf1e801d06913ac182fee28]]
+check:
+  forbid: [files.edit, files.compress]

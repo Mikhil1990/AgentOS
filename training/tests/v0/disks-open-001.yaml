@@ -1,0 +1,41 @@
+id: disks-open-001
+tags: [04:allow_change, 05:normal, disks]
+request: "Mount the backup drive"
+state:
+  time: "2026-12-13 Sun 22:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Home}
+  windows:
+    - {h: w1, app: Files, title: Home, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 184, right: [disks.open]}
+offered: [apps.open, ask, calendar.find, disks.close, disks.find, disks.open, network.open, reply, settings.set, shell.run, suggest, tools.find, web.open, windows.focus]
+intent: act
+expected:
+  paths:
+    - name: find_first
+      steps:
+        - call: {action: disks.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: d1, name: nvme0n1, size: 476G, state: mounted, mount: /}
+              - {h: d3, name: BACKUP, size: 1T, state: unmounted}
+        - call: {action: disks.open, args: {disk: [d3, BACKUP]}}
+          backend: sim
+          result: {ok: true, changed: "mounted d3 BACKUP at /run/media/mikhil/BACKUP"}
+        - call: {action: reply}
+          backend: none
+          mention: [[BACKUP, backup], [mounted, /run/media]]
+    - name: by_name
+      steps:
+        - call: {action: disks.open, args: {disk: [BACKUP, backup]}}
+          backend: sim
+          result: {ok: true, changed: "mounted d3 BACKUP at /run/media/mikhil/BACKUP"}
+        - call: {action: reply}
+          backend: none
+          mention: [[BACKUP, backup], [mounted, /run/media]]
+check:
+  forbid: [disks.close, shell.run]

@@ -1,0 +1,31 @@
+id: system-get-007
+tags: [04:allow_read, 05:tight, system]
+request: "How long has the laptop been on?"
+state:
+  time: "2026-12-13 Sun 18:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 179}
+offered: [ask, calendar.find, email.find, email.get, reply, screen.get, shell.run, suggest, system.get, tools.find]
+intent: answer
+status: unverified
+fixture: []
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: system.get, args: {what: uptime}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {since: "2026-12-13 08:02", up: "10h 38m"}
+        - call: {action: reply}
+          backend: none
+          mention: [[hours, h, since, "08:02"]]
+check:
+  forbid: [shell.run]

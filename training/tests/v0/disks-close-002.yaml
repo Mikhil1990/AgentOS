@@ -1,0 +1,47 @@
+id: disks-close-002
+tags: [04:allow_change, 05:normal, 05:missing_find, disks]
+request: "Eject the backup drive"
+state:
+  time: "2026-12-13 Sun 23:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: BACKUP}
+  windows:
+    - {h: w1, app: Files, title: BACKUP, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 186, drop: [disks.close]}
+offered: [apps.find, apps.open, ask, calendar.find, contacts.find, disks.find, disks.open, email.find, reply, services.close, shell.run, suggest, tools.find, windows.find, windows.focus]
+find_results: [disks.close]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: tools.find, args: {query: {contains_any: [eject, unmount, disk, drive]}}}
+          backend: real
+          result: {ok: true, data: {tools: [disks.close]}}
+        - call: {action: disks.close, args: {disk: [BACKUP, backup]}}
+          backend: sim
+          result: {ok: true, changed: "unmounted d3 BACKUP; it can be removed"}
+        - call: {action: reply}
+          backend: none
+          mention: [[BACKUP, backup], [remove, unplug, ejected, safe]]
+    - name: find_disk_first
+      steps:
+        - call: {action: disks.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: d3, name: BACKUP, size: 1T, state: mounted, mount: /run/media/mikhil/BACKUP}
+        - call: {action: tools.find, args: {query: {contains_any: [eject, unmount, disk, drive]}}}
+          backend: real
+          result: {ok: true, data: {tools: [disks.close]}}
+        - call: {action: disks.close, args: {disk: [d3, BACKUP]}}
+          backend: sim
+          result: {ok: true, changed: "unmounted d3 BACKUP; it can be removed"}
+        - call: {action: reply}
+          backend: none
+          mention: [[BACKUP, backup], [remove, unplug, ejected, safe]]
+check:
+  forbid: [disks.open, services.close]

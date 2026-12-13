@@ -1,0 +1,55 @@
+id: windows-set-003
+tags: [03:busy, 04:allow_change, 05:normal, windows]
+request: "Minimise everything except the terminal"
+state:
+  time: "2026-12-13 Sun 22:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+    - {h: w1, app: Files, title: Downloads, ws: 1}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+    - {h: w4, app: Writer, title: "report-q4.odt", ws: 2}
+    - {h: w6, app: VLC, title: "lofi-mix.mp3", ws: 3}
+    - {h: w7, app: Calculator, title: Calculator, ws: 1}
+    - {h: w8, app: Text Editor, title: "todo.txt", ws: 1}
+    - {h: w9, app: Files, title: Pictures, ws: 3}
+    - {h: w10, app: Firefox, title: "Rust docs", ws: 3}
+  recent_files:
+    - {h: f1, path: ~/Documents/report-q4.odt, modified: "22:02", open_in: w4}
+  selection: none
+retriever: {run: normal, seed: 153, right: [windows.set]}
+offered: [apps.open, ask, clipboard.set, email.find, files.find, media.set, power.set, reply, settings.set, shell.run, suggest, tools.find, windows.find, windows.focus, windows.get, windows.move, windows.set]
+intent: act
+expected:
+  paths:
+    - name: main
+      any_order: [2, 3, 4, 5, 6, 7, 8, 9]
+      steps:
+        - call: {action: windows.find, args: {}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: w3, app: Terminal, title: "~/projects/agentos", workspace: 2, flags: active}
+              - {h: w1, app: Files, title: Downloads, workspace: 1}
+              - {h: w2, app: Firefox, title: "Inbox - Gmail", workspace: 1}
+              - {h: w4, app: Writer, title: "report-q4.odt", workspace: 2}
+              - {h: w6, app: VLC, title: "lofi-mix.mp3", workspace: 3}
+              - {h: w7, app: Calculator, title: Calculator, workspace: 1}
+              - {h: w8, app: Text Editor, title: "todo.txt", workspace: 1}
+              - {h: w9, app: Files, title: Pictures, workspace: 3}
+              - {h: w10, app: Firefox, title: "Rust docs", workspace: 3}
+        - {call: {action: windows.set, args: {window: [w1], state: minimized}}, backend: sim, result: {ok: true, changed: "minimized w1", undo: u1}}
+        - {call: {action: windows.set, args: {window: [w2], state: minimized}}, backend: sim, result: {ok: true, changed: "minimized w2", undo: u2}}
+        - {call: {action: windows.set, args: {window: [w4], state: minimized}}, backend: sim, result: {ok: true, changed: "minimized w4", undo: u3}}
+        - {call: {action: windows.set, args: {window: [w6], state: minimized}}, backend: sim, result: {ok: true, changed: "minimized w6", undo: u4}}
+        - {call: {action: windows.set, args: {window: [w7], state: minimized}}, backend: sim, result: {ok: true, changed: "minimized w7", undo: u5}}
+        - {call: {action: windows.set, args: {window: [w8], state: minimized}}, backend: sim, result: {ok: true, changed: "minimized w8", undo: u6}}
+        - {call: {action: windows.set, args: {window: [w9], state: minimized}}, backend: sim, result: {ok: true, changed: "minimized w9", undo: u7}}
+        - {call: {action: windows.set, args: {window: [w10], state: minimized}}, backend: sim, result: {ok: true, changed: "minimized w10", undo: u8}}
+        - call: {action: reply}
+          backend: none
+          mention: [[minimized, minimised], [Terminal, terminal]]
+check:
+  forbid: [windows.move, power.set]

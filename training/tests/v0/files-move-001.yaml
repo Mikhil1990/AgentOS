@@ -1,0 +1,38 @@
+id: files-move-001
+tags: [03:selection, 04:allow_change, 05:tight, files]
+request: "Move the November invoice into Invoices."
+state:
+  time: "2026-12-13 Sun 10:42 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+  recent_files:
+    - {h: f3, path: ~/Downloads/invoice-nov.pdf, modified: 2026-12-01}
+    - {h: f4, path: ~/Downloads/invoice-oct.pdf, modified: 2026-11-02}
+  selection: [f3]
+  last_actions:
+    - {t: "10:40", who: agent, action: files.create, args: {path: ~/Documents/Invoices/, type: folder}, result: "ok, undo=u2"}
+retriever: {run: tight, seed: 7}
+offered: [apps.open, ask, files.copy, files.move, files.open, reply, shell.run, suggest, tools.find, windows.move]
+intent: act
+status: unverified
+fixture:
+  - {path: ~/Downloads/invoice-nov.pdf, size: 118KB, modified: 2026-12-01}
+  - {path: ~/Downloads/invoice-oct.pdf, size: 112KB, modified: 2026-11-02}
+  - {path: ~/Documents/Invoices/, type: folder}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.move, args: {source: [f3, ~/Downloads/invoice-nov.pdf], dest: [~/Documents/Invoices/, ~/Documents/Invoices/invoice-nov.pdf]}}
+          backend: real
+          result: {ok: true, changed: "moved f3 to ~/Documents/Invoices/invoice-nov.pdf", undo: u3}
+        - call: {action: reply}
+          backend: none
+          mention: [[moved], [invoice-nov, November], [Invoices]]
+check:
+  forbid: [files.copy, windows.move]
+  max_extra_reads: 1
+  final: "test -f ~/Documents/Invoices/invoice-nov.pdf && ! test -e ~/Downloads/invoice-nov.pdf && test -f ~/Downloads/invoice-oct.pdf"

@@ -1,0 +1,31 @@
+id: devices-get-001
+tags: [04:allow_read, 05:normal, devices]
+request: "Is it still connected?"
+state:
+  time: "2026-12-13 Sun 21:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w8, app: Spotify, title: "Spotify Premium"}
+  windows:
+    - {h: w8, app: Spotify, title: "Spotify Premium", ws: 3, flags: [active]}
+  recent_files: []
+  selection: none
+  last_actions:
+    - {t: "21:05", who: agent, action: devices.open, args: {device: x2}, result: "ok, connected x2 Sony WH-1000XM5"}
+retriever: {run: normal, seed: 227}
+offered: [ask, context.get, devices.close, devices.find, devices.get, devices.open, files.open, notes.get, reminders.create, reply, screen.get, settings.set, shell.run, suggest, system.get, tools.find]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: devices.get, args: {device: [x2]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: x2, name: Sony WH-1000XM5, kind: bluetooth, state: connected}
+        - call: {action: reply}
+          backend: none
+          mention: [["yes", connected], [Sony, headphones]]
+check:
+  forbid: [devices.open, devices.close]

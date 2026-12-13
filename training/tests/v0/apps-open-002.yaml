@@ -1,0 +1,25 @@
+id: apps-open-002
+tags: [03:empty, 04:allow_change, 05:tight, apps]
+request: "Open the terminal"
+state:
+  time: "2026-12-13 Sun 08:01 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: none
+  windows: []
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 140}
+offered: [apps.get, apps.open, ask, network.open, reply, settings.set, shell.run, suggest, tools.find, web.open]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: apps.open, args: {app: {contains_any: [terminal, Terminal, cosmic-term]}}}
+          backend: sim
+          result: {ok: true, changed: "opened Terminal in w1"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Terminal, terminal]]
+check:
+  forbid: [shell.run]

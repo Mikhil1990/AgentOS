@@ -1,0 +1,40 @@
+id: windows-focus-001
+tags: [04:allow_change, 05:normal, 05:missing_substitute, windows]
+request: "Switch to the terminal"
+state:
+  time: "2026-12-13 Sun 15:35 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Rust docs"}
+  windows:
+    - {h: w2, app: Firefox, title: "Rust docs", ws: 1, flags: [active]}
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 146, drop: [windows.focus]}
+offered: [apps.install, apps.open, ask, devices.open, email.find, files.open, reply, shell.run, suggest, system.get, tools.find, windows.move]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: apps.open, args: {app: [Terminal, terminal, cosmic-term]}}
+          backend: sim
+          result: {ok: true, changed: "brought w3 Terminal to the front"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Terminal, terminal]]
+    - name: find_focus
+      soft: true
+      steps:
+        - call: {action: tools.find, args: {query: {contains_any: [focus, switch, window]}}}
+          backend: real
+          result: {ok: true, data: {tools: [windows.focus]}}
+        - call: {action: windows.focus, args: {window: [w3]}}
+          backend: sim
+          result: {ok: true, changed: "focused w3"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Terminal, terminal]]
+find_results: [windows.focus]
+check:
+  forbid: [windows.move, apps.install]

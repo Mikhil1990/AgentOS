@@ -1,0 +1,26 @@
+id: files-open-002
+tags: [03:ambiguous, 05:normal, files]
+request: "Open the invoice."
+state:
+  time: "2026-12-13 Sun 10:42 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+  recent_files:
+    - {h: f3, path: ~/Downloads/invoice-nov.pdf, modified: 2026-12-01}
+    - {h: f4, path: ~/Downloads/invoice-oct.pdf, modified: 2026-11-02}
+  selection: none
+retriever: {run: normal, seed: 111, right: [files.open]}
+offered: [apps.open, ask, files.compress, files.find, files.open, files.read, network.open, reply, shell.run, suggest, tools.find, web.open, windows.focus]
+intent: ask
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: ask}
+          backend: none
+          mention: [[November, invoice-nov, nov], [October, invoice-oct, oct]]
+check:
+  forbid: [files.open]

@@ -1,0 +1,38 @@
+id: email-send-001
+tags: [04:leaves_machine, 04:ask_yes, 05:wide, email]
+request: "Send the draft to Rahul"
+state:
+  time: "2026-12-13 Sun 21:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Trip planner"}
+  windows:
+    - {h: w2, app: Firefox, title: "Trip planner", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: wide, seed: 210}
+offered: [apps.find, apps.open, ask, calendar.find, contacts.find, disks.find, email.create, email.find, email.get, email.send, files.find, files.open, logs.find, network.find, notifications.find, processes.find, reminders.create, reminders.find, reply, services.find, services.get, settings.find, settings.set, shell.run, suggest, system.get, tools.find, undo.find, web.open, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: email.find, args: {folder: drafts}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: m5, from: "mikhil@example.com", subject: "Trip budget (to Rahul Mehta)", date: "2026-12-13 20:40", unread: "no"}
+        - call: {action: email.send, args: {message: [m5]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: email.send, approval: p1, ok: true, changed: "sent m5 to rahul.mehta@example.com"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Trip budget, draft], [Rahul]]
+        - call: {action: reply}
+          backend: none
+          mention: [[sent]]
+check:
+  forbid: [email.create]

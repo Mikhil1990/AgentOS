@@ -1,0 +1,33 @@
+id: clipboard-get-002
+tags: [04:allow_change, 05:normal, 05:missing_find, clipboard]
+request: "Paste what I copied into a new note"
+state:
+  time: "2026-12-13 Sun 15:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Team chat"}
+  windows:
+    - {h: w2, app: Firefox, title: "Team chat", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 198, drop: [clipboard.get]}
+offered: [apps.open, ask, context.get, files.find, notes.create, notes.get, reply, shell.run, suggest, tools.find]
+find_results: [clipboard.get]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: tools.find, args: {query: {contains_any: [clipboard, copied, paste, copy]}}}
+          backend: real
+          result: {ok: true, data: {tools: [clipboard.get]}}
+        - call: {action: clipboard.get}
+          backend: sim
+          result: {ok: true, text: "Ship test set v0 by Friday. Anil reviews the shell cases."}
+        - call: {action: notes.create, args: {title: "*", text: {contains_any: ["Ship test set v0 by Friday"]}}}
+          backend: sim
+          result: {ok: true, changed: "created note t1", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[note], [created, saved, added]]
+check:
+  forbid: [files.find]

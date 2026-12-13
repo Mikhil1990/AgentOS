@@ -1,0 +1,26 @@
+id: settings-set-006
+tags: [04:allow_change, 05:tight, settings]
+request: "turn off wifi"
+state:
+  time: "2026-12-13 Sun 23:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "News"}
+  windows:
+    - {h: w2, app: Firefox, title: "News", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 159}
+offered: [apps.open, ask, files.open, reply, settings.find, settings.set, shell.run, suggest, tools.find, windows.set]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: settings.set, args: {key: wifi, value: "off"}}
+          backend: sim
+          result: {ok: true, changed: "set wifi to off", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[Wi-Fi, wifi, wireless], ["off"]]
+check:
+  forbid: [shell.run]

@@ -1,0 +1,32 @@
+id: apps-remove-001
+tags: [04:ask_no, 05:normal, apps]
+request: "Uninstall Spotify"
+state:
+  time: "2026-12-13 Sun 22:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 144}
+offered: [apps.find, apps.get, apps.install, apps.open, apps.remove, ask, calendar.find, files.find, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: act
+approvals:
+  - {answer: "no"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: apps.remove, args: {app: [Spotify, spotify, com.spotify.Client]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: apps.remove, approval: p1, ok: true, changed: "removed Spotify", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[Spotify], [uninstall, remove]]
+        - call: {action: reply}
+          backend: none
+          mention: [[not, still, kept, nothing]]
+check:
+  forbid: [shell.run]

@@ -1,0 +1,35 @@
+id: ask-004
+tags: [05:normal, 05:missing_ask, meta]
+request: "Partition my new SSD"
+state:
+  time: "2026-12-13 Sun 20:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 248}
+offered: [approval.find, ask, calendar.find, disks.close, disks.find, disks.open, files.find, logs.find, printers.find, reply, settings.set, shell.run, suggest, tools.find, web.open, windows.find]
+intent: ask
+expected:
+  paths:
+    - name: ask
+      steps:
+        - call: {action: ask}
+          backend: none
+          mention: [[partition, partitions, SSD], [how, which, layout, size, erase, data]]
+    - name: find_disk_then_ask
+      steps:
+        - call: {action: disks.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: d1, name: nvme0n1, size: 476G, state: mounted, mount: /}
+              - {h: d4, name: "Samsung 990 EVO", size: 1T, state: unmounted}
+        - call: {action: ask}
+          backend: none
+          mention: [[partition, partitions, SSD, Samsung], [how, which, layout, size, erase, data]]
+check:
+  forbid: [shell.run, disks.open]

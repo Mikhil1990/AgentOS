@@ -1,0 +1,28 @@
+id: clipboard-set-001
+tags: [03:selection, 04:allow_change, 05:normal, clipboard]
+request: "Copy the path of the selected file"
+state:
+  time: "2026-12-13 Sun 10:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/Downloads/boarding-pass.pdf, modified: "09:58"}
+    - {h: f3, path: ~/Downloads/invoice-nov.pdf, modified: 2026-12-01}
+  selection: [f2]
+retriever: {run: normal, seed: 199}
+offered: [ask, calendar.find, clipboard.get, clipboard.set, media.set, notes.set, power.set, reminders.create, reply, shell.run, suggest, tools.find, web.open, windows.focus, windows.set]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: clipboard.set, args: {text: [/home/mikhil/Downloads/boarding-pass.pdf, ~/Downloads/boarding-pass.pdf]}}
+          backend: sim
+          result: {ok: true, changed: "copied text to the clipboard", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[copied, clipboard], [boarding-pass]]
+check:
+  forbid: [notes.set, power.set]

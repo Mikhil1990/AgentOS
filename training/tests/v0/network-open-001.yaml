@@ -1,0 +1,26 @@
+id: network-open-001
+tags: [04:allow_change, 05:wide, network]
+request: "Connect to CafeNet, the password is latte123"
+state:
+  time: "2026-12-13 Sun 16:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "New Tab"}
+  windows:
+    - {h: w2, app: Firefox, title: "New Tab", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: wide, seed: 188}
+offered: [apps.open, ask, calendar.create, calendar.find, contacts.find, devices.open, disks.open, email.find, files.find, files.open, gui.key, network.find, network.open, notes.set, notifications.find, print.create, reminders.create, reply, screen.get, services.get, services.open, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.close, windows.focus, windows.move]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: network.open, args: {network: [CafeNet], password: latte123}}
+          backend: sim
+          result: {ok: true, changed: "connected to CafeNet", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[connected], [CafeNet]]
+check:
+  forbid: [notes.set, gui.key, settings.set]

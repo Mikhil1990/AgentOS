@@ -1,0 +1,45 @@
+id: context-find-001
+tags: [04:allow_read, 05:normal, context]
+request: "What was that PDF about Rust I read yesterday?"
+state:
+  time: "2026-12-13 Sun 10:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+  recent_files:
+    - {h: f1, path: ~/projects/agentos/src/main.rs, modified: "10:02"}
+  selection: none
+retriever: {run: normal, seed: 167, right: [context.find]}
+offered: [ask, context.find, context.get, disks.find, files.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open, windows.find]
+intent: answer
+status: unverified
+fixture:
+  - {path: ~/projects/agentos/src/main.rs, content: "fn main() {}\n"}
+  - {path: ~/Downloads/rust-ownership-guide.pdf, size: 2MB, modified: 2026-11-28}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: context.find, args: {query: {contains_any: [rust, Rust, pdf]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: c1, kind: file, title: "rust-ownership-guide.pdf", when: "yesterday 21:10", ref: ~/Downloads/rust-ownership-guide.pdf}
+        - call: {action: reply}
+          backend: none
+          mention: [[rust-ownership-guide]]
+    - name: files
+      steps:
+        - call: {action: files.find, args: {query: {contains_any: [rust, Rust]}}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: f2, path: ~/Downloads/rust-ownership-guide.pdf, type: file, size: 2MB, modified: 2026-11-28}
+        - call: {action: reply}
+          backend: none
+          mention: [[rust-ownership-guide]]
+check:
+  forbid: [web.open]

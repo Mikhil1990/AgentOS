@@ -1,0 +1,40 @@
+id: email-send-002
+tags: [04:leaves_machine, 04:ask_no, 05:normal, email]
+request: "Email Anil that I am sick today"
+state:
+  time: "2026-12-13 Sun 08:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: none
+  windows: []
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 211}
+offered: [apps.find, apps.open, ask, calendar.find, contacts.find, contacts.get, email.create, email.find, email.get, email.send, files.create, files.find, reply, shell.run, suggest, system.get, tools.find, web.open, windows.find]
+intent: act
+approvals:
+  - {answer: "no"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: contacts.find, args: {query: {contains_any: [Anil, anil]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: k1, name: Anil Kumar, email: anil.kumar@example.com, phone: "+91 98200 11111"}
+        - call: {action: email.create, args: {to: [anil.kumar@example.com, k1], subject: "*", body: {contains_any: [sick, unwell, ill]}}}
+          backend: sim
+          result: {ok: true, changed: "created draft m4", undo: u1}
+        - call: {action: email.send, args: {message: [m4]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: email.send, approval: p1, ok: true, changed: "sent m4 to anil.kumar@example.com"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Anil], [send, sick]]
+        - call: {action: reply}
+          backend: none
+          mention: [[not sent, did not, didn't, draft]]
+check:
+  forbid: [shell.run]

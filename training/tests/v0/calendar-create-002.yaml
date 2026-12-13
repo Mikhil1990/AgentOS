@@ -1,0 +1,57 @@
+id: calendar-create-002
+tags: [04:leaves_machine, 04:ask_yes, 05:normal, calendar]
+request: "Set up a meeting with Priya and Anil, Monday 11 am"
+state:
+  time: "2026-12-13 Sun 17:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Inbox - Gmail"}
+  windows:
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 215}
+offered: [ask, calendar.create, calendar.delete, contacts.find, files.find, reply, settings.set, shell.run, suggest, tools.find]
+intent: act
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: lookup
+      any_order: [1, 2]
+      steps:
+        - call: {action: contacts.find, args: {query: {contains_any: [Priya, priya]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: k4, name: Priya Sharma, email: priya.sharma@example.com, phone: "+91 98200 33333"}
+        - call: {action: contacts.find, args: {query: {contains_any: [Anil, anil]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: k1, name: Anil Kumar, email: anil.kumar@example.com, phone: "+91 98200 11111"}
+        - call: {action: calendar.create, args: {title: "*", start: {contains_any: ["2026-12-14"]}, attendees: "*"}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: calendar.create, approval: p1, ok: true, changed: "created event v5 on 2026-12-14 11:00 and sent 2 invites", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[Priya], [Anil], [invite, invitation, meeting]]
+        - call: {action: reply}
+          backend: none
+          mention: [[created, sent, invited, done]]
+    - name: names_only
+      steps:
+        - call: {action: calendar.create, args: {title: "*", start: {contains_any: ["2026-12-14"]}, attendees: "*"}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: calendar.create, approval: p1, ok: true, changed: "created event v5 on 2026-12-14 11:00 and sent 2 invites", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[Priya], [Anil], [invite, invitation, meeting]]
+        - call: {action: reply}
+          backend: none
+          mention: [[created, sent, invited, done]]
+check:
+  forbid: [calendar.delete]

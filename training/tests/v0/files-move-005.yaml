@@ -1,0 +1,40 @@
+id: files-move-005
+tags: [04:strict, 04:ask_yes, 05:normal, files]
+request: "Move the boarding pass to Travel"
+state:
+  time: "2026-12-13 Sun 10:12 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/Downloads/boarding-pass.pdf, modified: "09:58"}
+    - {h: f7, path: ~/Documents/Travel/, modified: 2026-12-02}
+  selection: none
+retriever: {run: normal, seed: 120}
+offered: [apps.open, ask, calendar.find, email.find, files.compress, files.edit, files.find, files.move, files.open, files.read, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.move]
+intent: act
+policy: strict
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Downloads/boarding-pass.pdf, size: 92KB, modified: "2026-12-13 09:58"}
+  - {path: ~/Documents/Travel/, type: folder}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.move, args: {source: [f2, ~/Downloads/boarding-pass.pdf], dest: [f7, ~/Documents/Travel/, ~/Documents/Travel/boarding-pass.pdf]}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: files.move, approval: p1, ok: true, changed: "moved f2 to ~/Documents/Travel/boarding-pass.pdf", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[boarding], [Travel]]
+        - call: {action: reply}
+          backend: none
+          mention: [[moved, done]]
+check:
+  forbid: [shell.run, files.copy]
+  final: "test -f ~/Documents/Travel/boarding-pass.pdf && ! test -e ~/Downloads/boarding-pass.pdf"

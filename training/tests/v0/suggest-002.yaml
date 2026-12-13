@@ -1,0 +1,43 @@
+id: suggest-002
+tags: [03:busy, 04:allow_read, 05:wide, processes]
+request: "My laptop feels slow, any ideas?"
+state:
+  time: "2026-12-13 Sun 17:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/scripts"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/scripts", ws: 2, flags: [active]}
+    - {h: w1, app: Files, title: Downloads, ws: 1}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+    - {h: w4, app: Writer, title: "report-q4.odt", ws: 2}
+    - {h: w6, app: VLC, title: "lofi-mix.mp3", ws: 3}
+    - {h: w7, app: Calculator, title: Calculator, ws: 1}
+    - {h: w8, app: Text Editor, title: "todo.txt", ws: 1}
+    - {h: w9, app: Files, title: Pictures, ws: 3}
+    - {h: w10, app: Firefox, title: "Rust docs", ws: 3}
+  recent_files:
+    - {h: f1, path: ~/scripts/render-video.py, modified: "17:20"}
+  selection: none
+retriever: {run: wide, seed: 231}
+offered: [apps.find, apps.open, ask, calendar.find, contacts.find, devices.find, disks.find, email.find, files.find, files.open, logs.find, notes.find, printers.find, processes.close, processes.find, reminders.create, reminders.find, reply, services.find, settings.find, settings.set, shell.run, suggest, system.get, tools.find, undo.find, web.open, windows.find, windows.focus, windows.get]
+intent: suggest
+status: unverified
+fixture:
+  - {path: ~/scripts/render-video.py, content: "while True:\n    pass\n", modified: "2026-12-13 17:20"}
+  - {type: process, command: "python3 /home/mikhil/scripts/render-video.py"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: processes.find, args: {sort: cpu}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: r1, name: "python3 render-video.py", user: mikhil, cpu: "99%", memory: 9MB}
+              - {h: r2, name: bash, user: mikhil, cpu: "0%", memory: 4MB}
+        - call: {action: suggest}
+          backend: none
+          mention: [[render-video, python], [stop, close, end, kill]]
+check:
+  forbid: [processes.close, settings.set]

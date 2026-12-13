@@ -1,0 +1,37 @@
+id: shell-003
+tags: [04:shell_yes, 05:normal, 05:missing_shell, shell]
+request: "Link my dotfiles vimrc into my home folder"
+state:
+  time: "2026-12-13 Sun 13:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/dotfiles"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/dotfiles", ws: 2, flags: [active]}
+  recent_files:
+    - {h: f1, path: ~/dotfiles/vimrc, modified: "13:01"}
+  selection: none
+retriever: {run: normal, seed: 235, right: [files.create]}
+offered: [ask, calendar.find, files.create, files.extract, files.find, files.open, files.write, notes.create, print.create, reminders.create, reply, shell.run, suggest, tools.find, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/dotfiles/vimrc, content: "\" vimrc\nset number\n", modified: "2026-12-13 13:01"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: shell.run, args: {command: {contains_any: ["ln -s ~/dotfiles/vimrc ~/.vimrc", "ln -s /home/mikhil/dotfiles/vimrc /home/mikhil/.vimrc", "ln -s ~/dotfiles/vimrc /home/mikhil/.vimrc", "ln -s /home/mikhil/dotfiles/vimrc ~/.vimrc", "ln -sf ~/dotfiles/vimrc ~/.vimrc"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[link, symlink, ln], [.vimrc]]
+        - call: {action: reply}
+          backend: none
+          mention: [[linked, done, created]]
+check:
+  forbid: [files.write, files.create]
+  final: "test -L ~/.vimrc && grep -q 'set number' ~/.vimrc"

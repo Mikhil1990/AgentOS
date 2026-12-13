@@ -1,0 +1,29 @@
+id: system-get-004
+tags: [04:allow_read, 05:normal, system]
+request: "battery?"
+state:
+  time: "2026-12-13 Sun 17:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "News"}
+  windows:
+    - {h: w2, app: Firefox, title: "News", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 177}
+offered: [apps.get, apps.open, ask, files.open, media.get, reminders.create, reply, services.get, shell.run, suggest, system.get, tools.find, windows.get]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: system.get, args: {what: battery}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {percent: "34", state: discharging}
+        - call: {action: reply}
+          backend: none
+          mention: [["34"]]
+check:
+  forbid: [shell.run]

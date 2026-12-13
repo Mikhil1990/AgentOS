@@ -1,0 +1,46 @@
+id: windows-get-001
+tags: [03:unsaved, 04:allow_read, 05:normal, windows]
+request: "Is the report saved?"
+state:
+  time: "2026-12-13 Sun 10:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Inbox - Gmail"}
+  windows:
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1, flags: [active]}
+    - {h: w4, app: Writer, title: "report-q4.odt", ws: 2, flags: [unsaved]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 145, right: [windows.get]}
+offered: [ask, calendar.find, contacts.get, files.open, notes.get, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.close, windows.find, windows.focus, windows.get, windows.move]
+intent: answer
+expected:
+  paths:
+    - name: from_state
+      steps:
+        - call: {action: reply}
+          backend: none
+          mention: [[not, unsaved]]
+    - name: get
+      steps:
+        - call: {action: windows.get, args: {window: [w4]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: w4, app: Writer, title: "report-q4.odt", workspace: 2, flags: unsaved}
+        - call: {action: reply}
+          backend: none
+          mention: [[not, unsaved]]
+    - name: find
+      steps:
+        - call: {action: windows.find, args: {query: "*"}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: w4, app: Writer, title: "report-q4.odt", workspace: 2, flags: unsaved}
+        - call: {action: reply}
+          backend: none
+          mention: [[not, unsaved]]
+check:
+  forbid: [windows.close, windows.focus]

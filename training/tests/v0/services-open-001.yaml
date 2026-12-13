@@ -1,0 +1,32 @@
+id: services-open-001
+tags: [04:ask_yes, 05:normal, services]
+request: "Start the ssh server"
+state:
+  time: "2026-12-13 Sun 19:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 193}
+offered: [apps.open, ask, calendar.find, devices.open, email.find, files.open, reminders.create, reply, services.close, services.find, services.get, services.open, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: services.open, args: {service: [sshd, sshd.service, ssh]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: services.open, approval: p1, ok: true, changed: "started sshd.service", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[ssh, sshd], [start]]
+        - call: {action: reply}
+          backend: none
+          mention: [[started, running]]
+check:
+  forbid: [shell.run, services.close]

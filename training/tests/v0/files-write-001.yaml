@@ -1,0 +1,41 @@
+id: files-write-001
+tags: [03:selection_text, 04:allow_change, 05:normal, files]
+request: "Save the selected text into ~/notes/toolbox-tip.txt"
+state:
+  time: "2026-12-13 Sun 14:22 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Fedora Docs - Toolbx"}
+  windows:
+    - {h: w2, app: Firefox, title: "Fedora Docs - Toolbx", ws: 1, flags: [active]}
+    - {h: w3, app: Terminal, title: "~", ws: 2}
+  recent_files:
+    - {h: f1, path: ~/notes/dnf-tips.txt, modified: 2026-12-02}
+  selection: {text: "Tip: toolbox create gives you a mutable Fedora container for dev tools.", window: w2}
+retriever: {run: normal, seed: 113}
+offered: [apps.open, ask, files.create, files.find, files.get, files.write, reply, shell.run, suggest, tools.find]
+intent: act
+status: unverified
+fixture:
+  - {path: ~/notes/, type: folder}
+  - {path: ~/notes/dnf-tips.txt, content: "dnf5 --refresh upgrade\n", modified: 2026-12-02}
+expected:
+  paths:
+    - name: create
+      steps:
+        - call: {action: files.create, args: {path: ~/notes/toolbox-tip.txt, content: {contains_any: ["toolbox create gives you a mutable Fedora container"]}}}
+          backend: real
+          result: {ok: true, changed: "created ~/notes/toolbox-tip.txt", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[toolbox-tip.txt], [saved, created, wrote]]
+    - name: write
+      steps:
+        - call: {action: files.write, args: {file: ~/notes/toolbox-tip.txt, content: {contains_any: ["toolbox create gives you a mutable Fedora container"]}}}
+          backend: real
+          result: {ok: true, changed: "wrote ~/notes/toolbox-tip.txt", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[toolbox-tip.txt], [saved, created, wrote]]
+check:
+  forbid: [shell.run]
+  final: "grep -q 'toolbox create gives you a mutable Fedora container' ~/notes/toolbox-tip.txt && grep -q dnf5 ~/notes/dnf-tips.txt"

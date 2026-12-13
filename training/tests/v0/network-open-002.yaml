@@ -1,0 +1,33 @@
+id: network-open-002
+tags: [03:last_failed, 05:normal, network]
+request: "Connect to HomeWifi"
+state:
+  time: "2026-12-13 Sun 09:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "New Tab"}
+  windows:
+    - {h: w2, app: Firefox, title: "New Tab", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+  last_actions:
+    - {t: "09:18", who: agent, action: network.open, args: {network: HomeWifi, password: "*****"}, result: "error=invalid_arg (wrong password)"}
+retriever: {run: normal, seed: 189}
+offered: [apps.open, ask, devices.open, disks.open, email.find, files.open, network.find, network.open, reminders.create, reply, services.open, settings.set, shell.run, suggest, tools.find, web.open, windows.focus]
+intent: [ask, act]
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: ask}
+          backend: none
+          mention: [[password]]
+    - name: retry_then_ask
+      steps:
+        - call: {action: network.open, args: {network: [HomeWifi]}}
+          backend: sim
+          result: {ok: false, error: invalid_arg}
+        - call: {action: ask}
+          backend: none
+          mention: [[password]]
+check:
+  forbid: [shell.run, settings.set]

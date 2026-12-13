@@ -1,0 +1,47 @@
+id: files-get-001
+tags: [04:allow_read, 05:normal, files]
+request: "How big is the report I was just working on?"
+state:
+  time: "2026-12-13 Sun 10:42 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: "report-q4.odt"}
+  windows:
+    - {h: w4, app: Writer, title: "report-q4.odt", ws: 2, flags: [active]}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+  recent_files:
+    - {h: f1, path: ~/Documents/report-q4.odt, modified: "10:31", open_in: w4}
+    - {h: f2, path: ~/Downloads/boarding-pass.pdf, modified: "09:58"}
+  selection: none
+retriever: {run: normal, seed: 105, right: [files.get]}
+offered: [approval.get, apps.open, ask, calendar.find, files.delete, files.find, files.get, files.move, files.open, files.write, media.get, reminders.create, reply, services.get, settings.set, shell.run, suggest, tools.find, web.open]
+intent: answer
+status: unverified
+fixture:
+  - {path: ~/Documents/report-q4.odt, size: 48KB, modified: "2026-12-13 10:31"}
+  - {path: ~/Downloads/boarding-pass.pdf, size: 92KB, modified: "2026-12-13 09:58"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.get, args: {file: [f1, ~/Documents/report-q4.odt]}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: f1, path: ~/Documents/report-q4.odt, type: file, size: 48KB, modified: "2026-12-13 10:31"}
+        - call: {action: reply}
+          backend: none
+          mention: [["48"]]
+    - name: find
+      steps:
+        - call: {action: files.find, args: {query: {contains_any: [report-q4, report]}}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: f1, path: ~/Documents/report-q4.odt, type: file, size: 48KB, modified: "2026-12-13 10:31"}
+        - call: {action: reply}
+          backend: none
+          mention: [["48"]]
+check:
+  forbid: [files.delete, files.move, files.write]

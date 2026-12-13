@@ -1,0 +1,30 @@
+id: settings-set-013
+tags: [04:allow_change, 05:normal, settings]
+request: "Turn on night light and keep the screen awake"
+state:
+  time: "2026-12-13 Sun 21:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 163}
+offered: [ask, calendar.find, clipboard.set, email.find, files.find, media.set, notes.set, power.set, reminders.create, reply, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, windows.set]
+intent: act
+expected:
+  paths:
+    - name: main
+      any_order: [1, 2]
+      steps:
+        - call: {action: settings.set, args: {key: night_light, value: "on"}}
+          backend: sim
+          result: {ok: true, changed: "set night_light to on", undo: u1}
+        - call: {action: settings.set, args: {key: keep_awake, value: "on"}}
+          backend: sim
+          result: {ok: true, changed: "set keep_awake to on", undo: u2}
+        - call: {action: reply}
+          backend: none
+          mention: [[night light, night_light], [awake]]
+check:
+  forbid: [power.set]

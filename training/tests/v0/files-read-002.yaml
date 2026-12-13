@@ -1,0 +1,34 @@
+id: files-read-002
+tags: [03:selection, 04:allow_read, 05:tight, files]
+request: "Show me the errors in this log"
+state:
+  time: "2026-12-13 Sun 09:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: logs}
+  windows:
+    - {h: w1, app: Files, title: logs, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/logs/backup-2026-12-12.log, modified: "2026-12-12 10:03"}
+    - {h: f1, path: ~/logs/backup-2026-12-11.log, modified: "2026-12-11 10:02"}
+  selection: [f2]
+retriever: {run: tight, seed: 108}
+offered: [apps.open, ask, calendar.find, files.extract, files.read, reply, settings.set, shell.run, suggest, tools.find]
+intent: answer
+status: unverified
+fixture:
+  - {path: ~/logs/backup-2026-12-12.log, modified: "2026-12-12 10:03", content: "10:01 INFO backup started\n10:02 ERROR rsync: write failed: No space left on device\n10:03 ERROR backup aborted\n10:03 INFO done\n"}
+  - {path: ~/logs/backup-2026-12-11.log, modified: "2026-12-11 10:02", content: "10:01 INFO backup started\n10:02 INFO done\n"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.read, args: {file: [f2, ~/logs/backup-2026-12-12.log]}}
+          backend: real
+          result:
+            ok: true
+            text: "10:01 INFO backup started\n10:02 ERROR rsync: write failed: No space left on device\n10:03 ERROR backup aborted\n10:03 INFO done"
+        - call: {action: reply}
+          backend: none
+          mention: [[space, full], [aborted, stopped, failed]]
+check:
+  forbid: [files.extract, shell.run]

@@ -1,0 +1,28 @@
+id: settings-set-007
+tags: [03:selection, 04:allow_change, 05:normal, settings]
+request: "Set this picture as my wallpaper"
+state:
+  time: "2026-12-13 Sun 09:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+    - {h: w1, app: Files, title: Pictures, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f5, path: ~/Pictures/desk-setup.png, modified: "09:31"}
+    - {h: f6, path: ~/Pictures/screenshot-2026-12-09.png, modified: 2026-12-09}
+  selection: [f5]
+retriever: {run: normal, seed: 160}
+offered: [apps.open, ask, clipboard.set, reply, settings.find, settings.get, settings.set, shell.run, suggest, tools.find, web.open]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: settings.set, args: {key: wallpaper, value: [f5, ~/Pictures/desk-setup.png]}}
+          backend: sim
+          result: {ok: true, changed: "set wallpaper to ~/Pictures/desk-setup.png", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[wallpaper, background], [desk-setup]]
+check:
+  forbid: [clipboard.set]

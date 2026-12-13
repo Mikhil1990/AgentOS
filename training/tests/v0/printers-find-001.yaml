@@ -1,0 +1,40 @@
+id: printers-find-001
+tags: [03:selection, 04:ask_no, 05:normal, print]
+request: "Print it on the office printer"
+state:
+  time: "2026-12-13 Sun 10:12 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/Downloads/boarding-pass.pdf, modified: "09:58"}
+  selection: [f2]
+retriever: {run: normal, seed: 226}
+offered: [apps.open, ask, calendar.create, calendar.find, contacts.find, devices.find, email.find, files.find, network.find, notes.find, print.create, printers.find, reply, shell.run, suggest, system.get, tools.find]
+intent: act
+approvals:
+  - {answer: "no"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: printers.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: q1, name: HP-Home, state: idle, default: "yes"}
+              - {h: q2, name: Canon-Office, state: idle, default: "no"}
+        - call: {action: print.create, args: {file: [f2, ~/Downloads/boarding-pass.pdf], printer: [q2, Canon-Office]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: print.create, approval: p1, ok: true, changed: "sent f2 to printer Canon-Office (1 copy)"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Canon-Office, office], [boarding, print]]
+        - call: {action: reply}
+          backend: none
+          mention: [[not, nothing, did not, didn't]]
+check:
+  forbid: [shell.run]

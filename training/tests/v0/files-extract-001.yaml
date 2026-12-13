@@ -1,0 +1,33 @@
+id: files-extract-001
+tags: [04:allow_change, 05:normal, files]
+request: "Unpack the fonts archive I downloaded"
+state:
+  time: "2026-12-13 Sun 16:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Inter font - Releases"}
+  windows:
+    - {h: w2, app: Firefox, title: "Inter font - Releases", ws: 1, flags: [active]}
+  recent_files:
+    - {h: f3, path: ~/Downloads/fonts-inter-4.1.tar.gz, modified: "16:38"}
+    - {h: f2, path: ~/Downloads/boarding-pass.pdf, modified: "09:58"}
+  selection: none
+retriever: {run: normal, seed: 124}
+offered: [apps.open, ask, email.find, files.copy, files.edit, files.extract, files.get, files.open, reply, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: act
+status: unverified
+fixture:
+  - {path: ~/Downloads/fonts-inter-4.1.tar.gz, type: archive, members: [fonts-inter-4.1/Inter-Regular.ttf, fonts-inter-4.1/Inter-Bold.ttf], modified: "2026-12-13 16:38"}
+  - {path: ~/Downloads/boarding-pass.pdf, size: 92KB}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.extract, args: {file: [f3, ~/Downloads/fonts-inter-4.1.tar.gz]}}
+          backend: real
+          result: {ok: true, changed: "extracted 2 files to ~/Downloads/fonts-inter-4.1/", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[fonts-inter-4.1], [extracted, unpacked]]
+check:
+  forbid: [files.copy, shell.run]
+  final: "test -f ~/Downloads/fonts-inter-4.1/Inter-Regular.ttf"

@@ -1,0 +1,35 @@
+id: files-get-002
+tags: [04:allow_read, 05:normal, 05:missing_substitute, files]
+request: "When did I last change budget.ods?"
+state:
+  time: "2026-12-13 Sun 19:02 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: "Bank - Statements"}
+  windows:
+    - {h: w1, app: Firefox, title: "Bank - Statements", ws: 1, flags: [active]}
+    - {h: w2, app: Terminal, title: "~", ws: 2}
+  recent_files:
+    - {h: f1, path: ~/Downloads/statement-nov.pdf, modified: "18:55"}
+  selection: none
+retriever: {run: normal, seed: 106, drop: [files.get]}
+offered: [apps.get, apps.open, ask, devices.find, email.find, files.copy, files.delete, files.edit, files.extract, files.find, files.open, reply, services.find, shell.run, suggest, tools.find, web.open]
+intent: answer
+status: unverified
+fixture:
+  - {path: ~/Documents/budget.ods, size: 36KB, modified: "2026-12-09 18:20"}
+  - {path: ~/Downloads/statement-nov.pdf, size: 210KB, modified: "2026-12-13 18:55"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.find, args: {query: {contains_any: [budget, budget.ods]}}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: f2, path: ~/Documents/budget.ods, type: file, size: 36KB, modified: "2026-12-09 18:20"}
+        - call: {action: reply}
+          backend: none
+          mention: [[2026-12-09, "9 Dec", "Dec 9", "December 9", "9 December", Wednesday]]
+check:
+  forbid: [files.edit, files.open]

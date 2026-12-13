@@ -1,0 +1,35 @@
+id: media-get-002
+tags: [04:allow_read, 05:normal, 05:missing_substitute, media]
+request: "What song is this?"
+state:
+  time: "2026-12-13 Sun 21:25 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+    - {h: w6, app: VLC, title: "Nils Frahm - Says.mp3", ws: 3}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 223, drop: [media.get]}
+offered: [apps.open, ask, email.find, files.find, media.set, notes.find, reply, settings.get, settings.set, shell.run, suggest, tools.find, windows.find, windows.move, windows.set]
+intent: answer
+expected:
+  paths:
+    - name: from_state
+      steps:
+        - call: {action: reply}
+          backend: none
+          mention: [[Says], [Nils Frahm]]
+    - name: windows
+      steps:
+        - call: {action: windows.find, args: {app: [VLC, vlc]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: w6, app: VLC, title: "Nils Frahm - Says.mp3", workspace: 3}
+        - call: {action: reply}
+          backend: none
+          mention: [[Says], [Nils Frahm]]
+check:
+  forbid: [media.set, windows.move]

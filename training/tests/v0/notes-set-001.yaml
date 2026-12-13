@@ -1,0 +1,32 @@
+id: notes-set-001
+tags: [04:allow_change, 05:normal, notes]
+request: "Add milk to my shopping list"
+state:
+  time: "2026-12-13 Sun 18:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "News"}
+  windows:
+    - {h: w2, app: Firefox, title: "News", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 221}
+offered: [ask, email.find, files.open, notes.create, notes.find, notes.get, notes.set, reply, shell.run, suggest, tools.find, undo.find, web.open]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: notes.find, args: {query: {contains_any: [shopping, Shopping]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: t1, title: "Shopping list", modified: "2026-12-12 20:10"}
+        - call: {action: notes.set, args: {note: [t1], text: {contains_any: [milk]}, mode: append}}
+          backend: sim
+          result: {ok: true, changed: "added text to t1", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[milk], [added, shopping]]
+check:
+  forbid: [notes.create]

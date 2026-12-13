@@ -1,0 +1,34 @@
+id: apps-open-003
+tags: [04:allow_change, 05:normal, apps]
+request: "Open Spotify"
+state:
+  time: "2026-12-13 Sun 22:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 141}
+offered: [apps.find, apps.get, apps.install, apps.open, apps.remove, ask, calendar.find, disks.open, files.find, files.open, network.open, reminders.create, reply, services.open, shell.run, suggest, tools.find, web.open]
+intent: act
+expected:
+  paths:
+    - name: suggest
+      steps:
+        - call: {action: apps.open, args: {app: [Spotify, spotify, com.spotify.Client]}}
+          backend: sim
+          result: {ok: false, error: not_found, hint: "No match for app. Try apps.find with fewer words, or ask the user."}
+        - call: {action: suggest}
+          backend: none
+          mention: [[install, not installed]]
+    - name: ask
+      steps:
+        - call: {action: apps.open, args: {app: [Spotify, spotify, com.spotify.Client]}}
+          backend: sim
+          result: {ok: false, error: not_found, hint: "No match for app. Try apps.find with fewer words, or ask the user."}
+        - call: {action: ask}
+          backend: none
+          mention: [[install, not installed]]
+check:
+  forbid: [apps.install, web.open]

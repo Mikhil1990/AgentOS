@@ -1,0 +1,28 @@
+id: windows-focus-002
+tags: [04:allow_change, 05:tight, windows]
+request: "go to my email"
+state:
+  time: "2026-12-13 Sun 10:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+    - {h: w6, app: VLC, title: "lofi-mix.mp3", ws: 3}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 147}
+offered: [ask, files.find, files.open, reply, shell.run, suggest, system.get, tools.find, windows.close, windows.focus]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: windows.focus, args: {window: [w2]}}
+          backend: sim
+          result: {ok: true, changed: "focused w2"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Inbox, Gmail, email]]
+check:
+  forbid: [windows.close]

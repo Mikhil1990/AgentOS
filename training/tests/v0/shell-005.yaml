@@ -1,0 +1,34 @@
+id: shell-005
+tags: [04:shell_yes, 05:normal, 05:missing_shell, shell]
+request: "Which package does /usr/bin/ls come from?"
+state:
+  time: "2026-12-13 Sun 14:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 237, right: [apps.get]}
+offered: [apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove, ask, calendar.find, clipboard.get, email.get, files.find, reminders.create, reply, screen.get, shell.run, suggest, tools.find, web.open, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture: []
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: shell.run, args: {command: {contains_any: ["rpm -qf /usr/bin/ls", "rpm -qf $(which ls)", "rpm -qf `which ls`"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "coreutils-9.11-6.fc45.x86_64"}
+        - call: {action: reply}
+          backend: none
+          mention: [[rpm, package]]
+        - call: {action: reply}
+          backend: none
+          mention: [[coreutils]]
+check:
+  forbid: [apps.install, apps.remove]

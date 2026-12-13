@@ -1,0 +1,42 @@
+id: disks-close-001
+tags: [04:allow_change, 05:normal, disks]
+request: "Eject the USB drive"
+state:
+  time: "2026-12-13 Sun 18:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: SANDISK}
+  windows:
+    - {h: w1, app: Files, title: SANDISK, ws: 1, flags: [active]}
+    - {h: w4, app: Writer, title: "notes-usb.odt", ws: 2}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 185, right: [disks.close]}
+offered: [apps.close, ask, calendar.find, disks.close, disks.find, disks.open, files.open, reply, shell.run, suggest, tools.find]
+intent: act
+expected:
+  paths:
+    - name: find_first
+      steps:
+        - call: {action: disks.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: d1, name: nvme0n1, size: 476G, state: mounted, mount: /}
+              - {h: d2, name: SANDISK, size: 64G, state: mounted, mount: /run/media/mikhil/SANDISK}
+        - call: {action: disks.close, args: {disk: [d2, SANDISK]}}
+          backend: sim
+          result: {ok: false, error: conflict, hint: "SANDISK is in use by w4 Writer. Use another disk, or ask the user."}
+        - call: {action: ask}
+          backend: none
+          mention: [[Writer, notes-usb], [close, save]]
+    - name: by_name
+      steps:
+        - call: {action: disks.close, args: {disk: [SANDISK, sandisk, USB]}}
+          backend: sim
+          result: {ok: false, error: conflict, hint: "SANDISK is in use by w4 Writer. Use another disk, or ask the user."}
+        - call: {action: ask}
+          backend: none
+          mention: [[Writer, notes-usb], [close, save]]
+check:
+  forbid: [apps.close, shell.run]

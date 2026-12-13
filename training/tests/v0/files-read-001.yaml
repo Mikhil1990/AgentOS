@@ -1,0 +1,34 @@
+id: files-read-001
+tags: [04:allow_read, 05:normal, files]
+request: "What does the README in agentos say about setup?"
+state:
+  time: "2026-12-13 Sun 15:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+    - {h: w2, app: Firefox, title: "Rust docs", ws: 1}
+  recent_files:
+    - {h: f1, path: ~/projects/agentos/src/main.rs, modified: "15:31"}
+  selection: none
+retriever: {run: normal, seed: 107}
+offered: [apps.open, ask, calendar.find, email.find, files.compress, files.edit, files.open, files.read, reply, shell.run, suggest, tools.find, windows.focus]
+intent: answer
+status: unverified
+fixture:
+  - {path: ~/projects/agentos/README.md, content: "# AgentOS\n\nAmbient OS experiments.\n\n## Setup\n\n1. Install Rust with rustup.\n2. Run `cargo build --release`.\n3. Copy config.example.toml to config.toml.\n\n## License\n\nApache-2.0\n"}
+  - {path: ~/projects/agentos/src/main.rs, content: "fn main() {}\n"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.read, args: {file: [~/projects/agentos/README.md, projects/agentos/README.md]}}
+          backend: real
+          result:
+            ok: true
+            text: "# AgentOS\n\nAmbient OS experiments.\n\n## Setup\n\n1. Install Rust with rustup.\n2. Run `cargo build --release`.\n3. Copy config.example.toml to config.toml.\n\n## License\n\nApache-2.0"
+        - call: {action: reply}
+          backend: none
+          mention: [[rustup, Rust], [cargo build], [config.toml]]
+check:
+  forbid: [files.edit]

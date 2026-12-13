@@ -1,0 +1,38 @@
+id: files-find-003
+tags: [04:allow_read, 05:normal, files]
+request: "show me the biggest files in Downloads"
+state:
+  time: "2026-12-13 Sun 11:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+  recent_files:
+    - {h: f1, path: ~/Downloads/invoice-nov.pdf, modified: 2026-12-01}
+  selection: none
+retriever: {run: normal, seed: 102}
+offered: [apps.open, ask, calendar.find, context.find, files.compress, files.find, files.move, files.open, reply, shell.run, suggest, tools.find]
+intent: answer
+status: unverified
+fixture:
+  - {path: ~/Downloads/Fedora-Workstation-Live-45.iso, size: 2.3GB, modified: 2026-11-20}
+  - {path: ~/Downloads/talk-recording.mp4, size: 640MB, modified: 2026-12-05}
+  - {path: ~/Downloads/invoice-nov.pdf, size: 118KB, modified: 2026-12-01}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.find, args: {query: ["*"], folder: ~/Downloads, sort: size}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: f2, path: ~/Downloads/Fedora-Workstation-Live-45.iso, type: file, size: 2.3GB, modified: 2026-11-20}
+              - {h: f3, path: ~/Downloads/talk-recording.mp4, type: file, size: 640MB, modified: 2026-12-05}
+              - {h: f1, path: ~/Downloads/invoice-nov.pdf, type: file, size: 118KB, modified: 2026-12-01}
+        - call: {action: reply}
+          backend: none
+          mention: [[Fedora-Workstation-Live-45.iso, iso], [talk-recording]]
+check:
+  forbid: [files.move, files.compress]

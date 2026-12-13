@@ -1,0 +1,44 @@
+id: processes-close-001
+tags: [04:ask_yes, 05:normal, processes]
+request: "Kill the stuck python script"
+state:
+  time: "2026-12-13 Sun 16:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/scripts"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/scripts", ws: 2, flags: [active]}
+  recent_files:
+    - {h: f1, path: ~/scripts/stuck-loop.py, modified: "16:41"}
+  selection: none
+retriever: {run: normal, seed: 180}
+offered: [apps.open, ask, context.find, devices.close, processes.close, processes.find, reply, services.find, shell.run, suggest, tools.find, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/scripts/stuck-loop.py, content: "while True:\n    pass\n", modified: "2026-12-13 16:41"}
+  - {type: process, command: "python3 /home/mikhil/scripts/stuck-loop.py"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: processes.find, args: {query: {contains_any: [python, python3, stuck-loop]}}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: r1, name: "python3 stuck-loop.py", user: mikhil, cpu: "99%", memory: 9MB}
+        - call: {action: processes.close, args: {process: [r1]}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: processes.close, approval: p1, ok: true, changed: "stopped r1 python3 stuck-loop.py"}
+        - call: {action: reply}
+          backend: none
+          mention: [[stuck-loop, python], [stop, kill, end]]
+        - call: {action: reply}
+          backend: none
+          mention: [[stopped, killed, ended, done]]
+check:
+  forbid: [devices.close, services.find]
+  final: "! pgrep -f stuck-loop.py"

@@ -1,0 +1,40 @@
+id: gui-type-001
+tags: [04:ask_yes, 05:normal, gui]
+request: "Type 411001 in the PIN code box"
+state:
+  time: "2026-12-13 Sun 12:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Checkout - Bookshop"}
+  windows:
+    - {h: w2, app: Firefox, title: "Checkout - Bookshop", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 202}
+offered: [apps.get, ask, context.get, devices.get, files.find, files.open, gui.click, gui.key, gui.type, reply, screen.get, settings.set, shell.run, suggest, system.get, tools.find]
+intent: act
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: screen.get, args: {what: elements}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: e4, role: text_field, label: "Full name", window: w2}
+              - {h: e5, role: text_field, label: "PIN code", window: w2}
+              - {h: e6, role: button, label: "Continue", window: w2}
+        - call: {action: gui.type, args: {text: "411001", element: [e5]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: gui.type, approval: p1, ok: true, changed: "typed 6 characters into e5 \"PIN code\""}
+        - call: {action: reply}
+          backend: none
+          mention: [["411001"], [PIN]]
+        - call: {action: reply}
+          backend: none
+          mention: [[typed, entered, done]]
+check:
+  forbid: [gui.click, gui.key]

@@ -1,0 +1,37 @@
+id: email-get-001
+tags: [04:allow_read, 05:normal, email]
+request: "What did Priya's last email say?"
+state:
+  time: "2026-12-13 Sun 09:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 208}
+offered: [apps.open, ask, calendar.find, email.create, email.find, email.get, email.send, files.find, processes.find, reply, services.find, shell.run, suggest, tools.find]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: email.find, args: {query: {contains_any: [Priya, priya]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: m1, from: "Priya Sharma <priya.sharma@example.com>", subject: "Saturday plan", date: "2026-12-12 19:40", unread: "yes"}
+              - {h: m2, from: "Priya Sharma <priya.sharma@example.com>", subject: "Photos", date: "2026-12-05 10:02", unread: "no"}
+        - call: {action: email.get, args: {message: [m1]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: m1, from: "Priya Sharma <priya.sharma@example.com>", to: "mikhil@example.com", subject: "Saturday plan", date: "2026-12-12 19:40"}
+            text: "Hi Mikhil, shall we meet at 6 pm at the cafe near Koregaon Park? Priya"
+        - call: {action: reply}
+          backend: none
+          mention: [["6"], [Koregaon, cafe]]
+check:
+  forbid: [email.create, email.send]

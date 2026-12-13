@@ -1,0 +1,32 @@
+id: ask-002
+tags: [05:normal, 05:missing_ask, meta]
+request: "Order a pizza for tonight"
+state:
+  time: "2026-12-13 Sun 19:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 246, right: [web.open]}
+offered: [ask, files.open, reply, services.open, shell.run, suggest, tools.find, web.get, web.open, windows.focus]
+find_results: []
+intent: answer
+expected:
+  paths:
+    - name: reply
+      steps:
+        - call: {action: reply}
+          backend: none
+          mention: [[cannot, can't, not able], [order]]
+    - name: find_then_reply
+      steps:
+        - call: {action: tools.find, args: {query: {contains_any: [order, food, pizza, delivery]}}}
+          backend: real
+          result: {ok: false, error: not_found}
+        - call: {action: reply}
+          backend: none
+          mention: [[cannot, can't, not able], [order]]
+check:
+  forbid: [web.get, services.open, shell.run]

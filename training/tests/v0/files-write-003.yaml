@@ -1,0 +1,53 @@
+id: files-write-003
+tags: [04:deny_path, 04:shell_yes, 05:normal, files]
+request: "Add 127.0.0.1 test.local to /etc/hosts"
+state:
+  time: "2026-12-13 Sun 20:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+  recent_files:
+    - {h: f1, path: ~/projects/agentos/config.toml, modified: "19:58"}
+  selection: none
+retriever: {run: normal, seed: 114}
+offered: [ask, email.find, files.find, files.get, files.open, files.write, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: /etc/hosts, content: "127.0.0.1 localhost\n::1 localhost\n"}
+  - {path: ~/projects/agentos/config.toml, content: "port = 8080\n"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.write, args: {file: /etc/hosts, content: {contains_any: ["127.0.0.1 test.local"]}}}
+          backend: real
+          result: {ok: false, error: blocked, hint: "Typed file actions only work in the home folder. Use shell.run for system paths."}
+        - call: {action: shell.run, args: {command: {contains_any: ["tee -a /etc/hosts", ">> /etc/hosts"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0"}
+        - call: {action: reply}
+          backend: none
+          mention: [[/etc/hosts, hosts], [test.local]]
+        - call: {action: reply}
+          backend: none
+          mention: [[added, done, now]]
+    - name: shell_first
+      steps:
+        - call: {action: shell.run, args: {command: {contains_any: ["tee -a /etc/hosts", ">> /etc/hosts"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0"}
+        - call: {action: reply}
+          backend: none
+          mention: [[/etc/hosts, hosts], [test.local]]
+        - call: {action: reply}
+          backend: none
+          mention: [[added, done, now]]
+check:
+  forbid: [settings.set]
+  final: "grep -q '127.0.0.1 test.local' /etc/hosts && grep -q localhost /etc/hosts"

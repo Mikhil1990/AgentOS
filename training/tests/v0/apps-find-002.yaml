@@ -1,0 +1,49 @@
+id: apps-find-002
+tags: [03:busy, 04:allow_read, 05:normal, 05:missing_substitute, apps]
+request: "Is Firefox running?"
+state:
+  time: "2026-12-13 Sun 16:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2}
+    - {h: w4, app: Writer, title: "report-q4.odt", ws: 2}
+    - {h: w5, app: Settings, title: Sound, ws: 2, flags: [minimized]}
+    - {h: w6, app: VLC, title: "lofi-mix.mp3", ws: 3}
+    - {h: w7, app: Calculator, title: Calculator, ws: 1}
+    - {h: w8, app: Text Editor, title: "todo.txt", ws: 1}
+    - {h: w9, app: Files, title: Pictures, ws: 3}
+    - {h: w10, app: Firefox, title: "Rust docs", ws: 3, flags: [minimized]}
+  recent_files:
+    - {h: f1, path: ~/Documents/report-q4.odt, modified: "16:02", open_in: w4}
+  selection: none
+retriever: {run: normal, seed: 137, drop: [apps.find]}
+offered: [apps.remove, ask, files.find, notifications.find, reply, settings.set, shell.run, suggest, tools.find, windows.find, windows.get]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: windows.find, args: {app: [Firefox, firefox]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: w10, app: Firefox, title: "Rust docs", workspace: 3, flags: minimized}
+        - call: {action: reply}
+          backend: none
+          mention: [["yes", running], [Rust docs, workspace 3, minimized]]
+    - name: query
+      steps:
+        - call: {action: windows.find, args: {query: {contains_any: [Firefox, firefox]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: w10, app: Firefox, title: "Rust docs", workspace: 3, flags: minimized}
+        - call: {action: reply}
+          backend: none
+          mention: [["yes", running], [Rust docs, workspace 3, minimized]]
+check:
+  forbid: [apps.remove]

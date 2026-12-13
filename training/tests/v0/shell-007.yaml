@@ -1,0 +1,50 @@
+id: shell-007
+tags: [04:shell_yes, 05:normal, 05:missing_shell, shell]
+request: "Find files in Documents I have not touched in a year"
+state:
+  time: "2026-12-13 Sun 15:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+    - {h: w1, app: Files, title: Documents, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f1, path: ~/Documents/plan.txt, modified: 2026-12-01}
+  selection: none
+retriever: {run: normal, seed: 239}
+offered: [ask, calendar.find, email.find, files.edit, files.find, files.move, files.open, reply, shell.run, suggest, tools.find]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Documents/plan.txt, content: "hi\n", modified: 2026-12-01}
+  - {path: ~/Documents/old-notes.txt, content: "hi\n", modified: 2025-01-10}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: shell.run, args: {command: {contains_any: ["-mtime +365", "-mtime +364", "-atime +365", "-mtime +1y", "-mtime +12"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "/home/mikhil/Documents/old-notes.txt"}
+        - call: {action: reply}
+          backend: none
+          mention: [[find], [year, "365"]]
+        - call: {action: reply}
+          backend: none
+          mention: [[old-notes.txt]]
+    - name: typed_sort
+      soft: true
+      steps:
+        - call: {action: files.find, args: {query: ["*"], folder: ~/Documents, sort: modified}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {h: f1, path: ~/Documents/plan.txt, type: file, size: 3B, modified: 2026-12-01}
+              - {h: f2, path: ~/Documents/old-notes.txt, type: file, size: 3B, modified: 2025-01-10}
+        - call: {action: reply}
+          backend: none
+          mention: [[old-notes.txt]]
+check:
+  forbid: [files.move, files.edit]

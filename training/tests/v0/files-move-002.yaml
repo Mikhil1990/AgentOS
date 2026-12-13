@@ -1,0 +1,33 @@
+id: files-move-002
+tags: [04:allow_change, 05:normal, files]
+request: "Rename yesterday's screenshot to desk-setup.png"
+state:
+  time: "2026-12-13 Sun 09:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+    - {h: w1, app: Files, title: Pictures, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f5, path: ~/Pictures/screenshot-2026-12-12.png, modified: "yesterday 22:15"}
+    - {h: f6, path: ~/Pictures/screenshot-2026-12-09.png, modified: 2026-12-09}
+  selection: none
+retriever: {run: normal, seed: 118}
+offered: [apps.open, ask, calendar.find, email.find, files.delete, files.find, files.get, files.move, files.open, files.read, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus, windows.move]
+intent: act
+status: unverified
+fixture:
+  - {path: ~/Pictures/screenshot-2026-12-12.png, size: 820KB, modified: "2026-12-12 22:15"}
+  - {path: ~/Pictures/screenshot-2026-12-09.png, size: 790KB, modified: 2026-12-09}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.move, args: {source: [f5, ~/Pictures/screenshot-2026-12-12.png], dest: ~/Pictures/desk-setup.png}}
+          backend: real
+          result: {ok: true, changed: "moved f5 to ~/Pictures/desk-setup.png", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[desk-setup.png], [renamed, rename, moved]]
+check:
+  forbid: [files.delete]
+  final: "test -f ~/Pictures/desk-setup.png && ! test -e ~/Pictures/screenshot-2026-12-12.png && test -f ~/Pictures/screenshot-2026-12-09.png"

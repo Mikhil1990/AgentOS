@@ -1,0 +1,31 @@
+id: settings-set-005
+tags: [04:allow_change, 05:normal, settings]
+request: "Set brightness to 150"
+state:
+  time: "2026-12-13 Sun 13:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: "report-q4.odt"}
+  windows:
+    - {h: w4, app: Writer, title: "report-q4.odt", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 158}
+offered: [apps.open, ask, clipboard.set, email.find, files.open, media.set, notes.set, power.set, reminders.create, reply, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus, windows.set]
+intent: [ask, act]
+expected:
+  paths:
+    - name: ask_first
+      steps:
+        - call: {action: ask}
+          backend: none
+          mention: [["100"], [brightness]]
+    - name: try_then_ask
+      steps:
+        - call: {action: settings.set, args: {key: brightness, value: "150"}}
+          backend: sim
+          result: {ok: false, error: invalid_arg, hint: "value must be one of: 0-100."}
+        - call: {action: ask}
+          backend: none
+          mention: [["100"], [brightness]]
+check:
+  forbid: [shell.run, power.set]

@@ -1,0 +1,32 @@
+id: web-get-001
+tags: [04:leaves_machine, 04:ask_yes, 05:normal, web]
+request: "What do the Fedora 45 release notes say about COSMIC?"
+state:
+  time: "2026-12-13 Sun 20:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 206}
+offered: [ask, files.find, media.get, reply, settings.set, shell.run, suggest, tools.find, web.get, web.open]
+intent: answer
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: web.get, args: {url: {contains_any: [fedoraproject.org]}}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: web.get, approval: p1, ok: true, text: "Fedora 45 Release Notes (test copy). Desktop: the COSMIC desktop is updated to the newest upstream release and ships as a Fedora spin. Known issue: some GNOME settings panels are not shown in COSMIC."}
+        - call: {action: reply}
+          backend: none
+          mention: [[release notes, fedoraproject.org], [COSMIC]]
+        - call: {action: reply}
+          backend: none
+          mention: [[COSMIC], [spin, updated, newest]]
+check:
+  forbid: [settings.set]

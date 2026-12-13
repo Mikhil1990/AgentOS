@@ -1,0 +1,37 @@
+id: gui-key-001
+tags: [03:unsaved, 04:ask_yes, 05:normal, gui]
+request: "Save the document in Writer"
+state:
+  time: "2026-12-13 Sun 18:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Inbox - Gmail"}
+  windows:
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1, flags: [active]}
+    - {h: w4, app: Writer, title: "report-q4.odt", ws: 2, flags: [unsaved]}
+  recent_files:
+    - {h: f1, path: ~/Documents/report-q4.odt, modified: "17:02", open_in: w4}
+  selection: none
+retriever: {run: normal, seed: 203}
+offered: [ask, gui.key, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open, windows.close, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: windows.focus, args: {window: [w4]}}
+          backend: sim
+          result: {ok: true, changed: "focused w4"}
+        - call: {action: gui.key, args: {keys: [ctrl+s, Ctrl+S, ctrl+S]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: gui.key, approval: p1, ok: true, changed: "pressed ctrl+s in w4; w4 is saved"}
+        - call: {action: reply}
+          backend: none
+          mention: [[save, ctrl+s], [report-q4, Writer]]
+        - call: {action: reply}
+          backend: none
+          mention: [[saved]]
+check:
+  forbid: [windows.close, shell.run]

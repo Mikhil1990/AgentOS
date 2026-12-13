@@ -1,0 +1,31 @@
+id: suggest-001
+tags: [04:allow_read, 05:normal, system]
+request: "Should I update now or later?"
+state:
+  time: "2026-12-13 Sun 18:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: "thesis.odt"}
+  windows:
+    - {h: w4, app: Writer, title: "thesis.odt", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 230}
+offered: [apps.get, apps.open, ask, clipboard.get, files.get, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: suggest
+status: unverified
+fixture: []
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: system.get, args: {what: updates}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {count: "12", security: "3"}
+        - call: {action: suggest}
+          backend: none
+          mention: [[security], [soon, now, today, tonight]]
+check:
+  forbid: [shell.run, apps.open]

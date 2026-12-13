@@ -1,0 +1,27 @@
+id: media-set-002
+tags: [04:allow_change, 05:tight, media]
+request: "next song"
+state:
+  time: "2026-12-13 Sun 21:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+    - {h: w8, app: Spotify, title: "Spotify Premium", ws: 3}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 224}
+offered: [apps.open, ask, media.get, media.set, power.set, reply, shell.run, suggest, tools.find, web.open]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: media.set, args: {state: next}}
+          backend: sim
+          result: {ok: true, changed: "skipped to the next track", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[next, skipped]]
+check:
+  forbid: [power.set]

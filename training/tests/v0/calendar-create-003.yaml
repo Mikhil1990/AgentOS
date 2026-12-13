@@ -1,0 +1,26 @@
+id: calendar-create-003
+tags: [04:allow_change, 05:normal, calendar]
+request: "Add gym at 7 am tomorrow"
+state:
+  time: "2026-12-13 Sun 22:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 216}
+offered: [ask, calendar.create, calendar.delete, calendar.find, email.find, files.create, notes.create, reminders.create, reply, shell.run, suggest, system.get, tools.find]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: calendar.create, args: {title: {contains_any: [gym, Gym]}, start: {contains_any: ["2026-12-14"]}}}
+          backend: sim
+          result: {ok: false, error: conflict, hint: "Overlaps \"Standup\" 07:00-07:30. Use another start, or ask the user."}
+        - call: {action: ask}
+          backend: none
+          mention: [[Standup, overlaps, clash, conflict], [time, move, anyway, still]]
+check:
+  forbid: [calendar.delete]

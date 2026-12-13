@@ -1,0 +1,30 @@
+id: settings-get-002
+tags: [04:allow_read, 05:normal, 05:missing_substitute, settings]
+request: "What is the volume at?"
+state:
+  time: "2026-12-13 Sun 20:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w6, app: VLC, title: "lofi-mix.mp3"}
+  windows:
+    - {h: w6, app: VLC, title: "lofi-mix.mp3", ws: 3, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 166, drop: [settings.get]}
+offered: [apps.open, ask, email.find, files.open, notes.find, reply, settings.find, settings.set, shell.run, suggest, system.get, tools.find]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: settings.find, args: {query: {contains_any: [volume, sound]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {key: volume, value: "30", allowed: "0-100"}
+              - {key: mute, value: "off", allowed: "on, off"}
+        - call: {action: reply}
+          backend: none
+          mention: [["30"]]
+check:
+  forbid: [settings.set]

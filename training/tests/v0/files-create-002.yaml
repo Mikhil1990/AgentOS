@@ -1,0 +1,29 @@
+id: files-create-002
+tags: [03:empty, 04:allow_change, 05:tight, files]
+request: "Create todo.txt on the Desktop with \"buy milk\" in it"
+state:
+  time: "2026-12-13 Sun 07:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: none
+  windows: []
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 112}
+offered: [ask, files.create, files.find, files.get, reminders.create, reply, shell.run, suggest, tools.find, windows.focus]
+intent: act
+status: unverified
+fixture:
+  - {path: ~/Desktop/, type: folder}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.create, args: {path: ~/Desktop/todo.txt, content: {contains_any: [buy milk]}}}
+          backend: real
+          result: {ok: true, changed: "created ~/Desktop/todo.txt", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[todo.txt], [created, made, done]]
+check:
+  forbid: [reminders.create]
+  final: "grep -q 'buy milk' ~/Desktop/todo.txt"

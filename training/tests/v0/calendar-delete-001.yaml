@@ -1,0 +1,32 @@
+id: calendar-delete-001
+tags: [04:allow_change, 05:all, calendar]
+request: "Cancel my dentist appointment"
+state:
+  time: "2026-12-13 Sun 09:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Inbox - Gmail"}
+  windows:
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: all, seed: 217}
+offered: [approval.find, approval.get, apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove, ask, calendar.create, calendar.delete, calendar.find, clipboard.get, clipboard.set, contacts.find, contacts.get, context.find, context.get, devices.close, devices.find, devices.get, devices.open, disks.close, disks.find, disks.open, email.create, email.find, email.get, email.send, files.compress, files.copy, files.create, files.delete, files.edit, files.extract, files.find, files.get, files.move, files.open, files.read, files.write, gui.click, gui.key, gui.type, logs.find, media.get, media.set, network.find, network.open, notes.create, notes.find, notes.get, notes.set, notifications.create, notifications.find, power.set, print.create, printers.find, processes.close, processes.find, reminders.close, reminders.create, reminders.find, reply, screen.get, services.close, services.find, services.get, services.open, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, undo.apply, undo.find, web.get, web.open, windows.close, windows.find, windows.focus, windows.get, windows.move, windows.set]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: calendar.find, args: {query: {contains_any: [dentist, Dentist]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: v2, title: Dentist, start: "2026-12-16 16:00", end: "2026-12-16 16:30"}
+        - call: {action: calendar.delete, args: {event: [v2]}}
+          backend: sim
+          result: {ok: true, changed: "deleted event v2", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[Dentist, dentist], [cancel, deleted, removed]]
+check:
+  forbid: [email.send, files.delete, reminders.close]

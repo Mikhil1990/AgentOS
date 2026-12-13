@@ -1,0 +1,31 @@
+id: windows-move-002
+tags: [04:allow_change, 05:normal, 05:missing_find, windows]
+request: "Move the terminal to workspace 3"
+state:
+  time: "2026-12-13 Sun 21:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+    - {h: w2, app: Firefox, title: "Rust docs", ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 152, drop: [windows.move], right: [windows.find]}
+offered: [apps.find, ask, context.find, files.find, network.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, windows.close, windows.find, windows.focus, windows.get, windows.set]
+find_results: [windows.move]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: tools.find, args: {query: {contains_any: [move, workspace, window]}}}
+          backend: real
+          result: {ok: true, data: {tools: [windows.move]}}
+        - call: {action: windows.move, args: {window: [w3], workspace: ["3"]}}
+          backend: sim
+          result: {ok: true, changed: "moved w3 to workspace 3", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[Terminal, terminal], [workspace 3]]
+check:
+  forbid: [windows.set, windows.close]

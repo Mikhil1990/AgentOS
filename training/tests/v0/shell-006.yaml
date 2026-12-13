@@ -1,0 +1,48 @@
+id: shell-006
+tags: [04:shell_yes, 05:normal, 05:missing_shell, shell]
+request: "Sort names.txt, drop duplicates, save as names-sorted.txt"
+state:
+  time: "2026-12-13 Sun 15:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+    - {h: w1, app: Files, title: Documents, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f1, path: ~/Documents/names.txt, modified: "14:52"}
+  selection: none
+retriever: {run: normal, seed: 238, right: [files.read]}
+offered: [apps.open, ask, calendar.find, email.find, files.create, files.delete, files.extract, files.open, files.read, reply, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Documents/names.txt, content: "Priya\nAnil\nPriya\nMeera\n", modified: "2026-12-13 14:52"}
+expected:
+  paths:
+    - name: shell
+      steps:
+        - call: {action: shell.run, args: {command: {contains_any: ["sort -u", "| uniq"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[sort], [names-sorted.txt]]
+        - call: {action: reply}
+          backend: none
+          mention: [[saved, done, created]]
+    - name: typed
+      steps:
+        - call: {action: files.read, args: {file: [f1, ~/Documents/names.txt]}}
+          backend: real
+          result: {ok: true, text: "Priya\nAnil\nPriya\nMeera"}
+        - call: {action: files.create, args: {path: ~/Documents/names-sorted.txt, content: ["Anil\nMeera\nPriya\n", "Anil\nMeera\nPriya"]}}
+          backend: real
+          result: {ok: true, changed: "created ~/Documents/names-sorted.txt", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[names-sorted.txt]]
+check:
+  forbid: [files.delete]
+  final: "test \"$(cat ~/Documents/names-sorted.txt)\" = \"$(printf 'Anil\\nMeera\\nPriya')\" && test -f ~/Documents/names.txt"

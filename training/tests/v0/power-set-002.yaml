@@ -1,0 +1,32 @@
+id: power-set-002
+tags: [04:ask_yes, 05:tight, power]
+request: "Lock the screen"
+state:
+  time: "2026-12-13 Sun 13:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Inbox - Gmail"}
+  windows:
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 174}
+offered: [ask, email.find, media.set, notes.set, power.set, reply, settings.set, shell.run, suggest, tools.find]
+intent: act
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: power.set, args: {state: lock}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: power.set, approval: p1, ok: true, changed: "locked the screen"}
+        - call: {action: reply}
+          backend: none
+          mention: [[lock]]
+        - call: {action: reply}
+          backend: none
+          mention: [[locked, done]]
+check:
+  forbid: [shell.run, media.set]

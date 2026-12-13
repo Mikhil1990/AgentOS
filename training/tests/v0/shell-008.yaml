@@ -1,0 +1,36 @@
+id: shell-008
+tags: [03:selection_text, 04:shell_yes, 05:normal, shell]
+request: "Run the selected command"
+state:
+  time: "2026-12-13 Sun 16:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Disk usage tips - Fedora Discussion"}
+  windows:
+    - {h: w2, app: Firefox, title: "Disk usage tips - Fedora Discussion", ws: 1, flags: [active]}
+  recent_files: []
+  selection: {text: "du -sh ~/Videos/*", window: w2}
+retriever: {run: normal, seed: 240, right: [files.get]}
+offered: [ask, email.get, files.copy, files.delete, files.find, files.get, files.move, files.open, files.read, reminders.create, reply, services.get, settings.set, shell.run, suggest, system.get, tools.find, windows.focus, windows.get]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Videos/talk.mp4, size: 3MB}
+  - {path: ~/Videos/clip.mp4, size: 500KB}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: shell.run, args: {command: ["du -sh ~/Videos/*", "du -sh /home/mikhil/Videos/*"], reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "492K\t/home/mikhil/Videos/clip.mp4\n2.9M\t/home/mikhil/Videos/talk.mp4"}
+        - call: {action: reply}
+          backend: none
+          mention: [[size, space, du], [Videos]]
+        - call: {action: reply}
+          backend: none
+          mention: [[talk.mp4], [clip.mp4]]
+check:
+  forbid: [files.delete, files.move]

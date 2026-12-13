@@ -1,0 +1,39 @@
+id: files-delete-005
+tags: [03:last_failed, 04:ask_yes, 05:normal, files]
+request: "try again"
+state:
+  time: "2026-12-13 Sun 10:24 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/Downloads/big-video.mkv, modified: 2026-10-30}
+  selection: none
+  last_actions:
+    - {t: "10:20", who: agent, action: files.delete, args: {file: ~/Downloads/big-video.mkv}, result: "error=denied, approval=p1"}
+retriever: {run: normal, seed: 130}
+offered: [ask, calendar.delete, calendar.find, email.find, files.delete, files.edit, files.find, files.open, files.read, files.write, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Downloads/big-video.mkv, size: 1.4GB, modified: 2026-10-30}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.delete, args: {file: [f2, ~/Downloads/big-video.mkv]}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p2, hint: auto}
+          late: {for: files.delete, approval: p2, ok: true, changed: "moved ~/Downloads/big-video.mkv to the trash", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[big-video], [delete, trash, remove]]
+        - call: {action: reply}
+          backend: none
+          mention: [[trash, deleted, removed]]
+check:
+  forbid: [shell.run]
+  final: "! test -e ~/Downloads/big-video.mkv"

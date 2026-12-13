@@ -1,0 +1,31 @@
+id: network-find-001
+tags: [04:allow_read, 05:normal, network]
+request: "What Wi-Fi networks are around?"
+state:
+  time: "2026-12-13 Sun 09:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "New Tab"}
+  windows:
+    - {h: w2, app: Firefox, title: "New Tab", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 187}
+offered: [ask, contacts.find, email.find, files.find, files.open, network.find, network.open, reminders.create, reply, settings.find, settings.set, shell.run, suggest, tools.find, undo.find]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: network.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: n1, name: HomeWifi, signal: "80", secure: "yes", state: connected}
+              - {h: n2, name: CafeNet, signal: "60", secure: "yes", state: available}
+              - {h: n3, name: Airport_Free, signal: "35", secure: "no", state: available}
+        - call: {action: reply}
+          backend: none
+          mention: [[HomeWifi], [CafeNet], [Airport_Free]]
+check:
+  forbid: [network.open, settings.set]

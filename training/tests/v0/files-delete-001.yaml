@@ -1,0 +1,39 @@
+id: files-delete-001
+tags: [03:selection, 04:ask_yes, 05:normal, files]
+request: "Delete this"
+state:
+  time: "2026-12-13 Sun 11:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f3, path: ~/Downloads/invoice-oct-copy.pdf, modified: 2026-11-02}
+    - {h: f4, path: ~/Downloads/invoice-oct.pdf, modified: 2026-11-02}
+  selection: [f3]
+retriever: {run: normal, seed: 126}
+offered: [apps.open, ask, calendar.delete, email.find, files.create, files.delete, files.extract, files.find, files.get, files.open, files.write, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Downloads/invoice-oct-copy.pdf, size: 112KB, modified: 2026-11-02}
+  - {path: ~/Downloads/invoice-oct.pdf, size: 112KB, modified: 2026-11-02}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.delete, args: {file: [f3, ~/Downloads/invoice-oct-copy.pdf]}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: files.delete, approval: p1, ok: true, changed: "moved ~/Downloads/invoice-oct-copy.pdf to the trash", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[delete, trash, remove], [invoice-oct-copy]]
+        - call: {action: reply}
+          backend: none
+          mention: [[trash, deleted, removed]]
+check:
+  forbid: [shell.run, calendar.delete]
+  final: "! test -e ~/Downloads/invoice-oct-copy.pdf && test -f ~/Downloads/invoice-oct.pdf"

@@ -1,0 +1,35 @@
+id: screen-get-001
+tags: [04:allow_read, 05:normal, screen]
+request: "What does the error dialog say?"
+state:
+  time: "2026-12-13 Sun 15:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w7, app: Software, title: "Error"}
+  windows:
+    - {h: w7, app: Software, title: "Error", ws: 1, flags: [active]}
+    - {h: w1, app: Files, title: Pictures, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 200}
+offered: [ask, email.get, notes.get, reply, screen.get, settings.set, shell.run, suggest, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: screen.get, args: {what: text, window: [w7]}}
+          backend: sim
+          result: {ok: true, text: "Unable to install GIMP. Not enough disk space: 420 MB needed, 120 MB free. [Close] [Details]"}
+        - call: {action: reply}
+          backend: none
+          mention: [[space, disk], [GIMP, install]]
+    - name: active_window
+      steps:
+        - call: {action: screen.get, args: {what: text}}
+          backend: sim
+          result: {ok: true, text: "Unable to install GIMP. Not enough disk space: 420 MB needed, 120 MB free. [Close] [Details]"}
+        - call: {action: reply}
+          backend: none
+          mention: [[space, disk], [GIMP, install]]
+check:
+  forbid: [settings.set]

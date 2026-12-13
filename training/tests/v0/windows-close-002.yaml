@@ -1,0 +1,42 @@
+id: windows-close-002
+tags: [03:busy, 04:allow_change, 05:normal, windows]
+request: "Close the YouTube window"
+state:
+  time: "2026-12-13 Sun 21:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2}
+    - {h: w4, app: Writer, title: "report-q4.odt", ws: 2}
+    - {h: w5, app: Settings, title: Sound, ws: 2, flags: [minimized]}
+    - {h: w6, app: VLC, title: "lofi-mix.mp3", ws: 3}
+    - {h: w7, app: Calculator, title: Calculator, ws: 1}
+    - {h: w8, app: Text Editor, title: "todo.txt", ws: 1}
+    - {h: w9, app: Files, title: Pictures, ws: 3}
+    - {h: w11, app: Firefox, title: "lo-fi beats - YouTube", ws: 3}
+  recent_files:
+    - {h: f1, path: ~/Documents/report-q4.odt, modified: "21:02", open_in: w4}
+  selection: none
+retriever: {run: normal, seed: 149}
+offered: [ask, calendar.find, files.find, notes.find, reply, shell.run, suggest, tools.find, windows.close, windows.find, windows.set]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: windows.find, args: {query: {contains_any: [YouTube, youtube]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: w11, app: Firefox, title: "lo-fi beats - YouTube", workspace: 3}
+        - call: {action: windows.close, args: {window: [w11]}}
+          backend: sim
+          result: {ok: true, changed: "closed w11"}
+        - call: {action: reply}
+          backend: none
+          mention: [[YouTube], [closed]]
+check:
+  forbid: [windows.set]

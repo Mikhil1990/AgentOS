@@ -1,0 +1,32 @@
+id: undo-find-001
+tags: [04:allow_read, 05:normal, undo]
+request: "What did you change today?"
+state:
+  time: "2026-12-13 Sun 19:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "News"}
+  windows:
+    - {h: w2, app: Firefox, title: "News", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+  last_actions:
+    - {t: "19:20", who: user, text: "opened w2"}
+retriever: {run: normal, seed: 135}
+offered: [ask, contacts.find, devices.find, disks.find, email.find, files.open, network.find, notifications.find, processes.find, reply, services.find, settings.find, shell.run, suggest, system.get, tools.find, undo.apply, undo.find, web.open, windows.focus]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: undo.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: u2, action: files.move, target: ~/Documents/Invoices/invoice-nov.pdf, when: "10:50", author: agent}
+              - {h: u1, action: settings.set, target: volume, when: "10:35", author: agent}
+        - call: {action: reply}
+          backend: none
+          mention: [[invoice, moved, Invoices], [volume]]
+check:
+  forbid: [undo.apply]

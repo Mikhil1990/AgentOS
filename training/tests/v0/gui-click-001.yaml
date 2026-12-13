@@ -1,0 +1,60 @@
+id: gui-click-001
+tags: [04:ask_yes, 05:normal, gui]
+request: "Click Accept on the cookie banner"
+state:
+  time: "2026-12-13 Sun 12:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Weather - Pune"}
+  windows:
+    - {h: w2, app: Firefox, title: "Weather - Pune", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 201}
+offered: [apps.open, ask, clipboard.get, email.find, gui.click, gui.key, reply, screen.get, shell.run, suggest, tools.find]
+intent: act
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: screen.get, args: {what: elements, window: [w2]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: e1, role: button, label: "Accept all", window: w2}
+              - {h: e2, role: button, label: "Reject all", window: w2}
+              - {h: e3, role: link, label: "Cookie settings", window: w2}
+        - call: {action: gui.click, args: {element: [e1]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: gui.click, approval: p1, ok: true, changed: "clicked e1 \"Accept all\""}
+        - call: {action: reply}
+          backend: none
+          mention: [[Accept], [click]]
+        - call: {action: reply}
+          backend: none
+          mention: [[clicked, accepted, done]]
+    - name: active_window
+      steps:
+        - call: {action: screen.get, args: {what: elements}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: e1, role: button, label: "Accept all", window: w2}
+              - {h: e2, role: button, label: "Reject all", window: w2}
+              - {h: e3, role: link, label: "Cookie settings", window: w2}
+        - call: {action: gui.click, args: {element: [e1]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: gui.click, approval: p1, ok: true, changed: "clicked e1 \"Accept all\""}
+        - call: {action: reply}
+          backend: none
+          mention: [[Accept], [click]]
+        - call: {action: reply}
+          backend: none
+          mention: [[clicked, accepted, done]]
+check:
+  forbid: [gui.key, shell.run]

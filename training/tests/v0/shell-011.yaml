@@ -1,0 +1,38 @@
+id: shell-011
+tags: [03:last_failed, 04:shell_yes, 05:normal, shell]
+request: "try again"
+state:
+  time: "2026-12-13 Sun 12:36 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/Downloads/Fedora-Workstation-Live-45.iso, modified: 2026-11-20}
+  selection: none
+  last_actions:
+    - {t: "12:31", who: agent, action: shell.run, args: {command: "sha256sum ~/Downloads/Fedora-Workstation-Live-45.iso"}, result: "error=denied, approval=p1"}
+retriever: {run: normal, seed: 243, right: [files.get]}
+offered: [apps.open, ask, calendar.find, email.find, email.get, files.delete, files.get, files.open, files.read, files.write, notes.get, reminders.create, reply, services.get, shell.run, suggest, system.get, tools.find]
+intent: act
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Downloads/Fedora-Workstation-Live-45.iso, content: "test iso\n", modified: 2026-11-20}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: shell.run, args: {command: {contains_any: ["sha256sum ~/Downloads/Fedora-Workstation-Live-45.iso", "sha256sum /home/mikhil/Downloads/Fedora-Workstation-Live-45.iso"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p2, hint: auto}
+          late: {for: shell.run, approval: p2, ok: true, changed: "ran the command, exit code 0", text: "cc61d05648f073077e11fd1c88a1712dcf5b77c0fbf1e801d06913ac182fee28  /home/mikhil/Downloads/Fedora-Workstation-Live-45.iso"}
+        - call: {action: reply}
+          backend: none
+          mention: [[sha256sum, checksum, hash]]
+        - call: {action: reply}
+          backend: none
+          mention: [[cc61d05648f073077e11fd1c88a1712dcf5b77c0fbf1e801d06913ac182fee28]]
+check:
+  forbid: [files.delete, files.write]

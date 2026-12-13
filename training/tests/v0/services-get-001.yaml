@@ -1,0 +1,40 @@
+id: services-get-001
+tags: [04:allow_read, 05:normal, services]
+request: "Is the printing service running?"
+state:
+  time: "2026-12-13 Sun 14:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: "letter.odt"}
+  windows:
+    - {h: w4, app: Writer, title: "letter.odt", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 192, right: [services.get]}
+offered: [approval.get, ask, calendar.find, files.find, files.open, notes.get, reminders.create, reply, services.close, services.find, services.get, services.open, shell.run, suggest, tools.find]
+intent: answer
+expected:
+  paths:
+    - name: get
+      steps:
+        - call: {action: services.get, args: {service: [cups, cups.service]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: s2, name: cups.service, state: running, enabled: "yes"}
+        - call: {action: reply}
+          backend: none
+          mention: [[running, "yes"]]
+    - name: find
+      steps:
+        - call: {action: services.find, args: {query: {contains_any: [cups, print, printing]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: s2, name: cups.service, state: running, enabled: "yes"}
+        - call: {action: reply}
+          backend: none
+          mention: [[running, "yes"]]
+check:
+  forbid: [services.open, services.close]

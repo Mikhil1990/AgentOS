@@ -1,0 +1,31 @@
+id: settings-set-001
+tags: [05:missing_find, 05:tight, 04:allow_change, settings]
+request: "Mute the sound."
+state:
+  time: "2026-12-13 Sun 21:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: VLC, title: "lofi-mix.mp3"}
+  windows:
+    - {h: w1, app: VLC, title: "lofi-mix.mp3", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 3, drop: [settings.set], right: [settings.find]}
+offered: [ask, devices.find, reply, settings.find, settings.get, shell.run, suggest, system.get, tools.find, windows.focus]
+find_results: [settings.set]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: tools.find, args: {query: {contains_any: [mute, sound, volume, audio, setting]}}}
+          backend: real
+          result: {ok: true, data: {tools: [settings.set]}}
+        - call: {action: settings.set, args: {key: mute, value: "on"}}
+          backend: sim
+          result: {ok: true, changed: "set mute to on", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[mute, muted], [sound, audio]]
+check:
+  forbid: [media.set]
+  max_extra_reads: 1

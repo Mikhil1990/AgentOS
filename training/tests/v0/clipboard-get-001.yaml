@@ -1,0 +1,26 @@
+id: clipboard-get-001
+tags: [04:allow_read, 05:normal, clipboard]
+request: "What is on my clipboard?"
+state:
+  time: "2026-12-13 Sun 15:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "bootc - Fedora Docs"}
+  windows:
+    - {h: w2, app: Firefox, title: "bootc - Fedora Docs", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 197}
+offered: [ask, calendar.find, clipboard.get, clipboard.set, email.find, email.get, files.find, files.get, media.get, notes.get, reminders.create, reply, services.get, shell.run, suggest, system.get, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: clipboard.get}
+          backend: sim
+          result: {ok: true, text: "https://docs.fedoraproject.org/en-US/bootc/getting-started/"}
+        - call: {action: reply}
+          backend: none
+          mention: [[docs.fedoraproject.org, bootc]]
+check:
+  forbid: [clipboard.set, web.open]

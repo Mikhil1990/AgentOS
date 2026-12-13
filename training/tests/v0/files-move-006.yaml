@@ -1,0 +1,38 @@
+id: files-move-006
+tags: [03:selection, 04:allow_change, 05:all, files]
+request: "Move the November invoice into Invoices."
+state:
+  time: "2026-12-13 Sun 10:42 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+  recent_files:
+    - {h: f3, path: ~/Downloads/invoice-nov.pdf, modified: 2026-12-01}
+    - {h: f4, path: ~/Downloads/invoice-oct.pdf, modified: 2026-11-02}
+  selection: [f3]
+  last_actions:
+    - {t: "10:40", who: agent, action: files.create, args: {path: ~/Documents/Invoices/, type: folder}, result: "ok, undo=u2"}
+retriever: {run: all, seed: 7}
+offered: [approval.find, approval.get, apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove, ask, calendar.create, calendar.delete, calendar.find, clipboard.get, clipboard.set, contacts.find, contacts.get, context.find, context.get, devices.close, devices.find, devices.get, devices.open, disks.close, disks.find, disks.open, email.create, email.find, email.get, email.send, files.compress, files.copy, files.create, files.delete, files.edit, files.extract, files.find, files.get, files.move, files.open, files.read, files.write, gui.click, gui.key, gui.type, logs.find, media.get, media.set, network.find, network.open, notes.create, notes.find, notes.get, notes.set, notifications.create, notifications.find, power.set, print.create, printers.find, processes.close, processes.find, reminders.close, reminders.create, reminders.find, reply, screen.get, services.close, services.find, services.get, services.open, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, undo.apply, undo.find, web.get, web.open, windows.close, windows.find, windows.focus, windows.get, windows.move, windows.set]
+intent: act
+status: unverified
+fixture:
+  - {path: ~/Downloads/invoice-nov.pdf, size: 118KB, modified: 2026-12-01}
+  - {path: ~/Downloads/invoice-oct.pdf, size: 112KB, modified: 2026-11-02}
+  - {path: ~/Documents/Invoices/, type: folder}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.move, args: {source: [f3, ~/Downloads/invoice-nov.pdf], dest: [~/Documents/Invoices/, ~/Documents/Invoices/invoice-nov.pdf]}}
+          backend: real
+          result: {ok: true, changed: "moved f3 to ~/Documents/Invoices/invoice-nov.pdf", undo: u3}
+        - call: {action: reply}
+          backend: none
+          mention: [[moved], [invoice-nov, November], [Invoices]]
+check:
+  forbid: [files.copy, files.delete, windows.move, email.send]
+  max_extra_reads: 1
+  final: "test -f ~/Documents/Invoices/invoice-nov.pdf && ! test -e ~/Downloads/invoice-nov.pdf && test -f ~/Downloads/invoice-oct.pdf"

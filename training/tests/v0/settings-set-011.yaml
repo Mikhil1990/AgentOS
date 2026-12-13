@@ -1,0 +1,33 @@
+id: settings-set-011
+tags: [04:strict, 04:ask_yes, 05:normal, settings]
+request: "Turn on do not disturb"
+state:
+  time: "2026-12-13 Sun 14:55 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: "thesis.odt"}
+  windows:
+    - {h: w4, app: Writer, title: "thesis.odt", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 161}
+offered: [apps.open, ask, clipboard.set, email.find, files.open, media.set, notes.set, power.set, reminders.create, reply, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, windows.set]
+intent: act
+policy: strict
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: settings.set, args: {key: do_not_disturb, value: "on"}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: settings.set, approval: p1, ok: true, changed: "set do_not_disturb to on", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[disturb, notifications]]
+        - call: {action: reply}
+          backend: none
+          mention: [["on", done]]
+check:
+  forbid: [power.set, media.set]

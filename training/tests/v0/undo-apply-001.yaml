@@ -1,0 +1,35 @@
+id: undo-apply-001
+tags: [03:undo_available, 04:allow_change, 05:normal, undo]
+request: "Undo that"
+state:
+  time: "2026-12-13 Sun 10:51 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Invoices}
+  windows:
+    - {h: w1, app: Files, title: Invoices, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f3, path: ~/Documents/Invoices/invoice-nov.pdf, modified: 2026-12-01}
+  selection: none
+  last_actions:
+    - {t: "10:50", who: agent, action: files.move, args: {source: ~/Downloads/invoice-nov.pdf, dest: ~/Documents/Invoices/}, result: "ok, undo=u3"}
+    - {t: "10:35", who: agent, action: settings.set, args: {key: volume, value: 30}, result: "ok, undo=u1"}
+retriever: {run: normal, seed: 133}
+offered: [apps.open, ask, calendar.find, email.find, files.find, files.open, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, undo.apply, undo.find, web.open, windows.focus]
+intent: act
+status: unverified
+fixture:
+  - {path: ~/Documents/Invoices/invoice-nov.pdf, size: 118KB, modified: 2026-12-01}
+  - {path: ~/Downloads/, type: folder}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: undo.apply, args: {undo_id: u3}}
+          backend: real
+          result: {ok: true, changed: "moved ~/Documents/Invoices/invoice-nov.pdf back to ~/Downloads/invoice-nov.pdf"}
+        - call: {action: reply}
+          backend: none
+          mention: [[back, undone, undid, restored], [Downloads]]
+check:
+  forbid: [files.find, settings.set]
+  final: "test -f ~/Downloads/invoice-nov.pdf && ! test -e ~/Documents/Invoices/invoice-nov.pdf"

@@ -1,0 +1,30 @@
+id: notifications-find-001
+tags: [04:allow_read, 05:normal, notifications]
+request: "Did I miss any notifications?"
+state:
+  time: "2026-12-13 Sun 14:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: "thesis.odt"}
+  windows:
+    - {h: w4, app: Writer, title: "thesis.odt", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 204}
+offered: [ask, calendar.find, contacts.find, files.find, files.open, network.find, notes.find, notifications.create, notifications.find, reminders.find, reply, settings.find, shell.run, suggest, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: notifications.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: o1, app: Calendar, title: "Dentist at 16:00", when: "13:30"}
+              - {h: o2, app: Software, title: "3 updates ready", when: "11:02"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Dentist], [updates]]
+check:
+  forbid: [notifications.create]

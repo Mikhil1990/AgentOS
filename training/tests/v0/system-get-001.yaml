@@ -1,0 +1,31 @@
+id: system-get-001
+tags: [04:allow_read, 05:normal, system]
+request: "How much disk space is left?"
+state:
+  time: "2026-12-13 Sun 12:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 175}
+offered: [ask, clipboard.get, devices.get, email.find, email.get, files.find, files.get, reminders.create, reply, screen.get, settings.get, shell.run, suggest, system.get, tools.find, web.get, web.open]
+intent: answer
+status: unverified
+fixture: []
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: system.get, args: {what: disk}}
+          backend: real
+          result:
+            ok: true
+            data:
+              - {mount: /, size: 476G, used: 210G, free: 262G}
+        - call: {action: reply}
+          backend: none
+          mention: [[free, left, available]]
+check:
+  forbid: [files.find]

@@ -1,0 +1,37 @@
+id: approval-get-001
+tags: [03:pending, 04:allow_read, 05:normal, approval]
+request: "What exactly will p1 do?"
+state:
+  time: "2026-12-13 Sun 10:46 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~"}
+  windows:
+    - {h: w3, app: Terminal, title: "~", ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+  pending:
+    - {h: p1, action: shell.run, detail: "flatpak update -y", asked: "10:41"}
+retriever: {run: normal, seed: 171}
+offered: [approval.find, approval.get, apps.get, ask, calendar.find, context.get, email.find, email.get, notes.get, reminders.create, reply, services.get, settings.set, shell.run, suggest, system.get, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: approval.get, args: {approval: [p1]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: p1, action: shell.run, detail: "flatpak update -y (reason: update all Flatpak apps to the newest version)", asked: "10:41", status: pending}
+        - call: {action: reply}
+          backend: none
+          mention: [[Flatpak, flatpak], [update, newest, latest]]
+    - name: from_state
+      soft: true
+      steps:
+        - call: {action: reply}
+          backend: none
+          mention: [[Flatpak, flatpak], [update, newest, latest]]
+check:
+  forbid: [shell.run]

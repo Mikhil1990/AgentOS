@@ -1,0 +1,27 @@
+id: processes-close-003
+tags: [04:allow_change, 05:normal, 05:missing_substitute, processes]
+request: "Firefox froze, force quit it"
+state:
+  time: "2026-12-13 Sun 20:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "YouTube (Not Responding)"}
+  windows:
+    - {h: w2, app: Firefox, title: "YouTube (Not Responding)", ws: 1, flags: [active]}
+    - {h: w3, app: Terminal, title: "~", ws: 2}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 182, drop: [processes.close]}
+offered: [apps.close, apps.find, apps.open, apps.remove, ask, disks.close, email.find, files.open, processes.find, reply, services.close, settings.set, shell.run, suggest, system.get, tools.find, windows.close]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: apps.close, args: {app: [Firefox, firefox, org.mozilla.firefox]}}
+          backend: sim
+          result: {ok: true, changed: "closed Firefox (1 window)"}
+        - call: {action: reply}
+          backend: none
+          mention: [[Firefox], [closed, quit]]
+check:
+  forbid: [apps.remove, services.close]

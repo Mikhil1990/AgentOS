@@ -1,0 +1,30 @@
+id: disks-find-001
+tags: [04:allow_read, 05:normal, disks]
+request: "Is my USB stick plugged in?"
+state:
+  time: "2026-12-13 Sun 11:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Home}
+  windows:
+    - {h: w1, app: Files, title: Home, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 183}
+offered: [ask, calendar.find, disks.close, disks.find, disks.open, email.find, reply, settings.set, shell.run, suggest, tools.find]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: disks.find}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: d1, name: nvme0n1, size: 476G, state: mounted, mount: /}
+              - {h: d2, name: "SanDisk Ultra", size: 64G, state: unmounted}
+        - call: {action: reply}
+          backend: none
+          mention: [["yes", SanDisk, plugged]]
+check:
+  forbid: [disks.open, disks.close]

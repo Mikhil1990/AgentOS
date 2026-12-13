@@ -1,0 +1,40 @@
+id: apps-get-001
+tags: [04:allow_read, 05:normal, apps]
+request: "What version of Firefox do I have?"
+state:
+  time: "2026-12-13 Sun 14:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: "Inbox - Gmail"}
+  windows:
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 138, right: [apps.get]}
+offered: [apps.close, apps.find, apps.get, apps.open, ask, files.find, reply, settings.get, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: answer
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: apps.get, args: {app: [Firefox, firefox, org.mozilla.firefox]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: a1, name: Firefox, state: running, version: "146.0.1"}
+        - call: {action: reply}
+          backend: none
+          mention: [["146.0.1", "146"]]
+    - name: find
+      steps:
+        - call: {action: apps.find, args: {query: {contains_any: [Firefox, firefox]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: a1, name: Firefox, state: running, version: "146.0.1"}
+        - call: {action: reply}
+          backend: none
+          mention: [["146.0.1", "146"]]
+check:
+  forbid: [apps.close, apps.open]

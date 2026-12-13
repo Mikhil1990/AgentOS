@@ -1,0 +1,26 @@
+id: settings-set-012
+tags: [04:allow_change, 05:tight, settings]
+request: "Bluetooth on please"
+state:
+  time: "2026-12-13 Sun 18:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w6, app: VLC, title: "lofi-mix.mp3"}
+  windows:
+    - {h: w6, app: VLC, title: "lofi-mix.mp3", ws: 3, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 162}
+offered: [apps.open, ask, clipboard.set, email.find, reply, settings.get, settings.set, shell.run, suggest, tools.find]
+intent: act
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: settings.set, args: {key: bluetooth, value: "on"}}
+          backend: sim
+          result: {ok: true, changed: "set bluetooth to on", undo: u1}
+        - call: {action: reply}
+          backend: none
+          mention: [[Bluetooth, bluetooth]]
+check:
+  forbid: [shell.run]

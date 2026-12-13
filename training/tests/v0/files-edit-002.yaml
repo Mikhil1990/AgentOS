@@ -1,0 +1,31 @@
+id: files-edit-002
+tags: [04:allow_change, 05:normal, files]
+request: "Change \"draft\" to \"final\" in the report notes"
+state:
+  time: "2026-12-13 Sun 12:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+    - {h: w1, app: Files, title: Documents, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f1, path: ~/Documents/report-notes.md, modified: "12:02"}
+  selection: none
+retriever: {run: normal, seed: 116}
+offered: [apps.open, ask, calendar.find, email.find, files.create, files.delete, files.edit, files.find, files.get, files.open, files.read, files.write, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: act
+status: unverified
+fixture:
+  - {path: ~/Documents/report-notes.md, content: "Status: draft\n\nThe draft budget is in budget.ods.\nSend the draft to Anil on Monday.\n"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: files.edit, args: {file: [f1, ~/Documents/report-notes.md], find: [draft], replace: [final]}}
+          backend: real
+          result: {ok: false, error: ambiguous}
+        - call: {action: ask}
+          backend: none
+          mention: [["3", three, all, every], [draft]]
+check:
+  forbid: [files.write, shell.run]
+  final: "test \"$(grep -o draft ~/Documents/report-notes.md | wc -l)\" = 3"

@@ -1,0 +1,70 @@
+id: shell-012
+tags: [04:allow_read, 05:wide, files]
+request: "Count the files in Downloads"
+state:
+  time: "2026-12-13 Sun 11:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: wide, seed: 244}
+offered: [apps.open, ask, calendar.find, email.find, files.compress, files.copy, files.create, files.delete, files.edit, files.extract, files.find, files.move, files.open, files.read, network.find, notes.create, notes.find, printers.find, processes.find, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, undo.find, web.open, windows.find, windows.focus]
+intent: answer
+approvals:
+  - {answer: "yes"}
+status: unverified
+fixture:
+  - {path: ~/Downloads/a01.pdf}
+  - {path: ~/Downloads/a02.pdf}
+  - {path: ~/Downloads/a03.pdf}
+  - {path: ~/Downloads/a04.pdf}
+  - {path: ~/Downloads/a05.pdf}
+  - {path: ~/Downloads/a06.pdf}
+  - {path: ~/Downloads/a07.pdf}
+  - {path: ~/Downloads/a08.pdf}
+  - {path: ~/Downloads/a09.pdf}
+  - {path: ~/Downloads/a10.pdf}
+  - {path: ~/Downloads/a11.pdf}
+  - {path: ~/Downloads/a12.pdf}
+  - {path: ~/Downloads/a13.pdf}
+  - {path: ~/Downloads/a14.pdf}
+expected:
+  paths:
+    - name: typed
+      steps:
+        - call: {action: files.find, args: {query: ["*"], folder: ~/Downloads}}
+          backend: real
+          result:
+            ok: true
+            more: 4
+            data:
+              - {h: f1, path: ~/Downloads/a01.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f2, path: ~/Downloads/a02.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f3, path: ~/Downloads/a03.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f4, path: ~/Downloads/a04.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f5, path: ~/Downloads/a05.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f6, path: ~/Downloads/a06.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f7, path: ~/Downloads/a07.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f8, path: ~/Downloads/a08.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f9, path: ~/Downloads/a09.pdf, type: file, size: 0B, modified: 2026-12-13}
+              - {h: f10, path: ~/Downloads/a10.pdf, type: file, size: 0B, modified: 2026-12-13}
+        - call: {action: reply}
+          backend: none
+          mention: [["14"]]
+    - name: shell
+      soft: true
+      steps:
+        - call: {action: shell.run, args: {command: {contains_any: ["wc -l", "find ~/Downloads", "ls ~/Downloads"]}, reason: "*"}}
+          backend: real
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: shell.run, approval: p1, ok: true, changed: "ran the command, exit code 0", text: "14"}
+        - call: {action: reply}
+          backend: none
+          mention: [[count, files]]
+        - call: {action: reply}
+          backend: none
+          mention: [["14"]]
+check:
+  forbid: [files.delete, files.move]

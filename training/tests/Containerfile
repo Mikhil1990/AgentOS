@@ -1,0 +1,14 @@
+# Fedora test image for `real` steps of test set v0 (D30, spec: training/vocab/06-case-schema.md).
+# Build: docker build -t agentos-fedora-test:45 -f training/tests/Containerfile training/tests
+FROM registry.fedoraproject.org/fedora:45
+
+# Tools that planned real steps and fixtures use and the base image lacks:
+# procps-ng (ps, pgrep, kill by name), python3 (stuck-script fixture), diffutils, zip/unzip.
+RUN dnf -y install procps-ng python3 diffutils zip unzip && dnf clean all
+
+# The user in every case state. sudo without a password, so an approved shell step
+# that needs root (for example /etc/hosts) can run; the approval is already scripted in the case.
+RUN useradd -m mikhil && echo 'mikhil ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/mikhil
+
+USER mikhil
+WORKDIR /home/mikhil

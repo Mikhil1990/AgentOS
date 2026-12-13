@@ -1,0 +1,33 @@
+id: print-create-001
+tags: [04:ask_yes, 05:normal, print]
+request: "Print the boarding pass"
+state:
+  time: "2026-12-13 Sun 10:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+    - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files:
+    - {h: f2, path: ~/Downloads/boarding-pass.pdf, modified: "09:58"}
+  selection: none
+retriever: {run: normal, seed: 225}
+offered: [ask, calendar.create, files.create, notes.create, print.create, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: act
+approvals:
+  - {answer: "yes"}
+expected:
+  paths:
+    - name: main
+      steps:
+        - call: {action: print.create, args: {file: [f2, ~/Downloads/boarding-pass.pdf]}}
+          backend: sim
+          result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+          late: {for: print.create, approval: p1, ok: true, changed: "sent f2 to printer HP-Office (1 copy)"}
+        - call: {action: reply}
+          backend: none
+          mention: [[print], [boarding]]
+        - call: {action: reply}
+          backend: none
+          mention: [[printer, printing, sent]]
+check:
+  forbid: [files.create]

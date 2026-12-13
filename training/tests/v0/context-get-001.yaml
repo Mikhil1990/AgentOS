@@ -1,0 +1,39 @@
+id: context-get-001
+tags: [04:allow_change, 05:normal, context]
+request: "Open the bootc page I had this morning"
+state:
+  time: "2026-12-13 Sun 15:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: "~/projects/agentos"}
+  windows:
+    - {h: w3, app: Terminal, title: "~/projects/agentos", ws: 2, flags: [active]}
+    - {h: w2, app: Firefox, title: "Inbox - Gmail", ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 169}
+offered: [ask, context.find, context.get, devices.find, files.find, media.get, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.get, web.open]
+intent: act
+expected:
+  paths:
+    - name: find_open
+      steps:
+        - call: {action: context.find, args: {query: {contains_any: [bootc]}}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: c3, kind: page, title: "Getting started with bootc - Fedora Docs", when: "09:12"}
+        - call: {action: context.get, args: {item: [c3]}}
+          backend: sim
+          result:
+            ok: true
+            data:
+              - {h: c3, kind: page, title: "Getting started with bootc - Fedora Docs", when: "09:12", ref: "https://docs.fedoraproject.org/en-US/bootc/getting-started/"}
+        - call: {action: web.open, args: {url: "https://docs.fedoraproject.org/en-US/bootc/getting-started/"}}
+          backend: sim
+          result: {ok: true, changed: "opened the page in w2 Firefox"}
+        - call: {action: reply}
+          backend: none
+          mention: [[bootc]]
+check:
+  forbid: [web.get]
