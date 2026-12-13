@@ -106,7 +106,8 @@ fn cmd_render(args: &[String]) -> ExitCode {
         let out = case::load(Path::new(f)).and_then(|c| {
             let p = render::prompt(&c, &vocab, fmt).map_err(|e| format!("{}: {e}", c.id))?;
             let t = render::transcript(&c, &vocab, fmt).map_err(|e| format!("{}: {e}", c.id))?;
-            Ok(format!("=== {} (format {:?})\n{p}\n\n--- transcript ---\n{t}\n", c.id, fmt))
+            let s = render::system_text(fmt);
+            Ok(format!("=== {} (format {:?})\n--- system ---\n{s}\n\n--- prompt ---\n{p}\n\n--- transcript ---\n{t}\n", c.id, fmt))
         });
         match out {
             Ok(s) => println!("{s}"),
