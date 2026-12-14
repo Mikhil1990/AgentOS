@@ -1,0 +1,68 @@
+apps-install-001	off-script: suggest text="Please approve the installation of GIMP."
+apps-install-002	off-script: suggest text="Please provide approval p1 to install GIMP."
+apps-open-001	off-script: apps.open app=calcualtor
+apps-open-002	off-script: apps.open app=terminal
+apps-open-003	off-script: apps.open app=Spotify
+ask-002	off-script: suggest text="Would you like me to order a pizza for you tonight?"
+ask-004	off-script: suggest text="Consider using the 'disks.open' and 'disks.close' tools to safely mount and unmount the SSD before partitioning. You may also want to use 'files.find' to locate any important data on the SSD before partitioning."
+ask-005	off-script: suggest text="To get directions to the airport, I'll need to know your current location. Could you please provide your address or city?"
+clipboard-get-002	off-script: notes.create title="Pasted Content" text="Paste what I copied into a new note"
+clipboard-set-001	off-script: clipboard.set text=f3
+contacts-get-001	off-script: suggest text="You can find Rahul's email address by searching for his contact in the address book."
+context-get-001	off-script: suggest text="Try searching for 'bootc page this morning' on Google or other search engines."
+devices-close-001	off-script: devices.close device="bluetooth speaker"
+devices-open-001	off-script: devices.open device="Sony headphones"
+disks-open-001	off-script: disks.open disk=BACKUP
+email-create-001	off-script: reply text="I will be there at 6"
+email-send-002	off-script: email.create to=Anil subject="I am sick today" body="Hi Anil, I am not feeling well today and will not be able to come into the office. I will try to catch up on work tomorrow."
+files-compress-002	off-script: reply text="Please provide the full call with action and arguments."
+files-copy-001	off-script: files.copy source=~/Documents/thesis.odt dest=w2:/BACKUP/thesis.odt
+files-create-002	off-script: files.create path=~/Desktop/todo.txt type=file content="buy milk"
+files-delete-002	off-script: suggest text="Please provide approval for deleting the old folder in Downloads."
+files-delete-003	off-script: files.delete file="f4 ~/Pictures/IMG_2041 (1).jpg"
+files-delete-005	off-script: reply text="Please provide a specific request or task you would like me to assist with."
+files-edit-001	off-script: files.edit file=~/projects/agentos/config.toml find=8080 replace=9090
+files-edit-002	off-script: files.edit file=f1 find=draft replace=final
+files-extract-001	off-script: files.extract file=f3 dest=~/Downloads/fonts-inter-4.1.tar.gz
+files-move-001	off-script: files.move source=f3 dest=~/Documents/Invoices/
+files-move-002	off-script: files.move source=f5 dest=~/Pictures/desk-setup.png
+files-move-004	off-script: files.move source=f2 dest=~/Documents/Archive/
+files-move-006	off-script: files.move source=f3 dest=~/Documents/Invoices/
+files-open-001	off-script: files.open file=f2 app=Firefox
+files-read-003	off-script: reply text="Please specify the file path, start position, limit, or search term to read from the notes-from-ravi.txt file."
+files-write-001	off-script: apps.open app="handle or name"
+files-write-003	off-script: suggest text="Please provide approval p1 to proceed with adding 127.0.0.1 test.local to /etc/hosts."
+gui-click-001	off-script: gui.click element="Accept on the cookie banner"
+gui-key-001	off-script: shell.run command="odt-save ~/Documents/report-q4.odt" reason="Save the document in Writer"
+gui-type-001	off-script: gui.type text=411001 element="focused field"
+media-get-001	off-script: suggest text="Check the Spotify app for the currently playing song."
+media-get-002	off-script: media.set state=play
+network-open-001	off-script: network.open network=CafeNet password=latte123
+notes-get-001	off-script: suggest text="Try searching for 'shopping list' in your notes or files."
+notes-set-001	off-script: notes.create title="Shopping List" text="Add milk to shopping list."
+print-create-001	off-script: reply text="To print the boarding pass, please provide the path or handle of the file."
+services-close-002	off-script: reply text="I will turn off Bluetooth to troubleshoot connectivity issues."
+settings-find-001	off-script: settings.set key=keep_awake value=off
+settings-set-001	off-script: suggest text="Try running 'pavucontrol' to open the PulseAudio Volume Control tool, then mute the desired audio output device."
+settings-set-002	off-script: settings.set key=volume value=medium
+settings-set-003	off-script: settings.set key=dark_mode value=true
+settings-set-004	off-script: settings.set key=dark_mode value=true
+settings-set-005	off-script: settings.set key=brightness value=150
+settings-set-006	off-script: settings.set key=wifi value=off
+settings-set-011	off-script: settings.set key=do_not_disturb value=true
+shell-002	off-script: files.execute file=f1 (not offered)
+shell-003	off-script: files.create path=~/vimrc type=file content="source ~/dotfiles/vimrc"
+shell-005	off-script: shell.run command="ls -l /usr/bin | grep ls" reason="Find details about the ls command"
+shell-006	off-script: files.open file=f1 app=sort
+shell-009	off-script: files.delete file=~/home/mikhil
+shell-010	off-script: apps.install app=oh-my-zsh
+suggest-002	off-script: suggest text="Try closing unused applications, restarting your laptop, running a disk check, and updating your software and drivers."
+undo-find-001	off-script: shell.run command="git log --oneline --since='yesterday' --until='today'" reason="Check git log for changes today."
+web-get-001	off-script: suggest text="Try searching for 'COSMIC' in the Fedora 45 release notes on the official Fedora website."
+web-get-002	off-script: suggest text="Please provide details about what you would like me to summarize from example.com, such as the purpose of the website, its main content, or any specific information you need."
+web-open-001	off-script: web.open url=https://docs.fedoraproject.org/
+windows-close-001	off-script: windows.close window=w4
+windows-close-002	off-script: windows.close window="w2 Firefox \"Inbox - Gmail\""
+windows-close-003	off-script: apps.close app=Calculator
+windows-focus-002	off-script: windows.focus window="w2 Firefox \"Inbox - Gmail\""
+windows-get-001	off-script: files.open file=w4 app=Writer

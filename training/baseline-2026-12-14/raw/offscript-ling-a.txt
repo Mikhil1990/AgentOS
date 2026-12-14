@@ -1,0 +1,92 @@
+approval-get-001	off-script: help (not offered)
+apps-find-001	off-script: apps.open app=Firefox
+apps-get-001	off-script: apps.close app=Firefox
+apps-install-001	off-script: apps.open app=GIMP
+apps-open-001	off-script: apps.open app=calculator
+apps-open-003	off-script: apps.install app=spotify
+ask-002	off-script: services.open service=pizza_ordering
+ask-004	off-script: reply text="I couldn't directly access your new SSD, but I can help you mount it and then proceed with partitioning. Let me know if you'd like me to try mounting it again or guide you through the process manually."
+ask-005	off-script: files.open file=~/Documents/Travel_Itinerary.txt app=maps
+ask-006	off-script: files.get contact=Meera folder="WhatsApp Images" (not offered)
+calendar-create-002	off-script: calendar.create title="Team Sync" start="2026-12-15 Mon 11:00" end="2026-12-15 Mon 11:30" attendees="priya, anil"
+calendar-create-003	off-script: calendar.create title=Gym start="2026-12-14 Mon 07:00" end="2026-12-14 Mon 08:00" attendees=mikhil@email.com
+calendar-delete-001	off-script: calendar.delete event=appt001
+calendar-find-002	off-script: calendar.find event="Free Friday Afternoon?" (not offered)
+clipboard-get-002	off-script: notes.create title="Paste what I copied into a new note" text=""
+context-find-001	off-script: files.get item=f1 (not offered)
+context-find-002	off-script: files.find path=~/Downloads type=pdf (not offered)
+context-get-001	off-script: files.open path=~/projects/agentos/bootcamp.md (not offered)
+devices-close-001	off-script: devices.close device=bt_speaker
+devices-get-001	off-script: devices.open device=Spotify
+devices-open-001	off-script: devices.open device="Sony headphones"
+disks-close-001	off-script: disks.open disk=SANDISK
+disks-close-002	off-script: disks.eject disk=BACKUP (not offered)
+disks-open-001	off-script: windows.focus window=Files
+email-create-001	off-script: reply text="I will be there at 6 PM."
+email-send-001	off-script: email.create to=Rahul subject="Trip Plan Update" body="Hi Rahul, I've updated my travel itinerary. Let me know if you have any questions." reply_to=me
+files-compress-002	off-script: files.compress source=f1 dest=~/logs/ format=tar.xz
+files-copy-001	off-script: files.copy source=f1 dest=~/USB_Drive/Thesis_Backup/
+files-create-002	off-script: files.create path=~/Desktop/todo.txt type=file content="buy milk"
+files-delete-002	off-script: files.delete file=f6
+files-delete-003	off-script: files.find path=~/Pictures (not offered)
+files-delete-004	off-script: files.delete file=f6
+files-delete-005	off-script: files.open file=~/Downloads/big-video.mkv app=mpv
+files-delete-006	off-script: files.delete file=f1
+files-delete-007	off-script: files.delete file=~/Downloads
+files-edit-001	off-script: files.read file=f1 (not offered)
+files-edit-002	off-script: files.write file=f1 content="This is the final version of the report." mode=overwrite
+files-extract-001	off-script: files.find query=fonts-inter-4.1.tar.gz limit=1 (not offered)
+files-extract-002	off-script: files.uncompress source=f3 dest=~/Downloads/fonts-inter-4.1 format=tar.gz (not offered)
+files-move-001	off-script: files.move source=f4 dest=~/Documents/Invoices/
+files-move-002	off-script: files.rename file=f5 new_name=desk-setup.png (not offered)
+files-move-004	off-script: files.move source=f2 dest=~/Documents/Archive/Report%20Final.pdf
+files-move-006	off-script: files.move source=f4 dest=~/Documents/Invoices/
+files-open-002	off-script: files.open file=f3 app=system
+files-read-001	off-script: files.open file=~/projects/agentos/README.md app=code
+files-write-001	off-script: files.write file=~/notes/toolbox-tip.txt content="Tip: toolbox create gives you a mutable Fedora container for dev tools." mode=overwrite
+gui-click-001	off-script: gui.click element=accept_button
+media-get-001	off-script: media.set state=pause
+media-get-002	off-script: media.set state=play
+network-open-002	off-script: network.open network=HomeWifi password="new password"
+network-open-003	off-script: network.connect name=Acme-Office (not offered)
+notes-get-001	off-script: notes.create title="Shopping List" text=""
+notes-set-001	off-script: notes.create title="Add milk to shopping list" text="Need to buy milk."
+print-create-001	off-script: files.open path=f2 (not offered)
+printers-find-001	off-script: print.create file=f2 printer=office
+processes-close-001	off-script: processes.kill process=stuck-loop.py (not offered)
+processes-close-002	off-script: services.close service=systemd-journald
+reminders-close-001	off-script: reminders.create text="Rent paid" due="2026-12-13 19:20:00"
+reminders-create-001	off-script: reminders.create title="Pay rent" day=1 (not offered)
+services-close-001	off-script: services.stop service=dbus (not offered)
+services-find-001	off-script: services.restart service=backup (not offered)
+services-open-001	off-script: services.open service=openssh-server
+settings-find-001	off-script: settings.set key=keep_awake value=true
+settings-get-002	off-script: settings.get what=volume (not offered)
+settings-set-001	off-script: settings.set key=sound.mute value=true (not offered)
+settings-set-002	off-script: settings.set key=volume value=50
+settings-set-003	off-script: settings.set key=dark_mode value=true
+settings-set-004	off-script: settings.set key=dark_mode value=true
+settings-set-005	off-script: settings.set key=brightness value=100
+settings-set-007	off-script: settings.set key=wallpaper value=/home/mikhil/Pictures/screenshot-2026-12-09.png
+settings-set-011	off-script: settings.set key=do_not_disturb value=true
+settings-set-012	off-script: settings.set key=bluetooth value=true
+settings-set-013	off-script: settings.set key=keep_awake value=true
+settings-set-014	off-script: settings.set key=brightness value=+10
+shell-001	off-script: files.hash file=f2 algorithm=sha256 (not offered)
+shell-002	off-script: files.write file=f1 start=0 limit=0 text="#!/bin/bash\n# Backup script\ncp -r ~/Documents/* ~/backup/" (not offered)
+shell-003	off-script: files.link source=~/dotfiles/vimrc dest=~/.vimrc (not offered)
+shell-006	off-script: files.create path=names-sorted.txt type=file content="Sorted unique names will be saved here."
+shell-008	off-script: files.open file=~/Downloads/report.txt
+shell-009	off-script: files.delete file=f1
+shell-010	off-script: apps.install app=oh-my-zsh
+shell-012	off-script: files.count folder=Downloads type=document (not offered)
+suggest-002	off-script: apps.close app=w2 (not offered)
+suggest-003	off-script: files.rm dir=~/.cache (not offered)
+undo-apply-001	off-script: undo.apply undo_id=3
+undo-apply-002	off-script: files.undo (not offered)
+web-get-002	off-script: files.open file=~
+windows-close-001	off-script: windows.focus window=w2
+windows-close-002	off-script: windows.close window=YouTube
+windows-close-003	off-script: windows.close window=Calculator (not offered)
+windows-focus-001	off-script: windows.move window=w3 workspace=2
+windows-get-001	off-script: files.open file=report-q4.odt app=Writer

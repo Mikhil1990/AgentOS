@@ -72,6 +72,8 @@ Size: about 1,000 characters, roughly 300 tokens (characters ÷ 3.3, because pat
 
 Worst case at the caps: 8 windows (~25 tokens each = 200), 5 files (~25 each = 125), 5 actions (~35 each = 175), 3 approvals (~40 each = 120), header lines and selection (~100). Total about 720 tokens, inside the 800 limit. A 120-character text selection adds about 40, so the drop rules above can still apply.
 
+Measured 2026-12-14 (baseline, 148 cases): the state block has a median of 87 tokens with Granite's tokenizer (100 with Ling's), 90th percentile 128 (147), max 368 (426). The test cases sit far below 300; the 720-token worst case above is still an estimate. The renderer's drop rule still counts characters ÷ 3.3. Report: `training/baseline-2026-12-14/report.md`.
+
 The minimum (empty desktop, nothing recent) is about 90 tokens. D26 says 300–800. Training cases should mostly sit at 250–600 tokens. For cases below 300, pad with realistic windows and files, not with filler text.
 
 ## Variants the test set must include

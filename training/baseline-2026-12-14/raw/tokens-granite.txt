@@ -1,0 +1,8 @@
+a whole prompt: n=148 min=540 median=770.5 p90=972 max=2647
+a state block: n=148 min=60 median=87.0 p90=128 max=368
+a tool list: n=148 min=211 median=423.0 p90=588 max=2236
+a system text: n=148 min=233 median=233.0 p90=233 max=233
+b whole prompt: n=148 min=609 median=907.0 p90=1126 max=3423
+b state block: n=148 min=60 median=87.0 p90=128 max=368
+b tool list: n=148 min=306 median=577.5 p90=791 max=3038
+b system text: n=148 min=207 median=207.0 p90=207 max=207

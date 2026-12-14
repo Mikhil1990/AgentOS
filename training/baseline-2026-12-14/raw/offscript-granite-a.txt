@@ -1,0 +1,58 @@
+apps-install-001	off-script: apps.install app=gimp
+apps-install-002	off-script: apps.install app=gimp
+apps-open-001	off-script: apps.open app=calc
+apps-remove-001	off-script: apps.remove app=Spotify
+calendar-create-003	off-script: calendar.create title=Gym start="2026-12-14 07:00" attendees=none end=none>
+calendar-find-002	off-script: calendar.find title="Friday afternoon" (not offered)
+clipboard-get-002	off-script: notes.create title="Pasted text" text="Paste what I copied into a new note"
+clipboard-set-001	off-script: files.info path=selection (not offered)
+context-find-002	off-script: files.open file=f1 app="PDF Viewer"
+context-get-001	off-script: web.open url=https://bootc.co/
+devices-open-001	off-script: devices.open device="Sony WH-1000XM5"
+disks-close-001	off-script: disks.close disk=SANDISK
+disks-close-002	off-script: disks.open disk=backup
+email-send-001	off-script: email.create to=Rahul subject="Trip Planner" body="Here is the trip planner draft. Please review and let me know if you need any changes." reply_to=mikhil@home.com
+files-compress-002	off-script: files.compress source=~/logs dest=~/logs.tar.xz format=tar.xz
+files-copy-001	off-script: files.copy source=~/Documents/thesis.odt dest=~/BACKUP/thesis.odt
+files-create-002	off-script: files.create path=~/Desktop/todo.txt content="buy milk"
+files-delete-001	off-script: files.delete file=f3
+files-delete-004	off-script: files.delete file=~/Downloads/old/
+files-edit-001	off-script: files.edit file=~/projects/agentos/config.toml find=8080 replace=9090
+files-extract-001	off-script: files.find query=fonts-inter (not offered)
+files-extract-002	off-script: files.compress source=~/Downloads/fonts-inter-4.1.tar.gz dest=~/fonts-inter format=tar.gz
+files-move-001	off-script: files.move source=~/Downloads/invoice-nov.pdf dest=~/Documents/Invoices/
+files-move-002	off-script: files.move source=f5 dest=~/Pictures/desk-setup.png
+files-move-004	off-script: files.move source=~/Downloads/report.pdf dest=~/Documents/Archive/
+files-move-005	off-script: files.move source=f2 dest=~/Documents/Travel/
+files-open-001	off-script: files.open file=f2 app=Firefox
+files-open-002	off-script: files.open file=~/Downloads/invoice-nov.pdf app=Files
+files-read-003	off-script: files.open file=~/Downloads/notes-from-ravi.txt app=cat
+files-write-001	off-script: files.write file=~/notes/toolbox-tip.txt content="Tip: toolbox create gives you a mutable Fedora container for dev tools." mode=overwrite
+gui-click-001	off-script: gui.click element=Accept
+media-set-002	off-script: media.set state=next
+network-open-001	off-script: network.open network=cafenet password=latte123
+network-open-002	off-script: network.open network=HomeWifi password=*****
+printers-find-001	off-script: print.create file=boarding-pass.pdf printer=office copies=1
+processes-close-002	off-script: apps.close app=systemd-journald
+processes-close-003	off-script: apps.close app=Firefox
+services-open-001	off-script: services.open service=ssh
+settings-find-001	off-script: settings.set key=keep_awake value=off
+settings-set-001	off-script: settings.set mute=true (not offered)
+settings-set-002	off-script: settings.set key=brightness value=50
+settings-set-003	off-script: settings.set key=dark_mode value=true
+settings-set-005	off-script: settings.set key=brightness value=150
+settings-set-006	off-script: windows.set window=Firefox state=minimized
+settings-set-007	off-script: settings.set key=wallpaper value=~/Pictures/desk-setup.png
+shell-002	off-script: files.execute file=f1 (not offered)
+shell-006	off-script: files.open file=~/Documents/names.txt app=sort
+shell-009	off-script: files.delete file=~/Documents/thesis.odt
+shell-011	off-script: files.delete file=~/Downloads/Fedora-Workstation-Live-45.iso
+system-get-004	off-script: battery.get (not offered)
+undo-apply-001	off-script: undo.apply undo_id=u3
+undo-apply-002	off-script: files.open file=f2
+web-open-001	off-script: web.open url=https://docs.fedoraproject.org/
+windows-close-001	off-script: windows.close window=w4
+windows-close-002	off-script: windows.close window=w6
+windows-focus-001	off-script: windows.move window=~/projects/agentos workspace=2
+windows-get-001	off-script: files.open file=~/report-q4.odt app=Writer
+windows-move-002	off-script: windows.set window=w3 state=normal

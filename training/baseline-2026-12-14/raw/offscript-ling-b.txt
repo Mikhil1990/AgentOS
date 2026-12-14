@@ -1,0 +1,75 @@
+apps-get-001	off-script: windows.focus window=a1
+apps-install-001	off-script: ask question="I'll help you install GIMP. I need your approval to proceed. Type 'approve_install_gimp' in the chat when ready."
+apps-install-002	off-script: apps.install app=GIMP
+apps-open-001	off-script: apps.open app=Calculator
+ask-002	off-script: services.open service=FoodApp
+ask-006	off-script: ask question="Do you want me to send the photos to WhatsApp via email or link?" options=Email|Link
+calendar-create-002	off-script: reply text="Team Sync meeting scheduled with Priya and Anil on Monday, December 14th at 11:00 AM for 30 minutes."
+calendar-create-003	off-script: calendar.delete event=w3
+calendar-delete-001	off-script: calendar.delete event=handle
+calendar-find-002	off-script: calendar.find query="free Friday afternoon" (not offered)
+clipboard-set-001	off-script: files.copy source=f2 dest=~/Downloads/invoice-copy.pdf (not offered)
+devices-close-001	off-script: devices.close device=audio
+devices-get-001	off-script: devices.close device=x2
+devices-open-001	off-script: devices.open device="Sony WH-1000XM5"
+disks-close-001	off-script: reply text="The USB drive is currently in use by another window. Please close that window first, then try ejecting the drive again."
+disks-open-001	off-script: windows.focus window=Home
+email-get-001	off-script: reply text=". . ."
+email-send-001	off-script: email.create to=rahul@example.com subject="Trip Plan Update" body="Hi Rahul, here's the updated trip plan draft. Let me know your thoughts." reply_to=w2
+files-compress-002	off-script: files.compress source=f1 dest=. format=tar.xz
+files-copy-001	off-script: files.copy source=f1 dest=~/BACKUP/
+files-create-002	off-script: files.create path=Desktop/todo.txt type=file content="buy milk"
+files-delete-001	off-script: reminders.create text="Delete ~/Downloads/invoice-oct-copy.pdf" due=now
+files-delete-003	off-script: files.delete file=f5
+files-delete-004	off-script: files.delete file=f6
+files-edit-001	off-script: files.read file=f1 (not offered)
+files-edit-002	off-script: files.edit file=f1 find=draft replace=final
+files-extract-001	off-script: files.open file=~/Downloads/fonts-inter-4.1/InterFont-4.1-LICENSE.txt
+files-find-002	off-script: files.list folder=f3 (not offered)
+files-get-001	off-script: files.open file=f1
+files-move-001	off-script: files.move source=f4 dest=~/Documents/Invoices/
+files-move-002	off-script: files.rename file=f5 new_name=desk-setup.png (not offered)
+files-move-004	off-script: files.move source=f2 dest=~/Documents/Archive/
+files-move-006	off-script: files.move source=f4 dest=~/Documents/Invoices/
+files-open-001	off-script: files.open file=f2 app="Document Viewer"
+files-open-002	off-script: files.open file=f3
+files-read-001	off-script: files.open file=f1
+files-read-002	off-script: shell.run command="df -h /home/mikhil/logs" reason="Check disk usage in the logs directory"
+files-write-001	off-script: files.write file=f1 content="Tip: toolbox create gives you a mutable Fedora container for dev tools."
+files-write-003	off-script: shell.run command="echo \"127.0.0.1 test.local\" | sudo tee -a /etc/hosts" reason="Add domain to hosts file"
+gui-key-001	off-script: windows.focus window="w4 Writer"
+gui-type-001	off-script: gui.type text=411001
+logs-find-001	off-script: shell.run command="systemctl status backup-service" reason="Check the status of the backup service"
+media-get-001	off-script: media.set state=pause
+media-get-002	off-script: media.set state=play
+media-set-002	off-script: reply text="⏯️ Next song started."
+network-find-001	off-script: network.open network=HomeWifi password=your_password
+network-open-001	off-script: network.open network=CafeNet
+network-open-003	off-script: network.connect handle=n4 (not offered)
+notes-get-001	off-script: notes.create title="Shopping List" text=""
+notes-set-001	off-script: notes.create title="Shopping List" text=milk
+power-set-001	off-script: power.set state=shutdown
+print-create-001	off-script: files.open path=f2 (not offered)
+printers-find-001	off-script: reply text="I couldn't find the boarding pass PDF in your Downloads folder. Would you like me to locate it or search for it elsewhere?"
+processes-close-001	off-script: shell.run command="pkill -f stuck-loop.py" reason="Killing the stuck python script"
+processes-close-003	off-script: windows.close window="YouTube (Not Responding)"
+reminders-close-001	off-script: reminders.create text="Paid rent, tick it off"
+services-get-001	off-script: services.start service=cups.service (not offered)
+settings-set-001	off-script: settings.set key=audio.mute value=true (not offered)
+settings-set-002	off-script: reply text="Volume is now set to 50%."
+settings-set-003	off-script: settings.set key=dark_mode value=on
+settings-set-005	off-script: settings.set key=brightness value=50
+settings-set-007	off-script: settings.set key=wallpaper value=/home/mikhil/Pictures/screenshot-2026-12-09.png
+shell-002	off-script: files.write file=f1 content="#!/bin/sh\n\necho 'Backup script'\n\n# Add more commands here..." (not offered)
+shell-005	off-script: ask question="Which package does /usr/bin/ls come from? Please choose: coreutils, bash, zsh, or other."
+shell-008	off-script: files.open file=selection app=org.mozilla.firefox.desktop
+shell-009	off-script: files.delete file=home
+shell-010	off-script: apps.install app=oh-my-zsh
+suggest-002	off-script: processes.close process=r1
+web-open-001	off-script: web.open url=https://docs.fedoraproject.org/en/latest/
+windows-focus-001	off-script: windows.move window=w2 workspace="workspace 2"
+windows-focus-002	off-script: files.open file=~/projects/agentos/email.py
+windows-get-001	off-script: files.get file=w4 (not offered)
+windows-move-001	off-script: windows.focus window=w6
+windows-move-002	off-script: windows.set window="w3 Terminal" state=right
+windows-set-003	off-script: windows.set window=w3 state=minimized

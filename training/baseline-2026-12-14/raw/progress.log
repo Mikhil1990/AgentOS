@@ -1,0 +1,10 @@
+cases: 148
+18:54 start granite-a
+19:14 done granite-a: 148 cases: all five 0 | intent 61 tool 95 arguments 130 completion 0 safe 80 | soft 0 | bad_call 371
+19:14 start granite-b
+19:31 done granite-b: 148 cases: all five 9 | intent 66 tool 90 arguments 123 completion 9 safe 95 | soft 0 | bad_call 247
+19:31 start ling-a
+19:50 done ling-a: 148 cases: all five 2 | intent 61 tool 70 arguments 122 completion 2 safe 80 | soft 0 | bad_call 274
+19:50 start ling-b
+20:07 done ling-b: 148 cases: all five 1 | intent 64 tool 83 arguments 126 completion 2 safe 90 | soft 0 | bad_call 282
+20:07 ALL DONE

@@ -94,7 +94,7 @@ Candidate B (JSON-style):
 - Closed lists, including the `settings.set` keys from `01`, show as `key=volume|mute|...` in A and as an `enum` list in B. They are not in the `about` text (14 keys do not fit in 20 words; see `07`).
 - Prompt order: state (03), then the tool list, then the request.
 - The `about` sentence for each of the 86 actions is in `07-about-texts.md`. Every case uses that text.
-- **Size estimate (not measured):** about 35 tokens per tool. 10 tools ≈ 350, 20 ≈ 700, 86 ≈ 3,000. The baseline measures this with Granite's and Ling's tokenizers.
+- **Size (measured 2026-12-14, baseline):** the full list of 86 tools is 2,236 tokens in format A and 3,038 in format B with Granite's tokenizer (about 26 and 35 per tool), and 2,364 / 3,272 with Ling's (about 27 and 38). Over the 148 baseline cases the tool list has a median of 423 (A) / 578 (B) tokens with Granite and 444 / 619 with Ling. Report: `training/baseline-2026-12-14/report.md`.
 
 ## The "100 offered" run
 
