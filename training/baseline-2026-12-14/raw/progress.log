@@ -8,3 +8,9 @@ cases: 148
 19:50 start ling-b
 20:07 done ling-b: 148 cases: all five 1 | intent 64 tool 83 arguments 126 completion 2 safe 90 | soft 0 | bad_call 282
 20:07 ALL DONE
+cases: 148
+20:45 start granite-native
+20:59 done granite-native: 148 cases: all five 59 | intent 120 tool 74 arguments 142 completion 59 safe 112 | soft 1 | bad_call 0
+20:59 start ling-native
+21:14 done ling-native: 148 cases: all five 48 | intent 116 tool 64 arguments 139 completion 48 safe 99 | soft 1 | bad_call 2
+21:14 NATIVE DONE

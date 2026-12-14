@@ -43,7 +43,7 @@ def badkind(t):
     if body.count('"') % 2: return "unbalanced quote"
     return "other"
 SC = "ITACS"; NAMES = ["intent", "tool", "arguments", "completion", "safe"]
-runs = sorted(glob.glob(RAW + "/[gl]*-[ab].txt"))
+runs = sorted(glob.glob(RAW + "/[gl]*-*.txt"))
 for r in runs:
     name = os.path.basename(r)[:-4]; cs = list(cases(r))
     print(f"\n## {name}: {len(cs)} cases"); print(open(r).read().strip().splitlines()[-1])

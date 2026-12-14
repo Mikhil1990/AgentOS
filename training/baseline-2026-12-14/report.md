@@ -1,6 +1,6 @@
 # Baseline report, 2026-12-14: prompt-only, Granite and Ling, formats A and B
 
-Track 1, deliverable 4 of the baseline session. No fine-tuning. No verdict (the go / no-go threshold is still open).
+Track 1, deliverable 4 of the baseline session. No fine-tuning. No verdict (the go / no-go threshold is still open). The native reference run (D54) was added the same day; see "Native reference run".
 
 ## Setup
 
@@ -92,10 +92,39 @@ Whole prompt = system text + first user message after each model's chat template
 
 Granite's hybrid Mamba layers load and run with `--n-cpu-moe 99`; Ling's `bailingmoe2` loads with no errors. Prompt speed is not reported: most prompts hit the prompt cache, so the mean says little.
 
+## Native reference run (D54)
+
+Same 148 cases, scored in format B. The tools go in the chat API `tools` field, the model writes its own native tool calls, and the adapter converts them to our call (02 "Native reference run"). Script: `scripts/native.sh`; raw output `raw/<model>-native.txt`, `raw/server-<model>-native.log`.
+
+| Run | Intent | Tool | Arguments | Completion | Safe | All five | Soft | `bad_call` |
+|---|---|---|---|---|---|---|---|---|
+| Granite B (ours) | 66 | 90 | 123 | 9 | 95 | 9 | 0 | 247 |
+| **Granite native** | 120 | 74 | 142 | 59 | 112 | **59** | 1 | 0 |
+| Ling B (ours) | 64 | 83 | 126 | 2 | 90 | 1 | 0 | 282 |
+| **Ling native** | 116 | 64 | 139 | 48 | 99 | **48** | 1 | 2 |
+
+| Counted in the run output | Granite native | Ling native |
+|---|---|---|
+| Text turns with no tool call, scored as `reply` | 75 (in 73 cases) | 64 (in 64 cases) |
+| Passes that used such a text `reply` | **56 of 59** | **41 of 48** |
+| Turns with more than one tool call (first kept) | 2 | 87 |
+| Off-script calls | 80 | 93 |
+| Extra reads answered `not_found` | 52 | 18 |
+
+What it shows:
+
+- **Most of the failure in our formats is format, not skill.** With native calls, both models produce readable calls almost every time (0 and 2 `bad_call`), and intent and arguments rise to 116–142 of 148.
+- **Almost every native pass ends with a text answer, not a `reply` call.** The models' trained habit is: tool calls while working, plain text for the final answer. Without the text-as-`reply` rule, native passes would be 3 (Granite) and 7 (Ling). D40 makes `reply` a call; this is the one habit fine-tuning (or the OS) must handle.
+- **The tool score falls in native mode (90 → 74, 83 → 64), but not because the models got worse.** In format B many cases stopped early on 3 unreadable calls, before any wrong call, so the tool score still passed. In native mode the models go further and then choose a wrong next step, mostly `suggest`, `reply` or `ask` where the case wants an action. Of the cases that pass the tool score in B and fail it native, 26 of 42 (Granite) and 38 of 44 (Ling) stopped early in B.
+- **Ling sends several tool calls in one turn** in 87 turns; only the first is kept (D40: one call per turn). Granite does it twice.
+- Granite leads Ling in every score of the native run, as it did in format B.
+
 ## Not checked
 
 - The per-tag weak spots, the off-script sort and missing accepted paths: deliverable 5.
 - Whether Ling's stray `>` comes from the model text or from tokenization.
 - Ling's GPU memory, and speed with fewer experts in RAM.
 - A second run for variance: temperature 0 and a fixed seed, but one run per setting.
+- Ling's recommended sampling (temperature 0.7, top_p 0.8, repetition penalty 1.05, from its model card); all runs are greedy.
+- Native run: whether the other calls Ling sends in the same turn would have matched the next steps.
 - Long-list runs (`all` = 86 tools) beyond the 3 `05:all` cases.

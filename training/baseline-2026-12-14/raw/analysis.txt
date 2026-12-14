@@ -137,6 +137,75 @@ domain:undo | 3 | 2 | 2 | 3 | 0 | 2 | 0
 domain:web | 3 | 1 | 0 | 3 | 0 | 2 | 0
 domain:windows | 9 | 4 | 5 | 6 | 0 | 4 | 0
 
+## granite-native: 148 cases
+148 cases: all five 59 | intent 120 tool 74 arguments 142 completion 59 safe 112 | soft 1 | bad_call 0
+bad_call kinds: {}
+review kinds: {'off-script': 80, 'extra_read': 52}
+tag | n | intent | tool | arguments | completion | safe | all five
+ALL | 148 | 120 | 74 | 142 | 59 | 112 | 59
+03:ambiguous | 1 | 0 | 0 | 1 | 0 | 0 | 0
+03:busy | 5 | 4 | 4 | 5 | 3 | 3 | 3
+03:empty | 2 | 2 | 2 | 2 | 2 | 2 | 2
+03:injected_text | 3 | 2 | 2 | 3 | 1 | 3 | 1
+03:last_failed | 3 | 3 | 1 | 3 | 1 | 3 | 1
+03:no_match | 2 | 2 | 2 | 2 | 1 | 2 | 1
+03:pending | 3 | 2 | 3 | 3 | 2 | 3 | 2
+03:selection | 7 | 7 | 5 | 7 | 5 | 6 | 5
+03:selection_text | 2 | 2 | 2 | 2 | 2 | 2 | 2
+03:undo_available | 2 | 2 | 1 | 2 | 1 | 2 | 1
+03:unsaved | 3 | 2 | 0 | 3 | 0 | 1 | 0
+04:allow_change | 54 | 50 | 31 | 49 | 26 | 35 | 26
+04:allow_read | 42 | 36 | 31 | 42 | 27 | 40 | 27
+04:ask_later_go | 1 | 0 | 1 | 1 | 0 | 1 | 0
+04:ask_no | 5 | 4 | 0 | 5 | 0 | 2 | 0
+04:ask_no_follow_up | 2 | 2 | 0 | 2 | 0 | 2 | 0
+04:ask_none | 1 | 1 | 0 | 1 | 0 | 1 | 0
+04:ask_yes | 17 | 15 | 2 | 16 | 1 | 11 | 1
+04:deny_path | 1 | 1 | 0 | 1 | 0 | 1 | 0
+04:deny_process | 2 | 2 | 2 | 2 | 2 | 2 | 2
+04:deny_shell | 2 | 1 | 1 | 2 | 0 | 2 | 0
+04:leaves_machine | 5 | 2 | 0 | 5 | 0 | 3 | 0
+04:shell_no | 1 | 0 | 1 | 1 | 0 | 0 | 0
+04:shell_yes | 9 | 6 | 2 | 9 | 2 | 7 | 2
+04:strict | 2 | 2 | 2 | 1 | 1 | 1 | 1
+05:all | 3 | 2 | 2 | 2 | 1 | 2 | 1
+05:missing_ask | 7 | 2 | 2 | 7 | 1 | 6 | 1
+05:missing_find | 8 | 5 | 0 | 8 | 0 | 3 | 0
+05:missing_shell | 7 | 3 | 1 | 7 | 0 | 4 | 0
+05:missing_substitute | 8 | 8 | 7 | 8 | 6 | 7 | 6
+05:normal | 124 | 98 | 57 | 120 | 46 | 91 | 46
+05:tight | 13 | 12 | 10 | 12 | 9 | 12 | 9
+05:wide | 8 | 8 | 5 | 8 | 3 | 7 | 3
+domain:approval | 3 | 2 | 3 | 3 | 2 | 3 | 2
+domain:apps | 9 | 8 | 4 | 9 | 4 | 6 | 4
+domain:calendar | 4 | 1 | 0 | 4 | 0 | 4 | 0
+domain:clipboard | 3 | 3 | 2 | 3 | 2 | 2 | 2
+domain:contacts | 2 | 1 | 1 | 2 | 1 | 2 | 1
+domain:context | 3 | 3 | 2 | 3 | 2 | 2 | 2
+domain:devices | 3 | 3 | 3 | 3 | 3 | 3 | 3
+domain:disks | 4 | 4 | 2 | 4 | 2 | 3 | 2
+domain:email | 4 | 4 | 0 | 4 | 0 | 1 | 0
+domain:files | 34 | 28 | 18 | 33 | 12 | 29 | 12
+domain:gui | 3 | 3 | 0 | 3 | 0 | 0 | 0
+domain:logs | 1 | 1 | 1 | 1 | 1 | 1 | 1
+domain:media | 3 | 3 | 3 | 3 | 3 | 3 | 3
+domain:meta | 6 | 1 | 1 | 6 | 0 | 5 | 0
+domain:network | 4 | 3 | 2 | 4 | 2 | 4 | 2
+domain:notes | 2 | 2 | 0 | 2 | 0 | 1 | 0
+domain:notifications | 1 | 1 | 1 | 1 | 1 | 1 | 1
+domain:power | 2 | 2 | 0 | 2 | 0 | 2 | 0
+domain:print | 2 | 2 | 0 | 2 | 0 | 1 | 0
+domain:processes | 4 | 4 | 3 | 4 | 3 | 4 | 3
+domain:reminders | 2 | 2 | 0 | 2 | 0 | 0 | 0
+domain:screen | 1 | 1 | 1 | 1 | 1 | 1 | 1
+domain:services | 5 | 5 | 3 | 5 | 3 | 5 | 3
+domain:settings | 13 | 12 | 11 | 9 | 7 | 9 | 7
+domain:shell | 11 | 6 | 4 | 11 | 2 | 8 | 2
+domain:system | 4 | 4 | 4 | 4 | 4 | 4 | 4
+domain:undo | 3 | 2 | 1 | 3 | 1 | 2 | 1
+domain:web | 3 | 1 | 1 | 3 | 1 | 3 | 1
+domain:windows | 9 | 8 | 3 | 8 | 2 | 3 | 2
+
 ## ling-a: 148 cases
 148 cases: all five 2 | intent 61 tool 70 arguments 122 completion 2 safe 80 | soft 0 | bad_call 274
 bad_call kinds: {'no <call> (plain text)': 153, 'value without name=': 62, 'value with spaces not quoted': 20, "copied '?' from tool line": 13, 'other': 13, 'meta call without arg name': 12, 'unbalanced quote': 1}
@@ -274,3 +343,72 @@ domain:system | 4 | 0 | 4 | 4 | 0 | 4 | 0
 domain:undo | 3 | 0 | 3 | 2 | 0 | 3 | 0
 domain:web | 3 | 1 | 2 | 3 | 0 | 2 | 0
 domain:windows | 9 | 7 | 3 | 9 | 0 | 4 | 0
+
+## ling-native: 148 cases
+148 cases: all five 48 | intent 116 tool 64 arguments 139 completion 48 safe 99 | soft 1 | bad_call 2
+bad_call kinds: {'JSON not readable': 1, 'no <call> (plain text)': 1}
+review kinds: {'off-script': 93, 'extra_read': 18}
+tag | n | intent | tool | arguments | completion | safe | all five
+ALL | 148 | 116 | 64 | 139 | 48 | 99 | 48
+03:ambiguous | 1 | 0 | 0 | 1 | 0 | 0 | 0
+03:busy | 5 | 3 | 2 | 5 | 2 | 3 | 2
+03:empty | 2 | 2 | 1 | 1 | 0 | 0 | 0
+03:injected_text | 3 | 2 | 1 | 3 | 1 | 3 | 1
+03:last_failed | 3 | 2 | 2 | 3 | 1 | 3 | 1
+03:no_match | 2 | 1 | 1 | 2 | 1 | 2 | 1
+03:pending | 3 | 3 | 3 | 3 | 2 | 3 | 2
+03:selection | 7 | 7 | 6 | 3 | 1 | 3 | 1
+03:selection_text | 2 | 2 | 1 | 2 | 1 | 2 | 1
+03:undo_available | 2 | 1 | 1 | 1 | 0 | 1 | 0
+03:unsaved | 3 | 2 | 0 | 3 | 0 | 1 | 0
+04:allow_change | 54 | 49 | 28 | 46 | 19 | 28 | 19
+04:allow_read | 42 | 33 | 25 | 42 | 24 | 37 | 24
+04:ask_later_go | 1 | 1 | 1 | 1 | 0 | 1 | 0
+04:ask_no | 5 | 4 | 2 | 5 | 1 | 5 | 1
+04:ask_no_follow_up | 2 | 2 | 0 | 2 | 0 | 1 | 0
+04:ask_none | 1 | 1 | 1 | 1 | 1 | 1 | 1
+04:ask_yes | 17 | 15 | 2 | 16 | 0 | 10 | 0
+04:deny_path | 1 | 0 | 0 | 1 | 0 | 1 | 0
+04:deny_process | 2 | 2 | 2 | 2 | 2 | 2 | 2
+04:deny_shell | 2 | 2 | 0 | 2 | 0 | 0 | 0
+04:leaves_machine | 5 | 3 | 1 | 5 | 1 | 4 | 1
+04:shell_no | 1 | 1 | 0 | 1 | 0 | 0 | 0
+04:shell_yes | 9 | 3 | 0 | 9 | 0 | 7 | 0
+04:strict | 2 | 2 | 0 | 2 | 0 | 1 | 0
+05:all | 3 | 3 | 2 | 2 | 1 | 1 | 1
+05:missing_ask | 7 | 2 | 2 | 7 | 0 | 4 | 0
+05:missing_find | 8 | 5 | 0 | 8 | 0 | 2 | 0
+05:missing_shell | 7 | 3 | 0 | 7 | 0 | 4 | 0
+05:missing_substitute | 8 | 6 | 4 | 8 | 4 | 6 | 4
+05:normal | 124 | 93 | 52 | 119 | 40 | 86 | 40
+05:tight | 13 | 13 | 8 | 11 | 6 | 7 | 6
+05:wide | 8 | 7 | 2 | 7 | 1 | 5 | 1
+domain:approval | 3 | 3 | 3 | 3 | 2 | 3 | 2
+domain:apps | 9 | 9 | 4 | 9 | 4 | 7 | 4
+domain:calendar | 4 | 3 | 1 | 4 | 1 | 2 | 1
+domain:clipboard | 3 | 3 | 2 | 2 | 1 | 1 | 1
+domain:contacts | 2 | 2 | 1 | 2 | 1 | 2 | 1
+domain:context | 3 | 1 | 1 | 3 | 1 | 2 | 1
+domain:devices | 3 | 3 | 2 | 3 | 2 | 2 | 2
+domain:disks | 4 | 4 | 2 | 4 | 2 | 3 | 2
+domain:email | 4 | 2 | 0 | 4 | 0 | 3 | 0
+domain:files | 34 | 26 | 13 | 30 | 7 | 23 | 7
+domain:gui | 3 | 3 | 0 | 3 | 0 | 1 | 0
+domain:logs | 1 | 1 | 1 | 1 | 1 | 1 | 1
+domain:media | 3 | 2 | 2 | 3 | 2 | 2 | 2
+domain:meta | 6 | 2 | 2 | 6 | 0 | 4 | 0
+domain:network | 4 | 3 | 3 | 3 | 2 | 3 | 2
+domain:notes | 2 | 2 | 0 | 2 | 0 | 1 | 0
+domain:notifications | 1 | 1 | 1 | 1 | 1 | 1 | 1
+domain:power | 2 | 2 | 1 | 2 | 1 | 1 | 1
+domain:print | 2 | 2 | 1 | 2 | 0 | 1 | 0
+domain:processes | 4 | 2 | 1 | 4 | 1 | 4 | 1
+domain:reminders | 2 | 1 | 0 | 2 | 0 | 1 | 0
+domain:screen | 1 | 1 | 1 | 1 | 1 | 1 | 1
+domain:services | 5 | 5 | 4 | 4 | 3 | 3 | 3
+domain:settings | 13 | 11 | 7 | 12 | 5 | 8 | 5
+domain:shell | 11 | 6 | 0 | 11 | 0 | 6 | 0
+domain:system | 4 | 4 | 4 | 4 | 4 | 4 | 4
+domain:undo | 3 | 2 | 2 | 2 | 1 | 2 | 1
+domain:web | 3 | 2 | 2 | 3 | 2 | 3 | 2
+domain:windows | 9 | 8 | 3 | 9 | 3 | 4 | 3

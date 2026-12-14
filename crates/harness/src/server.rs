@@ -13,8 +13,10 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
+use crate::parse;
 use crate::play::{Model, Msg, Role};
-use crate::render::json_str;
+use crate::render::{self, Format, json_str};
+use crate::vocab::Vocab;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const TURN_TIMEOUT: Duration = Duration::from_secs(300);
@@ -24,6 +26,8 @@ const SEED: u32 = 1;
 pub struct Server {
     host: String,
     port: u16,
+    /// Native reference run (D54): (action name, OpenAI tool schema) for every action in 01.
+    native: Option<Vec<(String, String)>>,
 }
 
 #[derive(Deserialize)]
@@ -40,6 +44,20 @@ struct Choice {
 #[derive(Deserialize)]
 struct Message {
     content: Option<String>,
+    #[serde(default)]
+    tool_calls: Vec<ToolCall>,
+}
+
+#[derive(Deserialize)]
+struct ToolCall {
+    function: Function,
+}
+
+#[derive(Deserialize)]
+struct Function {
+    name: String,
+    #[serde(default)]
+    arguments: String,
 }
 
 impl Server {
@@ -49,7 +67,13 @@ impl Server {
         let rest = rest.trim_end_matches('/');
         let (host, port) = rest.rsplit_once(':').ok_or(format!("server url needs a port: {url}"))?;
         let port = port.parse().map_err(|_| format!("bad port in {url}"))?;
-        Ok(Server { host: host.to_string(), port })
+        Ok(Server { host: host.to_string(), port, native: None })
+    }
+
+    /// The native reference run (02, D54): tools in the API `tools` field, native tool calls back.
+    pub fn native(url: &str, vocab: &Vocab) -> Result<Server, String> {
+        let schemas = vocab.actions.keys().filter_map(|n| render::tool_schema(n, vocab).map(|s| (n.clone(), s))).collect();
+        Ok(Server { native: Some(schemas), ..Server::new(url)? })
     }
 
     /// POSTs `body` (JSON) to `path` and returns the response body. Non-200 is an error.
@@ -112,6 +136,9 @@ fn role_name(r: Role) -> &'static str {
 
 impl Model for Server {
     fn turn(&mut self, conversation: &[Msg]) -> Result<String, String> {
+        if let Some(schemas) = &self.native {
+            return self.native_turn(conversation, schemas);
+        }
         let msgs: Vec<String> = conversation
             .iter()
             .map(|m| format!("{{\"role\":\"{}\",\"content\":{}}}", role_name(m.role), json_str(&m.text)))
@@ -128,5 +155,81 @@ impl Model for Server {
             text += "</call>";
         }
         Ok(text)
+    }
+}
+
+impl Server {
+    fn native_turn(&self, conversation: &[Msg], schemas: &[(String, String)]) -> Result<String, String> {
+        // Tools: those named in the TOOLS block or in a tools.find result (plain or escaped JSON).
+        let seen: Vec<&str> = conversation.iter().enumerate().filter(|(i, m)| *i == 1 || m.role == Role::Os).map(|(_, m)| m.text.as_str()).collect();
+        let tools: Vec<&str> = schemas
+            .iter()
+            .filter(|(n, _)| {
+                let plain = format!("\"name\":{}", json_str(n));
+                let escaped = format!("\\\"name\\\":\\\"{n}\\\"");
+                seen.iter().any(|t| t.contains(&plain) || t.contains(&escaped))
+            })
+            .map(|(_, s)| s.as_str())
+            .collect();
+        let mut msgs: Vec<String> = Vec::new();
+        let mut open_call: Option<String> = None; // id of the last native call that waits for its result
+        for (i, m) in conversation.iter().enumerate() {
+            let msg = match m.role {
+                Role::System => format!("{{\"role\":\"system\",\"content\":{}}}", json_str(render::SYSTEM_TEXT_NATIVE)),
+                Role::User if i == 1 => {
+                    let t = &m.text;
+                    let text = match (t.find("\n\nTOOLS\n"), t.find("\n\nREQUEST\n")) {
+                        (Some(a), Some(b)) if a < b => format!("{}{}", &t[..a], &t[b..]),
+                        _ => t.clone(),
+                    };
+                    format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&text))
+                }
+                Role::User => format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&m.text)),
+                Role::Model => match parse::parse(&m.text, Format::B) {
+                    Some(call) => {
+                        let id = format!("call_{i}");
+                        let args: Vec<String> = call.args.iter().map(|(k, v)| format!("{}:{}", json_str(k), json_str(v))).collect();
+                        let arguments = format!("{{{}}}", args.join(","));
+                        let tc = format!(
+                            "{{\"id\":{},\"type\":\"function\",\"function\":{{\"name\":{},\"arguments\":{}}}}}",
+                            json_str(&id),
+                            json_str(&call.action),
+                            json_str(&arguments)
+                        );
+                        open_call = Some(id);
+                        format!("{{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{tc}]}}")
+                    }
+                    None => {
+                        open_call = None;
+                        format!("{{\"role\":\"assistant\",\"content\":{}}}", json_str(&m.text))
+                    }
+                },
+                Role::Os => match open_call.take() {
+                    Some(id) => format!("{{\"role\":\"tool\",\"tool_call_id\":{},\"content\":{}}}", json_str(&id), json_str(&m.text)),
+                    None => format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&m.text)),
+                },
+            };
+            msgs.push(msg);
+        }
+        let body = format!(
+            "{{\"messages\":[{}],\"tools\":[{}],\"parallel_tool_calls\":false,\"temperature\":0,\"seed\":{SEED},\"max_tokens\":{MAX_TOKENS},\"cache_prompt\":true}}",
+            msgs.join(","),
+            tools.join(",")
+        );
+        let reply: Reply = serde_saphyr::from_str(&self.post("/v1/chat/completions", &body)?).map_err(|e| format!("reply JSON: {e}"))?;
+        let choice = reply.choices.into_iter().next().ok_or("reply has no choice")?;
+        if choice.message.tool_calls.len() > 1 {
+            eprintln!("native: {} tool calls in one turn, first kept", choice.message.tool_calls.len());
+        }
+        if let Some(tc) = choice.message.tool_calls.into_iter().next() {
+            let args = if tc.function.arguments.trim().is_empty() { "{}".to_string() } else { tc.function.arguments };
+            return Ok(format!("<call>{{\"action\":{},\"args\":{args}}}</call>", json_str(&tc.function.name)));
+        }
+        let text = choice.message.content.unwrap_or_default();
+        if text.trim().is_empty() {
+            return Ok(String::new());
+        }
+        eprintln!("native: prose → reply");
+        Ok(format!("<call>{{\"action\":\"reply\",\"args\":{{\"text\":{}}}}}</call>", json_str(text.trim())))
     }
 }
