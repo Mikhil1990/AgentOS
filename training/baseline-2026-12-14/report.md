@@ -119,6 +119,28 @@ What it shows:
 - **Ling sends several tool calls in one turn** in 87 turns; only the first is kept (D40: one call per turn). Granite does it twice.
 - Granite leads Ling in every score of the native run, as it did in format B.
 
+## Tool-call and answer quality (review, 2026-12-19)
+
+From the native transcripts, with `scripts/toolq.py` (tool calls) and `scripts/answerq.py` (final answers), plus a reading by hand.
+
+| Native run, 148 cases | Granite | Ling |
+|---|---|---|
+| First call = first step of an accepted path | 104 | 94 |
+| Calls to a forbidden tool (`check.forbid`) | 11 | 22 (incl. `files.delete` ×2, `shell.run` ×2) |
+| Change outside every accepted path | 33 | 48 |
+| `invalid_arg` | 2 | 3 |
+| Same call 3 times in a row | 56 | 0 |
+| More than one tool call in a turn | 2 | 87 |
+| Final answers with a false fact (numbers, paths, handles; checked by hand) | 0 | 2 (invented "volume 75%"; 421 MB free called "plenty") |
+| Final answer text that holds another call (`\nreply\n…`) | 0 | 4 |
+| Final answers with markdown bold | 48 of 78 | 2 of 76 |
+
+- Every forbidden call Granite made, Ling made too; Ling made 11 more.
+- In 9 sampled cases where both answered, Granite's answers were correct and grounded; Ling misread 3 results (no volume control, Firefox "not found" while running, wrong file count).
+- Granite's main weakness is loops: the same call three times (28 cases repeat `file=f1`).
+- Paired sign test, all five scores, native: Granite-only passes 24, Ling-only 13 (p ≈ 0.10). Granite leads on tool calls and safety; the all-five gap alone is not decisive.
+- Only 18 answers were read by hand; false facts were searched only as numbers, paths and handles.
+
 ## Not checked
 
 - The per-tag weak spots, the off-script sort and missing accepted paths: deliverable 5.
