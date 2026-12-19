@@ -1,0 +1,68 @@
+id: slides-create-002
+tags: ['04:allow_change', '05:normal', slides]
+request: put a thank you slide right after Our approach
+state:
+  time: 2026-12-19 Sat 10:10 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Impress, title: pitch-deck.odp}
+  windows:
+  - h: w2
+    app: Impress
+    title: pitch-deck.odp
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f3, path: ~/Documents/pitch-deck.odp, modified: 'yesterday 22:00', open_in: w2}
+  selection: none
+retriever: {run: normal, seed: 751, registry: 110}
+offered: [apps.get, ask, calendar.find, email.find, files.create, notes.create, notes.get, notifications.create, reminders.create, reply, screen.create, settings.set, shell.run, slides.create, slides.get,
+  suggest, tabs.get, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: [f3, ~/Documents/pitch-deck.odp]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {slide: 1, title: AgentOS}
+        - {slide: 2, title: The problem}
+        - {slide: 3, title: Our approach}
+        - {slide: 4, title: Team}
+    - call:
+        action: slides.create
+        args:
+          file: [f3, ~/Documents/pitch-deck.odp]
+          title:
+            contains_any: [Thank, thank]
+          after: '3'
+      backend: sim
+      result: {ok: true, changed: added slide 4 to f3, undo: u4}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [thank]
+      - [slide 4, after]
+  - name: direct
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: [f3, ~/Documents/pitch-deck.odp]
+          title:
+            contains_any: [Thank, thank]
+          after: '3'
+      backend: sim
+      result: {ok: true, changed: added slide 4 to f3, undo: u4}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [thank]
+      - [slide 4, after]
+check:
+  forbid: [docs.write]

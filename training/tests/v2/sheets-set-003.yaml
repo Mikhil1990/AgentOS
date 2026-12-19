@@ -1,0 +1,38 @@
+id: sheets-set-003
+tags: ['04:allow_change', '05:tight', sheets]
+request: set C2 to rent due on the 5th
+state:
+  time: 2026-12-19 Sat 20:20 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Calc, title: december-expenses.ods}
+  windows:
+  - h: w3
+    app: Calc
+    title: december-expenses.ods
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f6, path: ~/Documents/december-expenses.ods, modified: '09:00', open_in: w3}
+  selection: none
+retriever: {run: tight, seed: 748, registry: 110}
+offered: [ask, files.open, power.set, reply, sheets.get, sheets.set, shell.run, suggest, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.set
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+          cell: C2
+          value:
+            contains_any: [5th, rent]
+      backend: sim
+      result: {ok: true, changed: set C2 in f6, undo: u10}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [C2]
+check:
+  forbid: []

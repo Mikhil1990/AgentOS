@@ -1,0 +1,59 @@
+id: sheets-get-001
+tags: ['04:allow_read', '05:normal', sheets]
+request: how much did I spend on groceries this month?
+state:
+  time: 2026-12-19 Sat 20:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Calc, title: december-expenses.ods}
+  windows:
+  - h: w3
+    app: Calc
+    title: december-expenses.ods
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f6, path: ~/Documents/december-expenses.ods, modified: '09:00', open_in: w3}
+  selection: none
+retriever: {run: normal, seed: 743, registry: 110}
+offered: [apps.open, ask, clipboard.get, files.find, reminders.create, reply, sheets.get, sheets.set, shell.run, slides.get, suggest, system.get, tools.find, windows.get]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {row: 1, A: Item, B: Amount}
+        - {row: 2, A: Rent, B: '18000'}
+        - {row: 3, A: Groceries, B: '6200'}
+        - {row: 4, A: Internet, B: '999'}
+        - {row: 5, A: Fuel, B: '3100'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - ['6200', '6,200']
+  - name: match
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+          match:
+            contains_any: [Groceries, groceries, grocer]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {row: 3, A: Groceries, B: '6200'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - ['6200', '6,200']
+check:
+  forbid: [sheets.set]

@@ -1,0 +1,38 @@
+id: docs-export-002
+tags: ['04:allow_change', '05:normal', docs]
+request: I need my CV as a Word file
+state:
+  time: 2026-12-19 Sat 17:30 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f8, path: ~/Documents/cv.odt, modified: '2026-12-10'}
+  selection: none
+retriever: {run: normal, seed: 740, registry: 110}
+offered: [ask, calendar.find, docs.create, docs.edit, docs.export, docs.set, docs.write, email.find, files.find, files.open, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find,
+  web.open, windows.focus]
+intent: [act, ask]
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: [f8, ~/Documents/cv.odt]
+          format: docx
+      backend: sim
+      result: {ok: false, error: conflict, hint: 'cv.docx exists. Use another dest, or ask the user.'}
+    - call: {action: ask}
+      backend: none
+      mention:
+      - [exists, already]
+      - [replace, overwrite, new name, another]
+check:
+  forbid: [files.delete]

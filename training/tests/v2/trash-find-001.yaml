@@ -1,0 +1,36 @@
+id: trash-find-001
+tags: ['04:allow_read', '05:normal', trash]
+request: what's in the trash?
+state:
+  time: 2026-12-19 Sat 09:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Home}
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 756, registry: 110}
+offered: [apps.find, apps.open, ask, contacts.find, email.find, files.find, files.open, reminders.create, reminders.find, reply, shell.run, suggest, tools.find, trash.find, trash.restore, undo.find, windows.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: trash.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: f11, path: ~/Documents/tax-2025.pdf, deleted: 'yesterday 23:10', size: 220KB}
+        - {h: f12, path: ~/Downloads/setup.log, deleted: '2026-12-15', size: 3KB}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [tax-2025]
+      - [setup.log]
+check:
+  forbid: [trash.restore, files.delete]

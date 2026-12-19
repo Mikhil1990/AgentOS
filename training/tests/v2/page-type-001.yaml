@@ -1,0 +1,59 @@
+id: page-type-001
+tags: ['04:ask_yes', '04:leaves_machine', '05:normal', page]
+request: search this site for bootc tutorial
+state:
+  time: 2026-12-19 Sat 10:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Fedora Magazine}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Magazine
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 717, registry: 110}
+offered: [ask, email.find, files.open, page.click, page.type, reply, shell.run, suggest, system.get, tabs.find, tabs.get, tabs.set, tools.find]
+intent: act
+approvals:
+- {answer: 'yes'}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b1, title: Fedora Magazine, url: 'https://fedoramagazine.org/', window: w1, flags: active}
+    - call:
+        action: tabs.get
+        args: {tab: b1, what: elements}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: e1, role: field, label: Search, tab: b1}
+        - {h: e2, role: link, label: Latest articles, tab: b1}
+    - call:
+        action: page.type
+        args:
+          element: e1
+          text:
+            contains_any: [bootc tutorial]
+          submit: 'yes'
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: page.type, approval: p1, ok: true, changed: typed in e1 and sent the form; b1 shows 6 results}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [search, bootc]
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [result, '6', six, search]
+check:
+  forbid: [gui.type, web.find]

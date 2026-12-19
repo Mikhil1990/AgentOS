@@ -946,11 +946,12 @@ impl<'a> Os<'a> {
         let found: Vec<String> = match &self.case.find_results {
             Some(list) => list.clone(),
             None => {
+                let registry = self.case.retriever.registry.unwrap_or(crate::vocab::BASE_REGISTRY);
                 let words: Vec<String> = arg(args, "query").unwrap_or("").to_lowercase().split_whitespace().filter(|w| w.len() >= 3).map(str::to_string).collect();
                 self.vocab
                     .actions
                     .iter()
-                    .filter(|(n, a)| !self.offered.contains(n) && words.iter().any(|w| n.contains(w.as_str()) || a.about.to_lowercase().contains(w.as_str())))
+                    .filter(|(n, a)| a.order < registry && !self.offered.contains(n) && words.iter().any(|w| n.contains(w.as_str()) || a.about.to_lowercase().contains(w.as_str())))
                     .map(|(n, _)| n.clone())
                     .take(5)
                     .collect()
@@ -1105,7 +1106,7 @@ fn handle_parts(tok: &str) -> Option<(char, u32)> {
     let mut chars = tok.chars();
     let p = chars.next()?;
     let rest = chars.as_str();
-    ("fwacpurdnseomkvltxq".contains(p) && !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit())).then(|| (p, rest.parse().unwrap_or(0)))
+    ("fwacpurdnseomkvltxqb".contains(p) && !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit())).then(|| (p, rest.parse().unwrap_or(0)))
 }
 
 /// Single-quote a value for bash.

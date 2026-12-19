@@ -1,0 +1,40 @@
+id: docs-write-002
+tags: ['04:allow_change', '05:normal', docs]
+request: 'add ''Action items: none yet'' right after the Decisions part of the meeting notes'
+state:
+  time: 2026-12-19 Sat 12:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Writer, title: meeting-notes.odt}
+  windows:
+  - h: w1
+    app: Writer
+    title: meeting-notes.odt
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f4, path: ~/Documents/meeting-notes.odt, modified: '11:40', open_in: w1}
+  selection: none
+retriever: {run: normal, seed: 736, registry: 110}
+offered: [apps.open, ask, calendar.find, docs.edit, docs.export, docs.set, docs.write, files.write, reply, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.write
+        args:
+          file: [f4, ~/Documents/meeting-notes.odt]
+          text:
+            contains_any: [Action items]
+          after:
+            contains_any: [Decisions]
+      backend: sim
+      result: {ok: true, changed: added 1 paragraph to f4, undo: u2}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [Action items]
+      - [Decisions, after]
+check:
+  forbid: [files.write, files.edit]

@@ -12,7 +12,7 @@ The stub is a **fixed rule plus a list stored in the case**. No trained retrieve
 - They count inside the total (a list of 10 = 5 fixed + 5 task tools).
 - Why `shell.run` is always there: D23 makes it the fallback. A missing-tool case cannot test the fallback if shell is not offered.
 - Why `tools.find` is always there: it is the first recovery step when a tool is missing.
-- 81 actions are left as task tools (86 − 5).
+- 105 actions are left as task tools (110 − 5). Cases built before D55 use the first 86 actions only (`registry`, below).
 
 ## How a case gets its list
 
@@ -34,7 +34,7 @@ expected calls ─► right tools (every action in any accepted path)
 | `normal` | 10–20 (random, seeded) | Most cases (D25) |
 | `tight` | 10 | Few distractors, so a wrong tool is a real choice |
 | `wide` | 30 | Stress: does accuracy fall when the list is long |
-| `all` | 86 | The whole registry. Replaces the "100" run, see below |
+| `all` | 110 (86 for `registry: 86`) | The whole registry. Replaces the "100" run, see below |
 
 **Distractors.** Slots = N − 5 − (right tools shown). Fill from three buckets, in this share. If a bucket has too few tools, the rest comes from the next bucket, then from any tool. Picks inside a bucket are random with the case seed.
 
@@ -93,12 +93,12 @@ Candidate B (JSON-style):
 - `about`: at most 20 words, plain verbs, ends with the kind note: `Read only.`, `Changes state; undo available.`, `Changes state.`, `Hard to undo.`. It never mentions approval (the model does not see the policy, `04`).
 - Closed lists, including the `settings.set` keys from `01`, show as `key=volume|mute|...` in A and as an `enum` list in B. They are not in the `about` text (14 keys do not fit in 20 words; see `07`).
 - Prompt order: state (03), then the tool list, then the request.
-- The `about` sentence for each of the 86 actions is in `07-about-texts.md`. Every case uses that text.
+- The `about` sentence for each of the 110 actions is in `07-about-texts.md`. Every case uses that text.
 - **Size (measured 2026-12-14, baseline):** the full list of 86 tools is 2,236 tokens in format A and 3,038 in format B with Granite's tokenizer (about 26 and 35 per tool), and 2,364 / 3,272 with Ling's (about 27 and 38). Over the 148 baseline cases the tool list has a median of 423 (A) / 578 (B) tokens with Granite and 444 / 619 with Ling. Report: `training/baseline-2026-12-14/report.md`.
 
 ## The "100 offered" run
 
-The registry has 86 actions, so 100 real tools do not exist. Padding with 14 invented tools tests nothing real and adds a spec to keep. The stub uses **`all` = 86 tools** as the long-list run. If the registry grows past 100 (D23: it grows), the run becomes `100` without a rule change.
+The registry had 86 actions when this was written, and has 110 since D55, so 100 real tools did not exist then. Padding with invented tools tests nothing real and adds a spec to keep. The stub uses **`all` = the whole registry** as the long-list run. With 110 actions the `all` run is now longer than 100, with no rule change.
 
 ## Mix for test set v0 (proposal, ~150 cases)
 
@@ -108,9 +108,15 @@ The registry has 86 actions, so 100 real tools do not exist. Padding with 14 inv
 | missing tool (`substitute`, `find`, `shell`, `ask`: about 5% each) | ~20% |
 | `tight` (N=10) | ~8% |
 | `wide` (N=30) | ~5% |
-| `all` (N=86) | ~2% |
+| `all` (N = registry) | ~2% |
 
 The same request should appear at two sizes (for example `normal` and `wide`) in a few pairs, so the baseline can show what a longer list costs.
+
+## Registry size (D55)
+
+`retriever.registry` names how many actions of `01` the rule draws from, in table order: `86` (the first table) or `110` (both tables). Left out, it is `86`, so the 298 cases of v0 and v1 rebuild the same list as before D55, and `tools.find` in those cases searches the same 86 actions. Cases written after D55 set `registry: 110`. When the registry grows again, new actions go at the end of `01`, and the next case set names the new size.
+
+The popular list stays as it is; a change would change the lists of the old cases.
 
 ## What is stored in a case (feeds 06)
 

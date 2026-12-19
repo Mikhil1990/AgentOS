@@ -6,6 +6,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 pub const VOCAB_DIR: &str = "training/vocab";
+/// Registry size of the cases built before D55 (05, `registry`).
+pub const BASE_REGISTRY: usize = 86;
 
 #[derive(Debug, Clone)]
 pub struct Arg {
@@ -22,6 +24,8 @@ pub struct Action {
     pub undo: String,
     pub run: String,
     pub about: String,
+    /// Row number in 01 (0-based, table order), for the `registry` of a case (05).
+    pub order: usize,
 }
 
 #[derive(Debug)]
@@ -35,7 +39,7 @@ pub struct Vocab {
 pub fn resource_hint(arg: &str) -> Option<&'static str> {
     match arg {
         "file" | "source" | "dest" | "folder" | "path" => Some("handle or path"),
-        "undo_id" | "approval" | "element" | "message" | "reply_to" | "event" | "reminder" | "note" | "item" => {
+        "undo_id" | "approval" | "element" | "message" | "reply_to" | "event" | "reminder" | "note" | "item" | "tab" => {
             Some("handle")
         }
         "app" | "window" | "process" | "disk" | "network" | "service" | "contact" | "device" | "printer" => {
@@ -77,7 +81,7 @@ impl Vocab {
                 }
             }
             let about = about.remove(&name).ok_or(format!("07 has no about text for `{name}`"))?;
-            let act = Action { args, kind: c[2].clone(), undo: c[3].clone(), run: c[4].clone(), about };
+            let act = Action { args, kind: c[2].clone(), undo: c[3].clone(), run: c[4].clone(), about, order: actions.len() };
             let note = kind_note(&act);
             if !act.about.ends_with(note) {
                 return Err(format!("07: about of `{name}` must end with `{note}`"));

@@ -1,0 +1,37 @@
+id: docs-export-001
+tags: ['04:allow_change', '05:normal', docs]
+request: save the report as a pdf
+state:
+  time: 2026-12-19 Sat 12:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: report-q4.odt}
+  windows:
+  - h: w4
+    app: Writer
+    title: report-q4.odt
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f1, path: ~/Documents/report-q4.odt, modified: '10:31', open_in: w4}
+  selection: none
+retriever: {run: normal, seed: 739, registry: 110}
+offered: [ask, calendar.find, docs.create, docs.export, docs.write, email.find, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: [f1, ~/Documents/report-q4.odt]
+          format: pdf
+      backend: sim
+      result: {ok: true, changed: saved ~/Documents/report-q4.pdf as f7, undo: u3}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [PDF, pdf]
+      - [report-q4]
+check:
+  forbid: [print.create, shell.run]

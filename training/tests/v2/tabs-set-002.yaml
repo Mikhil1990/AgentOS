@@ -1,0 +1,39 @@
+id: tabs-set-002
+tags: ['04:allow_change', '05:normal', tabs]
+request: go back to the previous page
+state:
+  time: 2026-12-19 Sat 13:35 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: New Tab}
+  windows:
+  - h: w1
+    app: Firefox
+    title: New Tab
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 712, registry: 110}
+offered: [apps.open, ask, calendar.find, logs.find, reply, shell.run, suggest, system.get, tabs.close, tabs.find, tabs.focus, tabs.set, tools.find, windows.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b8, title: New Tab, url: 'about:newtab', window: w1, flags: active}
+    - call:
+        action: tabs.set
+        args: {tab: b8, state: back}
+      backend: sim
+      result: {ok: false, error: conflict, hint: 'No earlier page. Use another tab, or ask the user.'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [no earlier, no previous, nothing to go back, new tab, can't, cannot]
+check:
+  forbid: [gui.key]

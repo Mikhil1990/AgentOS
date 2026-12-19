@@ -1,0 +1,44 @@
+id: tabs-get-001
+tags: ['04:allow_read', '05:normal', tabs]
+request: summarize the article I'm reading
+state:
+  time: 2026-12-19 Sat 08:45 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: How btrfs snapshots work - LWN}
+  windows:
+  - h: w1
+    app: Firefox
+    title: How btrfs snapshots work - LWN
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Terminal, title: '~', ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 708, registry: 110}
+offered: [ask, reply, settings.get, settings.set, shell.run, suggest, system.get, tabs.close, tabs.find, tabs.get, tools.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b2, title: How btrfs snapshots work - LWN, url: 'https://lwn.net/Articles/990001/', window: w1, flags: active}
+        - {h: b3, title: Inbox - Mail, url: 'https://mail.example/inbox', window: w1}
+    - call:
+        action: tabs.get
+        args: {tab: b2, what: text}
+      backend: sim
+      result: {ok: true, text: 'Btrfs snapshots are copy-on-write. A snapshot shares data with its source until either side changes. Snapshots are fast to create and cost little space. They are not backups:
+          if the disk fails, both are lost.'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [snapshot]
+      - [copy-on-write, share, space, fast]
+      - [backup]
+check:
+  forbid: [web.get]

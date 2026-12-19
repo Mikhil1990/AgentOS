@@ -164,6 +164,9 @@ pub struct Retriever {
     pub drop: Vec<String>,
     #[serde(default)]
     pub right: Option<Vec<String>>,
+    /// How many actions of 01, in table order, the case draws from (05, D55). Default 86.
+    #[serde(default)]
+    pub registry: Option<usize>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]

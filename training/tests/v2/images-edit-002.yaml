@@ -1,0 +1,40 @@
+id: images-edit-002
+tags: ['04:allow_change', '05:normal', images]
+request: make a smaller copy of banner.png, 800 wide, keep the original
+state:
+  time: 2026-12-19 Sat 18:10 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+  - h: w1
+    app: Files
+    title: Pictures
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f7, path: ~/Pictures/banner.png, modified: '18:00'}
+  selection: none
+retriever: {run: normal, seed: 755, registry: 110}
+offered: [apps.open, ask, calendar.find, docs.edit, email.find, files.edit, files.find, files.open, images.edit, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open,
+  windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: [f7, ~/Pictures/banner.png]
+          width: '800'
+          dest:
+            contains_any: [banner]
+      backend: sim
+      result: {ok: true, changed: saved ~/Pictures/banner-800.png as f8, undo: u4}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - ['800']
+      - [banner]
+check:
+  forbid: [files.delete]

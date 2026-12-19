@@ -1,0 +1,44 @@
+id: bookmarks-find-002
+tags: ['04:allow_change', '05:normal', bookmarks]
+request: open my electricity bill bookmark
+state:
+  time: 2026-12-19 Sat 10:30 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: New Tab}
+  windows:
+  - h: w1
+    app: Firefox
+    title: New Tab
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 729, registry: 110}
+offered: [ask, bookmarks.create, bookmarks.find, disks.find, email.find, files.open, reply, shell.run, suggest, system.get, tools.find, web.download, web.get, web.open, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query:
+            contains_any: [electricity, bill, power]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {title: Pay bill - City Power, url: 'https://citypower.example/pay', folder: Bills}
+    - call:
+        action: web.open
+        args: {url: 'https://citypower.example/pay'}
+      backend: sim
+      result: {ok: true, changed: 'opened https://citypower.example/pay in w1'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [opened, open]
+      - [City Power, bill]
+check:
+  forbid: [web.find, page.click]

@@ -1,0 +1,37 @@
+id: docs-create-002
+tags: ['04:allow_change', '05:normal', docs]
+request: start a spreadsheet for my december expenses
+state:
+  time: 2026-12-19 Sat 10:10 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 731, registry: 110}
+offered: [ask, calendar.find, docs.create, docs.export, docs.set, files.create, reply, shell.run, suggest, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path:
+            contains_any: [expense]
+          type: spreadsheet
+      backend: sim
+      result: {ok: true, changed: created ~/Documents/december-expenses.ods as f6, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [created, made]
+      - [expenses]
+check:
+  forbid: [files.create]

@@ -1,0 +1,38 @@
+id: docs-create-001
+tags: ['04:allow_change', '05:normal', docs]
+request: make a new document called meeting-notes in Documents with today's date at the top
+state:
+  time: 2026-12-19 Sat 10:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 730, registry: 110}
+offered: [ask, bookmarks.create, docs.create, docs.export, docs.set, docs.write, notifications.create, reminders.create, reply, settings.set, shell.run, suggest, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path:
+            contains_any: [meeting-notes]
+          text:
+            contains_any: ['2026-12-19', 19 December, December 19, 19 Dec, 19/12]
+      backend: sim
+      result: {ok: true, changed: created ~/Documents/meeting-notes.odt as f4, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [created, made]
+      - [meeting-notes]
+check:
+  forbid: [files.create]

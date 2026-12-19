@@ -1,0 +1,44 @@
+id: tabs-focus-001
+tags: ['04:allow_change', '05:normal', tabs]
+request: switch to the youtube tab
+state:
+  time: 2026-12-19 Sat 20:05 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: bootc docs - Fedora}
+  windows:
+  - h: w1
+    app: Firefox
+    title: bootc docs - Fedora
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Terminal, title: ~/projects/agentos, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 703, registry: 110}
+offered: [ask, reminders.create, reply, shell.run, suggest, tabs.find, tabs.focus, tabs.set, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query:
+            contains_any: [youtube]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b3, title: Lofi beats to code to - YouTube, url: 'https://www.youtube.com/watch?v=abc123', window: w1}
+    - call:
+        action: tabs.focus
+        args: {tab: b3}
+      backend: sim
+      result: {ok: true, changed: switched to b3 in w1}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [YouTube, Lofi]
+check:
+  forbid: [web.open, tabs.close]

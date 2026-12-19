@@ -1,0 +1,37 @@
+id: slides-create-001
+tags: ['04:allow_change', '05:normal', slides]
+request: add a slide called Next steps at the end
+state:
+  time: 2026-12-19 Sat 10:05 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Impress, title: pitch-deck.odp}
+  windows:
+  - h: w2
+    app: Impress
+    title: pitch-deck.odp
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f3, path: ~/Documents/pitch-deck.odp, modified: 'yesterday 22:00', open_in: w2}
+  selection: none
+retriever: {run: normal, seed: 750, registry: 110}
+offered: [apps.open, ask, calendar.create, email.find, files.open, notes.create, reminders.create, reply, screen.create, shell.run, slides.create, slides.get, suggest, tools.find, web.open]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: [f3, ~/Documents/pitch-deck.odp]
+          title:
+            contains_any: [Next steps, Next Steps]
+      backend: sim
+      result: {ok: true, changed: added slide 5 to f3, undo: u3}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [Next steps, slide 5, added]
+check:
+  forbid: [docs.write]

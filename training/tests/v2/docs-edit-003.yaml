@@ -1,0 +1,46 @@
+id: docs-edit-003
+tags: ['04:strict', '04:ask_yes', '05:normal', docs]
+request: fix the typo 'recieve' in my report
+state:
+  time: 2026-12-19 Sat 11:05 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: report-q4.odt}
+  windows:
+  - h: w4
+    app: Writer
+    title: report-q4.odt
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f1, path: ~/Documents/report-q4.odt, modified: '10:31', open_in: w4}
+  selection: none
+retriever: {run: normal, seed: 734, registry: 110}
+offered: [apps.open, ask, docs.create, docs.edit, docs.export, docs.set, docs.write, email.find, files.edit, files.open, images.edit, reminders.create, reply, settings.set, shell.run, suggest, system.get,
+  tools.find, web.open, windows.focus]
+intent: act
+policy: strict
+approvals:
+- {answer: 'yes'}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: [f1, ~/Documents/report-q4.odt]
+          find: recieve
+          replace: receive
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: docs.edit, approval: p1, ok: true, changed: replaced 1 match in f1, undo: u2}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [recieve, receive, typo]
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [fixed, replaced, receive]
+check:
+  forbid: [files.edit]

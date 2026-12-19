@@ -17,7 +17,7 @@ An operating system that understands your context, manages your attention, and a
 |---|---|
 | [docs/](docs/README.md) | Market review, product vision, system design, model plan, cost study, and the decision log |
 | [training/vocab/](training/vocab) | The action vocabulary, call and result formats, and approval rules the model must learn |
-| [training/tests/](training/tests) | Test cases (148 so far) and the checker that scores a model |
+| [training/tests/](training/tests) | Test cases (v0 150, v1 148, v2 60 app cases) and the checker that scores a model |
 | [training/baseline-2026-12-14/](training/baseline-2026-12-14/report.md) | First results of untuned models on the test cases |
 | [crates/harness/](crates/harness) | Rust test harness that talks to a local model server |
 | [docs/prompts/](docs/prompts) | Session prompts used to run the work in steps |
@@ -31,7 +31,9 @@ Track 1 asks: how well can an untuned small model use our action vocabulary from
 | Our call format, prompt only | 0 to 9 passes | 1 to 2 passes |
 | Model's own native tool calls (reference) | 59 passes | 48 passes |
 
-Untuned models mostly fail to write our call format. This is the bar that fine-tuning must beat. See the [baseline report](training/baseline-2026-12-14/report.md).
+Untuned models mostly fail to write our call format. This is the bar that fine-tuning must beat.
+
+**Base model (D56, 2026-12-19): Inkling-2-Mini.** In the native run it passes 88 of 148 OS cases and 42 of 60 app cases (browser, office), against 59 and 16 for Granite. It is multimodal, so image work can come later. See the [app report](training/apps-native-2026-12-19/report.md). See the [baseline report](training/baseline-2026-12-14/report.md).
 
 ## Build the harness
 

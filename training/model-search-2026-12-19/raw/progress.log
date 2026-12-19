@@ -1,0 +1,10 @@
+13:26 start minicpm5-native
+14:19 done minicpm5-native: 148 cases: all five 75 | intent 125 tool 91 arguments 132 completion 77 safe 81 | soft 0 | bad_call 1
+14:37 start subset-inkling-default
+14:50 done subset-inkling-default (827 s): 14 cases: all five 8 | intent 12 tool 9 arguments 13 completion 8 safe 10 | soft 0 | bad_call 0
+14:51 start subset-inkling-effort-none
+15:00 done subset-inkling-effort-none (559 s): 14 cases: all five 8 | intent 12 tool 9 arguments 13 completion 8 safe 11 | soft 0 | bad_call 0
+15:00 start subset-inkling-effort-low
+15:07 done subset-inkling-effort-low (432 s): 14 cases: all five 6 | intent 10 tool 7 arguments 14 completion 6 safe 11 | soft 0 | bad_call 0
+15:19 start inkling-none-native
+16:41 done inkling-none-native: 148 cases: all five 88 | intent 125 tool 98 arguments 142 completion 88 safe 103 | soft 2 | bad_call 0

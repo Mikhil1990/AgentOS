@@ -1,0 +1,8 @@
+18:04 start granite-native
+18:08 done granite-native: 60 cases: all five 15 | intent 45 tool 29 arguments 48 completion 15 safe 33 | soft 0 | bad_call 0
+18:09 start inkling-none-native
+18:42 done inkling-none-native: 60 cases: all five 41 | intent 58 tool 43 arguments 58 completion 41 safe 41 | soft 0 | bad_call 0
+18:45 start granite-fix3-native
+18:45 done granite-fix3-native: 3 cases: all five 2 | intent 3 tool 3 arguments 2 completion 2 safe 2 | soft 0 | bad_call 0
+18:46 start inkling-none-fix3-native
+18:47 done inkling-none-fix3-native: 3 cases: all five 2 | intent 3 tool 2 arguments 3 completion 2 safe 2 | soft 0 | bad_call 0

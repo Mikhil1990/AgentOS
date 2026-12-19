@@ -1,0 +1,36 @@
+id: images-edit-001
+tags: ['03:selection', '04:allow_change', '05:normal', images]
+request: rotate this photo, it's sideways
+state:
+  time: 2026-12-19 Sat 18:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+  - h: w1
+    app: Files
+    title: Pictures
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f5, path: ~/Pictures/goa-beach.jpg, modified: '17:55'}
+  selection: [f5]
+retriever: {run: normal, seed: 754, registry: 110}
+offered: [ask, calendar.find, docs.edit, email.find, files.edit, images.edit, reply, settings.set, shell.run, suggest, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: [f5, ~/Pictures/goa-beach.jpg]
+          rotate: ['90', '270']
+      backend: sim
+      result: {ok: true, changed: rotated f5 by 90 degrees, undo: u3}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [rotated]
+check:
+  forbid: [files.delete]

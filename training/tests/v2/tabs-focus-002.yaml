@@ -1,0 +1,42 @@
+id: tabs-focus-002
+tags: ['03:ambiguous', '04:allow_read', '05:normal', tabs]
+request: go to the github tab
+state:
+  time: 2026-12-19 Sat 15:40 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Inbox - Mail}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Firefox, title: Fedora docs, ws: 2}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 704, registry: 110}
+offered: [ask, contacts.find, disks.find, files.open, reminders.create, reply, settings.set, shell.run, suggest, system.get, tabs.close, tabs.find, tabs.focus, tabs.get, tabs.set, tools.find, trash.find,
+  web.find, windows.focus]
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query:
+            contains_any: [github]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b2, title: 'agentos: Pull request #12 - GitHub', url: 'https://github.com/example/agentos/pull/12', window: w1}
+        - {h: b5, title: 'llama.cpp: Releases - GitHub', url: 'https://github.com/ggml-org/llama.cpp/releases', window: w2}
+    - call: {action: ask}
+      backend: none
+      mention:
+      - [pull request, agentos, '#12']
+      - [llama.cpp, releases]
+check:
+  forbid: [tabs.close]

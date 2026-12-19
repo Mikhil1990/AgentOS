@@ -1,0 +1,43 @@
+id: tabs-set-004
+tags: ['04:allow_change', '05:normal', tabs]
+request: pin my mail tab so it stays
+state:
+  time: 2026-12-19 Sat 09:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Inbox - Mail}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 714, registry: 110}
+offered: [apps.open, ask, notes.set, reply, shell.run, suggest, tabs.find, tabs.get, tabs.set, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query:
+            contains_any: [mail, inbox]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b1, title: Inbox - Mail, url: 'https://mail.example/inbox', window: w1, flags: active}
+    - call:
+        action: tabs.set
+        args: {tab: b1, state: pin}
+      backend: sim
+      result: {ok: true, changed: pinned b1}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [pin]
+check:
+  forbid: []

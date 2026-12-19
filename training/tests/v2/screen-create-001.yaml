@@ -1,0 +1,34 @@
+id: screen-create-001
+tags: ['04:allow_change', '05:normal', screen]
+request: take a screenshot
+state:
+  time: 2026-12-19 Sat 16:20 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Bug report - Tracker}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Bug report - Tracker
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Terminal, title: '~', ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 752, registry: 110}
+offered: [apps.open, ask, calendar.create, calendar.find, docs.create, email.create, files.create, files.find, print.create, reminders.create, reply, screen.create, screen.get, settings.set, shell.run,
+  suggest, tools.find, web.open]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: screen.create}
+      backend: sim
+      result: {ok: true, changed: saved ~/Pictures/Screenshots/screenshot-2026-12-19-1620.png as f5, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [screenshot]
+      - [Screenshots, saved]
+check:
+  forbid: [gui.key, shell.run]

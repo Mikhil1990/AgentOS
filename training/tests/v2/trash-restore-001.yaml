@@ -1,0 +1,45 @@
+id: trash-restore-001
+tags: ['04:allow_change', '05:normal', trash]
+request: I deleted tax-2025.pdf by mistake, get it back
+state:
+  time: 2026-12-19 Sat 09:05 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Home}
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 757, registry: 110}
+offered: [apps.find, ask, bookmarks.find, calendar.find, files.open, logs.find, reminders.create, reminders.find, reply, shell.run, suggest, tools.find, trash.find, trash.restore, windows.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query:
+            contains_any: [tax]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: f11, path: ~/Documents/tax-2025.pdf, deleted: 'yesterday 23:10', size: 220KB}
+    - call:
+        action: trash.restore
+        args: {file: f11}
+      backend: sim
+      result: {ok: true, changed: restored f11 to ~/Documents/tax-2025.pdf, undo: u6}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [restored, back]
+      - [Documents]
+check:
+  forbid: [files.find, undo.apply]
+  max_extra_reads: 1

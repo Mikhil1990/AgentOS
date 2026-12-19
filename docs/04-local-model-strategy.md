@@ -46,6 +46,8 @@ Caution: **do not pick a model by active parameter count alone.** All expert wei
 
 ## 3. Candidate models
 
+**Decided by README D56 (2026-12-19):** the base model is **Inkling-2-Mini** (Thinking Machines, 26.4B total by its card (26.07B in the GGUF file), 128 experts with 8 used per token, middle layers 6–18 run 3 times: about 3.1B different weights per token, about 5.4B of compute per token with the loops counted; Apache 2.0 by its card, multimodal). It passed 88 of 148 OS cases and 42 of 60 app cases in the native run, the best of the models tested. It is larger than the laptop target in item 8, by the user's choice. The D32 note below is history.
+
 **Superseded by README D32 (2026-12-03):** test **Granite 4.0-H-Tiny** (7B / 1B active, Apache 2.0) and **Ling-mini-2.0** (16B / 1.4B active, MIT). ZAYA1-8B is dropped (math/code reasoning focus). SOTA models are comparison only. The tables below are the original ChatGPT-session list, kept for history.
 
 ### Primary (laptop target)
@@ -218,7 +220,9 @@ So an 8B MoE full fine-tune does **not** fit in 16GB VRAM by normal means. Ways 
 - BF16,
 - memory-efficient optimizers and kernels.
 
-Plan: use the 5060 Ti for architecture experiments, data generation, inference benchmarks and smaller full fine-tunes. For the final 8B model, either accept slow offloaded training or rent a large GPU.
+With the 26.4B base of D56, the same table gives about 400 GB, so a local full fine-tune is not possible: LoRA / QLoRA locally, a full fine-tune only on a rented GPU. Re-plan before training.
+
+Plan (before D56): use the 5060 Ti for architecture experiments, data generation, inference benchmarks and smaller full fine-tunes. For the final 8B model, either accept slow offloaded training or rent a large GPU.
 
 (Earlier dense-era note: QLoRA for fast iteration, merge adapters and quantise for shipping. Superseded by the full fine-tune decision, but still useful for quick experiments.)
 
@@ -226,8 +230,7 @@ Plan: use the 5060 Ti for architecture experiments, data generation, inference b
 
 | Exp | Model | Training |
 |---|---|---|
-| A | Granite 4.0-H-Tiny | Full fine-tune with offloading |
-| B | Ling-mini-2.0 | Full fine-tune with offloading |
+| A | Inkling-2-Mini (D56) | LoRA / QLoRA locally first; full fine-tune only on a rented GPU (about 400 GB, see §9) |
 | Ref | SOTA models | No training; comparison ceiling on the same test set |
 
 Same dataset and same evaluation environment for all.

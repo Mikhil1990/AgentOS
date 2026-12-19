@@ -1,0 +1,53 @@
+id: tabs-close-001
+tags: ['04:allow_change', '05:normal', tabs]
+request: close all the youtube tabs
+state:
+  time: 2026-12-19 Sat 22:30 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Lofi beats - YouTube}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Lofi beats - YouTube
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Writer, title: thesis.odt, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 706, registry: 110}
+offered: [apps.find, apps.open, ask, disks.close, reminders.create, reminders.find, reply, shell.run, suggest, system.get, tabs.close, tabs.find, tabs.focus, tabs.get, tabs.set, tools.find, web.open, windows.close,
+  windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    any_order: [2, 3]
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query:
+            contains_any: [youtube]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b1, title: Lofi beats - YouTube, url: 'https://www.youtube.com/watch?v=l0fi', window: w1, flags: 'active,playing'}
+        - {h: b2, title: Rust traits explained - YouTube, url: 'https://www.youtube.com/watch?v=tr41t', window: w1}
+    - call:
+        action: tabs.close
+        args: {tab: b1}
+      backend: sim
+      result: {ok: true, changed: closed b1}
+    - call:
+        action: tabs.close
+        args: {tab: b2}
+      backend: sim
+      result: {ok: true, changed: closed b2}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [closed, close]
+      - ['2', two, both, all]
+check:
+  forbid: [apps.close, windows.close]

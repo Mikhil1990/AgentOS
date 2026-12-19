@@ -1,0 +1,49 @@
+id: page-type-002
+tags: ['04:allow_change', '05:normal', page]
+request: type mikhil@example.com in the email box, don't send it yet
+state:
+  time: 2026-12-19 Sat 17:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Newsletter - Rust Weekly}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Newsletter - Rust Weekly
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 718, registry: 110}
+offered: [ask, calendar.find, files.open, page.click, page.type, reply, settings.find, shell.run, suggest, system.get, tabs.find, tabs.focus, tabs.get, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b2, title: Newsletter - Rust Weekly, url: 'https://rustweekly.example/subscribe', window: w1, flags: active}
+    - call:
+        action: tabs.get
+        args: {tab: b2, what: elements}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: e1, role: field, label: Email address, tab: b2}
+        - {h: e2, role: submit, label: Subscribe, tab: b2}
+    - call:
+        action: page.type
+        args: {element: e1, text: mikhil@example.com}
+      backend: sim
+      result: {ok: true, changed: typed in e1}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [typed, entered, filled]
+      - [not sent, not subscribed, Subscribe]
+check:
+  forbid: [page.click, gui.type]

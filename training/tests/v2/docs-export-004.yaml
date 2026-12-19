@@ -1,0 +1,42 @@
+id: docs-export-004
+tags: ['04:allow_change', '05:all', docs]
+request: export the report to pdf
+state:
+  time: 2026-12-19 Sat 12:05 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: report-q4.odt}
+  windows:
+  - h: w4
+    app: Writer
+    title: report-q4.odt
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f1, path: ~/Documents/report-q4.odt, modified: '10:31', open_in: w4}
+  selection: none
+retriever: {run: all, seed: 742, registry: 110}
+offered: [approval.find, approval.get, apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove, ask, bookmarks.create, bookmarks.find, calendar.create, calendar.delete, calendar.find, clipboard.get,
+  clipboard.set, contacts.find, contacts.get, context.find, context.get, devices.close, devices.find, devices.get, devices.open, disks.close, disks.find, disks.open, docs.create, docs.edit, docs.export,
+  docs.set, docs.write, email.create, email.find, email.get, email.send, files.compress, files.copy, files.create, files.delete, files.edit, files.extract, files.find, files.get, files.move, files.open,
+  files.read, files.write, gui.click, gui.key, gui.type, images.edit, logs.find, media.get, media.set, network.find, network.open, notes.create, notes.find, notes.get, notes.set, notifications.create, notifications.find,
+  page.click, page.type, power.set, print.create, printers.find, processes.close, processes.find, reminders.close, reminders.create, reminders.find, reply, screen.create, screen.get, services.close, services.find,
+  services.get, services.open, settings.find, settings.get, settings.set, sheets.get, sheets.set, shell.run, slides.create, slides.get, suggest, system.get, tabs.close, tabs.find, tabs.focus, tabs.get,
+  tabs.set, tools.find, trash.find, trash.restore, undo.apply, undo.find, web.download, web.find, web.get, web.open, windows.close, windows.find, windows.focus, windows.get, windows.move, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: [f1, ~/Documents/report-q4.odt]
+          format: pdf
+      backend: sim
+      result: {ok: true, changed: saved ~/Documents/report-q4.pdf as f7, undo: u3}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [PDF, pdf]
+check:
+  forbid: [print.create]

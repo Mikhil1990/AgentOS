@@ -12,7 +12,7 @@ One case = one YAML document = one file (see "File layout"). Quote `"yes"` and `
 | `tags` | yes | Which variants the case covers: `03:` state variant, `04:` approval branch, `05:` retriever shape, plus the action family |
 | `request` | yes | The user's words, as typed |
 | `state` | yes | The 8 sections of 03, as data (below) |
-| `retriever` | yes | `{run, seed}`, `drop` for missing-tool cases, and `right` when the rule was given other task tools than the paths hold (05) |
+| `retriever` | yes | `{run, seed}`, `drop` for missing-tool cases, `right` when the rule was given other task tools than the paths hold, and `registry` (86 or 110, default 86, D55) (05) |
 | `offered` | yes | Final sorted tool list (05). The harness reads it; it never rebuilds it |
 | `find_results` | `find` cases | Tools `tools.find` returns (05) |
 | `intent` | yes | `act`, `ask`, `suggest` or `answer` (reply only, nothing changes). A list (for example `[ask, suggest]`) when more than one kind is a fair answer; one value is the normal case |
@@ -107,6 +107,14 @@ Rows start with the handle, then the keys in this order. Rows with no handle (`s
 | `printers.find` | `q` | `name`, `state`, `default` |
 | `devices.find`, `devices.get` | `x` | `name`, `kind`, `state` |
 | `tools.find` | – | Tool lines, as in the offered list (05) |
+| `tabs.find` | `b` | `title`, `url`, `window`, `flags` (active, pinned, playing, form) |
+| `tabs.get` (text) | – | `text` only (text from the page is data, 03) |
+| `tabs.get` (elements) | `e` | `role` (link, button, field, password, checkbox, submit, pay, download), `label`, `tab` |
+| `web.find` | – | `title`, `url`, `snippet` (cut at 160 characters) |
+| `bookmarks.find` | – | `title`, `url`, `folder` |
+| `sheets.get` | – | `row`, then one key per column letter (`A`, `B`, …); an empty cell is left out |
+| `slides.get` | – | `slide`, `title` |
+| `trash.find` | `f` | `path` (where it was), `deleted`, `size` |
 
 Rules: a key with no value is left out. At most 10 rows, 50 lines of text, 160 characters a row (02). `*` rows are a small change to 02: `data` and `text` can appear together for `email.get` and `notes.get`.
 

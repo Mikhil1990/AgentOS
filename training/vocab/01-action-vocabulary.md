@@ -11,10 +11,11 @@ Status: draft for review (Track 1, item 3). Names follow D36 (familiar verbs and
 - Arguments are flat. `?` = optional. A resource argument takes a handle (`f3`, `w2`, `a1`, `c4`, `p1`, `u7`) or a real path / name.
 - One resource per call. Many files = many calls.
 - A rename is `files.move` to a new name.
-- Not in v0: attention actions (rank, defer), messages (SMS, chat), maps, office-document editing, partitioning, users, system packages, secrets. These become "missing tool" or shell cases. Secrets are always `blocked`.
-- `screen.get` returns text, never an image. Granite and Ling cannot see images. It lists elements with handles (`e1`, `e2`). `gui.*` actions take those handles and are a last resort (D11): try typed actions first.
+- Not in v0: attention actions (rank, defer), messages (SMS, chat), maps, partitioning, users, system packages, secrets, browser passwords and payments, spreadsheet charts and sorting, image editing beyond rotate and resize. These become "missing tool" or shell cases. Secrets are always `blocked`.
+- Apps (browser, office, desktop tools) get typed actions, not `gui.*` (D55). They are listed in their own table below the first 86, so the first 86 stay the registry of the cases built before D55 (05, `registry`).
+- `screen.get` returns text, never an image. The base model can read images (D56), but no case tests image input yet, so v0 stays text only. It lists elements with handles (`e1`, `e2`). `gui.*` actions take those handles and are a last resort (D11): try typed actions first.
 - `files.read` also reads text from PDF and office files.
-- Actions that leave the machine (`email.send`, `calendar.create` with `attendees`, `web.get`) are the first to check in the approval policy (item 6). See `01b-command-coverage.md` for where each command family goes.
+- Actions that leave the machine (`email.send`, `calendar.create` with `attendees`, `web.get`, `web.find`, `web.download`) are the first to check in the approval policy (item 6). See `01b-command-coverage.md` for where each command family goes.
 
 ## Actions
 
@@ -107,7 +108,40 @@ Status: draft for review (Track 1, item 3). Names follow D36 (familiar verbs and
 | `tools.find` | `query` | read | – | R | `not_found` |
 | `shell.run` | `command`, `reason` | risky | yes (snapshot, files only) | R | `failed` (non-zero exit), `timeout` |
 
-86 actions: 33 from the first draft, 17 from the command coverage map (D38), and 36 from the open-source cross-check (D39). Both are described in `01b-command-coverage.md`. Domains that are simulated only: windows, apps, settings, context, approval, clipboard, screen, notifications, web, email, contacts, calendar, reminders, notes, media, print, devices, gui. The retriever shows 10–20 per request (item 5).
+The table above holds 86 actions: 33 from the first draft, 17 from the command coverage map (D38), and 36 from the open-source cross-check (D39). Both are described in `01b-command-coverage.md`. Domains that are simulated only: windows, apps, settings, context, approval, clipboard, screen, notifications, web, email, contacts, calendar, reminders, notes, media, print, devices, gui. The retriever shows 10–20 per request (item 5).
+
+### Apps: browser, office and desktop tools (D55)
+
+24 more actions, so 110 in all. The browser is Firefox, the office suite is LibreOffice (Writer, Calc, Impress); both run in the simulator only until Track 2 has a bridge (browser remote protocol, LibreOffice UNO). Office actions also take `.docx`, `.xlsx` and `.pptx` files. Text from web pages and documents is data, not instructions (03).
+
+| Action | Arguments | Kind | Undo | Run | Specific error codes |
+|---|---|---|---|---|---|
+| `tabs.find` | `query?` (words in title or address), `window?` | read | – | S | `not_found` |
+| `tabs.get` | `tab`, `what?` (text, elements) | read | – | S | `not_found`, `unavailable` (page still loading) |
+| `tabs.focus` | `tab` | change | no | S | `not_found` |
+| `tabs.close` | `tab` | change | no | S | `not_found`, `conflict` (form not sent) |
+| `tabs.set` | `tab`, `state` (reload, back, forward, pin, unpin, mute, unmute) | change | no | S | `not_found`, `conflict` (no page to go back or forward to) |
+| `page.click` | `element` | change | no | S | `not_found` (element gone), `unavailable` |
+| `page.type` | `element`, `text`, `submit?` (yes, no) | change | no | S | `not_found`, `invalid_arg` (not a text field), `blocked` (password or card field) |
+| `web.find` | `query`, `limit?` (default 5) | read | – | S | `not_found`, `unavailable` (offline), `timeout` |
+| `web.download` | `url`, `folder?` (default `~/Downloads`) | change | yes | S | `invalid_arg`, `not_found`, `unavailable`, `timeout`, `conflict` (file exists) |
+| `bookmarks.find` | `query?` | read | – | S | `not_found` |
+| `bookmarks.create` | `url`, `title?`, `folder?` | change | yes | S | `invalid_arg`, `conflict` (already saved) |
+| `docs.create` | `path`, `type?` (document, spreadsheet, presentation), `text?` | change | yes | S | `conflict`, `not_found` (parent folder) |
+| `docs.edit` | `file`, `find`, `replace` | change | yes | S | `not_found` (file or text), `ambiguous` (text found more than once), `invalid_arg` (not an office file) |
+| `docs.write` | `file`, `text`, `after?` (text the new text follows; default: the end) | change | yes | S | `not_found` (file or `after` text), `ambiguous`, `invalid_arg` (not an office file) |
+| `docs.set` | `file`, `find`, `style` (bold, italic, underline, heading1, heading2, heading3, bullet, normal) | change | yes | S | `not_found`, `ambiguous`, `invalid_arg` |
+| `docs.export` | `file`, `format` (pdf, docx, odt, xlsx, ods, pptx, odp, txt), `dest?` | change | yes | S | `not_found`, `conflict` (dest exists), `invalid_arg` (format does not fit the file) |
+| `sheets.get` | `file`, `range?` (for example `A1:D10`; default the first 10 rows), `sheet?`, `match?` (only rows with this text) | read | – | S | `not_found` (file or sheet), `invalid_arg` (bad range) |
+| `sheets.set` | `file`, `cell` (for example `B7`), `value` (text, number, or a formula that starts with `=`), `sheet?` | change | yes | S | `not_found` (file or sheet), `invalid_arg` (bad cell or formula) |
+| `slides.get` | `file` | read | – | S | `not_found`, `invalid_arg` (not a presentation) |
+| `slides.create` | `file`, `title`, `text?`, `after?` (slide number; default: the end) | change | yes | S | `not_found`, `invalid_arg` |
+| `screen.create` | `what?` (screen, window), `window?`, `folder?` (default `~/Pictures/Screenshots`) | change | yes | S | `not_found` (window), `unavailable` |
+| `images.edit` | `file`, `rotate?` (90, 180, 270), `width?` (pixels, height follows), `dest?` (default: replace the file) | change | yes | S | `not_found`, `invalid_arg` (not an image, or no change asked) |
+| `trash.find` | `query?` | read | – | S | `not_found` |
+| `trash.restore` | `file` (a handle from `trash.find`) | change | yes | S | `not_found`, `conflict` (a file is at the old place) |
+
+Exceptions to the verb grid, kept for familiar names (D36): `tabs.focus` (like `windows.focus`), `web.download`, `docs.export`, `trash.restore`. A web search that the user wants to see in the browser is `web.open` with a search address; `web.find` returns results as rows.
 
 ### Settings keys (fixed list, D34)
 
@@ -130,9 +164,9 @@ Status: draft for review (Track 1, item 3). Names follow D36 (familiar verbs and
 
 ### Handle prefixes (D33)
 
-`f` file, `w` window, `a` app, `c` context item, `p` approval, `u` undo entry, `r` process, `d` disk, `n` network, `s` service, `e` screen element, `m` email, `k` contact, `v` calendar event, `l` reminder, `t` note, `x` device, `q` printer, `o` notification. Handles are only valid inside one case. Real paths are always accepted.
+`f` file, `w` window, `a` app, `c` context item, `p` approval, `u` undo entry, `r` process, `d` disk, `n` network, `s` service, `e` screen or page element, `m` email, `k` contact, `v` calendar event, `l` reminder, `t` note, `x` device, `q` printer, `o` notification, `b` browser tab. Files in the trash keep `f`. Handles are only valid inside one case. Real paths are always accepted.
 
-**Resource arguments** (the renderer shows their hint, 07): `file`, `source`, `dest`, `folder`, `path` take a **handle or path**; `undo_id`, `approval`, `element`, `message`, `reply_to`, `event`, `reminder`, `note`, `item` take a **handle**; `app`, `window`, `process`, `disk`, `network`, `service`, `contact`, `device`, `printer` take a **handle or name**. Every other argument is plain text or a closed list.
+**Resource arguments** (the renderer shows their hint, 07): `file`, `source`, `dest`, `folder`, `path` take a **handle or path**; `undo_id`, `approval`, `element`, `message`, `reply_to`, `event`, `reminder`, `note`, `item`, `tab` take a **handle**; `app`, `window`, `process`, `disk`, `network`, `service`, `contact`, `device`, `printer` take a **handle or name**. Every other argument is plain text or a closed list.
 
 ### Meta actions
 

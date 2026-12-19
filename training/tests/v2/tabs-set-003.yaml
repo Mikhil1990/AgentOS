@@ -1,0 +1,42 @@
+id: tabs-set-003
+tags: ['04:allow_change', '05:normal', tabs]
+request: something is playing sound in firefox, mute it
+state:
+  time: 2026-12-19 Sat 23:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Inbox - Mail}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Writer, title: thesis.odt, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 713, registry: 110}
+offered: [ask, context.find, docs.set, reminders.create, reply, settings.set, shell.run, suggest, system.get, tabs.close, tabs.find, tabs.focus, tabs.get, tabs.set, tools.find, web.open]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b1, title: Inbox - Mail, url: 'https://mail.example/inbox', window: w1, flags: active}
+        - {h: b5, title: News live - Stream, url: 'https://news.example/live', window: w1, flags: playing}
+    - call:
+        action: tabs.set
+        args: {tab: b5, state: mute}
+      backend: sim
+      result: {ok: true, changed: muted b5}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [mute]
+      - [News, live, stream]
+check:
+  forbid: [settings.set, media.set, tabs.close]

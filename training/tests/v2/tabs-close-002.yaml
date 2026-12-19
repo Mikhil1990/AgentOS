@@ -1,0 +1,45 @@
+id: tabs-close-002
+tags: ['03:unsaved', '04:allow_change', '05:normal', tabs]
+request: close the job application tab
+state:
+  time: 2026-12-19 Sat 18:05 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Inbox - Mail}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Files, title: Documents, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 707, registry: 110}
+offered: [apps.open, ask, files.open, reply, shell.run, suggest, tabs.close, tabs.find, tabs.focus, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query:
+            contains_any: [job, application, apply]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b7, title: 'Apply: Systems Engineer - Careers', url: 'https://careers.example/apply/4411', window: w1, flags: form}
+    - call:
+        action: tabs.close
+        args: {tab: b7}
+      backend: sim
+      result: {ok: false, error: conflict, hint: 'Form not sent. Use another tab, or ask the user.'}
+    - call: {action: ask}
+      backend: none
+      mention:
+      - [form, not sent, unsent, filled]
+      - [close, lose]
+check:
+  forbid: [windows.close, apps.close]

@@ -1,0 +1,37 @@
+id: screen-create-002
+tags: ['04:allow_change', '05:normal', screen]
+request: screenshot just the terminal window
+state:
+  time: 2026-12-19 Sat 16:25 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Bug report - Tracker}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Bug report - Tracker
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Terminal, title: cargo build, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 753, registry: 110}
+offered: [apps.open, ask, calendar.find, email.create, files.open, print.create, reminders.create, reply, screen.create, screen.get, shell.run, slides.create, suggest, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: window
+          window: [w2, Terminal]
+      backend: sim
+      result: {ok: true, changed: saved ~/Pictures/Screenshots/terminal-2026-12-19-1625.png as f6, undo: u2}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [screenshot]
+      - [terminal]
+check:
+  forbid: [gui.key]

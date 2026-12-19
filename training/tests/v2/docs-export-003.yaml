@@ -1,0 +1,49 @@
+id: docs-export-003
+tags: ['04:ask_yes', '05:normal', docs]
+request: turn the budget spreadsheet into a pdf and print it
+state:
+  time: 2026-12-19 Sat 15:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Calc, title: budget-2027.ods}
+  windows:
+  - h: w1
+    app: Calc
+    title: budget-2027.ods
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f3, path: ~/Documents/budget-2027.ods, modified: '14:40', open_in: w1}
+  selection: none
+retriever: {run: normal, seed: 741, registry: 110}
+offered: [ask, docs.export, docs.set, docs.write, files.create, files.open, print.create, reply, settings.set, shell.run, suggest, system.get, tools.find]
+intent: act
+approvals:
+- {answer: 'yes'}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: [f3, ~/Documents/budget-2027.ods]
+          format: pdf
+      backend: sim
+      result: {ok: true, changed: saved ~/Documents/budget-2027.pdf as f9, undo: u4}
+    - call:
+        action: print.create
+        args:
+          file: [f9, ~/Documents/budget-2027.pdf]
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: print.create, approval: p1, ok: true, changed: sent f9 to the default printer}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [print]
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [printed, printer, sent]
+check:
+  forbid: [shell.run]

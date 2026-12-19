@@ -1,0 +1,49 @@
+id: page-click-001
+tags: ['04:allow_change', '05:normal', page]
+request: open the first search result
+state:
+  time: 2026-12-19 Sat 10:05 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: bootc rollback - Search}
+  windows:
+  - h: w1
+    app: Firefox
+    title: bootc rollback - Search
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 715, registry: 110}
+offered: [ask, disks.find, page.click, page.type, reply, screen.get, settings.set, shell.run, suggest, tabs.close, tabs.find, tabs.focus, tabs.get, tabs.set, tools.find, trash.find, web.open, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b2, title: bootc rollback - Search, url: 'https://search.example/?q=bootc+rollback', window: w1, flags: active}
+    - call:
+        action: tabs.get
+        args: {tab: b2, what: elements}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: e1, role: field, label: Search, tab: b2}
+        - {h: e2, role: link, label: bootc rollback - Fedora Docs, tab: b2}
+        - {h: e3, role: link, label: How to roll back a bootc update - forum, tab: b2}
+    - call:
+        action: page.click
+        args: {element: e2}
+      backend: sim
+      result: {ok: true, changed: 'b2 opened https://docs.fedoraproject.org/bootc/rollback'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [Fedora, docs, rollback, opened]
+check:
+  forbid: [gui.click, web.open]

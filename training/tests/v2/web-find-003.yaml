@@ -1,0 +1,40 @@
+id: web-find-003
+tags: ['04:allow_change', '05:normal', web]
+request: search youtube for lofi music
+state:
+  time: 2026-12-19 Sat 21:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: New Tab}
+  windows:
+  - h: w1
+    app: Firefox
+    title: New Tab
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever:
+  run: normal
+  seed: 722
+  registry: 110
+  right: [web.open, web.find]
+offered: [apps.open, ask, context.find, email.find, files.open, logs.find, network.find, reminders.create, reply, services.open, settings.set, shell.run, suggest, tabs.find, tools.find, web.download, web.find,
+  web.get, web.open]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args:
+          url:
+            contains_any: [youtube.com]
+      backend: sim
+      result: {ok: true, changed: 'opened https://www.youtube.com/results?search_query=lofi+music in w1'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [YouTube, lofi]
+check:
+  forbid: []

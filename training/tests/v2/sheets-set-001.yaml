@@ -1,0 +1,48 @@
+id: sheets-set-001
+tags: ['04:allow_change', '05:normal', sheets]
+request: put 4500 for electricity in row 6
+state:
+  time: 2026-12-19 Sat 20:10 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Calc, title: december-expenses.ods}
+  windows:
+  - h: w3
+    app: Calc
+    title: december-expenses.ods
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f6, path: ~/Documents/december-expenses.ods, modified: '09:00', open_in: w3}
+  selection: none
+retriever: {run: normal, seed: 746, registry: 110}
+offered: [ask, calendar.find, clipboard.set, docs.set, email.find, files.find, power.set, reply, settings.set, sheets.get, sheets.set, shell.run, suggest, tabs.set, tools.find, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    any_order: [1, 2]
+    steps:
+    - call:
+        action: sheets.set
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+          cell: A6
+          value:
+            contains_any: [Electricity, electricity]
+      backend: sim
+      result: {ok: true, changed: set A6 in f6, undo: u7}
+    - call:
+        action: sheets.set
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+          cell: B6
+          value: '4500'
+      backend: sim
+      result: {ok: true, changed: set B6 in f6, undo: u8}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - ['4500', '4,500']
+      - [electricity, row 6, B6]
+check:
+  forbid: [docs.edit]

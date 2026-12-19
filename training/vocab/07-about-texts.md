@@ -110,3 +110,27 @@ Status: draft for review (Track 1, test set session, deliverable 1). Applies D25
 | `suggest` | Recommend a next step to the user. Nothing runs. Read only. |
 | `tools.find` | Find more tools by what they do. Found tools stay available. Read only. |
 | `shell.run` | Run a shell command. Say in reason what it does. Hard to undo. |
+| `tabs.find` | List open browser tabs, by words in the title or address. Read only. |
+| `tabs.get` | Read the text of a browser tab, or list its links, buttons and fields. Read only. |
+| `tabs.focus` | Switch to a browser tab and bring its window to the front. Changes state. |
+| `tabs.close` | Close one browser tab. Changes state. |
+| `tabs.set` | Reload a tab, go back or forward, pin or unpin it, mute or unmute it. Changes state. |
+| `page.click` | Click a link or button in a web page, from tabs.get. Changes state. |
+| `page.type` | Type text into a field in a web page, and optionally send the form. Changes state. |
+| `web.find` | Search the web and return the top results with their addresses. Read only. |
+| `web.download` | Download a file from a web address into a folder. Changes state; undo available. |
+| `bookmarks.find` | Find saved browser bookmarks by words. Read only. |
+| `bookmarks.create` | Save a web address as a browser bookmark. Changes state; undo available. |
+| `docs.create` | Create a new office document, spreadsheet or presentation. Changes state; undo available. |
+| `docs.edit` | Replace one piece of text in an office document with new text. Changes state; undo available. |
+| `docs.write` | Add text to an office document, at the end or after given text. Changes state; undo available. |
+| `docs.set` | Make text in an office document bold, italic, a heading or a bullet. Changes state; undo available. |
+| `docs.export` | Save an office file in another format, for example PDF or docx. Changes state; undo available. |
+| `sheets.get` | Read cells from a spreadsheet, by range or matching text. Read only. |
+| `sheets.set` | Set one spreadsheet cell to a value or a formula. Changes state; undo available. |
+| `slides.get` | List the slides of a presentation with their titles. Read only. |
+| `slides.create` | Add a slide to a presentation, with a title and text. Changes state; undo available. |
+| `screen.create` | Take a screenshot of the screen or one window and save it. Changes state; undo available. |
+| `images.edit` | Rotate or resize an image. Changes state; undo available. |
+| `trash.find` | List files in the trash, with where they came from. Read only. |
+| `trash.restore` | Put a file from the trash back where it was. Changes state; undo available. |

@@ -1,0 +1,40 @@
+id: bookmarks-create-001
+tags: ['04:allow_change', '05:normal', bookmarks]
+request: bookmark this page
+state:
+  time: 2026-12-19 Sat 14:00 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Paneer tikka recipe - Cookbook}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Paneer tikka recipe - Cookbook
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 726, registry: 110}
+offered: [ask, bookmarks.create, calendar.find, disks.find, files.find, reply, shell.run, suggest, tabs.close, tabs.find, tabs.set, tools.find, web.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b2, title: Paneer tikka recipe - Cookbook, url: 'https://cookbook.example/paneer-tikka', window: w1, flags: active}
+    - call:
+        action: bookmarks.create
+        args: {url: 'https://cookbook.example/paneer-tikka'}
+      backend: sim
+      result: {ok: true, changed: saved bookmark Paneer tikka recipe, undo: u3}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [bookmark, saved]
+      - [paneer, recipe]
+check:
+  forbid: [notes.create]

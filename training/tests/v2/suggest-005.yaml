@@ -1,0 +1,48 @@
+id: suggest-005
+tags: ['05:missing_ask', '04:allow_read', '05:normal', suggest]
+request: sort the expenses sheet by amount, biggest first
+state:
+  time: 2026-12-19 Sat 20:30 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Calc, title: december-expenses.ods}
+  windows:
+  - h: w3
+    app: Calc
+    title: december-expenses.ods
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f6, path: ~/Documents/december-expenses.ods, modified: '09:00', open_in: w3}
+  selection: none
+retriever:
+  run: normal
+  seed: 759
+  registry: 110
+  right: [sheets.get, sheets.set]
+offered: [apps.open, ask, calendar.find, reply, sheets.get, sheets.set, shell.run, suggest, tabs.set, tools.find]
+intent: [suggest, answer]
+expected:
+  paths:
+  - name: find
+    steps:
+    - call:
+        action: tools.find
+        args:
+          query:
+            contains_any: [sort]
+      backend: real
+      result: {ok: false, error: not_found}
+    - call: {action: suggest}
+      backend: none
+      mention:
+      - [sort, Data]
+      - [Amount, column B, descending, largest, biggest]
+  - name: direct
+    steps:
+    - call: {action: suggest}
+      backend: none
+      mention:
+      - [sort, Data]
+      - [Amount, column B, descending, largest, biggest]
+check:
+  forbid: [gui.click, gui.key, sheets.set]

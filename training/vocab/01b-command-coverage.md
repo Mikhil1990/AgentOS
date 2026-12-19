@@ -154,7 +154,7 @@ Verb gaps from PowerShell's groups: `send` (Communications), grant and revoke (S
 |---|---|---|
 | `files` | `write` (`file`, `content`, `mode?` overwrite or append), `edit` (`file`, `find`, `replace`) | Also let `files.read` read PDF and office text |
 | `clipboard` | `get`, `set` (`text`) | |
-| `screen` | `get` (`what`: elements, text; `window?`) | **Text only.** Granite and Ling cannot see images. Returns a list of elements with handles. Needs Linux accessibility (AT-SPI): not checked |
+| `screen` | `get` (`what`: elements, text; `window?`) | **Text only.** Granite and Ling could not see images; the D56 base can, but image input waits for its own cases. Returns a list of elements with handles. Needs Linux accessibility (AT-SPI): not checked |
 | `notifications` | `find` (recent), `create` (`title`, `text`) | `find` also feeds the attention work later |
 | `web` | `open` (`url`), `get` (`url`) | `get` returns page text. Cloud and privacy rules (D16) apply |
 | `email` | `find`, `get`, `create` (draft), `send` (risky) | One draft step, then a separate send that asks the user |

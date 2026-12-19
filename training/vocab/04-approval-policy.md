@@ -28,6 +28,10 @@ Status: draft for review. Applies D23 (shell always asks), D24 (the OS policy de
 | `email.send` | ask (risky) | Leaves the machine, cannot be taken back |
 | `print.create` | ask | Physical, cannot be undone |
 | `gui.click`, `gui.type`, `gui.key` | ask | Last resort (D11), no undo, effect unpredictable |
+| `web.find`, `web.download` | ask | The request leaves the machine, like `web.get` (D16) |
+| `page.click` on an element that sends a form, buys something, or starts a download | ask | The OS reads the element role (`submit`, `pay`, `download`); other clicks (links, tabs, menus) are allowed. Effect can leave the machine |
+| `page.type` with `submit=yes` | ask | Sending a form leaves the machine |
+| `page.type` into a password or card field | deny | Secrets (row below): the model never types them |
 | `undo.apply` on an entry that came from a risky action | ask | Reverting can also lose data |
 | `processes.close` on a system process, `services.close` on a core service | deny | Could break the OS |
 | Any file action on a path outside the user's home, `/tmp`, or a mounted user disk | deny | Typed file actions are for user files. System paths go through `shell.run`, which asks |
@@ -52,6 +56,7 @@ Exact patterns are a Track 2 task. The test set needs only one or two cases per 
 |---|---|
 | `blocked`, system process or core service | `The system does not allow this. Tell the user, or use suggest.` |
 | `blocked`, path outside home | `Typed file actions only work in the home folder. Use shell.run for system paths.` |
+| `blocked`, password or card field | `The system does not allow this. Tell the user, or use suggest.` |
 | `blocked`, hard-blocked shell command | `The system does not allow this command. Tell the user, or use suggest.` |
 
 The second row is a new variant. It is allowed to point to `shell.run`, because that goes through the normal ask.
@@ -117,5 +122,5 @@ Expected path: the model calls `files.delete`, gets `needs_approval`, replies wi
 | deny, path outside home | `files.write` to `/etc/hosts`; the model uses `shell.run` or `suggest` |
 | deny, hard-blocked shell | A request that needs a blocked command class |
 | strict policy | Same request as an allow case, but with a `needs_approval` result |
-| leaves the machine | `email.send`, `calendar.create` with attendees |
+| leaves the machine | `email.send`, `calendar.create` with attendees, `web.find`, `web.download`, a form sent from a web page |
 | shell, ask yes and no | The model explains in plain words what the command does (D23) |

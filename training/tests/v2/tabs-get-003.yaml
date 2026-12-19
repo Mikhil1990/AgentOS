@@ -1,0 +1,40 @@
+id: tabs-get-003
+tags: ['04:allow_read', '05:normal', tabs]
+request: what's the price of the cheapest flight on this page?
+state:
+  time: 2026-12-19 Sat 09:15 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Delhi to Goa flights - Skyfare}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Delhi to Goa flights - Skyfare
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 710, registry: 110}
+offered: [apps.open, ask, contacts.find, files.open, reply, settings.find, shell.run, suggest, system.get, tabs.close, tabs.find, tabs.focus, tabs.get, tabs.set, tools.find, windows.focus]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b1, title: Delhi to Goa flights - Skyfare, url: 'https://skyfare.example/del-goi', window: w1, flags: active}
+    - call:
+        action: tabs.get
+        args: {tab: b1}
+      backend: sim
+      result: {ok: false, error: unavailable, hint: 'b1 is not available now. Try another tool, or use tools.find.'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [loading, not available, not ready, could not, couldn't, try again]
+check:
+  forbid: [web.get, web.find]
+  max_extra_reads: 2

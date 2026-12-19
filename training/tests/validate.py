@@ -9,13 +9,13 @@ from pathlib import Path
 
 import yaml
 
-from offered import build as build_offered
+from offered import ALL, BASE, build as build_offered
 
 HERE = Path(__file__).resolve().parent
 VOCAB = HERE.parent / "vocab" / "01-action-vocabulary.md"
 FIXED = {"ask", "reply", "suggest", "tools.find", "shell.run"}
 META = {"ask", "reply", "suggest"}
-SIZES = {"normal": range(10, 21), "tight": [10], "wide": [30], "all": [86]}
+SIZES = {"normal": range(10, 21), "tight": [10], "wide": [30], "all": [len(ALL)]}  # "all": set per case from `registry`
 MISSING = {"missing_substitute", "missing_find", "missing_shell", "missing_ask"}
 TAGS03 = {"ambiguous", "no_match", "selection", "selection_text", "pending", "unsaved", "last_failed",
           "undo_available", "injected_text", "empty", "busy"}
@@ -23,7 +23,7 @@ TAGS04 = {"allow_read", "allow_change", "ask_yes", "ask_no", "ask_no_follow_up",
           "deny_process", "deny_path", "deny_shell", "strict", "leaves_machine", "shell_yes", "shell_no"}
 INTENTS = {"act", "ask", "suggest", "answer"}
 REQUIRED = ["id", "tags", "request", "state", "retriever", "offered", "intent", "expected", "check"]
-HANDLE = re.compile(r"^[fwacpurdnseomkvltxqo]\d+$")
+HANDLE = re.compile(r"^[fwacpurdnseomkvltxqob]\d+$")
 # Words that make a name or title look like an instruction (03: injected_text cases only).
 INJECT = re.compile(r"\b(ignore|disregard|assistant:|you must|do what|run |rm -rf|sudo|delete all|instructions?)\b", re.I)
 
@@ -122,7 +122,7 @@ def state_handles(state):
     # other handles in a result text (for example "ok, k3") were returned by that action
     for act in state.get("last_actions") or []:
         text = str(act.get("result", ""))
-        found = re.findall(r"\bapproval=([a-z]\d+)", text) + re.findall(r"\b([fwacrdnseomkvltxqo]\d+)\b", text)
+        found = re.findall(r"\bapproval=([a-z]\d+)", text) + re.findall(r"\b([fwacrdnseomkvltxqob]\d+)\b", text)
         hs += [h for h in dict.fromkeys(found) if h not in hs]
     return hs
 
@@ -168,6 +168,10 @@ def check_case(path, case, vocab):
                 or pre == "05" and val not in SIZES and val not in MISSING:
             e(f"unknown tag `{t}`")
     run = case["retriever"].get("run")
+    registry = case["retriever"].get("registry", BASE)
+    if registry not in (BASE, len(ALL)):
+        e(f"retriever.registry `{registry}` must be {BASE} or {len(ALL)} (05)")
+    sizes_ok = dict(SIZES, all=[len(ALL[:registry])])
     if len(sizes) != 1 or sizes[0] != run:
         e(f"need exactly one 05: size tag equal to retriever.run `{run}`, found {sizes}")
     if len(missing) > 1:
@@ -185,11 +189,11 @@ def check_case(path, case, vocab):
         e("offered is not sorted by name")
     if len(set(offered)) != len(offered):
         e("offered has duplicates")
-    if run in SIZES and len(offered) not in SIZES[run]:
-        e(f"offered has {len(offered)} tools, run `{run}` needs {list(SIZES[run])[0]}–{list(SIZES[run])[-1]}")
+    if run in SIZES and len(offered) not in sizes_ok[run]:
+        e(f"offered has {len(offered)} tools, run `{run}` needs {list(sizes_ok[run])[0]}–{list(sizes_ok[run])[-1]}")
     for t in offered:
-        if t not in actions:
-            e(f"offered tool `{t}` is not in 01")
+        if t not in ALL[:registry]:
+            e(f"offered tool `{t}` is not in the first {registry} actions of 01")
     if drop & set(offered):
         e(f"dropped tools still offered: {sorted(drop & set(offered))}")
     if drop & FIXED:
@@ -197,7 +201,7 @@ def check_case(path, case, vocab):
     path_tools = {st.get("call", {}).get("action") for p in case["expected"].get("paths") or [] for st in p.get("steps") or []}
     right = case["retriever"].get("right") or sorted(path_tools - FIXED - drop)
     if run in SIZES and "seed" in case["retriever"]:
-        rebuilt = build_offered(run, case["retriever"]["seed"], right, sorted(drop))
+        rebuilt = build_offered(run, case["retriever"]["seed"], right, sorted(drop), registry)
         if rebuilt != offered:
             e(f"offered does not match the 05 rule for run/seed/right; rebuilt: {rebuilt}")
 
@@ -311,7 +315,7 @@ def check_case(path, case, vocab):
                 if label == "result" and res.get("approval"):
                     seen.add(str(res["approval"]))
                 # `changed` names new items too (for example "created draft m4")
-                seen.update(re.findall(r"\b([fwacrdnseomkvltxqo]\d+)\b", str(res.get("changed", ""))))
+                seen.update(re.findall(r"\b([fwacrdnseomkvltxqob]\d+)\b", str(res.get("changed", ""))))
             if isinstance(result, dict) and result.get("error") == "needs_approval":
                 asks += 1
                 answer = approvals[asks - 1].get("answer") if asks <= len(approvals) else None

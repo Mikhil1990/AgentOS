@@ -1,0 +1,37 @@
+id: bookmarks-create-002
+tags: ['04:allow_change', '05:normal', bookmarks]
+request: save lwn.net to my bookmarks
+state:
+  time: 2026-12-19 Sat 14:10 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: LWN.net}
+  windows:
+  - h: w1
+    app: Firefox
+    title: LWN.net
+    ws: 1
+    flags: [active]
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 727, registry: 110}
+offered: [apps.open, ask, bookmarks.create, bookmarks.find, calendar.find, docs.create, files.create, files.find, notes.create, print.create, reminders.create, reply, shell.run, slides.create, suggest,
+  tools.find, web.open, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.create
+        args:
+          url:
+            contains_any: [lwn.net]
+      backend: sim
+      result: {ok: false, error: conflict, hint: 'Already saved. Use another url, or ask the user.'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [already]
+      - [bookmark, saved]
+check:
+  forbid: []

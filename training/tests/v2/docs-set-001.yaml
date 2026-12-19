@@ -1,0 +1,37 @@
+id: docs-set-001
+tags: ['04:allow_change', '05:normal', docs]
+request: make 'Quarterly Report' a heading
+state:
+  time: 2026-12-19 Sat 11:10 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: report-q4.odt}
+  windows:
+  - h: w4
+    app: Writer
+    title: report-q4.odt
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f1, path: ~/Documents/report-q4.odt, modified: '10:31', open_in: w4}
+  selection: none
+retriever: {run: normal, seed: 737, registry: 110}
+offered: [ask, docs.set, docs.write, files.find, media.set, reply, shell.run, suggest, system.get, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: [f1, ~/Documents/report-q4.odt]
+          find: Quarterly Report
+          style: [heading1, heading2]
+      backend: sim
+      result: {ok: true, changed: set Quarterly Report to heading1 in f1, undo: u2}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [heading]
+check:
+  forbid: [gui.click]

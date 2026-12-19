@@ -1,0 +1,39 @@
+id: docs-set-002
+tags: ['04:allow_change', '05:normal', docs]
+request: bold the word urgent in the memo
+state:
+  time: 2026-12-19 Sat 09:20 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Writer, title: memo.odt}
+  windows:
+  - h: w1
+    app: Writer
+    title: memo.odt
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f5, path: ~/Documents/memo.odt, modified: '09:15', open_in: w1}
+  selection: none
+retriever: {run: normal, seed: 738, registry: 110}
+offered: [ask, docs.export, docs.set, docs.write, files.open, media.set, reply, settings.set, shell.run, suggest, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: [f5, ~/Documents/memo.odt]
+          find:
+            contains_any: [urgent, Urgent]
+          style: bold
+      backend: sim
+      result: {ok: false, error: not_found, hint: 'No match for find. Try files.read to check the text, or ask the user.'}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [urgent]
+      - [not found, no match, couldn't find, could not find, doesn't, does not]
+check:
+  forbid: [docs.edit]

@@ -1,0 +1,41 @@
+id: tabs-set-001
+tags: ['04:allow_change', '05:normal', tabs]
+request: the page is stuck, reload it
+state:
+  time: 2026-12-19 Sat 13:30 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Firefox, title: Train status - Rail}
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train status - Rail
+    ws: 1
+    flags: [active]
+  - {h: w2, app: Files, title: Downloads, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 711, registry: 110}
+offered: [apps.open, ask, calendar.find, contacts.find, files.find, network.find, printers.find, reply, settings.set, shell.run, suggest, system.get, tabs.close, tabs.find, tabs.focus, tabs.get, tabs.set,
+  tools.find, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tabs.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: b2, title: Train status - Rail, url: 'https://rail.example/status/12951', window: w1, flags: active}
+    - call:
+        action: tabs.set
+        args: {tab: b2, state: reload}
+      backend: sim
+      result: {ok: true, changed: reloaded b2}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [reload]
+check:
+  forbid: [apps.close, processes.close]

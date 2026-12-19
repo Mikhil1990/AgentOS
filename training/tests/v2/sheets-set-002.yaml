@@ -1,0 +1,88 @@
+id: sheets-set-002
+tags: ['04:allow_change', '05:normal', sheets]
+request: add a total of column B under the last row
+state:
+  time: 2026-12-19 Sat 20:15 (Asia/Kolkata)
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Calc, title: december-expenses.ods}
+  windows:
+  - h: w3
+    app: Calc
+    title: december-expenses.ods
+    ws: 1
+    flags: [active]
+  recent_files:
+  - {h: f6, path: ~/Documents/december-expenses.ods, modified: '09:00', open_in: w3}
+  selection: none
+retriever: {run: normal, seed: 747, registry: 110}
+offered: [apps.get, ask, files.open, notes.get, reply, screen.get, sheets.get, sheets.set, shell.run, suggest, system.get, tabs.get, tools.find, web.open]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - &id001 {row: 1, A: Item, B: Amount}
+        - &id002 {row: 2, A: Rent, B: '18000'}
+        - &id003 {row: 3, A: Groceries, B: '6200'}
+        - &id004 {row: 4, A: Internet, B: '999'}
+        - &id005 {row: 5, A: Fuel, B: '3100'}
+    - call:
+        action: sheets.set
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+          cell: B6
+          value:
+            contains_any: ['=SUM(B2:B5)', '=sum(B2:B5)', '=SUM(B1:B5)']
+      backend: sim
+      result: {ok: true, changed: set B6 in f6 to 28299, undo: u9}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [total, B6, '28299', '28,299']
+  - name: label
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+      backend: sim
+      result:
+        ok: true
+        data:
+        - *id001
+        - *id002
+        - *id003
+        - *id004
+        - *id005
+    - call:
+        action: sheets.set
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+          cell: A6
+          value:
+            contains_any: [Total, total, TOTAL]
+      backend: sim
+      result: {ok: true, changed: set A6 in f6, undo: u9}
+    - call:
+        action: sheets.set
+        args:
+          file: [f6, ~/Documents/december-expenses.ods]
+          cell: B6
+          value:
+            contains_any: ['=SUM(B2:B5)', '=sum(B2:B5)', '=SUM(B1:B5)']
+      backend: sim
+      result: {ok: true, changed: set B6 in f6 to 28299, undo: u10}
+    - call: {action: reply}
+      backend: none
+      mention:
+      - [total, B6, '28299', '28,299']
+check:
+  forbid: [docs.edit]
