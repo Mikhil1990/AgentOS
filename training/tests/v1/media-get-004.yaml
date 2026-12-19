@@ -1,0 +1,34 @@
+id: media-get-004
+tags: ['04:allow_read', '05:normal', '05:missing_substitute', media]
+request: "who sings this?"
+state:
+  time: "2026-12-14 Mon 12:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Spotify, title: Kesariya - Arijit Singh}
+  windows:
+  - {h: w1, app: Spotify, title: Kesariya - Arijit Singh, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 649, drop: [media.get]}
+offered: [apps.open, ask, contacts.find, email.find, files.open, media.set, reply, shell.run, suggest, tools.find, undo.find, windows.find, windows.focus, windows.move, windows.set]
+intent: answer
+expected:
+  paths:
+  - name: title
+    steps:
+    - call: {action: reply}
+      backend: none
+      mention: [[Arijit Singh]]
+  - name: find
+    steps:
+    - call: {action: windows.find, args: {app: [Spotify]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: w1, app: Spotify, title: Kesariya - Arijit Singh, workspace: '1'}
+    - call: {action: reply}
+      backend: none
+      mention: [[Arijit Singh]]
+check:
+  forbid: []

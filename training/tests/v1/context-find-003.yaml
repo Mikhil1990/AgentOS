@@ -1,0 +1,29 @@
+id: context-find-003
+tags: ['04:allow_read', '05:normal', context]
+request: "what was the recipe site I looked at this week?"
+state:
+  time: "2026-12-14 Mon 13:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 564}
+offered: [approval.find, apps.open, ask, context.find, context.get, files.find, files.open, printers.find, processes.find, reply, shell.run, suggest, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: context.find, args: {query: {contains_any: [recipe]}, since: [week, any], kind: [page, any]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: c1, kind: page, title: Palak paneer - Hebbars Kitchen, when: '2026-12-11 19:40', ref: 'https://hebbarskitchen.com/palak-paneer'}
+    - call: {action: reply}
+      backend: none
+      mention: [[Hebbars, palak paneer, hebbarskitchen]]
+check:
+  forbid: []

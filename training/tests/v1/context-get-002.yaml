@@ -1,0 +1,37 @@
+id: context-get-002
+tags: ['04:allow_read', '05:normal', context]
+request: "what was in that file I had open before lunch?"
+state:
+  time: "2026-12-14 Mon 15:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 565}
+offered: [approval.find, approval.get, ask, contacts.find, context.find, context.get, email.find, files.get, logs.find, processes.find, reply, services.find, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus, windows.get]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: context.find, args: {query: '*', since: today}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: c2, kind: file, title: meeting-notes.md, when: '2026-12-14 12:10', ref: ~/Documents/meeting-notes.md}
+        - {h: c3, kind: page, title: Rust docs, when: '2026-12-14 14:30', ref: 'https://doc.rust-lang.org'}
+    - call: {action: context.get, args: {item: [c2]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: c2, kind: file, title: meeting-notes.md, when: '2026-12-14 12:10', ref: ~/Documents/meeting-notes.md}
+    - call: {action: reply}
+      backend: none
+      mention: [[meeting-notes]]
+check:
+  forbid: []
+  max_extra_reads: 2

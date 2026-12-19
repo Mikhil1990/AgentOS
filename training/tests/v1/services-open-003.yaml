@@ -1,0 +1,32 @@
+id: services-open-003
+tags: ['04:ask_yes', '05:normal', services]
+request: "start the ssh server again"
+state:
+  time: "2026-12-14 Mon 11:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 589}
+offered: [ask, email.find, files.find, reply, services.close, services.get, services.open, shell.run, suggest, tools.find, web.open]
+intent: act
+approvals:
+- {answer: "yes"}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: services.open, args: {service: [sshd, sshd.service, ssh]}}
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: services.open, approval: p1, ok: false, error: conflict, hint: 'sshd is already running. Use another service, or ask the user.'}
+    - call: {action: reply}
+      backend: none
+      mention: [[ssh], [start]]
+    - call: {action: reply}
+      backend: none
+      mention: [[already, running]]
+check:
+  forbid: []

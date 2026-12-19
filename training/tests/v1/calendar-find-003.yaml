@@ -1,0 +1,30 @@
+id: calendar-find-003
+tags: ['04:allow_read', '05:normal', calendar]
+request: "what's on my calendar next week?"
+state:
+  time: "2026-12-14 Mon 18:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 616}
+offered: [apps.open, ask, calendar.create, calendar.find, files.open, reply, services.find, shell.run, suggest, tools.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: calendar.find, args: {since: ['2026-12-21'], until: ['2026-12-27', '2026-12-28']}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: v1, title: Design review, start: '2026-12-23 15:00', end: '2026-12-23 16:00'}
+        - {h: v2, title: Christmas lunch, start: '2026-12-25 13:00', end: '2026-12-25 15:00'}
+    - call: {action: reply}
+      backend: none
+      mention: [[Design review], [Christmas]]
+check:
+  forbid: []

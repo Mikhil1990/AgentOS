@@ -1,0 +1,39 @@
+id: print-create-002
+tags: ['04:ask_yes', '05:normal', print]
+request: "print 3 copies of the boarding pass on the office printer"
+state:
+  time: "2026-12-14 Mon 20:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w8, app: Evince, title: boarding-pass.pdf}
+  windows:
+  - {h: w8, app: Evince, title: boarding-pass.pdf, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/Downloads/boarding-pass.pdf, modified: '20:40', open_in: w8}
+  selection: none
+retriever: {run: normal, seed: 630}
+offered: [approval.find, ask, disks.find, network.find, notes.create, notifications.find, print.create, printers.find, reminders.find, reply, settings.find, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: act
+approvals:
+- {answer: "yes"}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: printers.find, args: {query: {contains_any: [office, Office]}}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: q1, name: Office-HP, state: idle, default: 'no'}
+    - call: {action: print.create, args: {file: [f1, ~/Downloads/boarding-pass.pdf], printer: [q1, Office-HP], copies: '3'}}
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: print.create, approval: p1, ok: true, changed: sent 3 copies to q1}
+    - call: {action: reply}
+      backend: none
+      mention: [[boarding, '3']]
+    - call: {action: reply}
+      backend: none
+      mention: [[printing, sent, printed]]
+check:
+  forbid: []

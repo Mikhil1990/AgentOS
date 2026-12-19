@@ -1,0 +1,26 @@
+id: web-open-002
+tags: ['04:allow_change', '05:normal', web]
+request: "look up the flatpak docs"
+state:
+  time: "2026-12-14 Mon 16:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 604}
+offered: [apps.open, ask, email.find, reminders.create, reply, services.open, shell.run, suggest, tools.find, web.get, web.open]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: web.open, args: {url: {contains_any: [flatpak]}}}
+      backend: sim
+      result: {ok: true, changed: 'opened https://docs.flatpak.org in w2'}
+    - call: {action: reply}
+      backend: none
+      mention: [[Flatpak, flatpak]]
+check:
+  forbid: [web.get]

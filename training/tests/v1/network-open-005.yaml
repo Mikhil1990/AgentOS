@@ -1,0 +1,33 @@
+id: network-open-005
+tags: ['04:allow_change', '05:normal', network]
+request: "join the hotel wifi"
+state:
+  time: "2026-12-14 Mon 10:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 585}
+offered: [ask, context.find, files.open, network.find, network.open, reply, settings.set, shell.run, suggest, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: network.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: n4, name: Taj-Guest, signal: '90', secure: 'no', state: available}
+        - {h: n5, name: Taj-Staff, signal: '60', secure: 'yes', state: available}
+    - call: {action: network.open, args: {network: [n4, Taj-Guest]}}
+      backend: sim
+      result: {ok: true, changed: connected to n4 Taj-Guest, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[Taj-Guest]]
+check:
+  forbid: []

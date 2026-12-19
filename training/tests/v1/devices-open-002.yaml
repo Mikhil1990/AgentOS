@@ -1,0 +1,32 @@
+id: devices-open-002
+tags: ['04:allow_change', '05:normal', devices]
+request: "connect the headphones"
+state:
+  time: "2026-12-14 Mon 21:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w6, app: VLC, title: lofi-mix.mp3}
+  windows:
+  - {h: w6, app: VLC, title: lofi-mix.mp3, ws: 3, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 634}
+offered: [ask, devices.close, devices.find, devices.get, devices.open, logs.find, reply, settings.set, shell.run, suggest, system.get, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: devices.find, args: {kind: [bluetooth, audio, any]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: x1, name: Sony WH-1000XM5, kind: bluetooth, state: paired}
+    - call: {action: devices.open, args: {device: [x1, Sony WH-1000XM5]}}
+      backend: sim
+      result: {ok: false, error: unavailable, hint: 'Sony WH-1000XM5 is not available now. Try another tool, or use tools.find.'}
+    - call: {action: reply}
+      backend: none
+      mention: [['on', range, charged, pairing, could not, couldn't]]
+check:
+  forbid: []

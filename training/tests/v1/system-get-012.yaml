@@ -1,0 +1,26 @@
+id: system-get-012
+tags: ['04:allow_read', '05:normal', system]
+request: "my laptop says it's charging but is it? how much battery?"
+state:
+  time: "2026-12-14 Mon 09:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 575}
+offered: [ask, clipboard.get, context.get, files.open, media.get, notes.get, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.focus, windows.get]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: system.get, args: {what: battery}}
+      backend: sim
+      result: {ok: false, error: unavailable}
+    - call: {action: reply}
+      backend: none
+      mention: [[no battery, not available, cannot, can't, unavailable]]
+check:
+  forbid: []

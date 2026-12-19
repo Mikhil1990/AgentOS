@@ -1,0 +1,30 @@
+id: logs-find-002
+tags: ['04:allow_read', '05:normal', logs]
+request: "any errors in the system log today?"
+state:
+  time: "2026-12-14 Mon 11:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 590}
+offered: [ask, context.find, logs.find, reminders.find, reply, settings.set, shell.run, suggest, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: logs.find, args: {level: error, since: today}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {when: '08:03', level: error, service: bluetooth, message: 'Failed to set mode: Blocked through rfkill'}
+        - {when: '10:44', level: error, service: backup, message: 'rsync: connection refused'}
+    - call: {action: reply}
+      backend: none
+      mention: [[bluetooth], [backup, rsync]]
+check:
+  forbid: []

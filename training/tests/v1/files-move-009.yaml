@@ -1,0 +1,25 @@
+id: files-move-009
+tags: ['03:ambiguous', '05:normal', files]
+request: "Move the invoice to Invoices"
+state:
+  time: "2026-12-14 Mon 15:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+  - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f3, path: ~/Downloads/invoice-nov.pdf, modified: '2026-12-01'}
+  - {h: f4, path: ~/Downloads/invoice-dec.pdf, modified: '2026-12-14'}
+  selection: none
+retriever: {run: normal, seed: 520}
+offered: [apps.open, ask, email.find, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find]
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: ask}
+      backend: none
+      mention: [[invoice-nov, November], [invoice-dec, December]]
+check:
+  forbid: [files.move]

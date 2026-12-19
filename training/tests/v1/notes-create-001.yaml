@@ -1,0 +1,26 @@
+id: notes-create-001
+tags: ['04:allow_change', '05:normal', notes]
+request: "start a note called Gift ideas with headphones for Ravi"
+state:
+  time: "2026-12-14 Mon 19:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 623}
+offered: [ask, email.create, notes.create, notes.set, reply, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: notes.create, args: {title: [Gift ideas, Gift Ideas], text: {contains_any: [headphones]}}}
+      backend: sim
+      result: {ok: true, changed: created t2, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[Gift ideas, note]]
+check:
+  forbid: []

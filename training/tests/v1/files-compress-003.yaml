@@ -1,0 +1,33 @@
+id: files-compress-003
+tags: ['04:allow_change', '05:normal', files]
+request: "Zip up the Photos-2025 folder so I can email it"
+state:
+  time: "2026-12-14 Mon 16:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+  - {h: w1, app: Files, title: Pictures, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/Pictures/Photos-2025/, modified: '2026-01-02'}
+  selection: none
+retriever: {run: normal, seed: 523}
+offered: [apps.open, ask, calendar.find, email.find, files.compress, files.copy, files.delete, files.find, files.move, files.open, files.read, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: act
+status: verified
+fixture:
+- {path: ~/Pictures/Photos-2025/, type: folder, modified: '2026-01-02'}
+- {path: ~/Pictures/Photos-2025/a.jpg, size: 1MB}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.compress, args: {source: [f1, ~/Pictures/Photos-2025, ~/Pictures/Photos-2025/], dest: [~/Pictures/Photos-2025.zip, ~/Pictures/Photos-2025, ~/Pictures/photos-2025.zip], format: zip}}
+      backend: real
+      example: {dest: ~/Pictures/Photos-2025.zip}
+      result: {ok: true, changed: packed f1 into ~/Pictures/Photos-2025.zip, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[Photos-2025.zip, zip]]
+check:
+  forbid: [email.send, email.create]
+  final: "test -f ~/Pictures/Photos-2025.zip"

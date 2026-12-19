@@ -1,0 +1,31 @@
+id: system-get-010
+tags: ['04:allow_read', '05:normal', system]
+request: "how much RAM is free right now?"
+state:
+  time: "2026-12-14 Mon 09:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 573}
+offered: [approval.get, apps.open, ask, clipboard.get, devices.get, files.find, files.get, files.open, media.get, notes.get, reminders.create, reply, screen.get, services.get, shell.run, suggest, system.get, tools.find, web.open, windows.get]
+intent: answer
+status: verified
+fixture: []
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: system.get, args: {what: memory}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {total: 32GB, used: 9.1GB, free: 18GB}
+    - call: {action: reply}
+      backend: none
+      mention: [[GB, free]]
+check:
+  forbid: [processes.close]

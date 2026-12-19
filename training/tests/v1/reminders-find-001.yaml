@@ -1,0 +1,30 @@
+id: reminders-find-001
+tags: ['04:allow_read', '05:normal', reminders]
+request: "what reminders do I still have?"
+state:
+  time: "2026-12-14 Mon 19:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 620}
+offered: [ask, devices.find, email.find, files.open, network.find, reminders.close, reminders.create, reminders.find, reply, shell.run, suggest, system.get, tools.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: reminders.find, args: {state: open}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: l1, text: pay rent, due: '2027-01-01', state: open}
+        - {h: l2, text: renew passport, due: '2026-12-20', state: open}
+    - call: {action: reply}
+      backend: none
+      mention: [[rent], [passport]]
+check:
+  forbid: []

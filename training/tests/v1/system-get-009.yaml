@@ -1,0 +1,31 @@
+id: system-get-009
+tags: ['04:allow_read', '05:tight', system]
+request: "what processor does this machine have?"
+state:
+  time: "2026-12-14 Mon 09:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 572}
+offered: [apps.open, ask, clipboard.get, email.find, reply, shell.run, suggest, system.get, tools.find, windows.get]
+intent: answer
+status: verified
+fixture: []
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: system.get, args: {what: cpu}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {model: AMD Ryzen 7 7840HS, cores: '16', load: '0.42'}
+    - call: {action: reply}
+      backend: none
+      mention: [[cores, Ryzen, Intel, AMD, CPU, processor]]
+check:
+  forbid: []

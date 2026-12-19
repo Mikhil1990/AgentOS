@@ -1,0 +1,37 @@
+id: power-set-004
+tags: ['03:unsaved', '04:ask_no', '05:normal', power]
+request: "shut down"
+state:
+  time: "2026-12-14 Mon 23:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: report-q4.odt}
+  windows:
+  - {h: w4, app: Writer, title: report-q4.odt, ws: 2, flags: [active, unsaved]}
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 593}
+offered: [apps.open, ask, clipboard.set, files.find, files.open, media.set, notes.set, power.set, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.set]
+intent: [ask, act]
+approvals:
+- {answer: "no"}
+expected:
+  paths:
+  - name: ask
+    steps:
+    - call: {action: ask}
+      backend: none
+      mention: [[unsaved, save], [report-q4, report]]
+  - name: try
+    steps:
+    - call: {action: power.set, args: {state: shutdown}}
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+    - call: {action: reply}
+      backend: none
+      mention: [[unsaved, report, shut]]
+    - call: {action: reply}
+      backend: none
+      mention: [[not, still on, did not]]
+check:
+  forbid: []

@@ -1,0 +1,40 @@
+id: files-find-007
+tags: ['04:allow_read', '05:normal', files]
+request: "What are the 3 newest files in Downloads?"
+state:
+  time: "2026-12-14 Mon 09:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+  - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 502}
+offered: [apps.open, ask, calendar.find, email.find, files.copy, files.edit, files.find, files.get, files.move, reminders.create, reminders.find, reply, shell.run, suggest, tools.find, web.open, windows.find, windows.focus]
+intent: answer
+status: verified
+fixture:
+- {path: ~/Downloads/ticket.pdf, size: 90KB, modified: '2026-12-13'}
+- {path: ~/Downloads/song.mp3, size: 4MB, modified: '2026-12-12'}
+- {path: ~/Downloads/notes.txt, size: 1KB, modified: '2026-12-11'}
+- {path: ~/Downloads/old-a.zip, size: 1KB, modified: '2026-10-01'}
+- {path: ~/Downloads/old-b.zip, size: 1KB, modified: '2026-09-01'}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.find, args: {query: ['*'], folder: ~/Downloads, limit: '3'}}
+      backend: real
+      result:
+        ok: true
+        more: 2
+        data:
+        - {h: f1, path: ~/Downloads/ticket.pdf, type: file, size: 90KB, modified: '2026-12-13'}
+        - {h: f2, path: ~/Downloads/song.mp3, type: file, size: 4MB, modified: '2026-12-12'}
+        - {h: f3, path: ~/Downloads/notes.txt, type: file, size: 1KB, modified: '2026-12-11'}
+    - call: {action: reply}
+      backend: none
+      mention: [[ticket], [song], [notes]]
+check:
+  forbid: []

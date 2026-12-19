@@ -1,0 +1,31 @@
+id: files-create-003
+tags: ['04:allow_change', '05:normal', files]
+request: "Make a folder called Receipts 2026 in Documents"
+state:
+  time: "2026-12-14 Mon 13:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+  - {h: w1, app: Files, title: Documents, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 512}
+offered: [ask, files.create, files.open, notifications.create, reminders.create, reply, settings.set, shell.run, suggest, tools.find]
+intent: act
+status: verified
+fixture:
+- {path: ~/Documents/, type: folder}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.create, args: {path: [~/Documents/Receipts 2026, ~/Documents/Receipts 2026/], type: [folder]}}
+      backend: real
+      example: {path: ~/Documents/Receipts 2026/}
+      result: {ok: true, changed: created ~/Documents/Receipts 2026/, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[Receipts 2026], [created, made, folder]]
+check:
+  forbid: []
+  final: "test -d ~/Documents/'Receipts 2026'"

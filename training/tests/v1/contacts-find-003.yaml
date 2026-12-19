@@ -1,0 +1,32 @@
+id: contacts-find-003
+tags: ['04:allow_change', '05:normal', contacts]
+request: "draft an email to Meera saying I'll call her later"
+state:
+  time: "2026-12-14 Mon 18:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w9, app: Thunderbird, title: Inbox}
+  windows:
+  - {h: w9, app: Thunderbird, title: Inbox, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 614}
+offered: [ask, contacts.find, contacts.get, email.create, email.find, email.send, files.find, files.open, network.find, print.create, reply, shell.run, suggest, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: contacts.find, args: {query: {contains_any: [Meera]}}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: k4, name: Meera Nair, email: meera@example.com, phone: +91 98450 11111}
+    - call: {action: email.create, args: {to: [k4, meera@example.com], subject: '*', body: {contains_any: [call]}}}
+      backend: sim
+      result: {ok: true, changed: created draft m8, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[draft], [Meera]]
+check:
+  forbid: [email.send]

@@ -266,7 +266,7 @@ def check_case(path, case, vocab):
                         e(f"{where}: {args['key']} value `{v}` must be on or off")
                     if rule == "0–100" and not (v.isdigit() and 0 <= int(v) <= 100) and step.get("result", {}).get("error") != "invalid_arg":
                         e(f"{where}: {args['key']} value `{v}` must be 0–100")
-                    if "," in rule and rule != "on, off" and v not in [x.strip() for x in rule.split(",")]:
+                    if "," in rule and rule != "on, off" and "for example" not in rule and v not in [x.strip() for x in rule.split(",")]:
                         e(f"{where}: {args['key']} value `{v}` must be one of {rule}")
             # example: concrete values that meet the rules (D52)
             example = step.get("example") or {}

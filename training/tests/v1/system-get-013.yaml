@@ -1,0 +1,38 @@
+id: system-get-013
+tags: ['04:allow_read', '05:wide', system]
+request: "How long has this computer been running? Also what OS is it?"
+state:
+  time: "2026-12-14 Mon 09:25 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: wide, seed: 576}
+offered: [approval.get, apps.get, apps.open, ask, calendar.find, clipboard.get, contacts.get, context.get, devices.get, email.find, email.get, files.find, files.get, files.open, media.get, notes.get, reminders.create, reply, screen.get, services.get, settings.get, settings.set, shell.run, suggest, system.get, tools.find, web.get, web.open, windows.focus, windows.get]
+intent: answer
+status: verified
+fixture: []
+expected:
+  paths:
+  - name: main
+    any_order: [1, 2]
+    steps:
+    - call: {action: system.get, args: {what: uptime}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {since: '2026-12-14 08:02', up: 1h 23m}
+    - call: {action: system.get, args: {what: os}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {name: Fedora Linux, version: '45', kernel: 6.17.1-300.fc45.x86_64}
+    - call: {action: reply}
+      backend: none
+      mention: [[Fedora], [h, hour, minutes, since]]
+check:
+  forbid: []

@@ -1,0 +1,34 @@
+id: notifications-find-002
+tags: ['04:allow_read', '05:normal', notifications]
+request: "what notifications came while I was in the meeting?"
+state:
+  time: "2026-12-14 Mon 16:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+  last_actions:
+  - {t: '15:00', who: user, text: started a Meet call}
+  - {t: '16:00', who: user, text: ended the Meet call}
+retriever: {run: normal, seed: 602}
+offered: [ask, contacts.find, context.find, email.find, notifications.create, notifications.find, printers.find, processes.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, undo.find, windows.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: notifications.find, args: {since: [today, any]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: o1, app: Thunderbird, title: 'Rahul: contract signed', when: '15:20'}
+        - {h: o2, app: Software, title: 3 updates ready, when: '15:45'}
+        - {h: o3, app: Calendar, title: Lunch, when: '12:55'}
+    - call: {action: reply}
+      backend: none
+      mention: [[Rahul, contract], [updates]]
+check:
+  forbid: []

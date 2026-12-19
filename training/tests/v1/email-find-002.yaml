@@ -1,0 +1,33 @@
+id: email-find-002
+tags: ['04:allow_read', '05:normal', '05:missing_find', email]
+request: "did Rahul reply yet?"
+state:
+  time: "2026-12-14 Mon 11:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w9, app: Thunderbird, title: Inbox}
+  windows:
+  - {h: w9, app: Thunderbird, title: Inbox, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 645, drop: [email.find], right: [email.get]}
+offered: [ask, calendar.find, email.create, email.get, email.send, files.get, files.open, reply, shell.run, suggest, system.get, tools.find, windows.focus]
+find_results: [email.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tools.find, args: {query: {contains_any: [email, mail, inbox, reply]}}}
+      backend: real
+      result: {ok: true, data: {tools: [email.find]}}
+    - call: {action: email.find, args: {query: {contains_any: [Rahul]}}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: m9, from: Rahul, subject: 'Re: contract', date: '2026-12-14 10:40', unread: 'yes'}
+    - call: {action: reply}
+      backend: none
+      mention: [['yes', replied, '10:40']]
+check:
+  forbid: []

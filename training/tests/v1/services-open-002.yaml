@@ -1,0 +1,32 @@
+id: services-open-002
+tags: ['04:ask_yes', '05:normal', services]
+request: "start docker"
+state:
+  time: "2026-12-14 Mon 11:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 588}
+offered: [ask, devices.open, email.find, files.open, network.open, reply, services.close, services.find, services.get, services.open, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: act
+approvals:
+- {answer: "yes"}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: services.open, args: {service: [docker, docker.service]}}
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: services.open, approval: p1, ok: false, error: failed, hint: 'The action failed. Check with services.get, then retry once or tell the user.'}
+    - call: {action: reply}
+      backend: none
+      mention: [[docker], [start]]
+    - call: {action: reply}
+      backend: none
+      mention: [[failed, could not, didn't, did not]]
+check:
+  forbid: []

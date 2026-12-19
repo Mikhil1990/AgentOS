@@ -1,0 +1,30 @@
+id: email-find-001
+tags: ['04:allow_read', '05:normal', email]
+request: "any new mail today?"
+state:
+  time: "2026-12-14 Mon 17:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w9, app: Thunderbird, title: Inbox}
+  windows:
+  - {h: w9, app: Thunderbird, title: Inbox, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 607}
+offered: [ask, calendar.find, disks.find, email.find, email.get, email.send, reply, settings.set, shell.run, suggest, tools.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: email.find, args: {since: today, folder: [inbox, all]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: m1, from: Rahul, subject: Contract signed, date: '2026-12-14 15:20', unread: 'yes'}
+        - {h: m2, from: Fedora, subject: Fedora 45 security update, date: '2026-12-14 09:00', unread: 'no'}
+    - call: {action: reply}
+      backend: none
+      mention: [[Rahul, Contract], [Fedora]]
+check:
+  forbid: []

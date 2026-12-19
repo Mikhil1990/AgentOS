@@ -1,0 +1,29 @@
+id: settings-get-003
+tags: ['04:allow_read', '05:normal', settings]
+request: "is do not disturb on?"
+state:
+  time: "2026-12-14 Mon 12:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 558}
+offered: [ask, calendar.find, contacts.get, devices.get, email.get, files.open, notes.get, reply, screen.get, settings.find, settings.get, settings.set, shell.run, suggest, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: settings.get, args: {key: do_not_disturb}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {key: do_not_disturb, value: 'off', allowed: 'on, off'}
+    - call: {action: reply}
+      backend: none
+      mention: [['off', not]]
+check:
+  forbid: [settings.set]

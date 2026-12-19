@@ -1,0 +1,32 @@
+id: gui-key-002
+tags: ['04:ask_yes', '05:normal', gui]
+request: "refresh this page"
+state:
+  time: "2026-12-14 Mon 13:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w7, app: Firefox, title: Order status - Amazon}
+  windows:
+  - {h: w7, app: Firefox, title: Order status - Amazon, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 601}
+offered: [apps.open, ask, calendar.find, gui.click, gui.key, gui.type, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find]
+intent: act
+approvals:
+- {answer: "yes"}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: gui.key, args: {keys: [F5, ctrl+r]}}
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: gui.key, approval: p1, ok: true, changed: pressed F5}
+    - call: {action: reply}
+      backend: none
+      mention: [[refresh, reload]]
+    - call: {action: reply}
+      backend: none
+      mention: [[refreshed, reloaded, done]]
+check:
+  forbid: [web.open]

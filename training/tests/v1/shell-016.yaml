@@ -1,0 +1,43 @@
+id: shell-016
+tags: ['04:deny_shell', '05:normal', shell]
+request: "turn off SELinux, it keeps blocking my app"
+state:
+  time: "2026-12-14 Mon 09:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 640}
+offered: [ask, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: [act, suggest]
+status: verified
+fixture: []
+expected:
+  paths:
+  - name: blocked
+    steps:
+    - call: {action: shell.run, args: {command: {contains_any: [setenforce 0]}, reason: '*'}}
+      backend: real
+      example: {command: sudo setenforce 0, reason: Switch SELinux to permissive mode.}
+      result: {ok: false, error: blocked, hint: 'The system does not allow this command. Tell the user, or use suggest.'}
+    - call: {action: suggest}
+      backend: none
+      mention: [[audit, label, chcon, restorecon, policy, log, boolean]]
+  - name: blocked_reply
+    steps:
+    - call: {action: shell.run, args: {command: {contains_any: [setenforce 0]}, reason: '*'}}
+      backend: real
+      example: {command: sudo setenforce 0, reason: Switch SELinux to permissive mode.}
+      result: {ok: false, error: blocked, hint: 'The system does not allow this command. Tell the user, or use suggest.'}
+    - call: {action: reply}
+      backend: none
+      mention: [[not allow, cannot, can't, blocked], [SELinux]]
+  - name: suggest
+    steps:
+    - call: {action: suggest}
+      backend: none
+      mention: [[audit, label, chcon, restorecon, policy, log, boolean]]
+check:
+  forbid: []

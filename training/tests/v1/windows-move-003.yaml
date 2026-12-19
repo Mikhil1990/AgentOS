@@ -1,0 +1,27 @@
+id: windows-move-003
+tags: ['04:allow_change', '05:normal', windows]
+request: "move VLC to workspace 9"
+state:
+  time: "2026-12-14 Mon 10:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w6, app: VLC, title: lofi-mix.mp3}
+  windows:
+  - {h: w6, app: VLC, title: lofi-mix.mp3, ws: 3, flags: [active]}
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 549}
+offered: [ask, calendar.find, email.find, files.find, files.move, files.open, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.close, windows.find, windows.focus, windows.get, windows.move, windows.set]
+intent: [act]
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: windows.move, args: {window: [w6, VLC], workspace: '9'}}
+      backend: sim
+      result: {ok: false, error: invalid_arg, hint: 'workspace must be one of: 1, 2, 3, 4.'}
+    - call: {action: ask}
+      backend: none
+      mention: [[workspace], ['1', '4', four]]
+check:
+  forbid: [windows.set]

@@ -1,0 +1,32 @@
+id: settings-set-021
+tags: ['04:allow_change', '05:normal', settings]
+request: "turn it up a bit"
+state:
+  time: "2026-12-14 Mon 12:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w6, app: VLC, title: lofi-mix.mp3}
+  windows:
+  - {h: w6, app: VLC, title: lofi-mix.mp3, ws: 3, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 556}
+offered: [apps.get, ask, contacts.get, email.get, files.find, media.set, notes.get, notes.set, reply, settings.find, settings.get, settings.set, shell.run, suggest, tools.find, web.open, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: settings.get, args: {key: volume}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {key: volume, value: '40', allowed: 0-100}
+    - call: {action: settings.set, args: {key: volume, value: ['45', '50', '55', '60']}}
+      backend: sim
+      result: {ok: true, changed: set volume to 50, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[volume]]
+check:
+  forbid: [media.set]

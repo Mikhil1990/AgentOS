@@ -1,0 +1,27 @@
+id: windows-set-004
+tags: ['04:allow_change', '05:normal', windows]
+request: "make firefox full screen"
+state:
+  time: "2026-12-14 Mon 10:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  - {h: w3, app: Terminal, title: '~', ws: 2}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 545}
+offered: [ask, calendar.find, clipboard.set, reminders.create, reply, settings.set, shell.run, suggest, tools.find, web.open, windows.focus, windows.move, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: windows.set, args: {window: [w2, Firefox], state: fullscreen}}
+      backend: sim
+      result: {ok: true, changed: set w2 to fullscreen, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[full screen, fullscreen]]
+check:
+  forbid: []

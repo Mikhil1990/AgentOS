@@ -1,0 +1,27 @@
+id: files-open-004
+tags: ['04:allow_change', '05:tight', files]
+request: "Open report.md in the text editor"
+state:
+  time: "2026-12-14 Mon 18:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+  - {h: w1, app: Files, title: Documents, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/Documents/report.md, modified: '18:00'}
+  selection: none
+retriever: {run: tight, seed: 530}
+offered: [apps.open, ask, disks.open, files.open, files.write, reply, settings.set, shell.run, suggest, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.open, args: {file: [f1, ~/Documents/report.md], app: {contains_any: [Text Editor, text editor, gedit, editor]}}}
+      backend: sim
+      result: {ok: true, changed: opened f1 in Text Editor}
+    - call: {action: reply}
+      backend: none
+      mention: [[report.md, report], [Text Editor, editor]]
+check:
+  forbid: []

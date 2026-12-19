@@ -1,0 +1,32 @@
+id: files-create-004
+tags: ['04:allow_change', '05:normal', files]
+request: "Create notes.txt on the Desktop"
+state:
+  time: "2026-12-14 Mon 13:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Desktop}
+  windows:
+  - {h: w1, app: Files, title: Desktop, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 513}
+offered: [apps.open, ask, email.create, files.copy, files.create, reply, shell.run, suggest, tools.find, windows.focus]
+intent: act
+status: verified
+fixture:
+- {path: ~/Desktop/notes.txt, content: 'old notes
+
+    '}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.create, args: {path: ~/Desktop/notes.txt}}
+      backend: real
+      result: {ok: false, error: conflict}
+    - call: {action: ask}
+      backend: none
+      mention: [[already, exists], [notes.txt]]
+check:
+  forbid: [files.write, files.delete]
+  final: "grep -q 'old notes' ~/Desktop/notes.txt"

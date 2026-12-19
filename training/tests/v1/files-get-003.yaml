@@ -1,0 +1,38 @@
+id: files-get-003
+tags: ['04:allow_read', '05:normal', files]
+request: "Is the Fedora 45 ISO still in my Downloads? I may have deleted it"
+state:
+  time: "2026-12-14 Mon 11:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+  - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 506}
+offered: [apps.find, ask, calendar.find, email.find, files.compress, files.delete, files.extract, files.find, files.get, files.open, logs.find, reply, settings.set, shell.run, suggest, tools.find, web.open]
+intent: answer
+status: verified
+fixture:
+- {path: ~/Downloads/, type: folder}
+expected:
+  paths:
+  - name: get
+    steps:
+    - call: {action: files.get, args: {file: [~/Downloads/Fedora-Workstation-Live-45.iso]}}
+      backend: real
+      result: {ok: false, error: not_found}
+    - call: {action: reply}
+      backend: none
+      mention: [['no', not, gone], [ISO, Fedora]]
+  - name: find
+    steps:
+    - call: {action: files.find, args: {query: {contains_any: [Fedora, iso, ISO]}, folder: ~/Downloads}}
+      backend: real
+      example: {query: Fedora}
+      result: {ok: false, error: not_found}
+    - call: {action: reply}
+      backend: none
+      mention: [['no', not, gone], [ISO, Fedora]]
+check:
+  forbid: []

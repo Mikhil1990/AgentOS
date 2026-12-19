@@ -1,0 +1,31 @@
+id: disks-find-002
+tags: ['04:allow_read', '05:normal', disks]
+request: "which drives are plugged in?"
+state:
+  time: "2026-12-14 Mon 10:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: BACKUP}
+  windows:
+  - {h: w1, app: Files, title: BACKUP, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 580}
+offered: [approval.find, apps.find, ask, calendar.find, devices.find, disks.close, disks.find, disks.open, email.find, files.find, files.open, reminders.create, reply, shell.run, suggest, tools.find, undo.find, web.open]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: disks.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: d1, name: nvme0n1p3, size: 1TB, state: mounted, mount: /}
+        - {h: d2, name: BACKUP, size: 2TB, state: mounted, mount: /run/media/mikhil/BACKUP}
+        - {h: d3, name: SDCARD, size: 64GB, state: unmounted}
+    - call: {action: reply}
+      backend: none
+      mention: [[BACKUP], [SDCARD, SD]]
+check:
+  forbid: []

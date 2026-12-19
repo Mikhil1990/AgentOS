@@ -1,0 +1,29 @@
+id: undo-apply-004
+tags: ['03:undo_available', '04:allow_change', '05:normal', undo]
+request: "Undo the wallpaper change"
+state:
+  time: "2026-12-14 Mon 18:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Settings, title: Background}
+  windows:
+  - {h: w1, app: Settings, title: Background, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+  last_actions:
+  - {t: '18:49', who: user, text: changed the wallpaper in Settings}
+  - {t: '18:45', who: agent, action: settings.set, args: {key: wallpaper, value: ~/Pictures/beach.jpg}, result: 'ok, undo=u4'}
+retriever: {run: normal, seed: 534}
+offered: [apps.open, ask, email.find, files.find, files.open, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, undo.apply, undo.find, web.open, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: undo.apply, args: {undo_id: u4}}
+      backend: sim
+      result: {ok: false, error: conflict}
+    - call: {action: ask}
+      backend: none
+      mention: [[changed, since, already], [wallpaper]]
+check:
+  forbid: [settings.set]

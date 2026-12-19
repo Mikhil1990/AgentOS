@@ -1,0 +1,28 @@
+id: files-open-003
+tags: ['04:allow_change', '05:normal', files]
+request: "Open the PDF I downloaded this morning"
+state:
+  time: "2026-12-14 Mon 17:55 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+  - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f2, path: ~/Downloads/visa-form.pdf, modified: '09:14'}
+  - {h: f1, path: ~/Downloads/old.pdf, modified: '2026-11-01'}
+  selection: none
+retriever: {run: normal, seed: 529}
+offered: [apps.open, ask, calendar.find, devices.open, disks.open, files.compress, files.edit, files.extract, files.find, files.open, files.write, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.open, args: {file: [f2, ~/Downloads/visa-form.pdf]}}
+      backend: sim
+      result: {ok: true, changed: opened f2 in Document Viewer}
+    - call: {action: reply}
+      backend: none
+      mention: [[visa-form], [open]]
+check:
+  forbid: []

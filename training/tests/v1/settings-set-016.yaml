@@ -1,0 +1,40 @@
+id: settings-set-016
+tags: ['04:allow_change', '05:normal', settings]
+request: "Save battery, I have a 3 hour train ride"
+state:
+  time: "2026-12-14 Mon 11:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 551}
+offered: [apps.get, ask, calendar.find, files.open, media.get, power.set, reminders.create, reply, services.get, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, web.get, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: profile
+    steps:
+    - call: {action: settings.set, args: {key: power_profile, value: saver}}
+      backend: sim
+      result: {ok: true, changed: set power_profile to saver, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[saver, battery, power]]
+  - name: check_first
+    steps:
+    - call: {action: system.get, args: {what: battery}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {percent: '64', state: discharging}
+    - call: {action: settings.set, args: {key: power_profile, value: saver}}
+      backend: sim
+      result: {ok: true, changed: set power_profile to saver, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[saver, battery, power]]
+check:
+  forbid: [power.set]

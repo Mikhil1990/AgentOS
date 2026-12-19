@@ -1,0 +1,26 @@
+id: settings-set-018
+tags: ['04:allow_change', '05:normal', settings]
+request: "I just landed in London, fix the clock"
+state:
+  time: "2026-12-14 Mon 21:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 553}
+offered: [apps.open, ask, clipboard.set, files.find, files.open, media.set, notes.set, power.set, reply, settings.find, settings.get, settings.set, shell.run, suggest, tools.find, windows.focus, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: settings.set, args: {key: timezone, value: [Europe/London]}}
+      backend: sim
+      result: {ok: true, changed: set timezone to Europe/London, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[London, Europe/London]]
+check:
+  forbid: []

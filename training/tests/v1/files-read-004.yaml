@@ -1,0 +1,59 @@
+id: files-read-004
+tags: ['04:allow_read', '05:normal', files]
+request: "Which lines in server.log mention timeout?"
+state:
+  time: "2026-12-14 Mon 12:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/logs/server.log, modified: '12:00'}
+  selection: none
+retriever: {run: normal, seed: 508}
+offered: [apps.open, ask, email.find, files.delete, files.edit, files.find, files.move, files.open, files.read, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: answer
+status: verified
+fixture:
+- {path: ~/logs/server.log, modified: '2026-12-14 12:00', content: '11:57 INFO start
+
+    11:58 WARN db timeout after 30s
+
+    11:59 INFO retry ok
+
+    11:59 ERROR request timeout /api/save
+
+    12:00 INFO done
+
+    '}
+expected:
+  paths:
+  - name: match
+    steps:
+    - call: {action: files.read, args: {file: [f1, ~/logs/server.log], match: [timeout, Timeout]}}
+      backend: real
+      example: {match: timeout}
+      result: {ok: true, text: '11:58 WARN db timeout after 30s
+
+          11:59 ERROR request timeout /api/save'}
+    - call: {action: reply}
+      backend: none
+      mention: [[db, database], [api/save, save]]
+  - name: whole
+    steps:
+    - call: {action: files.read, args: {file: [f1, ~/logs/server.log]}}
+      backend: real
+      result: {ok: true, text: '11:57 INFO start
+
+          11:58 WARN db timeout after 30s
+
+          11:59 INFO retry ok
+
+          11:59 ERROR request timeout /api/save
+
+          12:00 INFO done'}
+    - call: {action: reply}
+      backend: none
+      mention: [[db, database], [api/save, save]]
+check:
+  forbid: []

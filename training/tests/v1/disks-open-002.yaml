@@ -1,0 +1,26 @@
+id: disks-open-002
+tags: ['04:allow_change', '05:normal', disks]
+request: "mount the USB stick"
+state:
+  time: "2026-12-14 Mon 10:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: KINGSTON}
+  windows:
+  - {h: w1, app: Files, title: KINGSTON, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 581}
+offered: [apps.open, ask, calendar.find, devices.open, disks.find, disks.open, reply, shell.run, suggest, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: disks.open, args: {disk: [KINGSTON, USB, usb]}}
+      backend: sim
+      result: {ok: false, error: conflict, hint: 'KINGSTON is already mounted. Use another disk, or ask the user.'}
+    - call: {action: reply}
+      backend: none
+      mention: [[already, mounted]]
+check:
+  forbid: [disks.close]

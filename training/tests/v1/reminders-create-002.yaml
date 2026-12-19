@@ -1,0 +1,26 @@
+id: reminders-create-002
+tags: ['04:allow_change', '05:normal', reminders]
+request: "remind me in 2 hours to take the laundry out"
+state:
+  time: "2026-12-14 Mon 19:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 621}
+offered: [ask, calendar.create, email.create, files.find, files.open, notifications.create, reminders.close, reminders.create, reminders.find, reply, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: reminders.create, args: {text: {contains_any: [laundry]}, due: ['2026-12-14 21:20', '2026-12-14T21:20', '21:20']}}
+      backend: sim
+      result: {ok: true, changed: created l3, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[laundry], ['21:20', '9:20']]
+check:
+  forbid: []

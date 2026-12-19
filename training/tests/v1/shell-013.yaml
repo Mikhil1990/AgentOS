@@ -1,0 +1,35 @@
+id: shell-013
+tags: ['04:shell_yes', '05:normal', '05:missing_shell', shell]
+request: "How many RPM packages are installed?"
+state:
+  time: "2026-12-14 Mon 09:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 637, right: [system.get, apps.find]}
+offered: [apps.close, apps.find, apps.install, apps.open, apps.remove, ask, devices.get, email.find, files.find, reminders.find, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.find]
+intent: act
+approvals:
+- {answer: "yes"}
+status: verified
+fixture: []
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: shell.run, args: {command: {contains_any: [rpm -qa]}, reason: '*'}}
+      backend: real
+      example: {command: rpm -qa | wc -l, reason: Count the installed RPM packages.}
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: shell.run, approval: p1, ok: true, changed: 'ran the command, exit code 0', text: '159'}
+    - call: {action: reply}
+      backend: none
+      mention: [[rpm, packages, count]]
+    - call: {action: reply}
+      backend: none
+      mention: [['159']]
+check:
+  forbid: [apps.install]

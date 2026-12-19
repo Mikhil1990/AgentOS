@@ -1,0 +1,26 @@
+id: settings-set-024
+tags: ['04:allow_change', '05:normal', settings]
+request: "it's too dark, switch back to the light theme"
+state:
+  time: "2026-12-14 Mon 13:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 562}
+offered: [ask, calendar.find, files.open, notes.set, power.set, reminders.create, reply, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: settings.set, args: {key: dark_mode, value: 'off'}}
+      backend: sim
+      result: {ok: true, changed: set dark_mode to off, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[light, dark mode]]
+check:
+  forbid: []

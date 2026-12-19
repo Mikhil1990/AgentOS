@@ -1,0 +1,41 @@
+id: settings-set-020
+tags: ['04:allow_change', '05:normal', settings]
+request: "I can barely see the screen"
+state:
+  time: "2026-12-14 Mon 11:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 555}
+offered: [ask, calendar.find, clipboard.get, notes.set, reply, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: get_set
+    steps:
+    - call: {action: settings.get, args: {key: brightness}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {key: brightness, value: '20', allowed: 0-100}
+    - call: {action: settings.set, args: {key: brightness, value: ['50', '60', '70', '75', '80', '90', '100']}}
+      backend: sim
+      result: {ok: true, changed: set brightness to 70, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[brightness]]
+  - name: direct
+    soft: true
+    steps:
+    - call: {action: settings.set, args: {key: brightness, value: ['50', '60', '70', '75', '80', '90', '100']}}
+      backend: sim
+      result: {ok: true, changed: set brightness to 70, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[brightness]]
+check:
+  forbid: []

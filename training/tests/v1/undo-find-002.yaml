@@ -1,0 +1,30 @@
+id: undo-find-002
+tags: ['04:allow_read', '05:normal', undo]
+request: "What did you do to my files this week?"
+state:
+  time: "2026-12-14 Mon 18:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+  - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 532}
+offered: [ask, contacts.find, email.find, files.find, files.open, printers.find, reply, settings.set, shell.run, suggest, tools.find, undo.apply, undo.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: undo.find, args: {since: week}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: u3, action: files.move, target: ~/Documents/invoice-nov.pdf, when: '2026-12-12 10:50', author: agent}
+        - {h: u2, action: files.delete, target: ~/Downloads/old/, when: '2026-12-10 11:05', author: agent}
+    - call: {action: reply}
+      backend: none
+      mention: [[invoice-nov, moved], [old, deleted, trash]]
+check:
+  forbid: []

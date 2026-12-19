@@ -1,0 +1,29 @@
+id: devices-get-002
+tags: ['04:allow_read', '05:normal', devices]
+request: "is my webcam detected?"
+state:
+  time: "2026-12-14 Mon 21:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w7, app: Firefox, title: Google Meet}
+  windows:
+  - {h: w7, app: Firefox, title: Google Meet, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 636}
+offered: [ask, calendar.find, contacts.find, devices.find, devices.get, devices.open, notifications.find, reminders.create, reply, shell.run, suggest, tools.find, windows.focus]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: devices.find, args: {kind: camera}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: x3, name: Integrated Camera, kind: camera, state: connected}
+    - call: {action: reply}
+      backend: none
+      mention: [['yes', Integrated Camera, detected]]
+check:
+  forbid: []

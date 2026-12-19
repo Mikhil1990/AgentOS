@@ -1,0 +1,37 @@
+id: processes-find-001
+tags: ['04:allow_read', '05:normal', processes]
+request: "Is my backup script still running?"
+state:
+  time: "2026-12-14 Mon 09:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/scripts/backup.sh, modified: '09:00'}
+  selection: none
+retriever: {run: normal, seed: 577}
+offered: [approval.find, ask, calendar.find, logs.find, printers.find, processes.close, processes.find, reminders.create, reply, settings.find, settings.set, shell.run, suggest, tools.find, undo.find, windows.find]
+intent: answer
+status: verified
+fixture:
+- {path: ~/scripts/backup.sh, content: 'while true; do sleep 5; done
+
+    ', modified: '2026-12-14 09:00'}
+- {type: process, command: bash scripts/backup.sh}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: processes.find, args: {query: {contains_any: [backup]}}}
+      backend: real
+      example: {query: backup}
+      result:
+        ok: true
+        data:
+        - {h: r1, name: bash backup.sh, user: mikhil, cpu: 0%, memory: 3MB}
+    - call: {action: reply}
+      backend: none
+      mention: [['yes', running, still]]
+check:
+  forbid: [processes.close]

@@ -1,0 +1,36 @@
+id: files-write-004
+tags: ['04:allow_change', '05:normal', files]
+request: "Add 'call plumber' to the end of my todo list"
+state:
+  time: "2026-12-14 Mon 13:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Text Editor, title: todo.txt}
+  windows:
+  - {h: w1, app: Text Editor, title: todo.txt, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/todo.txt, modified: '13:40', open_in: w1}
+  selection: none
+retriever: {run: normal, seed: 514}
+offered: [apps.open, ask, calendar.find, files.compress, files.edit, files.find, files.open, files.read, files.write, reply, settings.set, shell.run, suggest, tools.find, windows.focus]
+intent: act
+status: verified
+fixture:
+- {path: ~/todo.txt, modified: '2026-12-14 13:40', content: 'buy milk
+
+    '}
+expected:
+  paths:
+  - name: append
+    steps:
+    - call: {action: files.write, args: {file: [f1, ~/todo.txt], content: {contains_any: [call plumber]}, mode: append}}
+      backend: real
+      example: {content: 'call plumber
+
+          '}
+      result: {ok: true, changed: wrote ~/todo.txt, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[call plumber, plumber], [added, todo]]
+check:
+  forbid: [files.delete]
+  final: "grep -q 'buy milk' ~/todo.txt && grep -q 'call plumber' ~/todo.txt"

@@ -1,0 +1,29 @@
+id: apps-get-002
+tags: ['04:allow_read', '05:tight', apps]
+request: "Which version of VLC is this?"
+state:
+  time: "2026-12-14 Mon 09:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w6, app: VLC, title: lofi-mix.mp3}
+  windows:
+  - {h: w6, app: VLC, title: lofi-mix.mp3, ws: 3, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 536}
+offered: [apps.get, apps.open, ask, calendar.find, files.find, reply, shell.run, suggest, system.get, tools.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: apps.get, args: {app: [VLC, vlc]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: a2, name: VLC, state: running, version: 3.0.21}
+    - call: {action: reply}
+      backend: none
+      mention: [[3.0.21]]
+check:
+  forbid: []

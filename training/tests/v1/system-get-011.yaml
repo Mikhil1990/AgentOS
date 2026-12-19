@@ -1,0 +1,42 @@
+id: system-get-011
+tags: ['04:allow_read', '05:normal', system]
+request: "am I online?"
+state:
+  time: "2026-12-14 Mon 09:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 574, right: [system.get, network.find]}
+offered: [ask, calendar.find, devices.get, files.find, files.open, network.find, network.open, reply, settings.get, shell.run, suggest, system.get, tools.find, web.open]
+intent: answer
+status: verified
+fixture: []
+expected:
+  paths:
+  - name: system
+    steps:
+    - call: {action: system.get, args: {what: network}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {state: disconnected}
+    - call: {action: reply}
+      backend: none
+      mention: [[connected, online, not, offline, disconnected]]
+  - name: netfind
+    steps:
+    - call: {action: network.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: n1, name: HomeWifi, signal: '80', secure: 'yes', state: connected}
+    - call: {action: reply}
+      backend: none
+      mention: [[connected, online, HomeWifi]]
+check:
+  forbid: []

@@ -1,0 +1,29 @@
+id: services-find-002
+tags: ['04:allow_read', '05:normal', services]
+request: "is anything broken in the background?"
+state:
+  time: "2026-12-14 Mon 11:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 586}
+offered: [approval.find, ask, calendar.find, email.find, files.find, reply, services.close, services.find, services.get, services.open, shell.run, suggest, tools.find, windows.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: services.find, args: {state: failed}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: s1, name: backup.service, state: failed, enabled: 'yes'}
+    - call: {action: reply}
+      backend: none
+      mention: [[backup], [failed]]
+check:
+  forbid: [services.open]

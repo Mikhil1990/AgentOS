@@ -1,0 +1,46 @@
+id: files-read-005
+tags: ['04:allow_read', '05:tight', files]
+request: "Show me lines 3 to 5 of todo.md"
+state:
+  time: "2026-12-14 Mon 12:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Text Editor, title: todo.md}
+  windows:
+  - {h: w1, app: Text Editor, title: todo.md, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/todo.md, modified: '12:10', open_in: w1}
+  selection: none
+retriever: {run: tight, seed: 509}
+offered: [ask, files.read, files.write, reply, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: answer
+status: verified
+fixture:
+- {path: ~/todo.md, modified: '2026-12-14 12:10', content: '# Todo
+
+    - buy milk
+
+    - pay rent
+
+    - call mom
+
+    - fix bike
+
+    - read book
+
+    '}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.read, args: {file: [f1, ~/todo.md], start: '3', limit: '3'}}
+      backend: real
+      result: {ok: true, text: '- pay rent
+
+          - call mom
+
+          - fix bike', more: 1}
+    - call: {action: reply}
+      backend: none
+      mention: [[rent], [mom], [bike]]
+check:
+  forbid: []

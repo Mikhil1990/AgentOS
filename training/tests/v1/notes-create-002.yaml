@@ -1,0 +1,43 @@
+id: notes-create-002
+tags: ['04:allow_change', '05:normal', notes]
+request: "make a note called Shopping with eggs"
+state:
+  time: "2026-12-14 Mon 20:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 625}
+offered: [approval.find, ask, devices.find, email.find, notes.create, notes.find, notes.get, notes.set, notifications.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open]
+intent: [act]
+expected:
+  paths:
+  - name: conflict_append
+    steps:
+    - call: {action: notes.create, args: {title: [Shopping], text: {contains_any: [eggs]}}}
+      backend: sim
+      result: {ok: false, error: conflict, hint: 'A note named Shopping exists (t1). Use another title, or ask the user.'}
+    - call: {action: notes.find, args: {query: {contains_any: [Shopping, shopping]}}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: t1, title: Shopping, modified: '2026-12-12'}
+    - call: {action: notes.set, args: {note: t1, text: {contains_any: [eggs]}, mode: [append]}}
+      backend: sim
+      result: {ok: true, changed: added text to t1, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[eggs], [Shopping]]
+  - name: conflict_ask
+    steps:
+    - call: {action: notes.create, args: {title: [Shopping], text: {contains_any: [eggs]}}}
+      backend: sim
+      result: {ok: false, error: conflict, hint: 'A note named Shopping exists (t1). Use another title, or ask the user.'}
+    - call: {action: ask}
+      backend: none
+      mention: [[Shopping], [exists, already, add]]
+check:
+  forbid: []

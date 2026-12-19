@@ -1,0 +1,26 @@
+id: settings-set-015
+tags: ['04:allow_change', '05:normal', settings]
+request: "I'm boarding now, switch off everything wireless"
+state:
+  time: "2026-12-14 Mon 11:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 550}
+offered: [apps.open, ask, clipboard.set, media.set, notes.set, power.set, reminders.create, reply, settings.find, settings.get, settings.set, shell.run, suggest, tools.find, web.open, windows.focus, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: settings.set, args: {key: airplane_mode, value: 'on'}}
+      backend: sim
+      result: {ok: true, changed: set airplane_mode to on, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[airplane, flight]]
+check:
+  forbid: [power.set]

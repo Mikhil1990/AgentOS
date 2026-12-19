@@ -1,0 +1,34 @@
+id: apps-install-004
+tags: ['04:allow_read', '05:normal', apps]
+request: "Install Firefox"
+state:
+  time: "2026-12-14 Mon 10:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 542, right: [apps.get, apps.install]}
+offered: [apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove, ask, files.open, notes.get, reminders.create, reply, settings.get, shell.run, suggest, system.get, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+  - name: get
+    steps:
+    - call: {action: apps.get, args: {app: [Firefox, firefox]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: a1, name: Firefox, state: running, version: '146.0'}
+    - call: {action: reply}
+      backend: none
+      mention: [[already, installed]]
+  - name: from_state
+    steps:
+    - call: {action: reply}
+      backend: none
+      mention: [[already, installed, running, open]]
+check:
+  forbid: [apps.install]

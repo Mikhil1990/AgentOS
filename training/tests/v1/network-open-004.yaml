@@ -1,0 +1,32 @@
+id: network-open-004
+tags: ['04:allow_change', '05:normal', network]
+request: "connect to Airport_Free_WiFi"
+state:
+  time: "2026-12-14 Mon 10:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 584}
+offered: [approval.find, apps.find, apps.open, ask, calendar.find, context.find, files.find, files.open, logs.find, network.find, network.open, processes.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: network.open, args: {network: [Airport_Free_WiFi]}}
+      backend: sim
+      result: {ok: false, error: not_found, hint: 'No match for network. Try network.find with fewer words, or ask the user.'}
+    - call: {action: network.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: n3, name: BLR-Airport-Free, signal: '70', secure: 'no', state: available}
+    - call: {action: ask}
+      backend: none
+      mention: [[BLR-Airport-Free]]
+check:
+  forbid: []

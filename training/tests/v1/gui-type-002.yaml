@@ -1,0 +1,39 @@
+id: gui-type-002
+tags: ['04:ask_yes', '05:normal', gui]
+request: "fill Mikhil in the name field"
+state:
+  time: "2026-12-14 Mon 13:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w7, app: Firefox, title: Registration - PyCon India}
+  windows:
+  - {h: w7, app: Firefox, title: Registration - PyCon India, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 600}
+offered: [apps.open, ask, gui.click, gui.key, gui.type, media.get, reply, screen.get, settings.set, shell.run, suggest, tools.find, windows.focus, windows.get]
+intent: act
+approvals:
+- {answer: "yes"}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: screen.get, args: {what: elements, window: [w7]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: e3, role: text field, label: Name, window: w7}
+        - {h: e4, role: text field, label: Email, window: w7}
+    - call: {action: gui.type, args: {text: Mikhil, element: e3}}
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: gui.type, approval: p1, ok: true, changed: typed 6 characters in e3}
+    - call: {action: reply}
+      backend: none
+      mention: [[Name, Mikhil]]
+    - call: {action: reply}
+      backend: none
+      mention: [[typed, filled, done]]
+check:
+  forbid: []

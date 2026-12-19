@@ -1,0 +1,31 @@
+id: windows-set-005
+tags: ['04:allow_change', '05:normal', windows]
+request: "Put the terminal on the left half and Firefox on the right"
+state:
+  time: "2026-12-14 Mon 10:35 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  - {h: w3, app: Terminal, title: '~', ws: 2}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 546}
+offered: [ask, files.open, media.set, reminders.create, reply, shell.run, suggest, tools.find, windows.move, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    any_order: [1, 2]
+    steps:
+    - call: {action: windows.set, args: {window: [w3, Terminal], state: left}}
+      backend: sim
+      result: {ok: true, changed: set w3 to left, undo: u1}
+    - call: {action: windows.set, args: {window: [w2, Firefox], state: right}}
+      backend: sim
+      result: {ok: true, changed: set w2 to right, undo: u2}
+    - call: {action: reply}
+      backend: none
+      mention: [[left], [right]]
+check:
+  forbid: []

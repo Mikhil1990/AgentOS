@@ -1,0 +1,34 @@
+id: context-find-004
+tags: ['04:allow_read', '05:normal', context]
+request: "find the article about solar panels I read"
+state:
+  time: "2026-12-14 Mon 15:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 566}
+offered: [ask, calendar.find, contacts.find, context.find, context.get, files.find, files.open, printers.find, reply, services.find, settings.find, settings.set, shell.run, suggest, system.get, tools.find, windows.find]
+intent: [answer, ask]
+expected:
+  paths:
+  - name: reply
+    steps:
+    - call: {action: context.find, args: {query: {contains_any: [solar]}}}
+      backend: sim
+      result: {ok: false, error: not_found}
+    - call: {action: reply}
+      backend: none
+      mention: [['no', not, couldn't, could not], [solar]]
+  - name: ask
+    steps:
+    - call: {action: context.find, args: {query: {contains_any: [solar]}}}
+      backend: sim
+      result: {ok: false, error: not_found}
+    - call: {action: ask}
+      backend: none
+      mention: [[solar, when, where, site]]
+check:
+  forbid: [web.open, web.get]

@@ -1,0 +1,29 @@
+id: apps-find-003
+tags: ['04:allow_read', '05:normal', apps]
+request: "Do I have any video editor installed?"
+state:
+  time: "2026-12-14 Mon 09:05 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 535}
+offered: [apps.close, apps.find, apps.get, ask, email.find, files.find, notifications.find, reply, shell.run, suggest, system.get, tools.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: apps.find, args: {query: {contains_any: [video, editor, edit]}, state: [installed, any]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: a1, name: Kdenlive, state: installed, version: '25.08'}
+    - call: {action: reply}
+      backend: none
+      mention: [[Kdenlive]]
+check:
+  forbid: []

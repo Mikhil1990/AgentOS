@@ -1,0 +1,38 @@
+id: files-find-006
+tags: ['04:allow_read', '05:normal', files]
+request: "Show me the photos in my Pictures folder"
+state:
+  time: "2026-12-14 Mon 09:12 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+  - {h: w1, app: Files, title: Pictures, ws: 1, flags: [active]}
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 501}
+offered: [ask, context.find, disks.find, email.find, files.compress, files.copy, files.find, files.get, files.move, files.open, logs.find, network.find, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open]
+intent: answer
+status: verified
+fixture:
+- {path: ~/Pictures/beach.jpg, size: 2.1MB, modified: '2026-12-10'}
+- {path: ~/Pictures/cat.png, size: 800KB, modified: '2026-12-02'}
+- {path: ~/Pictures/captions.txt, content: 'beach day
+
+    ', modified: '2026-12-11'}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.find, args: {query: ['*'], folder: ~/Pictures, type: image}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {h: f1, path: ~/Pictures/beach.jpg, type: file, size: 2.1MB, modified: '2026-12-10'}
+        - {h: f2, path: ~/Pictures/cat.png, type: file, size: 800KB, modified: '2026-12-02'}
+    - call: {action: reply}
+      backend: none
+      mention: [[beach], [cat]]
+check:
+  forbid: [files.delete]

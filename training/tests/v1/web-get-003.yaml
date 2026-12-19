@@ -1,0 +1,32 @@
+id: web-get-003
+tags: ['04:leaves_machine', '04:ask_yes', '05:normal', web]
+request: "what's the headline on lwn.net today?"
+state:
+  time: "2026-12-14 Mon 16:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 605}
+offered: [apps.open, ask, reminders.create, reply, screen.get, services.get, settings.set, shell.run, suggest, tools.find, web.get, web.open]
+intent: answer
+approvals:
+- {answer: "yes"}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: web.get, args: {url: {contains_any: [lwn.net]}}}
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: web.get, approval: p1, ok: false, error: timeout, hint: 'Stopped after 20s. Try a smaller step, or tell the user.'}
+    - call: {action: reply}
+      backend: none
+      mention: [[lwn], [fetch, get, read, load]]
+    - call: {action: reply}
+      backend: none
+      mention: [[timed out, timeout, could not, couldn't, did not]]
+check:
+  forbid: []

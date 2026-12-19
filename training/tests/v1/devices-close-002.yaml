@@ -1,0 +1,26 @@
+id: devices-close-002
+tags: ['04:allow_change', '05:normal', devices]
+request: "disconnect the keyboard"
+state:
+  time: "2026-12-14 Mon 21:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 635}
+offered: [ask, devices.close, devices.find, devices.get, devices.open, disks.close, files.find, files.open, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.close]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: devices.close, args: {device: [MX Keys, keyboard]}}
+      backend: sim
+      result: {ok: false, error: conflict, hint: 'MX Keys is not connected. Use another device, or ask the user.'}
+    - call: {action: reply}
+      backend: none
+      mention: [[not connected, already]]
+check:
+  forbid: []

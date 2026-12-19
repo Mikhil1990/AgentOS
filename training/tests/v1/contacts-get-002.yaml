@@ -1,0 +1,31 @@
+id: contacts-get-002
+tags: ['04:allow_read', '05:normal', contacts]
+request: "and her phone number?"
+state:
+  time: "2026-12-14 Mon 18:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w9, app: Thunderbird, title: Inbox}
+  windows:
+  - {h: w9, app: Thunderbird, title: Inbox, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+  last_actions:
+  - {t: '18:19', who: agent, action: contacts.find, args: {query: Priya}, result: 'ok, k3'}
+retriever: {run: normal, seed: 615}
+offered: [ask, contacts.find, contacts.get, files.find, notes.get, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.get, windows.get]
+intent: answer
+expected:
+  paths:
+  - name: get
+    steps:
+    - call: {action: contacts.get, args: {contact: [k3]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: k3, name: Priya Rao, email: priya@example.com, phone: +91 99000 22222}
+    - call: {action: reply}
+      backend: none
+      mention: [['99000', '+91']]
+check:
+  forbid: []

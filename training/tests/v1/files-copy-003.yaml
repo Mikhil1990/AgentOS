@@ -1,0 +1,33 @@
+id: files-copy-003
+tags: ['04:allow_change', '05:normal', files]
+request: "Make a backup copy of config.toml called config.backup.toml"
+state:
+  time: "2026-12-14 Mon 16:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/projects/app/config.toml, modified: '15:55'}
+  selection: none
+retriever: {run: normal, seed: 522}
+offered: [ask, files.copy, files.open, files.read, files.write, reminders.create, reply, shell.run, suggest, tools.find, windows.focus]
+intent: act
+status: verified
+fixture:
+- {path: ~/projects/app/config.toml, content: 'port = 8080
+
+    ', modified: '2026-12-14 15:55'}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.copy, args: {source: [f1, ~/projects/app/config.toml], dest: ~/projects/app/config.backup.toml}}
+      backend: real
+      result: {ok: true, changed: copied f1 to ~/projects/app/config.backup.toml, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[config.backup.toml], [copied, copy, backup]]
+check:
+  forbid: [files.move]
+  final: "test -f ~/projects/app/config.toml && test -f ~/projects/app/config.backup.toml"

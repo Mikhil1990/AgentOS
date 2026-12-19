@@ -1,0 +1,26 @@
+id: settings-set-019
+tags: ['04:allow_change', '05:wide', settings]
+request: "switch my keyboard to US layout"
+state:
+  time: "2026-12-14 Mon 11:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Text Editor, title: notes.txt}
+  windows:
+  - {h: w1, app: Text Editor, title: notes.txt, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: wide, seed: 554}
+offered: [apps.get, apps.open, ask, calendar.find, clipboard.set, contacts.find, disks.find, disks.open, email.find, files.find, files.open, gui.key, gui.type, media.set, notes.set, power.set, reminders.create, reply, screen.get, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus, windows.get, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: settings.set, args: {key: keyboard_layout, value: [us]}}
+      backend: sim
+      result: {ok: true, changed: set keyboard_layout to us, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[US, us]]
+check:
+  forbid: []

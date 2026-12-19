@@ -1,0 +1,28 @@
+id: windows-close-005
+tags: ['04:allow_change', '05:normal', '05:missing_substitute', windows]
+request: "close all the Firefox windows"
+state:
+  time: "2026-12-14 Mon 11:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  - {h: w7, app: Firefox, title: YouTube, ws: 1}
+  - {h: w3, app: Terminal, title: '~', ws: 2}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 648, drop: [windows.close]}
+offered: [apps.close, apps.get, apps.remove, ask, devices.close, disks.close, email.find, processes.close, reminders.close, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.focus, windows.move, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: apps.close, args: {app: [Firefox, firefox]}}
+      backend: sim
+      result: {ok: true, changed: closed Firefox}
+    - call: {action: reply}
+      backend: none
+      mention: [[Firefox], [closed]]
+check:
+  forbid: [processes.close]

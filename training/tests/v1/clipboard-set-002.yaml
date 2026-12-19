@@ -1,0 +1,26 @@
+id: clipboard-set-002
+tags: ['03:selection_text', '04:allow_change', '05:normal', clipboard]
+request: "copy this command"
+state:
+  time: "2026-12-14 Mon 12:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: {text: sudo dnf install -y podman, window: w3}
+retriever: {run: normal, seed: 596}
+offered: [apps.open, ask, clipboard.get, clipboard.set, email.find, media.set, notes.set, power.set, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: clipboard.set, args: {text: sudo dnf install -y podman}}
+      backend: sim
+      result: {ok: true, changed: copied 26 characters, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[copied, clipboard]]
+check:
+  forbid: [shell.run]

@@ -1,0 +1,26 @@
+id: calendar-create-004
+tags: ['04:allow_change', '05:normal', calendar]
+request: "block Thursday 3 to 5 pm for deep work"
+state:
+  time: "2026-12-14 Mon 18:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 617}
+offered: [apps.open, ask, calendar.create, calendar.delete, calendar.find, email.create, email.find, files.create, files.open, notifications.create, print.create, reminders.create, reply, shell.run, suggest, system.get, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: calendar.create, args: {title: '*', start: ['2026-12-17 15:00', '2026-12-17T15:00'], end: ['2026-12-17 17:00', '2026-12-17T17:00']}}
+      backend: sim
+      result: {ok: true, changed: created v3, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[Thursday, '17'], ['3', '15:00']]
+check:
+  forbid: []

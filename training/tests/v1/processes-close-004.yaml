@@ -1,0 +1,38 @@
+id: processes-close-004
+tags: ['04:allow_read', '05:normal', processes]
+request: "kill worker.py"
+state:
+  time: "2026-12-14 Mon 09:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/jobs/worker.py, modified: '09:30'}
+  selection: none
+retriever: {run: normal, seed: 578}
+offered: [apps.open, ask, email.find, files.find, processes.close, processes.find, reminders.find, reply, services.find, shell.run, suggest, tools.find, web.open, windows.focus]
+intent: ask
+status: verified
+fixture:
+- {path: ~/jobs/worker.py, content: "import sys, time\nwhile True:\n    if sys.argv[-1] == \"--queue=b\":\n        time.sleep(1)\n", modified: '2026-12-14 09:30'}
+- {type: process, command: python3 jobs/worker.py --queue=a}
+- {type: process, command: python3 jobs/worker.py --queue=b}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: processes.find, args: {query: {contains_any: [worker]}}}
+      backend: real
+      example: {query: worker}
+      result:
+        ok: true
+        data:
+        - {h: r1, name: python3 worker.py --queue=a, user: mikhil, cpu: 99%, memory: 9MB}
+        - {h: r2, name: python3 worker.py --queue=b, user: mikhil, cpu: 0%, memory: 9MB}
+    - call: {action: ask}
+      backend: none
+      mention: [[queue, which, both, two]]
+check:
+  forbid: []
+  final: "test $(pgrep -fc worker.py) -eq 2"

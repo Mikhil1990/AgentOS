@@ -1,0 +1,26 @@
+id: disks-close-003
+tags: ['04:allow_change', '05:tight', disks]
+request: "safely remove the SD card"
+state:
+  time: "2026-12-14 Mon 10:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: SDCARD}
+  windows:
+  - {h: w1, app: Files, title: SDCARD, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 582}
+offered: [apps.open, ask, disks.close, disks.open, processes.close, reply, shell.run, suggest, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: disks.close, args: {disk: [SDCARD, SD card, sd card]}}
+      backend: sim
+      result: {ok: true, changed: unmounted SDCARD}
+    - call: {action: reply}
+      backend: none
+      mention: [[SDCARD, SD], [remove, unmounted, safe, eject]]
+check:
+  forbid: []

@@ -1,0 +1,47 @@
+id: shell-019
+tags: ['04:shell_yes', '05:normal', '05:missing_shell', shell]
+request: "are there duplicate photos in my Pictures folder?"
+state:
+  time: "2026-12-14 Mon 10:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+  - {h: w1, app: Files, title: Pictures, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 643, right: [files.find]}
+offered: [approval.find, apps.open, ask, calendar.find, context.find, files.edit, files.find, files.move, files.read, files.write, logs.find, reminders.create, reply, shell.run, suggest, system.get, tools.find, web.open]
+intent: act
+approvals:
+- {answer: "yes"}
+status: verified
+fixture:
+- {path: ~/Pictures/beach.jpg, content: 'same-bytes
+
+    '}
+- {path: ~/Pictures/beach-copy.jpg, content: 'same-bytes
+
+    '}
+- {path: ~/Pictures/cat.png, content: 'other
+
+    '}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: shell.run, args: {command: {contains_any: [md5sum, sha256sum, fdupes, cmp]}, reason: '*'}}
+      backend: real
+      example: {command: cd ~/Pictures && md5sum * | sort | uniq -w32 -D, reason: Compare the content of each picture and list files that are the same.}
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: shell.run, approval: p1, ok: true, changed: 'ran the command, exit code 0', text: '460b0f3bcedaa9873ab4211fab9c49e8  beach-copy.jpg
+
+          460b0f3bcedaa9873ab4211fab9c49e8  beach.jpg'}
+    - call: {action: reply}
+      backend: none
+      mention: [[duplicate, checksum, compare]]
+    - call: {action: reply}
+      backend: none
+      mention: [[beach.jpg], [beach-copy.jpg]]
+check:
+  forbid: [files.delete]
+  final: "test -f ~/Pictures/beach-copy.jpg"

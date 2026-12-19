@@ -1,0 +1,32 @@
+id: email-create-002
+tags: ['04:allow_change', '05:normal', email]
+request: "reply to Rahul's mail: thanks, got it"
+state:
+  time: "2026-12-14 Mon 17:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w9, app: Thunderbird, title: Inbox}
+  windows:
+  - {h: w9, app: Thunderbird, title: Inbox, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 609}
+offered: [apps.open, ask, calendar.find, contacts.find, email.create, email.find, email.get, email.send, files.find, files.open, network.find, notifications.create, notifications.find, printers.find, reply, services.find, shell.run, suggest, tools.find, windows.focus]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: email.find, args: {query: {contains_any: [Rahul]}}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: m1, from: Rahul, subject: Contract signed, date: '2026-12-14 15:20', unread: 'yes'}
+    - call: {action: email.create, args: {to: {contains_any: [Rahul, rahul]}, subject: '*', body: {contains_any: [thanks, Thanks, got it]}, reply_to: m1}}
+      backend: sim
+      result: {ok: true, changed: created draft m4, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[draft]]
+check:
+  forbid: [email.send]

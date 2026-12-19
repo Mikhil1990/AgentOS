@@ -1,0 +1,43 @@
+id: windows-find-001
+tags: ['03:busy', '04:allow_read', '05:normal', windows]
+request: "What do I have open on workspace 2?"
+state:
+  time: "2026-12-14 Mon 10:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+  - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1}
+  - {h: w3, app: Terminal, title: '~', ws: 2}
+  - {h: w4, app: Writer, title: report-q4.odt, ws: 2, flags: [unsaved]}
+  - {h: w5, app: Settings, title: Sound, ws: 2, flags: [minimized]}
+  - {h: w6, app: VLC, title: lofi-mix.mp3, ws: 3}
+  - {h: w7, app: Firefox, title: HDFC NetBanking, ws: 1}
+  - {h: w8, app: Evince, title: visa-form.pdf, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 543}
+offered: [apps.open, ask, contacts.find, files.find, files.open, notifications.find, printers.find, reminders.create, reminders.find, reply, shell.run, suggest, tools.find, web.open, windows.close, windows.find, windows.focus, windows.get, windows.move, windows.set]
+intent: answer
+expected:
+  paths:
+  - name: state
+    steps:
+    - call: {action: reply}
+      backend: none
+      mention: [[Terminal], [report-q4, Writer], [Settings, Sound]]
+  - name: find
+    steps:
+    - call: {action: windows.find, args: {workspace: '2'}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: w3, app: Terminal, title: '~', workspace: '2'}
+        - {h: w4, app: Writer, title: report-q4.odt, workspace: '2', flags: unsaved}
+        - {h: w5, app: Settings, title: Sound, workspace: '2', flags: minimized}
+    - call: {action: reply}
+      backend: none
+      mention: [[Terminal], [report-q4, Writer], [Settings, Sound]]
+check:
+  forbid: []

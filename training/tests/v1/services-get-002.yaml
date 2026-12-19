@@ -1,0 +1,36 @@
+id: services-get-002
+tags: ['04:allow_read', '05:normal', services]
+request: "why is printing not working?"
+state:
+  time: "2026-12-14 Mon 11:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w4, app: Writer, title: report-q4.odt}
+  windows:
+  - {h: w4, app: Writer, title: report-q4.odt, ws: 2, flags: [active, unsaved]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 587}
+offered: [apps.find, ask, devices.find, files.open, logs.find, reminders.create, reply, services.close, services.find, services.get, services.open, shell.run, suggest, tools.find, windows.focus]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: services.get, args: {service: [cups, cups.service]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: s2, name: cups.service, state: failed, enabled: 'yes'}
+    - call: {action: logs.find, args: {service: [s2, cups, cups.service]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {when: '11:02', level: error, service: cups, message: 'Unable to open /var/spool/cups: Permission denied'}
+    - call: {action: reply}
+      backend: none
+      mention: [[cups, printing service], [failed, permission]]
+check:
+  forbid: [services.open, services.close]
+  max_extra_reads: 2

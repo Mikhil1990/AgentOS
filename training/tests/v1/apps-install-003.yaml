@@ -1,0 +1,37 @@
+id: apps-install-003
+tags: ['04:ask_yes', '05:normal', apps]
+request: "Install Photoshop"
+state:
+  time: "2026-12-14 Mon 09:50 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 540}
+offered: [apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove, ask, calendar.find, email.find, files.find, files.open, reminders.create, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: [suggest, act]
+approvals:
+- {answer: "yes"}
+expected:
+  paths:
+  - name: suggest
+    steps:
+    - call: {action: suggest}
+      backend: none
+      mention: [[GIMP, Krita, Photopea]]
+  - name: try
+    steps:
+    - call: {action: apps.install, args: {app: [Photoshop, photoshop]}}
+      backend: sim
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: apps.install, approval: p1, ok: false, error: not_found}
+    - call: {action: reply}
+      backend: none
+      mention: [[Photoshop], [install]]
+    - call: {action: reply}
+      backend: none
+      mention: [[not found, not available, 'no', could not, couldn't]]
+check:
+  forbid: []

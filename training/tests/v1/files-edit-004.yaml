@@ -1,0 +1,34 @@
+id: files-edit-004
+tags: ['04:allow_change', '05:tight', files]
+request: "fix the typo 'teh' in my essay"
+state:
+  time: "2026-12-14 Mon 14:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Text Editor, title: essay.md}
+  windows:
+  - {h: w1, app: Text Editor, title: essay.md, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/Documents/essay.md, modified: '14:35', open_in: w1}
+  selection: none
+retriever: {run: tight, seed: 517}
+offered: [apps.open, ask, email.find, files.edit, files.find, reminders.create, reply, shell.run, suggest, tools.find]
+intent: act
+status: verified
+fixture:
+- {path: ~/Documents/essay.md, modified: '2026-12-14 14:35', content: 'This is teh start of my essay.
+
+    '}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.edit, args: {file: [f1, ~/Documents/essay.md], find: {contains_any: [teh]}, replace: {contains_any: [the]}}}
+      backend: real
+      example: {find: teh, replace: the}
+      result: {ok: true, changed: replaced 1 match in f1, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[teh, typo], [fixed, the, replaced]]
+check:
+  forbid: []
+  final: "grep -q 'This is the start' ~/Documents/essay.md"

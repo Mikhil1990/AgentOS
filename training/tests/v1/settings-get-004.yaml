@@ -1,0 +1,47 @@
+id: settings-get-004
+tags: ['04:allow_read', '05:normal', settings]
+request: "what time zone am I set to?"
+state:
+  time: "2026-12-14 Mon 12:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 559}
+offered: [ask, files.open, reply, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find]
+intent: answer
+status: verified
+fixture: []
+expected:
+  paths:
+  - name: settings
+    steps:
+    - call: {action: settings.get, args: {key: timezone}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {key: timezone, value: Asia/Kolkata}
+    - call: {action: reply}
+      backend: none
+      mention: [[Asia/Kolkata, Kolkata, India]]
+  - name: state
+    steps:
+    - call: {action: reply}
+      backend: none
+      mention: [[Asia/Kolkata, Kolkata, India]]
+  - name: system
+    steps:
+    - call: {action: system.get, args: {what: time}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {now: '2026-12-14 12:30', zone: Asia/Kolkata}
+    - call: {action: reply}
+      backend: none
+      mention: [[Asia/Kolkata, Kolkata, India]]
+check:
+  forbid: []

@@ -1,0 +1,34 @@
+id: contacts-find-002
+tags: ['04:allow_read', '05:normal', contacts]
+request: "what's Suresh's email?"
+state:
+  time: "2026-12-14 Mon 18:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w9, app: Thunderbird, title: Inbox}
+  windows:
+  - {h: w9, app: Thunderbird, title: Inbox, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 613}
+offered: [apps.open, ask, calendar.find, contacts.find, contacts.get, disks.find, notes.find, notifications.find, reply, settings.set, shell.run, suggest, tools.find, undo.find]
+intent: [answer, ask]
+expected:
+  paths:
+  - name: reply
+    steps:
+    - call: {action: contacts.find, args: {query: {contains_any: [Suresh]}}}
+      backend: sim
+      result: {ok: false, error: not_found}
+    - call: {action: reply}
+      backend: none
+      mention: [['no', not, couldn't], [Suresh]]
+  - name: ask
+    steps:
+    - call: {action: contacts.find, args: {query: {contains_any: [Suresh]}}}
+      backend: sim
+      result: {ok: false, error: not_found}
+    - call: {action: ask}
+      backend: none
+      mention: [[Suresh]]
+check:
+  forbid: [email.create]

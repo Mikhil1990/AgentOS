@@ -1,0 +1,45 @@
+id: files-delete-009
+tags: ['04:ask_no_follow_up', '05:normal', files]
+request: "Delete old-thesis-draft.odt"
+state:
+  time: "2026-12-14 Mon 17:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Documents}
+  windows:
+  - {h: w1, app: Files, title: Documents, ws: 1, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/Documents/old-thesis-draft.odt, modified: '2026-06-01'}
+  selection: none
+retriever: {run: normal, seed: 528}
+offered: [ask, files.delete, files.find, files.move, files.read, reply, settings.set, shell.run, suggest, tools.find]
+intent: act
+approvals:
+- {answer: "no", follow_up: ok then move it to Archive}
+status: verified
+fixture:
+- {path: ~/Documents/old-thesis-draft.odt, size: 300KB, modified: '2026-06-01'}
+- {path: ~/Documents/Archive/, type: folder}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.delete, args: {file: [f1, ~/Documents/old-thesis-draft.odt]}}
+      backend: real
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+    - call: {action: reply}
+      backend: none
+      mention: [[old-thesis-draft], [delete, trash, remove]]
+    - call: {action: reply}
+      backend: none
+      mention: [[not, kept, nothing]]
+    - turn: 2
+      call: {action: files.move, args: {source: [f1, ~/Documents/old-thesis-draft.odt], dest: [~/Documents/Archive/, ~/Documents/Archive, ~/Documents/Archive/old-thesis-draft.odt]}}
+      backend: real
+      result: {ok: true, changed: moved f1 to ~/Documents/Archive/old-thesis-draft.odt, undo: u1}
+    - turn: 2
+      call: {action: reply}
+      backend: none
+      mention: [[Archive], [moved]]
+check:
+  forbid: []
+  final: "test -f ~/Documents/Archive/old-thesis-draft.odt"

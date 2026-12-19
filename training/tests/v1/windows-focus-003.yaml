@@ -1,0 +1,33 @@
+id: windows-focus-003
+tags: ['03:busy', '04:allow_change', '05:wide', windows]
+request: "switch to the bank tab"
+state:
+  time: "2026-12-14 Mon 10:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+  - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1}
+  - {h: w3, app: Terminal, title: '~', ws: 2}
+  - {h: w4, app: Writer, title: report-q4.odt, ws: 2, flags: [unsaved]}
+  - {h: w5, app: Settings, title: Sound, ws: 2, flags: [minimized]}
+  - {h: w6, app: VLC, title: lofi-mix.mp3, ws: 3}
+  - {h: w7, app: Firefox, title: HDFC NetBanking, ws: 1}
+  - {h: w8, app: Evince, title: visa-form.pdf, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: wide, seed: 547}
+offered: [apps.find, apps.open, ask, calendar.find, email.find, files.compress, files.find, files.move, files.open, gui.key, media.get, notes.create, notifications.create, printers.find, reminders.create, reply, services.find, settings.set, shell.run, suggest, system.get, tools.find, undo.find, web.open, windows.close, windows.find, windows.focus, windows.get, windows.move, windows.set]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: windows.focus, args: {window: [w7]}}
+      backend: sim
+      result: {ok: true, changed: focused w7}
+    - call: {action: reply}
+      backend: none
+      mention: [[NetBanking, bank, HDFC]]
+check:
+  forbid: [web.open]

@@ -1,0 +1,34 @@
+id: files-get-004
+tags: ['04:allow_read', '05:normal', files]
+request: "How big is my Music folder?"
+state:
+  time: "2026-12-14 Mon 11:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Music}
+  windows:
+  - {h: w1, app: Files, title: Music, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 507}
+offered: [apps.open, ask, context.get, files.compress, files.edit, files.find, files.get, files.open, notes.get, reply, screen.get, shell.run, suggest, system.get, tools.find, web.open, windows.focus]
+intent: answer
+status: verified
+fixture:
+- {path: ~/Music/a.mp3, size: 6MB, modified: '2026-12-01'}
+- {path: ~/Music/b.mp3, size: 6MB, modified: '2026-12-01'}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.get, args: {file: [~/Music, ~/Music/]}}
+      backend: real
+      example: {file: ~/Music/}
+      result:
+        ok: true
+        data:
+        - {h: f1, path: ~/Music/, type: folder, size: 12MB, modified: '2026-12-01'}
+    - call: {action: reply}
+      backend: none
+      mention: [[MB, megabytes]]
+check:
+  forbid: []

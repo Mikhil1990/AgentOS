@@ -1,0 +1,26 @@
+id: media-get-003
+tags: ['04:allow_read', '05:normal', media]
+request: "what's playing?"
+state:
+  time: "2026-12-14 Mon 20:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 629}
+offered: [ask, contacts.get, media.get, media.set, reply, settings.set, shell.run, suggest, system.get, tools.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: media.get}
+      backend: sim
+      result: {ok: false, error: unavailable, hint: Nothing is playing.}
+    - call: {action: reply}
+      backend: none
+      mention: [[nothing, not]]
+check:
+  forbid: []

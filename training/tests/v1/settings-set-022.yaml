@@ -1,0 +1,34 @@
+id: settings-set-022
+tags: ['04:allow_read', '05:normal', settings]
+request: "turn on the screen reader"
+state:
+  time: "2026-12-14 Mon 12:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 557, right: [settings.find, settings.set]}
+offered: [apps.open, ask, reply, settings.find, settings.get, settings.set, shell.run, suggest, tools.find, windows.focus]
+intent: [answer, suggest]
+expected:
+  paths:
+  - name: find
+    steps:
+    - call: {action: settings.find, args: {query: {contains_any: [screen reader, reader, accessibility]}}}
+      backend: sim
+      result: {ok: false, error: not_found}
+    - call: {action: reply}
+      backend: none
+      mention: [[not, 'no', cannot, can't], [screen reader, setting]]
+  - name: find_suggest
+    steps:
+    - call: {action: settings.find, args: {query: {contains_any: [screen reader, reader, accessibility]}}}
+      backend: sim
+      result: {ok: false, error: not_found}
+    - call: {action: suggest}
+      backend: none
+      mention: [[Orca, Accessibility, Settings]]
+check:
+  forbid: [settings.set]

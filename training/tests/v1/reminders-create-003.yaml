@@ -1,0 +1,26 @@
+id: reminders-create-003
+tags: ['04:allow_change', '05:normal', '05:missing_substitute', reminders]
+request: "remind me at 6 to call mom"
+state:
+  time: "2026-12-14 Mon 12:15 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 650, drop: [reminders.create]}
+offered: [ask, calendar.create, calendar.delete, calendar.find, files.create, files.find, files.open, notes.create, reminders.close, reminders.find, reply, shell.run, suggest, system.get, tools.find]
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: calendar.create, args: {title: {contains_any: [mom, Mom]}, start: ['2026-12-14 18:00', '2026-12-14T18:00']}}
+      backend: sim
+      result: {ok: true, changed: created v6, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [['6', '18:00'], [mom]]
+check:
+  forbid: [notifications.create]

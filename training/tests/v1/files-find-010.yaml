@@ -1,0 +1,36 @@
+id: files-find-010
+tags: ['04:allow_read', '05:tight', files]
+request: "List my Projects folder alphabetically"
+state:
+  time: "2026-12-14 Mon 11:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 505}
+offered: [ask, calendar.find, files.compress, files.find, reply, settings.find, shell.run, suggest, tools.find, windows.focus]
+intent: answer
+status: verified
+fixture:
+- {path: ~/Projects/agentos/, type: folder, modified: '2026-12-13'}
+- {path: ~/Projects/blog/, type: folder, modified: '2026-11-01'}
+- {path: ~/Projects/zettel/, type: folder, modified: '2026-12-01'}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.find, args: {query: ['*'], folder: ~/Projects, sort: name}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {h: f1, path: ~/Projects/agentos/, type: folder, size: 4KB, modified: '2026-12-13'}
+        - {h: f2, path: ~/Projects/blog/, type: folder, size: 4KB, modified: '2026-11-01'}
+        - {h: f3, path: ~/Projects/zettel/, type: folder, size: 4KB, modified: '2026-12-01'}
+    - call: {action: reply}
+      backend: none
+      mention: [[agentos], [blog], [zettel]]
+check:
+  forbid: []

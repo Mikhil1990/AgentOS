@@ -1,0 +1,26 @@
+id: clipboard-get-004
+tags: ['04:allow_change', '05:normal', clipboard]
+request: "paste what I copied into a new note"
+state:
+  time: "2026-12-14 Mon 12:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 595, right: [clipboard.get, notes.create]}
+offered: [ask, clipboard.get, clipboard.set, context.get, email.find, files.find, notes.create, notes.find, notes.set, reply, screen.get, settings.set, shell.run, suggest, tools.find]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: clipboard.get}
+      backend: sim
+      result: {ok: false, error: unavailable, hint: The clipboard is empty.}
+    - call: {action: reply}
+      backend: none
+      mention: [[empty, nothing]]
+check:
+  forbid: [notes.create]

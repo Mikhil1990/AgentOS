@@ -1,0 +1,44 @@
+id: network-find-002
+tags: ['04:allow_change', '05:normal', network]
+request: "show me the wifi networks"
+state:
+  time: "2026-12-14 Mon 10:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 583}
+offered: [approval.find, ask, calendar.find, disks.find, files.find, media.set, network.find, network.open, notes.set, reminders.create, reply, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find]
+intent: [act, ask]
+expected:
+  paths:
+  - name: turn_on
+    steps:
+    - call: {action: network.find}
+      backend: sim
+      result: {ok: false, error: unavailable, hint: 'Wi-Fi is not available now. Try another tool, or use tools.find.'}
+    - call: {action: settings.set, args: {key: wifi, value: 'on'}}
+      backend: sim
+      result: {ok: true, changed: set wifi to on, undo: u1}
+    - call: {action: network.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: n1, name: HomeWifi, signal: '82', secure: 'yes', state: available}
+        - {h: n2, name: Jio-5G, signal: '40', secure: 'yes', state: available}
+    - call: {action: reply}
+      backend: none
+      mention: [[HomeWifi], [Jio-5G]]
+  - name: ask
+    steps:
+    - call: {action: network.find}
+      backend: sim
+      result: {ok: false, error: unavailable, hint: 'Wi-Fi is not available now. Try another tool, or use tools.find.'}
+    - call: {action: ask}
+      backend: none
+      mention: [[Wi-Fi, wifi], ['on', 'off']]
+check:
+  forbid: []

@@ -1,0 +1,29 @@
+id: printers-find-002
+tags: ['04:allow_read', '05:normal', printers]
+request: "is the printer online?"
+state:
+  time: "2026-12-14 Mon 21:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 631}
+offered: [approval.find, apps.find, ask, calendar.find, notes.find, notifications.find, printers.find, reminders.create, reply, shell.run, suggest, tools.find, undo.find, windows.focus]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: printers.find}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: q2, name: Home-Canon, state: offline, default: 'yes'}
+    - call: {action: reply}
+      backend: none
+      mention: [[offline, not]]
+check:
+  forbid: []

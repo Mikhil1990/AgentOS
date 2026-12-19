@@ -1,0 +1,30 @@
+id: devices-find-001
+tags: ['04:allow_read', '05:normal', devices]
+request: "which bluetooth devices are connected?"
+state:
+  time: "2026-12-14 Mon 21:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 633}
+offered: [ask, devices.find, devices.open, reminders.find, reply, settings.set, shell.run, suggest, tools.find, web.open]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: devices.find, args: {kind: bluetooth}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: x1, name: Sony WH-1000XM5, kind: bluetooth, state: connected}
+        - {h: x2, name: MX Keys, kind: bluetooth, state: paired}
+    - call: {action: reply}
+      backend: none
+      mention: [[Sony]]
+check:
+  forbid: []

@@ -1,0 +1,41 @@
+id: windows-get-002
+tags: ['03:busy', '04:allow_read', '05:tight', windows]
+request: "Is the visa form still open?"
+state:
+  time: "2026-12-14 Mon 10:25 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Downloads}
+  windows:
+  - {h: w1, app: Files, title: Downloads, ws: 1, flags: [active]}
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1}
+  - {h: w3, app: Terminal, title: '~', ws: 2}
+  - {h: w4, app: Writer, title: report-q4.odt, ws: 2, flags: [unsaved]}
+  - {h: w5, app: Settings, title: Sound, ws: 2, flags: [minimized]}
+  - {h: w6, app: VLC, title: lofi-mix.mp3, ws: 3}
+  - {h: w7, app: Firefox, title: HDFC NetBanking, ws: 1}
+  - {h: w8, app: Evince, title: visa-form.pdf, ws: 1}
+  recent_files: []
+  selection: none
+retriever: {run: tight, seed: 544}
+offered: [ask, devices.get, email.find, files.open, reply, shell.run, suggest, tools.find, windows.get, windows.move]
+intent: answer
+expected:
+  paths:
+  - name: state
+    steps:
+    - call: {action: reply}
+      backend: none
+      mention: [['yes', open], [w8, Evince, visa-form, workspace 1]]
+  - name: get
+    steps:
+    - call: {action: windows.get, args: {window: [w8]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: w8, app: Evince, title: visa-form.pdf, workspace: '1'}
+    - call: {action: reply}
+      backend: none
+      mention: [['yes', open], [visa-form, Evince]]
+check:
+  forbid: []

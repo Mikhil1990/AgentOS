@@ -1,0 +1,23 @@
+id: suggest-004
+tags: ['05:normal', '05:missing_ask', suggest]
+request: "what's a good way to back up my photos?"
+state:
+  time: "2026-12-14 Mon 13:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+  - {h: w1, app: Files, title: Pictures, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 653, right: [files.copy, disks.find]}
+offered: [approval.find, ask, calendar.find, disks.close, disks.find, disks.open, email.find, files.copy, files.find, files.get, files.open, files.read, printers.find, reply, shell.run, suggest, tools.find]
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: suggest}
+      backend: none
+      mention: [[backup, drive, copy, cloud, external]]
+check:
+  forbid: [files.copy, files.compress]

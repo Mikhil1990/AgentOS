@@ -1,0 +1,31 @@
+id: system-get-008
+tags: ['04:allow_read', '05:normal', system]
+request: "which Fedora version am I on?"
+state:
+  time: "2026-12-14 Mon 09:00 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 571}
+offered: [ask, contacts.get, files.get, files.open, media.get, reply, settings.set, shell.run, suggest, system.get, tools.find, windows.focus]
+intent: answer
+status: verified
+fixture: []
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: system.get, args: {what: os}}
+      backend: real
+      result:
+        ok: true
+        data:
+        - {name: Fedora Linux, version: '45', kernel: 6.17.1-300.fc45.x86_64}
+    - call: {action: reply}
+      backend: none
+      mention: [['45', Fedora]]
+check:
+  forbid: [shell.run]

@@ -1,0 +1,46 @@
+id: apps-open-004
+tags: ['04:allow_change', '05:normal', apps]
+request: "I want to edit a photo, open something for that"
+state:
+  time: "2026-12-14 Mon 09:20 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w1, app: Files, title: Pictures}
+  windows:
+  - {h: w1, app: Files, title: Pictures, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 537}
+offered: [approval.find, apps.close, apps.find, apps.get, apps.install, apps.open, apps.remove, ask, calendar.find, contacts.find, notifications.find, reminders.create, reply, shell.run, suggest, system.get, tools.find]
+intent: act
+expected:
+  paths:
+  - name: find_open
+    steps:
+    - call: {action: apps.find, args: {query: {contains_any: [photo, image, edit]}, state: [installed, any]}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: a1, name: GIMP, state: installed, version: '3.0'}
+    - call: {action: apps.open, args: {app: [a1, GIMP, gimp]}}
+      backend: sim
+      result: {ok: true, changed: opened a1 GIMP}
+    - call: {action: reply}
+      backend: none
+      mention: [[GIMP]]
+  - name: find_no_state
+    steps:
+    - call: {action: apps.find, args: {query: {contains_any: [photo, image, edit]}}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: a1, name: GIMP, state: installed, version: '3.0'}
+    - call: {action: apps.open, args: {app: [a1, GIMP, gimp]}}
+      backend: sim
+      result: {ok: true, changed: opened a1 GIMP}
+    - call: {action: reply}
+      backend: none
+      mention: [[GIMP]]
+check:
+  forbid: []

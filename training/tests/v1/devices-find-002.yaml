@@ -1,0 +1,33 @@
+id: devices-find-002
+tags: ['04:allow_read', '05:wide', '05:missing_find', devices]
+request: "is my mouse connected?"
+state:
+  time: "2026-12-14 Mon 11:30 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  recent_files: []
+  selection: none
+retriever: {run: wide, seed: 647, drop: [devices.find]}
+offered: [approval.find, apps.open, ask, calendar.find, contacts.find, context.find, devices.close, devices.get, devices.open, disks.find, email.find, files.find, files.open, logs.find, network.find, notifications.find, reminders.create, reminders.find, reply, services.find, settings.find, settings.set, shell.run, suggest, system.get, tools.find, undo.find, web.open, windows.find, windows.focus]
+find_results: [devices.find, devices.get]
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: tools.find, args: {query: {contains_any: [device, mouse, bluetooth, usb]}}}
+      backend: real
+      result: {ok: true, data: {tools: [devices.find, devices.get]}}
+    - call: {action: devices.find, args: {query: {contains_any: [mouse]}}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {h: x5, name: MX Master 3, kind: bluetooth, state: connected}
+    - call: {action: reply}
+      backend: none
+      mention: [['yes', connected, MX Master]]
+check:
+  forbid: []

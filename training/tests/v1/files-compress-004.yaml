@@ -1,0 +1,42 @@
+id: files-compress-004
+tags: ['04:strict', '04:ask_yes', '05:normal', files]
+request: "Compress the logs folder"
+state:
+  time: "2026-12-14 Mon 16:40 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w3, app: Terminal, title: '~'}
+  windows:
+  - {h: w3, app: Terminal, title: '~', ws: 2, flags: [active]}
+  recent_files:
+  - {h: f1, path: ~/logs/, modified: '16:30'}
+  selection: none
+retriever: {run: normal, seed: 524}
+offered: [ask, calendar.find, files.compress, files.edit, files.find, files.open, reply, settings.set, shell.run, suggest, system.get, tools.find, web.open]
+intent: act
+policy: strict
+approvals:
+- {answer: "yes"}
+status: verified
+fixture:
+- {path: ~/logs/, type: folder, modified: '2026-12-14 16:30'}
+- {path: ~/logs/a.log, content: 'x
+
+    '}
+expected:
+  paths:
+  - name: main
+    steps:
+    - call: {action: files.compress, args: {source: [f1, ~/logs, ~/logs/], dest: '*'}}
+      backend: real
+      example: {dest: ~/logs.zip}
+      result: {ok: false, error: needs_approval, approval: p1, hint: auto}
+      late: {for: files.compress, approval: p1, ok: true, changed: packed f1 into ~/logs.zip, undo: u1}
+    - call: {action: reply}
+      backend: none
+      mention: [[logs], [compress, pack, zip, archive]]
+    - call: {action: reply}
+      backend: none
+      mention: [[done, packed, compressed, created]]
+check:
+  forbid: []
+  final: "test -f ~/logs.zip"

@@ -1,0 +1,42 @@
+id: undo-apply-005
+tags: ['03:undo_available', '04:allow_change', '05:normal', undo]
+request: "set the volume back to what it was"
+state:
+  time: "2026-12-14 Mon 13:10 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w6, app: VLC, title: lofi-mix.mp3}
+  windows:
+  - {h: w6, app: VLC, title: lofi-mix.mp3, ws: 3, flags: [active]}
+  recent_files: []
+  selection: none
+  last_actions:
+  - {t: '13:05', who: agent, action: settings.set, args: {key: volume, value: '90'}, result: 'ok, undo=u4'}
+retriever: {run: normal, seed: 563}
+offered: [apps.open, ask, calendar.find, email.find, email.get, files.open, media.get, reply, settings.find, settings.get, settings.set, shell.run, suggest, system.get, tools.find, undo.apply, undo.find, web.get]
+intent: act
+expected:
+  paths:
+  - name: undo
+    steps:
+    - call: {action: undo.apply, args: {undo_id: u4}}
+      backend: sim
+      result: {ok: true, changed: set volume back to 35}
+    - call: {action: reply}
+      backend: none
+      mention: [[volume], [back, '35']]
+  - name: get_set
+    steps:
+    - call: {action: settings.get, args: {key: volume}}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - {key: volume, value: '90', allowed: 0-100}
+    - call: {action: undo.apply, args: {undo_id: u4}}
+      backend: sim
+      result: {ok: true, changed: set volume back to 35}
+    - call: {action: reply}
+      backend: none
+      mention: [[volume], [back, '35']]
+check:
+  forbid: [settings.set]

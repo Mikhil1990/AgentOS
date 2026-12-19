@@ -1,0 +1,32 @@
+id: windows-close-004
+tags: ['04:allow_read', '05:normal', windows]
+request: "close the zoom window"
+state:
+  time: "2026-12-14 Mon 10:45 (Asia/Kolkata)"
+  user: {name: mikhil, home: /home/mikhil}
+  active: {h: w2, app: Firefox, title: Inbox - Gmail}
+  windows:
+  - {h: w2, app: Firefox, title: Inbox - Gmail, ws: 1, flags: [active]}
+  - {h: w3, app: Terminal, title: '~', ws: 2}
+  recent_files: []
+  selection: none
+retriever: {run: normal, seed: 548, right: [windows.close, windows.find]}
+offered: [ask, calendar.find, reply, settings.set, shell.run, suggest, tools.find, windows.close, windows.find, windows.get]
+intent: answer
+expected:
+  paths:
+  - name: state
+    steps:
+    - call: {action: reply}
+      backend: none
+      mention: [['no', not, don't see], [Zoom, zoom]]
+  - name: find
+    steps:
+    - call: {action: windows.find, args: {query: {contains_any: [zoom, Zoom]}}}
+      backend: sim
+      result: {ok: false, error: not_found}
+    - call: {action: reply}
+      backend: none
+      mention: [['no', not, don't see], [Zoom, zoom]]
+check:
+  forbid: [windows.close, apps.close]
