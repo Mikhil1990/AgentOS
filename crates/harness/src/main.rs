@@ -11,6 +11,9 @@
 //!                                                     native:URL = llama-server with native tool calls (--format b, D54)
 //!   agentos-eval verify [--write] [case.yaml ...]     replay every path of each case with real steps; compare live
 //!                                                     and recorded results; --write sets the `status:` line
+//!   agentos-eval export case.yaml ...                 replay each case (format b) and print one JSON line per case that
+//!                                                     passes all five scores: the native chat messages and tools (D54, D57)
+//!   agentos-eval record case.yaml ...                 run the first path's real steps and write them to <case>.rec.yaml (D57)
 //!   agentos-eval play case.yaml ...                   run the first path's real steps in a fresh test container;
 //!                                                     print recorded and live results, and the check.final exit code
 
@@ -36,6 +39,8 @@ fn main() -> ExitCode {
         Some("play") => cmd_play(&args[1..]),
         Some("run") => cmd_run(&args[1..]),
         Some("verify") => cmd_verify(&args[1..]),
+        Some("record") => cmd_record(&args[1..]),
+        Some("export") => cmd_export(&args[1..]),
         _ => {
             eprintln!("usage: agentos-eval load [--dump DIR] [case.yaml ...]\n       agentos-eval render [--format a|b] case.yaml ...\n       agentos-eval run [--format a|b] [--model replay|turns:FILE|server:URL|native:URL] [--show] case.yaml ...\n       agentos-eval verify [--write] [case.yaml ...]\n       agentos-eval play case.yaml ...");
             ExitCode::from(2)
@@ -178,6 +183,107 @@ fn play(c: &case::Case, vocab: &vocab::Vocab) -> Result<(), String> {
         println!("check.final exit {}", os.final_test(test)?);
     }
     Ok(())
+}
+
+/// Training data (D57): run the first path's real steps in a fresh container and write the live
+/// results (and late results) of the first path to `<case>.rec.yaml`, so a generated case records what Fedora returns.
+fn cmd_record(files: &[String]) -> ExitCode {
+    let vocab = match vocab::Vocab::load(Path::new(vocab::VOCAB_DIR)) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("vocab: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut failed = false;
+    for f in files {
+        let done = case::load(Path::new(f)).and_then(|c| {
+            let mut out = c.clone();
+            {
+                let mut os = backend::Os::start(&c, &vocab, true)?;
+                let mut answers = c.approvals.iter();
+                let path = c.expected.paths.first().ok_or("no path")?;
+                for (i, step) in path.steps.iter().enumerate() {
+                    if step.backend != case::Backend::Real {
+                        if step.result.as_ref().and_then(|r| r.error.as_deref()) == Some("needs_approval") {
+                            answers.next();
+                        }
+                        continue;
+                    }
+                    let live = os.call(&step.call.action, &render::concrete_args(step, &vocab))?;
+                    let rec = &mut out.expected.paths[0].steps[i];
+                    if let (Some(p), Some("needs_approval")) = (live.approval.clone(), live.error.as_deref()) {
+                        match answers.next().map(|a| a.answer) {
+                            Some(a @ (case::Answer::Yes | case::Answer::No)) => {
+                                let late = os.answer(&p, a == case::Answer::Yes)?;
+                                rec.late = if a == case::Answer::Yes { Some(late) } else { None };
+                            }
+                            _ => rec.late = None,
+                        }
+                    }
+                    rec.result = Some(live);
+                }
+            }
+            // Only the first path's steps, so the caller merges them into its own case file.
+            let yaml = serde_saphyr::to_string(&out.expected.paths[0].steps).map_err(|e| format!("{}: {e}", c.id))?;
+            let dest = format!("{}.rec.yaml", f.strip_suffix(".yaml").unwrap_or(f));
+            std::fs::write(&dest, yaml).map_err(|e| format!("{dest}: {e}"))?;
+            println!("RECORDED {} -> {dest}", c.id);
+            Ok(())
+        });
+        if let Err(e) = done {
+            failed = true;
+            println!("ERROR {f}: {e}");
+        }
+    }
+    if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS }
+}
+
+/// A replay model that keeps the conversation, so the export sees every message the native run would.
+struct Recorder {
+    inner: play::Replay,
+    conv: Vec<play::Msg>,
+}
+
+impl play::Model for Recorder {
+    fn turn(&mut self, conversation: &[play::Msg]) -> Result<String, String> {
+        let text = self.inner.turn(conversation)?;
+        self.conv = conversation.to_vec();
+        self.conv.push(play::Msg { role: play::Role::Model, text: text.trim().to_string() });
+        Ok(text)
+    }
+}
+
+/// Training data (D57): the native messages and tools of the first path, for cases that pass all five scores.
+fn cmd_export(files: &[String]) -> ExitCode {
+    let vocab = match vocab::Vocab::load(Path::new(vocab::VOCAB_DIR)) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("vocab: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let schemas: Vec<(String, String)> = vocab.actions.keys().filter_map(|n| render::tool_schema(n, &vocab).map(|s| (n.clone(), s))).collect();
+    let mut failed = false;
+    for f in files {
+        let line = case::load(Path::new(f)).and_then(|c| {
+            let mut m = Recorder { inner: play::Replay::new(&c, &vocab, render::Format::B, 0), conv: Vec::new() };
+            let r = play::play_case(&c, &vocab, render::Format::B, &mut m)?;
+            if !r.passed() {
+                return Err(format!("{}: replay does not pass all five scores", c.id));
+            }
+            let (msgs, tools) = server::native_messages(&m.conv, &schemas);
+            Ok(format!("{{\"id\":{},\"messages\":[{}],\"tools\":[{}]}}", render::json_str(&c.id), msgs.join(","), tools.join(",")))
+        });
+        match line {
+            Ok(l) => println!("{l}"),
+            Err(e) => {
+                failed = true;
+                eprintln!("FAIL {e}");
+            }
+        }
+    }
+    if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS }
 }
 
 fn cmd_run(mut args: &[String]) -> ExitCode {

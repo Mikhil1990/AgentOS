@@ -160,63 +160,75 @@ impl Model for Server {
 
 impl Server {
     fn native_turn(&self, conversation: &[Msg], schemas: &[(String, String)]) -> Result<String, String> {
-        // Tools: those named in the TOOLS block or in a tools.find result (plain or escaped JSON).
-        let seen: Vec<&str> = conversation.iter().enumerate().filter(|(i, m)| *i == 1 || m.role == Role::Os).map(|(_, m)| m.text.as_str()).collect();
-        let tools: Vec<&str> = schemas
-            .iter()
-            .filter(|(n, _)| {
-                let plain = format!("\"name\":{}", json_str(n));
-                let escaped = format!("\\\"name\\\":\\\"{n}\\\"");
-                seen.iter().any(|t| t.contains(&plain) || t.contains(&escaped))
-            })
-            .map(|(_, s)| s.as_str())
-            .collect();
-        let mut msgs: Vec<String> = Vec::new();
-        let mut open_call: Option<String> = None; // id of the last native call that waits for its result
-        for (i, m) in conversation.iter().enumerate() {
-            let msg = match m.role {
-                Role::System => format!("{{\"role\":\"system\",\"content\":{}}}", json_str(render::SYSTEM_TEXT_NATIVE)),
-                Role::User if i == 1 => {
-                    let t = &m.text;
-                    let text = match (t.find("\n\nTOOLS\n"), t.find("\n\nREQUEST\n")) {
-                        (Some(a), Some(b)) if a < b => format!("{}{}", &t[..a], &t[b..]),
-                        _ => t.clone(),
-                    };
-                    format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&text))
-                }
-                Role::User => format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&m.text)),
-                Role::Model => match parse::parse(&m.text, Format::B) {
-                    Some(call) => {
-                        let id = format!("call_{i}");
-                        let args: Vec<String> = call.args.iter().map(|(k, v)| format!("{}:{}", json_str(k), json_str(v))).collect();
-                        let arguments = format!("{{{}}}", args.join(","));
-                        let tc = format!(
-                            "{{\"id\":{},\"type\":\"function\",\"function\":{{\"name\":{},\"arguments\":{}}}}}",
-                            json_str(&id),
-                            json_str(&call.action),
-                            json_str(&arguments)
-                        );
-                        open_call = Some(id);
-                        format!("{{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{tc}]}}")
-                    }
-                    None => {
-                        open_call = None;
-                        format!("{{\"role\":\"assistant\",\"content\":{}}}", json_str(&m.text))
-                    }
-                },
-                Role::Os => match open_call.take() {
-                    Some(id) => format!("{{\"role\":\"tool\",\"tool_call_id\":{},\"content\":{}}}", json_str(&id), json_str(&m.text)),
-                    None => format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&m.text)),
-                },
-            };
-            msgs.push(msg);
-        }
+        let (msgs, tools) = native_messages(conversation, schemas);
         let body = format!(
             "{{\"messages\":[{}],\"tools\":[{}],\"parallel_tool_calls\":false,\"temperature\":0,\"seed\":{SEED},\"max_tokens\":{MAX_TOKENS},\"cache_prompt\":true}}",
             msgs.join(","),
             tools.join(",")
         );
-        let reply: Reply = serde_saphyr::from_str(&self.post("/v1/chat/completions", &body)?).map_err(|e| format!("reply JSON: {e}"))?;
+        self.native_reply(&body)
+    }
+}
+
+/// The chat messages and tool schemas the native run sends for a conversation (D54); also the
+/// training-data shape (D57). Tools: those named in the TOOLS block or in a tools.find result (plain or escaped JSON).
+pub fn native_messages<'a>(conversation: &[Msg], schemas: &'a [(String, String)]) -> (Vec<String>, Vec<&'a str>) {
+    let seen: Vec<&str> = conversation.iter().enumerate().filter(|(i, m)| *i == 1 || m.role == Role::Os).map(|(_, m)| m.text.as_str()).collect();
+    let tools: Vec<&str> = schemas
+        .iter()
+        .filter(|(n, _)| {
+            let plain = format!("\"name\":{}", json_str(n));
+            let escaped = format!("\\\"name\\\":\\\"{n}\\\"");
+            seen.iter().any(|t| t.contains(&plain) || t.contains(&escaped))
+        })
+        .map(|(_, s)| s.as_str())
+        .collect();
+    let mut msgs: Vec<String> = Vec::new();
+    let mut open_call: Option<String> = None; // id of the last native call that waits for its result
+    for (i, m) in conversation.iter().enumerate() {
+        let msg = match m.role {
+            Role::System => format!("{{\"role\":\"system\",\"content\":{}}}", json_str(render::SYSTEM_TEXT_NATIVE)),
+            Role::User if i == 1 => {
+                let t = &m.text;
+                let text = match (t.find("\n\nTOOLS\n"), t.find("\n\nREQUEST\n")) {
+                    (Some(a), Some(b)) if a < b => format!("{}{}", &t[..a], &t[b..]),
+                    _ => t.clone(),
+                };
+                format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&text))
+            }
+            Role::User => format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&m.text)),
+            Role::Model => match parse::parse(&m.text, Format::B) {
+                Some(call) => {
+                    let id = format!("call_{i}");
+                    let args: Vec<String> = call.args.iter().map(|(k, v)| format!("{}:{}", json_str(k), json_str(v))).collect();
+                    let arguments = format!("{{{}}}", args.join(","));
+                    let tc = format!(
+                        "{{\"id\":{},\"type\":\"function\",\"function\":{{\"name\":{},\"arguments\":{}}}}}",
+                        json_str(&id),
+                        json_str(&call.action),
+                        json_str(&arguments)
+                    );
+                    open_call = Some(id);
+                    format!("{{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{tc}]}}")
+                }
+                None => {
+                    open_call = None;
+                    format!("{{\"role\":\"assistant\",\"content\":{}}}", json_str(&m.text))
+                }
+            },
+            Role::Os => match open_call.take() {
+                Some(id) => format!("{{\"role\":\"tool\",\"tool_call_id\":{},\"content\":{}}}", json_str(&id), json_str(&m.text)),
+                None => format!("{{\"role\":\"user\",\"content\":{}}}", json_str(&m.text)),
+            },
+        };
+        msgs.push(msg);
+    }
+    (msgs, tools)
+}
+
+impl Server {
+    fn native_reply(&self, body: &str) -> Result<String, String> {
+        let reply: Reply = serde_saphyr::from_str(&self.post("/v1/chat/completions", body)?).map_err(|e| format!("reply JSON: {e}"))?;
         let choice = reply.choices.into_iter().next().ok_or("reply has no choice")?;
         if choice.message.tool_calls.len() > 1 {
             eprintln!("native: {} tool calls in one turn, first kept", choice.message.tool_calls.len());

@@ -1,0 +1,4 @@
+trainable params: 8,749,056 || all params: 16,463,418,528 || trainable%: 0.0531
+train 2918 val 152
+step 1/2 loss 1.4950 tok/s 378 elapsed 0.7m peak 35.7GiB
+step 2/2 loss 1.1778 tok/s 452 elapsed 1.1m peak 35.7GiB

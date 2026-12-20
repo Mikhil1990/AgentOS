@@ -290,3 +290,5 @@ Cost (Fireworks GLM 5.3 Flash, reported price on 2026-12-01: $0.15 / 1M input, $
 Not included: fine-tune compute, SOTA comparison API calls (small: ~150 cases per model), Fedora check runs (local, no cost).
 
 Still to verify: GLM 5.3 Flash licence (reported MIT) and Fireworks terms on training with outputs; TinyAgent's real dataset size (40K vs 80K reported).
+
+**Update 2026-12-19 (D57):** first batch is capped at $3 of the $5 key (about 1,000–1,300 kept examples), then a LoRA trial. Mix of program-built and GLM-written cases; on-policy mining and DPO pairs follow the trial. One generator for now; a second one is decided after the trial. The $150–250 estimate for the 40K set is unchanged until the pilot gives the real cost per kept example.

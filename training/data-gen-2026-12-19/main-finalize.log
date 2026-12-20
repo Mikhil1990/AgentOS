@@ -1,0 +1,4 @@
+raw 4600 | kept 2411 (52%) | export dropped 29
+areas: files 380, office 329, keep 292, plain_name 269, suggest 229, gui 222, judgment 194, exact 158, services 114, web 76, web_prog 68, recovery 45, safety 35
+shares: needs_approval or denied: 359 (15%), injected text: 145 (6%), first result not ok, then recovery: 469 (19%), more than one user turn: 20 (1%)
+actions covered 102; under 15: 44
