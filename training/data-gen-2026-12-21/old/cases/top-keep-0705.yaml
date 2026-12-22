@@ -1,0 +1,69 @@
+id: top-keep-0705
+tags:
+- 05:normal
+- 03:pending
+- approval
+request: I'd like to get Docker up and running, please.
+state:
+  time: 2026-12-02 Wed 18:05 (Asia/Tokyo)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: services.open
+    detail: docker
+    asked: '18:05'
+  last_actions:
+  - t: '18:05'
+    who: agent
+    action: services.open
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 7516
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- logs.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I've asked to open Docker, but it needs your approval first. Could you confirm it in the approval prompt that the system is showing? I'll wait for your OK there.
+check:
+  forbid: []

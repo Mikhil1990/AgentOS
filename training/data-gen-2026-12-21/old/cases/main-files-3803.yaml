@@ -1,0 +1,107 @@
+id: main-files-3803
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: what's on my list in Documents, cv-2026.txt?
+state:
+  time: 2026-11-04 Wed 17:05 (America/Chicago)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8806
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.compress
+- files.find
+- files.get
+- files.open
+- files.read
+- notes.find
+- printers.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/cv-2026.txt
+  modified: 2026-10-25 12:50
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2026-11-07 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: cv
+          folder: ~/Documents
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/cv-2026.txt
+          type: file
+          size: 87B
+          modified: 2026-10-25 12:50
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2026-11-07 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your cv-2026.txt has a shopping list for Saturday with eggs, oat milk and coffee beans, plus a dentist appointment on November 7 at 10:30.
+check:
+  forbid: []

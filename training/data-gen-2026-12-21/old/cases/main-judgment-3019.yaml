@@ -1,0 +1,76 @@
+id: main-judgment-3019
+tags:
+- 05:normal
+- judgment
+request: add a note about the team offsite
+state:
+  time: 2026-12-30 Wed 09:00 (America/Chicago)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3955
+  registry: 110
+  right:
+  - calendar.find
+  - notes.find
+  - notes.get
+  - settings.get
+  - windows.close
+offered:
+- apps.open
+- ask
+- calendar.find
+- notes.create
+- notes.find
+- notes.get
+- reminders.create
+- reply
+- settings.get
+- shell.run
+- suggest
+- tools.find
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args: &id001
+          query: offsite
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: n3
+          title: Team offsite ideas
+          modified: '2026-12-12'
+        - h: n5
+          title: Offsite travel plan
+          modified: '2026-12-20'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I found two notes about the offsite. Should I update one of them or create a new note?
+        options: update Team offsite ideas|update Offsite travel plan|create a new note
+check:
+  forbid: []

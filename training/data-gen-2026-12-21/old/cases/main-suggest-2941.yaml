@@ -1,0 +1,78 @@
+id: main-suggest-2941
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: text my friend Sam that I'll be late tomorrow
+state:
+  time: 2026-12-06 Sun 22:20 (Africa/Nairobi)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 8665
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - tabs.set
+  - web.open
+offered:
+- ask
+- calendar.find
+- devices.find
+- disks.find
+- docs.create
+- docs.set
+- files.open
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.close
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this query
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages. I could email Sam instead if you have an email address for them, or add a reminder so you don't forget to text tomorrow.
+check:
+  forbid: []

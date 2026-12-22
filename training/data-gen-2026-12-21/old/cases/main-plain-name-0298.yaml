@@ -1,0 +1,112 @@
+id: main-plain-name-0298
+tags:
+- 05:normal
+- 03:no_match
+- services
+request: stop nginx please
+state:
+  time: 2026-11-15 Sun 21:00 (America/Toronto)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3587
+  registry: 110
+offered:
+- ask
+- calendar.find
+- reply
+- services.close
+- services.find
+- services.open
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: nginx
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for service. Try services.find with fewer words, or ask the user.
+    - call:
+        action: services.find
+        args:
+          query: nginx
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: nginx.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.close
+        approval: p1
+        ok: true
+        changed: stopped nginx.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the nginx.service running and I'm ready to stop it. I just need your OK before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, nginx.service is now stopped.
+check:
+  forbid: []

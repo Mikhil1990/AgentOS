@@ -1,0 +1,84 @@
+id: main-gui-2795
+tags:
+- 05:normal
+- gui
+request: press f11 in darktable
+state:
+  time: 2027-01-31 Sun 17:20 (Europe/Berlin)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Darktable
+    title: IMG_2031.raw
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Darktable
+    title: IMG_2031.raw
+retriever:
+  run: normal
+  seed: 4970
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: f11
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent f11 to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the F11 key to the Darktable window so it toggles what that shortcut controls there. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, F11 has been sent to Darktable.
+check:
+  forbid: []

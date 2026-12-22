@@ -1,0 +1,71 @@
+id: main-exact-1194
+tags:
+- 05:normal
+- calendar
+request: add dentist appointment tomorrow at 9 in the morning to my calendar
+state:
+  time: 2026-12-02 Wed 21:31 (Africa/Nairobi)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 819
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.create
+- files.find
+- files.open
+- print.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2026-12-03 09:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2026-12-03 09:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a Dentist event to your calendar for tomorrow, Thursday December 3rd, at 9:00 in the morning.
+check:
+  forbid: []

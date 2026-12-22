@@ -1,0 +1,75 @@
+id: main-suggest-0012
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Ben that I'm running late?
+state:
+  time: 2027-01-13 Wed 07:47 (Europe/Berlin)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2027-01-13 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 2628
+  registry: 110
+  right:
+  - apps.open
+  - settings.find
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- apps.get
+- apps.open
+- ask
+- files.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try a different wording or check available apps
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: There is no tool for sending text messages. I could draft the message in Thunderbird instead, or set a reminder to text Ben later.
+check:
+  forbid: []

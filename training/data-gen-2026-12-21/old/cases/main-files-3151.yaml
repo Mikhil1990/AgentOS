@@ -1,0 +1,90 @@
+id: main-files-3151
+tags:
+- 05:normal
+- files
+request: delete the workshop-agenda.ods file from my Downloads folder please
+state:
+  time: 2026-12-09 Wed 07:47 (Australia/Sydney)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/workshop-agenda.ods
+    modified: 2026-12-05 10:40
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 8492
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.delete
+- calendar.find
+- files.compress
+- files.copy
+- files.create
+- files.delete
+- files.extract
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/workshop-agenda.ods
+  modified: 2026-12-05 10:40
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/workshop-agenda.ods to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can move workshop-agenda.ods from your Downloads folder to the trash. It will stay recoverable from there in case you change your mind. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, workshop-agenda.ods is now in the trash. You can undo this if you need it back.
+check:
+  forbid: []

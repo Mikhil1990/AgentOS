@@ -1,0 +1,74 @@
+id: main-gui-0885
+tags:
+- 05:normal
+- gui
+request: press f11 in inkscape
+state:
+  time: 2026-12-09 Wed 18:00 (America/Bogota)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Inkscape
+    title: logo.svg
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: logo.svg
+retriever:
+  run: normal
+  seed: 3403
+  registry: 110
+offered:
+- apps.open
+- ask
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: f11
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent f11 to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the F11 key to your Inkscape window with the logo.svg file. This will wait for your approval before it goes through.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, F11 was sent to Inkscape.
+check:
+  forbid: []

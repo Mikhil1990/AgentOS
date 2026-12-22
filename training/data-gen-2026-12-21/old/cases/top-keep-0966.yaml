@@ -1,0 +1,76 @@
+id: top-keep-0966
+tags:
+- 05:normal
+- keep
+request: I'd like the Train times tab to reload, it seems stuck on old times.
+state:
+  time: 2026-12-26 Sat 11:05 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 5822
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- files.open
+- media.set
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: reload
+      backend: sim
+      result:
+        ok: true
+        changed: reloaded b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I reloaded the Train times tab so it should show the current timetable now.
+check:
+  forbid: []

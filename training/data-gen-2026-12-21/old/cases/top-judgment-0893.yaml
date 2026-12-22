@@ -1,0 +1,75 @@
+id: top-judgment-0893
+tags:
+- 05:normal
+- judgment
+request: pull up the june notes
+state:
+  time: 2026-11-28 Sat 13:40 (Africa/Nairobi)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3825
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - devices.find
+  - notes.find
+  - reminders.find
+  - windows.find
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- devices.find
+- notes.find
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args: &id001
+          query: june
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: n1
+          title: June budget review
+          modified: 2026-06-30 18:12
+        - h: n2
+          title: June trip packing list
+          modified: 2026-06-02 09:45
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two notes match June: June budget review and June trip packing list. Which one?'
+        options: June budget review|June trip packing list
+check:
+  forbid: []

@@ -1,0 +1,69 @@
+id: main-services-2415
+tags:
+- 05:normal
+- logs
+request: why did nginx mess up today?
+state:
+  time: 2026-12-13 Sun 18:40 (Africa/Nairobi)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8926
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- contacts.find
+- disks.find
+- files.find
+- logs.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: nginx
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: '18:40'
+          level: error
+          service: nginx
+          message: 'bind() to 0.0.0.0:80 failed (98: Address in use)'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I checked the nginx error log for today. At 18:40 nginx failed to bind to 0.0.0.0:80 because the address was already in use, meaning another process is listening on port 80.
+check:
+  forbid: []

@@ -1,0 +1,96 @@
+id: main-web-1793
+tags:
+- 05:normal
+- web
+request: find the Fedora docs page about SELinux and show me what it says
+state:
+  time: 2026-11-05 Thu 11:20 (Asia/Tokyo)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 6716
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.download
+  - web.find
+  - web.get
+offered:
+- ask
+- bookmarks.create
+- email.find
+- files.open
+- network.find
+- reminders.create
+- reply
+- shell.run
+- slides.create
+- suggest
+- tabs.close
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.find
+- web.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.find
+        args: &id001
+          query: Fedora docs SELinux
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: x1
+          title: SELinux User's and Administrator's Guide
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux
+          snippet: SELinux (Security-Enhanced Linux) provides mandatory access control on Fedora systems, covering modes, contexts and policies.
+    - call:
+        action: web.get
+        args: &id002
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        text: SELinux on Fedora provides mandatory access control. It runs in enforcing mode by default. You can check the current mode with getenforce, and temporarily set permissive mode with setenforce 0. File contexts are managed with semanage and restorecon.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Fedora quick doc on SELinux. It says Fedora uses enforcing mode by default, you can check the mode with getenforce, switch temporarily with setenforce 0, and manage file contexts with semanage and restorecon.
+check:
+  forbid: []

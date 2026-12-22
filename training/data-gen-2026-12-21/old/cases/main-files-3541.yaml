@@ -1,0 +1,89 @@
+id: main-files-3541
+tags:
+- 05:normal
+- files
+request: change the port in my workshop-agenda.txt from 5432 to 5433
+state:
+  time: 2026-12-10 Thu 11:31 (Africa/Nairobi)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.txt
+    modified: 2026-11-21 12:59
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6722
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- email.find
+- files.create
+- files.edit
+- files.find
+- files.move
+- files.open
+- files.write
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/workshop-agenda.txt
+  modified: 2026-11-21 12:59
+  content: 'name = "workshop-agenda"
+
+    port = 5432
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 5432
+          replace: port = 5433
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the port in workshop-agenda.txt is now 5433. You can undo the change if needed.
+check:
+  forbid: []

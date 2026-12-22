@@ -1,0 +1,71 @@
+id: top-keep-0168
+tags:
+- 05:normal
+- clipboard
+request: I'd like to know what I copied earlier.
+state:
+  time: 2027-01-02 Sat 14:55 (America/Bogota)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3685
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- clipboard.set
+- devices.get
+- email.find
+- files.find
+- reply
+- screen.get
+- settings.get
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: clipboard.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        text: meeting id 845 221 0937
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Your clipboard holds a meeting ID: 845 221 0937.'
+check:
+  forbid: []

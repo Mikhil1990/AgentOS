@@ -1,0 +1,88 @@
+id: main-files-0432
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: rename my q1 report file to q1-report-final
+state:
+  time: 2027-02-08 Mon 08:12 (Asia/Kolkata)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4394
+  registry: 110
+offered:
+- ask
+- files.find
+- files.move
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/q1-report.txt
+  modified: 2027-01-22 14:21
+  size: 18KB
+- path: ~/Backup/
+  modified: 2027-01-20 13:05
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: q1
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/q1-report.txt
+          type: file
+          size: 18KB
+          modified: 2027-01-22 14:21
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/q1-report-final.txt
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/q1-report-final.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I renamed q1-report.txt to q1-report-final.txt in your Documents folder. You can undo it if that wasn't what you wanted.
+check:
+  forbid: []

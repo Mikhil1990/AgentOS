@@ -1,0 +1,92 @@
+id: main-suggest-0054
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend that i'll be late tonight
+state:
+  time: 2026-11-02 Mon 16:00 (Europe/Lisbon)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6373
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - settings.find
+  - settings.set
+offered:
+- apps.close
+- apps.get
+- apps.open
+- ask
+- calendar.create
+- calendar.find
+- email.create
+- email.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send text messages. I could email them for you, or add a reminder so you don't forget to text them yourself.
+check:
+  forbid: []

@@ -1,0 +1,72 @@
+id: top-keep-0526
+tags:
+- 05:normal
+- keep
+request: hey, need Olga's phone number before I call her tonight
+state:
+  time: 2026-12-02 Wed 22:00 (America/Toronto)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 6077
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- contacts.find
+- contacts.get
+- devices.find
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- undo.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: contacts.find
+        args:
+          query: Olga
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Olga Ito
+          email: olga@northwind.example
+          phone: +44 347 2870
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Found her in the address book: Olga Ito, phone +44 347 2870. Her email is olga@northwind.example if you need it too.'
+check:
+  forbid: []

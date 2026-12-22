@@ -1,0 +1,82 @@
+id: main-web-1470
+tags:
+- 05:normal
+- web
+request: open the Fedora docs page about SELinux in the browser
+state:
+  time: 2027-02-18 Thu 13:05 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 1881
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - tabs.focus
+  - web.download
+  - web.get
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab w4
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in Firefox.
+check:
+  forbid: []

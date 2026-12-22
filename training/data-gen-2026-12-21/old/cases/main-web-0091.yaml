@@ -1,0 +1,85 @@
+id: main-web-0091
+tags:
+- 05:normal
+- web
+request: open the Fedora docs on SELinux for me
+state:
+  time: 2026-12-06 Sun 18:40 (Europe/Berlin)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Weather Lisbon
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 2373
+  registry: 110
+  right:
+  - tabs.focus
+  - web.download
+  - web.open
+offered:
+- apps.open
+- ask
+- devices.open
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened SELinux docs in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in Firefox.
+check:
+  forbid: []

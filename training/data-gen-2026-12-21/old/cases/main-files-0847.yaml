@@ -1,0 +1,83 @@
+id: main-files-0847
+tags:
+- 05:normal
+- files
+request: make a new folder called trip-plan in my downloads
+state:
+  time: 2027-02-02 Tue 10:47 (Australia/Sydney)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 4832
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.find
+- email.find
+- files.create
+- files.extract
+- files.find
+- files.get
+- files.move
+- notifications.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Downloads/trip-plan/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Downloads/trip-plan/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder trip-plan in your Downloads.
+check:
+  forbid: []

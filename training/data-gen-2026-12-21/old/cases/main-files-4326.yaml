@@ -1,0 +1,84 @@
+id: main-files-4326
+tags:
+- 05:normal
+- files
+request: rename the file cv-2026.odt on my desktop to cv-2026-final.odt
+state:
+  time: 2026-11-21 Sat 11:47 (Africa/Nairobi)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/cv-2026.odt
+    modified: 2026-11-03 10:01
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 6565
+  registry: 110
+offered:
+- ask
+- files.move
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/cv-2026.odt
+  modified: 2026-11-03 10:01
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-11-07 08:44
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Desktop/cv-2026-final.odt
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Desktop/cv-2026-final.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the file on your desktop is now called cv-2026-final.odt. Let me know if you need anything else.
+check:
+  forbid: []

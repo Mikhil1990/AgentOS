@@ -1,0 +1,67 @@
+id: main-files-0710
+tags:
+- 05:normal
+- files
+request: please write 'Bring the HDMI cable.' into a file called meeting-minutes.txt in my Documents folder
+state:
+  time: 2027-01-02 Sat 10:55 (America/Chicago)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5294
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.write
+- files.create
+- files.get
+- files.write
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2027-01-01 17:11
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/meeting-minutes.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/meeting-minutes.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I wrote 'Bring the HDMI cable.' to meeting-minutes.txt in your Documents folder. You can undo it if you want.
+check:
+  forbid: []

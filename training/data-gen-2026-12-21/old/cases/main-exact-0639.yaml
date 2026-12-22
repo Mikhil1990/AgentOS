@@ -1,0 +1,69 @@
+id: main-exact-0639
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 12:30 to water the plants
+state:
+  time: 2027-02-03 Wed 13:40 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 8898
+  registry: 110
+offered:
+- ask
+- calendar.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: water the plants
+          due: 2027-02-04 12:30
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to water the plants for tomorrow, February 4th, at 12:30.
+check:
+  forbid: []

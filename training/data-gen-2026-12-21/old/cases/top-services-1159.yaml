@@ -1,0 +1,83 @@
+id: top-services-1159
+tags:
+- 05:normal
+- power
+request: Could you suspend the computer please? I'll be away for a while.
+state:
+  time: 2026-11-16 Mon 10:00 (Europe/Berlin)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7053
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- docs.set
+- files.find
+- files.open
+- power.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: suspend
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: suspend started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll put the computer into suspend mode so it saves power while you're away. Your open windows and files will be preserved. I'm waiting for your OK before doing it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The computer is now suspending. It's safe to leave; everything will be back when you wake it up.
+check:
+  forbid: []

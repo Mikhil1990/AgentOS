@@ -1,0 +1,89 @@
+id: top-plain-name-0262
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: Could you open my SD card for me?
+state:
+  time: 2026-11-27 Fri 09:05 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7081
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.open
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.open
+- network.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: available
+        - h: d2
+          name: Lexar 32GB
+          size: 128GB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two disks that match: Lexar SD 128GB and Lexar 32GB. Which one should I open?'
+check:
+  forbid: []

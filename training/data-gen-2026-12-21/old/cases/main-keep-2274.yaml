@@ -1,0 +1,84 @@
+id: main-keep-2274
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in the meeting minutes spreadsheet?
+state:
+  time: 2026-12-01 Tue 16:12 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Calc
+    title: meeting-minutes.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2026-12-01 16:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: meeting-minutes.ods
+retriever:
+  run: normal
+  seed: 4941
+  registry: 110
+offered:
+- ask
+- clipboard.get
+- devices.get
+- files.find
+- files.open
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Marek
+          B: 15
+        - row: 3
+          A: Chen
+          B: 20
+        - row: 4
+          A: Fatima
+          B: 30
+        - row: 5
+          A: Elena
+          B: 9
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Fatima logged the most hours in meeting-minutes.ods, with 30 hours. Chen is next with 20.
+check:
+  forbid: []

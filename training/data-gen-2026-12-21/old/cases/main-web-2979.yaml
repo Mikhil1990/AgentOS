@@ -1,0 +1,86 @@
+id: main-web-2979
+tags:
+- 05:normal
+- web
+request: pull up the Fedora docs page on SELinux for me
+state:
+  time: 2027-01-04 Mon 15:20 (Europe/Berlin)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2027-01-04 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 6728
+  registry: 110
+  right:
+  - tabs.find
+  - web.find
+  - web.get
+offered:
+- ask
+- calendar.find
+- devices.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.set
+- tools.find
+- web.download
+- web.find
+- web.get
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.get
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        text: SELinux — Quick Docs. Targeted policy, enforcing and permissive modes, sestatus, setenforce, booleans, file contexts. Covers common commands like getenforce, semanage fcontext, restorecon, and troubleshooting with ausearch.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened the Fedora quick docs on SELinux. It covers policy modes, sestatus and setenforce, file contexts with semanage and restorecon, and troubleshooting with ausearch.
+check:
+  forbid: []

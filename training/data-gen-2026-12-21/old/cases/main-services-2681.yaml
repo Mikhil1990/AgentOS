@@ -1,0 +1,77 @@
+id: main-services-2681
+tags:
+- 05:normal
+- reminders
+request: done with pay rent, mark it complete please
+state:
+  time: 2027-01-29 Fri 16:05 (Europe/Warsaw)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8187
+  registry: 110
+offered:
+- ask
+- calendar.find
+- network.find
+- notes.find
+- notifications.find
+- printers.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: pay rent
+          due: 2027-01-29 18:00
+          state: open
+    - call:
+        action: reminders.close
+        args:
+          reminder: l1
+      backend: sim
+      result:
+        ok: true
+        changed: marked l1 done
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the reminder pay rent is marked as completed.
+check:
+  forbid: []

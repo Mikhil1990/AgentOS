@@ -1,0 +1,72 @@
+id: top-keep-0460
+tags:
+- 05:normal
+- keep
+request: before I head out, can you tell me what the Rust book Ownership tab says?
+state:
+  time: 2026-11-22 Sun 09:00 (America/Chicago)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 5066
+  registry: 110
+offered:
+- ask
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Rust book - Ownership. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Rust book Ownership tab is open in Firefox. It covers the topic in five sections, and the first one is called Basics.
+check:
+  forbid: []

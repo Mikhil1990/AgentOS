@@ -1,0 +1,89 @@
+id: main-keep-3141
+tags:
+- 05:normal
+- keep
+request: mute the Weather Lisbon tab, it's playing sound
+state:
+  time: 2027-01-12 Tue 15:05 (America/Chicago)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 381
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- clipboard.set
+- contacts.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: mute
+      backend: sim
+      result:
+        ok: true
+        changed: muted b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Weather Lisbon tab in Firefox is muted now.
+check:
+  forbid: []

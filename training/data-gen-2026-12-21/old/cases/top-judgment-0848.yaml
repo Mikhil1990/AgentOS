@@ -1,0 +1,64 @@
+id: top-judgment-0848
+tags:
+- 05:normal
+- judgment
+request: mute everything for a while pleas
+state:
+  time: 2026-12-07 Mon 17:05 (Europe/Warsaw)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 594
+  registry: 110
+  right:
+  - email.find
+  - email.get
+  - notes.find
+  - settings.set
+offered:
+- ask
+- email.find
+- email.get
+- files.open
+- notes.create
+- notes.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want the sound muted or notifications silenced too?
+        options: mute sound|also silence notifications
+check:
+  forbid: []

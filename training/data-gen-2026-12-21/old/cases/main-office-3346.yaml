@@ -1,0 +1,70 @@
+id: main-office-3346
+tags:
+- 05:normal
+- docs
+request: start a new document for today's lease renewal, first line should be the title with today's date
+state:
+  time: 2027-02-16 Tue 17:31 (America/Toronto)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4904
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- notes.create
+- print.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/lease-renewal-2027-02-16.odt
+          text: Lease Renewal - 2027-02-16
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/lease-renewal-2027-02-16.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a new document at ~/Documents/lease-renewal-2027-02-16.odt with the title line Lease Renewal - 2027-02-16. Want me to add anything else to it?
+check:
+  forbid: []

@@ -1,0 +1,75 @@
+id: main-exact-3132
+tags:
+- 05:normal
+- notes
+request: make a new note titled "Wifi for guests" and in the note itself it should just say "code 0927"
+state:
+  time: 2027-02-02 Tue 19:47 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 7623
+  registry: 110
+offered:
+- ask
+- email.create
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- print.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Wifi for guests
+          text: code 0927
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Wifi for guests"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created a new note titled "Wifi for guests" with the text "code 0927".
+check:
+  forbid: []

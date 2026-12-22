@@ -1,0 +1,91 @@
+id: main-services-3011
+tags:
+- 05:normal
+- power
+request: restart the computer please
+state:
+  time: 2027-01-11 Mon 09:40 (Africa/Nairobi)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 693
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.set
+- docs.set
+- files.open
+- media.set
+- power.set
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: reboot
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: reboot started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll restart the computer now. This will close all open apps, including your Files, Settings and Firefox windows, so anything unsaved may be lost. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the reboot has started. Your computer will be back up in a moment.
+check:
+  forbid: []

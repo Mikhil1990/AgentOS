@@ -1,0 +1,76 @@
+id: main-web-3074
+tags:
+- 05:normal
+- web
+request: open the rust async book chapter on async-await in firefox for me
+state:
+  time: 2026-11-07 Sat 13:05 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7011
+  registry: 110
+  right:
+  - tabs.focus
+  - web.download
+  - web.find
+  - web.open
+offered:
+- ask
+- email.find
+- files.open
+- network.find
+- reply
+- shell.run
+- suggest
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.download
+- web.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://rust-lang.github.io/async-book/03_async_await/01_async_await.html
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened page in Firefox, tab t2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Async Book chapter on async-await in Firefox.
+check:
+  forbid: []

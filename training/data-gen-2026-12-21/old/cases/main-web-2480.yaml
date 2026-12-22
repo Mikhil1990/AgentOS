@@ -1,0 +1,90 @@
+id: main-web-2480
+tags:
+- 05:normal
+- web
+request: look up the systemd timer docs for me
+state:
+  time: 2026-11-22 Sun 16:12 (Europe/Warsaw)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Hacker News
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8996
+  registry: 110
+  right:
+  - tabs.find
+  - web.get
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- notes.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- undo.find
+- web.download
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab in Firefox w4
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened the systemd.timer documentation in Firefox.
+check:
+  forbid: []

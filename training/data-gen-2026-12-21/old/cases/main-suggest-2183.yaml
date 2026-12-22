@@ -1,0 +1,74 @@
+id: main-suggest-2183
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: text my friend Rui that I'll be late
+state:
+  time: 2027-01-05 Tue 07:00 (Europe/Lisbon)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-01-05 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 8271
+  registry: 110
+  right:
+  - docs.set
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- ask
+- docs.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message to contact
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages. You could email Rui instead, or I can open a message app for you if one is installed.
+check:
+  forbid: []

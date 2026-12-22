@@ -1,0 +1,64 @@
+id: top-keep-0449
+tags:
+- 05:normal
+- keep
+request: I'd like to get the link of my Fedora bookmark, could you dig it up?
+state:
+  time: 2026-12-03 Thu 19:31 (Europe/Lisbon)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 6897
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- email.find
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Fedora
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Fedora Docs - DNF
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          folder: Work
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I found it in your Work folder. It''s the Fedora Docs page about DNF: https://docs.fedoraproject.org/en-US/quick-docs/dnf/'
+check:
+  forbid: []

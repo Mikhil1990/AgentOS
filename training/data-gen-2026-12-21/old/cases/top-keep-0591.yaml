@@ -1,0 +1,83 @@
+id: top-keep-0591
+tags:
+- 05:normal
+- keep
+request: could you pin the Train times tab for me?
+state:
+  time: 2026-12-22 Tue 07:20 (Australia/Sydney)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 7650
+  registry: 110
+offered:
+- ask
+- files.find
+- notes.set
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: pin
+      backend: sim
+      result:
+        ok: true
+        changed: pinned b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Train times tab is now pinned in Firefox.
+check:
+  forbid: []

@@ -1,0 +1,74 @@
+id: main-gui-3922
+tags:
+- 05:normal
+- gui
+request: save the podcast in audacity with ctrl+s
+state:
+  time: 2027-01-13 Wed 09:47 (Africa/Nairobi)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 9424
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+s
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can press ctrl+s in Audacity to save podcast-ep3.aup3. It waits for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nothing was done, since you said no. The project is unchanged; let me know if you want to save it another way.
+check:
+  forbid: []

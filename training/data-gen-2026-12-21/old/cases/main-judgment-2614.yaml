@@ -1,0 +1,94 @@
+id: main-judgment-2614
+tags:
+- 05:normal
+- judgment
+request: can you mute that rain sound thing
+state:
+  time: 2026-11-23 Mon 10:55 (Europe/Lisbon)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 9
+  registry: 110
+  right:
+  - apps.find
+  - calendar.find
+  - devices.find
+  - media.get
+  - notes.find
+  - settings.get
+offered:
+- apps.find
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- devices.find
+- disks.find
+- media.get
+- notes.find
+- reminders.create
+- reply
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m3
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: '12:04'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Should I mute just VLC or the whole system volume?
+        options: just VLC|system volume
+check:
+  forbid: []

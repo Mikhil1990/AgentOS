@@ -1,0 +1,81 @@
+id: main-files-0680
+tags:
+- 05:normal
+- files
+request: zip the packing-list folder in Downloads
+state:
+  time: 2027-02-08 Mon 21:00 (Europe/Berlin)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/packing-list/
+    modified: 2027-02-02 08:52
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9816
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.compress
+- files.delete
+- files.extract
+- files.find
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/packing-list/
+  modified: 2027-01-21 12:00
+  type: folder
+- path: ~/Downloads/packing-list/notes.txt
+  modified: 2027-01-21 18:50
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/packing-list.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/packing-list.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the packing-list folder into ~/Downloads/packing-list.zip.
+check:
+  forbid: []

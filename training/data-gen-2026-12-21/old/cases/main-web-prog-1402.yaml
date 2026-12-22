@@ -1,0 +1,91 @@
+id: main-web-prog-1402
+tags:
+- 05:normal
+- web_prog
+request: close the Weather Lisbon tab
+state:
+  time: 2026-12-08 Tue 14:00 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 7546
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.open
+- processes.close
+- processes.find
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.find
+- web.open
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Weather Lisbon tab is closed. Firefox is still open with your other tabs.
+check:
+  forbid: []

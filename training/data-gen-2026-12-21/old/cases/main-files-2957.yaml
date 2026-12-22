@@ -1,0 +1,87 @@
+id: main-files-2957
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: unpack the packing-list zip in my downloads
+state:
+  time: 2026-11-12 Thu 11:12 (Europe/Warsaw)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 5786
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.find
+- files.delete
+- files.extract
+- files.find
+- files.get
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/packing-list.zip
+  modified: 2026-11-06 15:16
+  type: archive
+  members:
+  - packing-list/part-1.txt
+  - packing-list/part-2.txt
+  - packing-list/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: packing
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/packing-list.zip
+          type: file
+          size: 698B
+          modified: 2026-11-06 15:16
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/packing-list/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I extracted packing-list.zip from your Downloads folder. The 3 files are now in ~/Downloads/packing-list/.
+check:
+  forbid: []

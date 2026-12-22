@@ -1,0 +1,86 @@
+id: main-judgment-4579
+tags:
+- 05:normal
+- judgment
+request: is anything playing right now?
+state:
+  time: 2027-01-05 Tue 15:20 (Europe/Lisbon)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2027-01-05 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6465
+  registry: 110
+  right:
+  - media.get
+  - notes.find
+  - settings.get
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- files.open
+- media.get
+- media.set
+- notes.create
+- notes.find
+- reply
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tools.find
+- trash.find
+- web.find
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: Nightdrive
+          artist: Kavinsky
+          app: Rhythmbox
+          state: paused
+          position: 01:12
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nightdrive by Kavinsky is paused in Rhythmbox, about a minute in. Nothing is playing right now.
+check:
+  forbid: []

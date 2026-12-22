@@ -1,0 +1,85 @@
+id: main-web-2640
+tags:
+- 05:normal
+- web
+request: open the Fedora docs page on SELinux in firefox
+state:
+  time: 2026-12-13 Sun 07:31 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 7921
+  registry: 110
+  right:
+  - tabs.find
+  - tabs.focus
+  - web.download
+  - web.find
+  - web.open
+offered:
+- ask
+- calendar.find
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in Firefox.
+check:
+  forbid: []

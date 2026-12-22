@@ -1,0 +1,79 @@
+id: main-suggest-1242
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I closed this morning
+state:
+  time: 2026-12-03 Thu 09:40 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 8029
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - tabs.find
+offered:
+- apps.open
+- ask
+- docs.export
+- docs.set
+- email.create
+- email.get
+- files.open
+- notifications.create
+- reply
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.get
+- tools.find
+- web.open
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab restore history
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can restore closed tabs or browse history. If you remember the page, I can open its web address again, or you can check your browser's recent history yourself.
+check:
+  forbid: []

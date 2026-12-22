@@ -1,0 +1,93 @@
+id: main-judgment-0754
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: turn down the volume to 30 percent
+state:
+  time: 2026-11-18 Wed 07:31 (America/Toronto)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 5016
+  registry: 110
+  right:
+  - apps.find
+  - devices.find
+  - notes.get
+  - reminders.find
+  - tabs.find
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- devices.find
+- devices.open
+- network.find
+- notes.find
+- notes.get
+- processes.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: volume
+          value: '30'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: volume set to 30
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Volume is now set to 30 percent. You can undo this if you want it back the way it was.
+check:
+  forbid: []

@@ -1,0 +1,99 @@
+id: main-files-4462
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: in the packing list in downloads, switch the port from 8080 to 8081 please
+state:
+  time: 2027-02-17 Wed 11:05 (Africa/Nairobi)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 5739
+  registry: 110
+offered:
+- ask
+- files.compress
+- files.edit
+- files.find
+- notifications.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/packing-list.txt
+  modified: 2027-02-11 12:51
+  content: 'name = "packing-list"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: packing
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/packing-list.txt
+          type: file
+          size: 47B
+          modified: 2027-02-11 12:51
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I changed the port in packing-list.txt from 8080 to 8081. It can be undone if you want it back.
+check:
+  forbid: []

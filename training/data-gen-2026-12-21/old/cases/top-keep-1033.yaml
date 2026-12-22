@@ -1,0 +1,97 @@
+id: top-keep-1033
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in the workshpo agenda sheet?
+state:
+  time: 2027-02-06 Sat 16:55 (America/Chicago)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Calc
+    title: workshop-agenda.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.ods
+    modified: 2027-02-06 16:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: workshop-agenda.ods
+retriever:
+  run: normal
+  seed: 8033
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- contacts.get
+- devices.get
+- email.find
+- files.get
+- files.open
+- media.get
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Elena
+          B: 25
+        - row: 3
+          A: Olga
+          B: 13
+        - row: 4
+          A: Noor
+          B: 9
+        - row: 5
+          A: Sam
+          B: 17
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Elena logged the most hours in workshop-agenda.ods with 25 hours. She is followed by Sam with 17 and Olga with 13.
+check:
+  forbid: []

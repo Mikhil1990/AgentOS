@@ -1,0 +1,71 @@
+id: main-office-0725
+tags:
+- 05:normal
+- slides
+request: add a new slide called Results at the end of my q1 report
+state:
+  time: 2026-12-24 Thu 14:05 (America/Bogota)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Impress
+    title: q1-report.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odp
+    modified: 2026-12-24 14:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: q1-report.odp
+retriever:
+  run: normal
+  seed: 9464
+  registry: 110
+offered:
+- ask
+- docs.create
+- email.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Results
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Results at the end of q1-report.odp. You can undo it if that's not what you wanted.
+check:
+  forbid: []

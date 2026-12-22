@@ -1,0 +1,78 @@
+id: main-recovery-0358
+tags:
+- 05:normal
+- recovery
+request: open my cv so i can edit it
+state:
+  time: 2026-11-24 Tue 17:05 (Australia/Sydney)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-11-24 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 6620
+  registry: 110
+  right:
+  - bookmarks.create
+  - calendar.find
+  - email.create
+  - media.set
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.find
+- email.create
+- media.set
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args: &id001
+          app: cv-2026.odt
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: give an application name, not a file
+    - call:
+        action: apps.open
+        args: &id002
+          app: LibreOffice Writer
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: opened LibreOffice Writer (w2)
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: LibreOffice Writer is open. Your recent file cv-2026.odt from this morning should be in the recent documents list.
+check:
+  forbid: []

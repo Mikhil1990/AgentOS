@@ -1,0 +1,84 @@
+id: main-plain-name-3056
+tags:
+- 05:normal
+- devices
+request: please disconnect my keyboard
+state:
+  time: 2026-11-09 Mon 16:12 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7071
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- files.open
+- reminders.create
+- reminders.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: keyboard
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech MX Keys
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Logitech MX Keys
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I disconnected your keyboard, the Logitech MX Keys. It is no longer connected.
+check:
+  forbid: []

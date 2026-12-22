@@ -1,0 +1,87 @@
+id: top-keep-1141
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in meeting-minutes.ods? need it before the call tonight
+state:
+  time: 2027-01-23 Sat 09:20 (Asia/Tokyo)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Calc
+    title: meeting-minutes.ods
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2027-01-23 09:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: meeting-minutes.ods
+retriever:
+  run: normal
+  seed: 324
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.get
+- email.find
+- files.get
+- files.open
+- notes.get
+- reminders.create
+- reply
+- screen.get
+- services.get
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Tariq
+          B: 32
+        - row: 3
+          A: Sam
+          B: 19
+        - row: 4
+          A: Ana
+          B: 8
+        - row: 5
+          A: Olga
+          B: 20
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Tariq logged the most hours in meeting-minutes.ods with 32. Sam has 19, Olga 20, and Ana 8.
+check:
+  forbid: []

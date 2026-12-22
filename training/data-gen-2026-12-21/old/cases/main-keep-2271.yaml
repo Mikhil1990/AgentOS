@@ -1,0 +1,91 @@
+id: main-keep-2271
+tags:
+- 05:normal
+- context
+request: reopen that weather page i had yesterday
+state:
+  time: 2026-12-20 Sun 21:05 (America/Toronto)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 4640
+  registry: 110
+offered:
+- apps.open
+- ask
+- context.find
+- context.get
+- devices.open
+- email.find
+- files.find
+- files.open
+- network.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: context.find
+        args:
+          query: Weather
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: c1
+          kind: page
+          title: Weather Lisbon
+          when: yesterday 21:10
+          ref: https://weather.example.com/lisbon
+    - call:
+        action: web.open
+        args:
+          url: https://weather.example.com/lisbon
+      backend: sim
+      result:
+        ok: true
+        changed: opened the page in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Found it: the Weather Lisbon page you viewed yesterday around 21:10. I''ve opened it again in Firefox.'
+check:
+  forbid: []

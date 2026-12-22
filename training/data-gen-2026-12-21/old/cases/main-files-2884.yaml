@@ -1,0 +1,108 @@
+id: main-files-2884
+tags:
+- 05:normal
+- files
+request: show me the 4 latest files in my downloads folder
+state:
+  time: 2027-01-30 Sat 12:05 (Europe/Lisbon)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 2250
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- disks.find
+- files.compress
+- files.create
+- files.extract
+- files.find
+- files.open
+- files.read
+- network.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: answer
+status: unverified
+fixture:
+- path: ~/Downloads/packing-list.pdf
+  modified: 2027-01-29 10:15
+  size: 484KB
+- path: ~/Downloads/trip-plan.png
+  modified: 2027-01-27 11:15
+  size: 295KB
+- path: ~/Downloads/tax-summary.pdf
+  modified: 2027-01-25 12:15
+  size: 497KB
+- path: ~/Downloads/recipe-book.zip
+  modified: 2027-01-23 13:15
+  size: 883KB
+- path: ~/Downloads/garden-notes.zip
+  modified: 2027-01-21 14:15
+  size: 404KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Downloads
+          sort: modified
+          limit: '4'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/packing-list.pdf
+          type: file
+          size: 484KB
+          modified: 2027-01-29 10:15
+        - h: f2
+          path: ~/Downloads/trip-plan.png
+          type: file
+          size: 295KB
+          modified: 2027-01-27 11:15
+        - h: f3
+          path: ~/Downloads/tax-summary.pdf
+          type: file
+          size: 497KB
+          modified: 2027-01-25 12:15
+        - h: f4
+          path: ~/Downloads/recipe-book.zip
+          type: file
+          size: 883KB
+          modified: 2027-01-23 13:15
+        more: 1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The 4 most recently changed files in Downloads are packing-list.pdf from January 29, trip-plan.png from January 27, tax-summary.pdf from January 25, and recipe-book.zip from January 23.
+check:
+  forbid: []

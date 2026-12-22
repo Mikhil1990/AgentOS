@@ -1,0 +1,111 @@
+id: main-plain-name-2500
+tags:
+- 05:normal
+- services
+request: start the printing service
+state:
+  time: 2027-01-16 Sat 10:31 (Asia/Tokyo)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3562
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.find
+- devices.find
+- files.find
+- network.find
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: service
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: cups.service
+          state: stopped
+          enabled: 'yes'
+    - call:
+        action: services.open
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started cups.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the cups.service, which is the printing service, and it's currently stopped. I'll start it for you now. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The printing service (cups.service) has been started. Printing should work now.
+check:
+  forbid: []

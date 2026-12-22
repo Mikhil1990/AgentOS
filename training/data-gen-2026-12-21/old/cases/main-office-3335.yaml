@@ -1,0 +1,99 @@
+id: main-office-3335
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my lease renewal sheet and put the total under the last row
+state:
+  time: 2027-01-22 Fri 12:47 (Europe/Warsaw)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Calc
+    title: lease-renewal.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.ods
+    modified: 2027-01-22 12:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: lease-renewal.ods
+retriever:
+  run: normal
+  seed: 5979
+  registry: 110
+offered:
+- approval.get
+- ask
+- devices.get
+- files.find
+- media.get
+- notes.set
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 79
+        - row: 3
+          A: Phone 2
+          B: 362
+        - row: 4
+          A: Phone 3
+          B: 92
+        - row: 5
+          A: Power 4
+          B: 237
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 770
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum formula in cell B6, right under the last row, and it shows 770 as the total of the Cost column in lease-renewal.ods.
+check:
+  forbid: []

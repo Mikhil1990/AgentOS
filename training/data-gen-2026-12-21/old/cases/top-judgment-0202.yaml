@@ -1,0 +1,73 @@
+id: top-judgment-0202
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you turn on dark mode for me? It's easier on my eyes this early.
+state:
+  time: 2026-12-09 Wed 07:47 (Australia/Sydney)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-12-09 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3395
+  registry: 110
+  right:
+  - settings.set
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tools.find
+- trash.find
+- windows.find
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: dark_mode
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: dark mode turned on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Dark mode is on now. You can undo it anytime if you prefer the light theme.
+check:
+  forbid: []

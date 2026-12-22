@@ -1,0 +1,88 @@
+id: top-plain-name-0585
+tags:
+- 05:normal
+- network
+request: The library wifi isn't connecting on its own. Can you open the library wifi for me?
+state:
+  time: 2027-01-21 Thu 13:40 (Europe/Lisbon)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7235
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- bookmarks.find
+- calendar.find
+- contacts.find
+- context.find
+- disks.open
+- email.find
+- files.find
+- files.open
+- network.find
+- network.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: CityLibrary_Free
+          signal: 65%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to CityLibrary_Free
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Connected to CityLibrary_Free, the network you call library wifi. You're online now.
+check:
+  forbid: []

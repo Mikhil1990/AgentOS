@@ -1,0 +1,78 @@
+id: main-services-0738
+tags:
+- 05:normal
+- logs
+request: why did nginx have problems today?
+state:
+  time: 2026-11-09 Mon 08:40 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 893
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- logs.find
+- network.find
+- reminders.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: nginx
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: 08:40
+          level: error
+          service: nginx
+          message: 'bind() to 0.0.0.0:80 failed (98: Address in use)'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I checked the nginx error log for today. At 08:40 there was an error: nginx could not bind to port 80 because the address is already in use. That usually means another process is listening on port 80, so nginx could not start properly. Want me to find out which process is using that port?'
+check:
+  forbid: []

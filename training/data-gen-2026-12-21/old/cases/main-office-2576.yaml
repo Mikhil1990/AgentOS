@@ -1,0 +1,79 @@
+id: main-office-2576
+tags:
+- 05:normal
+- docs
+request: add "Please send comments by Monday." below the Budget section in my garden notes
+state:
+  time: 2027-01-18 Mon 14:12 (America/Toronto)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Writer
+    title: garden-notes.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2027-01-18 14:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: garden-notes.odt
+retriever:
+  run: normal
+  seed: 2341
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.write
+        args:
+          file: f1
+          text: Please send comments by Monday.
+          after: Budget
+      backend: sim
+      result:
+        ok: true
+        changed: added 1 paragraph to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The sentence "Please send comments by Monday." was added right below the Budget section in garden-notes.odt.
+check:
+  forbid: []

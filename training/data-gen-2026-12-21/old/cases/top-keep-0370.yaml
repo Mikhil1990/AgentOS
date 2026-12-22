@@ -1,0 +1,65 @@
+id: top-keep-0370
+tags:
+- 05:normal
+- keep
+request: My cv-2026.odt keeps opening in Writer when recruiters ask for a PDF. Please save a PDF copy of it for me.
+state:
+  time: 2027-01-15 Fri 19:00 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Writer
+    title: cv-2026.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-01-15 19:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: cv-2026.odt
+retriever:
+  run: normal
+  seed: 3865
+  registry: 110
+offered:
+- ask
+- docs.export
+- docs.write
+- email.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/cv-2026.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. Your resume was exported to ~/Documents/cv-2026.pdf, and the original odt file is untouched.
+check:
+  forbid: []

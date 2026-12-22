@@ -1,0 +1,75 @@
+id: main-services-1640
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: stop docker for me
+state:
+  time: 2027-02-04 Thu 20:55 (America/Chicago)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9099
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- reply
+- services.close
+- services.open
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: docker
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: s1, s2. Pick one handle, or ask the user.'
+        data:
+        - h: s1
+          name: docker.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: docker-relay.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two matching services: docker.service and docker-relay.service. Which one would you like me to stop?'
+check:
+  forbid: []

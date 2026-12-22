@@ -1,0 +1,78 @@
+id: main-keep-2132
+tags:
+- 05:normal
+- context
+request: reopen the weather page I had open yesterday
+state:
+  time: 2027-02-16 Tue 11:31 (America/Chicago)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 1625
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.find
+- context.get
+- files.find
+- network.open
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- web.download
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: context.find
+        args:
+          query: Weather
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: c1
+          kind: page
+          title: Weather Lisbon
+          when: yesterday 21:10
+          ref: https://weather.example.com/lisbon
+    - call:
+        action: web.open
+        args:
+          url: https://weather.example.com/lisbon
+      backend: sim
+      result:
+        ok: true
+        changed: opened the page in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Found it. You had the Weather Lisbon page open yesterday evening, so I've opened it again in Firefox.
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-exact-2833
+tags:
+- 05:normal
+- settings
+request: keep the screen awake from now on please
+state:
+  time: 2026-12-01 Tue 21:00 (America/Bogota)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3441
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.set
+- notes.set
+- power.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: keep_awake
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set keep_awake to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, keep awake is now on. Your computer will no longer sleep on its own. You can undo this if you change your mind.
+check:
+  forbid: []

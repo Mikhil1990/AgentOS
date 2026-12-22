@@ -1,0 +1,67 @@
+id: main-exact-4391
+tags:
+- 05:normal
+- calendar
+request: add a call with mei to my calendar tomorrow at 10:30
+state:
+  time: 2027-02-06 Sat 21:00 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 7709
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- notes.create
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Call with Mei
+          start: 2027-02-07 10:30
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Call with Mei" on 2027-02-07 10:30
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added "Call with Mei" to your calendar for tomorrow, Sunday February 7 at 10:30.
+check:
+  forbid: []

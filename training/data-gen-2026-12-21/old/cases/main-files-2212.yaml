@@ -1,0 +1,79 @@
+id: main-files-2212
+tags:
+- 05:normal
+- files
+request: copy my budget-2027.pdf from the desktop into the backup folder
+state:
+  time: 2026-11-06 Fri 21:00 (Europe/Berlin)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/budget-2027.pdf
+    modified: 2026-10-19 12:34
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 831
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.copy
+- files.edit
+- files.move
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/budget-2027.pdf
+  modified: 2026-10-19 12:34
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-10-21 18:30
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Backup/budget-2027.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied budget-2027.pdf from your Desktop into ~/Backup/. You can undo the copy if you want.
+check:
+  forbid: []

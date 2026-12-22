@@ -1,0 +1,78 @@
+id: top-keep-0680
+tags:
+- 05:normal
+- keep
+request: I have the Python pathlib documentation open in my browser but I don't feel like reading through the whole page. Can you give me a short summary of what it says, with the concrete facts?
+state:
+  time: 2026-11-09 Mon 16:05 (America/Toronto)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 385
+  registry: 110
+offered:
+- ask
+- devices.find
+- email.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Python docs - pathlib. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the tab called Python docs - pathlib. The page explains the topic in five sections, and the first one is called Basics. Want me to read through the rest and give you a summary with the concrete facts?
+check:
+  forbid: []

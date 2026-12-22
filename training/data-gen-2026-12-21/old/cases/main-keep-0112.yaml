@@ -1,0 +1,83 @@
+id: main-keep-0112
+tags:
+- 05:normal
+- trash
+request: oops i deleted invoice-0412.pdf by accident, can you get it back
+state:
+  time: 2027-02-18 Thu 17:40 (Australia/Sydney)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 989
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- files.find
+- files.open
+- logs.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- trash.restore
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query: invoice
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/invoice-0412.pdf
+          deleted: yesterday 18:20
+          size: 220KB
+    - call:
+        action: trash.restore
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: restored f1 to ~/Documents/invoice-0412.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Good news, it was in the trash. I restored invoice-0412.pdf back to your Documents folder.
+check:
+  forbid: []

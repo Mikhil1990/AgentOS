@@ -1,0 +1,78 @@
+id: main-services-0130
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: can you stop the ssh server please
+state:
+  time: 2026-11-26 Thu 09:12 (Australia/Sydney)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8707
+  registry: 110
+offered:
+- ask
+- devices.close
+- email.find
+- files.find
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: ssh
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: sshd.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: sshd-relay.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two services matching that name: sshd.service and sshd-relay.service. Which one would you like me to stop?'
+check:
+  forbid: []

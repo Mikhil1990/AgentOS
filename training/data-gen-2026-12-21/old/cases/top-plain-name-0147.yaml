@@ -1,0 +1,83 @@
+id: top-plain-name-0147
+tags:
+- 05:normal
+- services
+request: Docker is eating too much memory on my machine. Can you stop docker for me?
+state:
+  time: 2026-11-22 Sun 19:31 (Asia/Kolkata)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6974
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- email.find
+- files.open
+- reminders.close
+- reply
+- services.close
+- services.find
+- services.open
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: docker
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.close
+        approval: p1
+        ok: true
+        changed: stopped docker.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll stop the docker service to free up that memory. It's easy to undo if you need it running again, and I'll wait for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the docker service is stopped. Let me know if you want it started again.
+check:
+  forbid: []

@@ -1,0 +1,84 @@
+id: main-files-4465
+tags:
+- 05:normal
+- files
+request: delete the recipe-book.pdf in my documents folder
+state:
+  time: 2026-12-04 Fri 21:40 (Europe/Lisbon)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.pdf
+    modified: 2026-12-04 12:03
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2318
+  registry: 110
+offered:
+- ask
+- calendar.delete
+- email.find
+- files.delete
+- files.edit
+- files.move
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Documents/recipe-book.pdf
+  modified: 2026-12-04 12:03
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Documents/recipe-book.pdf to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll move recipe-book.pdf from your Documents folder to the trash. It can be restored from there if you change your mind. Waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, recipe-book.pdf is now in the trash. You can restore it from there if you need it back.
+check:
+  forbid: []

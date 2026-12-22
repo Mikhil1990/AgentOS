@@ -1,0 +1,93 @@
+id: main-files-3674
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: change the port in my recipe-book file in Documents from 3000 to 5000
+state:
+  time: 2026-12-21 Mon 08:00 (Europe/Lisbon)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3819
+  registry: 110
+offered:
+- apps.find
+- ask
+- calendar.find
+- files.compress
+- files.edit
+- files.find
+- files.get
+- files.move
+- printers.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/recipe-book.txt
+  modified: 2026-12-05 08:47
+  content: 'name = "recipe-book"
+
+    port = 3000
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: recipe
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/recipe-book.txt
+          type: file
+          size: 46B
+          modified: 2026-12-05 08:47
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 3000
+          replace: port = 5000
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I changed the port in recipe-book.txt from 3000 to 5000. If anything looks off, I can undo it.
+check:
+  forbid: []

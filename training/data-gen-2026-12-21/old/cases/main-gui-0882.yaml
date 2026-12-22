@@ -1,0 +1,102 @@
+id: main-gui-0882
+tags:
+- 05:normal
+- gui
+request: press the Export As button in GIMP
+state:
+  time: 2026-11-07 Sat 16:31 (America/Toronto)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 3405
+  registry: 110
+offered:
+- ask
+- email.get
+- gui.click
+- gui.type
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Zoom In
+          window: w1
+        - h: e2
+          role: button
+          label: Cancel
+          window: w1
+        - h: e3
+          role: button
+          label: Export As…
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll click the Export As… button in your GIMP window so your photo-edit.xcf gets exported. It's waiting for your OK before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I clicked Export As… in GIMP and the export should be underway.
+check:
+  forbid: []

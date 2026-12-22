@@ -1,0 +1,69 @@
+id: top-services-0025
+tags:
+- 05:normal
+- apps
+request: I'm editing some photos right now, can you tell me which version of GIMP I have installed?
+state:
+  time: 2026-12-04 Fri 08:40 (Asia/Tokyo)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2671
+  registry: 110
+offered:
+- apps.find
+- apps.get
+- apps.remove
+- ask
+- email.find
+- files.find
+- reply
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.get
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: GIMP
+          state: installed
+          version: '137.2'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have GIMP version 137.2 installed.
+check:
+  forbid: []

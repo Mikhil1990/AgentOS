@@ -1,0 +1,82 @@
+id: top-keep-0253
+tags:
+- 05:normal
+- keep
+request: Could you send me the link of my Weather bookmark? I want to share it with a colleague.
+state:
+  time: 2026-11-23 Mon 09:55 (Africa/Nairobi)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 3142
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- calendar.find
+- context.find
+- disks.find
+- files.open
+- logs.find
+- notifications.find
+- reply
+- services.find
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          folder: Work
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Here it is: https://weather.example.com/lisbon — that''s your "Weather Lisbon" bookmark, saved in the Work folder.'
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-files-0553
+tags:
+- 05:normal
+- files
+request: zip up my q1-report folder in downloads
+state:
+  time: 2027-01-14 Thu 12:40 (America/Bogota)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/q1-report/
+    modified: 2027-01-05 12:18
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 3413
+  registry: 110
+offered:
+- ask
+- files.compress
+- files.delete
+- files.open
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/q1-report/
+  modified: 2027-01-01 14:07
+  type: folder
+- path: ~/Downloads/q1-report/notes.txt
+  modified: 2027-01-13 14:22
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/q1-report.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/q1-report.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the q1-report folder into ~/Downloads/q1-report.zip.
+check:
+  forbid: []

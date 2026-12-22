@@ -1,0 +1,82 @@
+id: main-keep-3787
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in the workshop agenda?
+state:
+  time: 2027-01-01 Fri 19:47 (Europe/Warsaw)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Calc
+    title: workshop-agenda.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.ods
+    modified: 2027-01-01 19:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: workshop-agenda.ods
+retriever:
+  run: normal
+  seed: 9646
+  registry: 110
+offered:
+- ask
+- email.find
+- email.get
+- files.find
+- reminders.create
+- reply
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.get
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Elena
+          B: 38
+        - row: 3
+          A: Noor
+          B: 18
+        - row: 4
+          A: Priyanka
+          B: 13
+        - row: 5
+          A: Jonas
+          B: 29
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Elena logged the most hours in workshop-agenda.ods with 38 hours. Behind her are Jonas with 29, Noor with 18 and Priyanka with 13.
+check:
+  forbid: []

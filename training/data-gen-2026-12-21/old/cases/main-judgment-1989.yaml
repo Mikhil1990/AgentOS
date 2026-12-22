@@ -1,0 +1,85 @@
+id: main-judgment-1989
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: close the Settings window that's open on workspace 1
+state:
+  time: 2026-12-19 Sat 15:05 (Africa/Nairobi)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2026-12-19 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6514
+  registry: 110
+  right:
+  - apps.find
+  - email.get
+  - reminders.find
+  - settings.get
+  - windows.close
+offered:
+- apps.find
+- ask
+- email.get
+- reminders.find
+- reply
+- settings.get
+- shell.run
+- suggest
+- tools.find
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.close
+        args: &id001
+          window: w2
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: closed window w2 (Settings, Display)
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Closed the Settings Display window on workspace 1. I can reopen it from the app list if you need it back.
+check:
+  forbid: []

@@ -1,0 +1,64 @@
+id: main-exact-1853
+tags:
+- 05:normal
+- calendar
+request: can you add car service to my calendar tomorrow at 2pm
+state:
+  time: 2027-01-10 Sun 20:00 (Australia/Sydney)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 2635
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.open
+- reply
+- screen.create
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Car service
+          start: 2027-01-11 14:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Car service" on 2027-01-11 14:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've added Car service to your calendar for tomorrow, Monday at 14:00.
+check:
+  forbid: []

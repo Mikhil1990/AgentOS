@@ -1,0 +1,86 @@
+id: top-keep-0606
+tags:
+- 05:normal
+- keep
+request: could you tell me how many slides q1-report.odp has and what they are about?
+state:
+  time: 2026-12-27 Sun 14:55 (Asia/Tokyo)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Impress
+    title: q1-report.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odp
+    modified: 2026-12-27 14:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: q1-report.odp
+retriever:
+  run: normal
+  seed: 1458
+  registry: 110
+offered:
+- ask
+- contacts.get
+- files.open
+- reply
+- settings.get
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Welcome
+        - slide: 2
+          title: Numbers
+        - slide: 3
+          title: Agenda
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: q1-report.odp has 3 slides. The titles are Welcome, Numbers, and Agenda.
+check:
+  forbid: []

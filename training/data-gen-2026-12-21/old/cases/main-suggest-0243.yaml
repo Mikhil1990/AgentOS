@@ -1,0 +1,77 @@
+id: main-suggest-0243
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: hey can you send a text message to my friend Marco?
+state:
+  time: 2026-12-18 Fri 17:40 (Europe/Lisbon)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1506
+  registry: 110
+  right:
+  - settings.find
+  - tabs.find
+  - web.open
+offered:
+- ask
+- files.open
+- notes.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.download
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send text messages. You could message Marco from a messaging web app in the browser yourself, and I can help open the page if you tell me the address.
+check:
+  forbid: []

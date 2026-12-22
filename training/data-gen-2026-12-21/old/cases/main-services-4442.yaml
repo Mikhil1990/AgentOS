@@ -1,0 +1,89 @@
+id: main-services-4442
+tags:
+- 05:normal
+- calendar
+request: cancel my team sync event please
+state:
+  time: 2026-12-02 Wed 21:00 (America/Chicago)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9888
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- devices.find
+- files.find
+- logs.find
+- reply
+- services.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Team
+          since: '2026-12-02'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Team sync
+          start: 2026-12-05 10:00
+          end: 2026-12-05 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Team sync on December 5 from 10 to 11 has been cancelled. You can undo this if it was a mistake.
+check:
+  forbid: []

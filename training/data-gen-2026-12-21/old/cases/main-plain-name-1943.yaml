@@ -1,0 +1,77 @@
+id: main-plain-name-1943
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: disconnect my marshall speaker please
+state:
+  time: 2027-01-06 Wed 12:47 (Asia/Tokyo)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9056
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- processes.close
+- reminders.create
+- reply
+- services.close
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Marshall Emberton II
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Marshall Go 3
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I found two Marshall speakers connected. Do you want to close the Marshall Emberton II or the Marshall Go 3?
+check:
+  forbid: []

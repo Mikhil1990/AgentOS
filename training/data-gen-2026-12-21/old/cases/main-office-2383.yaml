@@ -1,0 +1,102 @@
+id: main-office-2383
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my garden notes sheet and put the total under the last row
+state:
+  time: 2027-01-11 Mon 15:47 (America/Bogota)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Calc
+    title: garden-notes.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.ods
+    modified: 2027-01-11 15:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: garden-notes.ods
+retriever:
+  run: normal
+  seed: 9100
+  registry: 110
+offered:
+- ask
+- files.open
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Rent 1
+          B: 139
+        - row: 3
+          A: Food 2
+          B: 321
+        - row: 4
+          A: Phone 3
+          B: 138
+        - row: 5
+          A: Phone 4
+          B: 258
+        - row: 6
+          A: Food 5
+          B: 321
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B7
+          value: =SUM(B2:B6)
+      backend: sim
+      result:
+        ok: true
+        changed: set B7 in f1; it shows 1177
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum of the Cost column in cell B7 of garden-notes.ods, right under the last row, and it shows 1177.
+check:
+  forbid: []

@@ -1,0 +1,69 @@
+id: top-keep-0716
+tags:
+- 05:normal
+- keep
+request: whats this song
+state:
+  time: 2027-02-01 Mon 15:05 (Africa/Nairobi)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Spotify
+    title: Holocene - Bon Iver
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Holocene - Bon Iver
+retriever:
+  run: normal
+  seed: 121
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- files.find
+- media.get
+- media.set
+- reply
+- shell.run
+- slides.get
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Holocene
+          artist: Bon Iver
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's Holocene by Bon Iver, playing on Spotify.
+check:
+  forbid: []

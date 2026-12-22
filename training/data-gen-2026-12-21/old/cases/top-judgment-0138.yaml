@@ -1,0 +1,92 @@
+id: top-judgment-0138
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: remind me to water the plants tomorow at 9am
+state:
+  time: 2027-01-18 Mon 14:31 (Europe/Berlin)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1677
+  registry: 110
+  right:
+  - calendar.find
+  - notes.find
+  - notes.get
+  - tabs.find
+offered:
+- approval.get
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- disks.find
+- email.find
+- files.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: water the plants
+          due: 2027-01-19 09:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Added a reminder to water the plants tomorrow at 9:00.
+check:
+  forbid: []

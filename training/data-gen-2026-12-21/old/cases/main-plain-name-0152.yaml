@@ -1,0 +1,87 @@
+id: main-plain-name-0152
+tags:
+- 05:normal
+- devices
+request: connect my keyboard please
+state:
+  time: 2026-12-04 Fri 15:40 (Europe/Lisbon)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1361
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.open
+- email.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: keyboard
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech MX Keys
+          kind: bluetooth
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Logitech MX Keys
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your keyboard is connected. The Logitech MX Keys was found as an available Bluetooth device and is now paired and ready to use.
+check:
+  forbid: []

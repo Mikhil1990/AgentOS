@@ -1,0 +1,69 @@
+id: main-exact-0878
+tags:
+- 05:normal
+- notes
+request: make a new note titled Wifi for guests with the text 4471#
+state:
+  time: 2027-01-06 Wed 09:12 (America/Bogota)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 2619
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- docs.create
+- files.create
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Wifi for guests
+          text: 4471#
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Wifi for guests"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the note "Wifi for guests" with the text 4471#.
+check:
+  forbid: []

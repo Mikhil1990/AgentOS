@@ -1,0 +1,74 @@
+id: main-files-4105
+tags:
+- 05:normal
+- files
+request: copy my thesis draft from the desktop to my backup folder
+state:
+  time: 2026-11-02 Mon 10:20 (Europe/Lisbon)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/thesis-draft.txt
+    modified: 2026-10-26 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 7675
+  registry: 110
+offered:
+- ask
+- files.compress
+- files.copy
+- files.find
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/thesis-draft.txt
+  modified: 2026-10-26 09:12
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-11-01 13:23
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Backup/thesis-draft.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, thesis-draft.txt is now in your Backup folder alongside the original on the Desktop.
+check:
+  forbid: []

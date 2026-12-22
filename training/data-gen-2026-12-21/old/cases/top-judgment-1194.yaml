@@ -1,0 +1,80 @@
+id: top-judgment-1194
+tags:
+- 05:normal
+- judgment
+request: I can't remember if I set a reminder to pay the water bill. Can you check my open reminders for anything about the water bill?
+state:
+  time: 2026-11-15 Sun 22:00 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-11-15 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 9071
+  registry: 110
+  right:
+  - apps.find
+  - reminders.find
+  - tabs.find
+offered:
+- apps.find
+- ask
+- contacts.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args: &id001
+          state: open
+          query: water bill
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: r1
+          text: Pay water bill
+          due: '2026-11-18'
+          state: open
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, you have an open reminder to pay the water bill, due November 18.
+check:
+  forbid: []

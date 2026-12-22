@@ -1,0 +1,86 @@
+id: main-keep-1694
+tags:
+- 05:normal
+- keep
+request: whats the link of my Hacker bookmark
+state:
+  time: 2027-02-16 Tue 21:47 (Europe/Berlin)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 4014
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- calendar.find
+- disks.find
+- email.find
+- files.find
+- printers.find
+- reminders.find
+- reply
+- services.find
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Hacker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Hacker News
+          url: https://news.ycombinator.com/
+          folder: Work
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Hacker News bookmark points to https://news.ycombinator.com/ and it's saved in the Work folder.
+check:
+  forbid: []

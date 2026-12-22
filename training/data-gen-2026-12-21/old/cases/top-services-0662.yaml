@@ -1,0 +1,80 @@
+id: top-services-0662
+tags:
+- 05:normal
+- calendar
+request: Could you cancel my Lunch with Lucas event?
+state:
+  time: 2027-02-04 Thu 07:47 (Asia/Kolkata)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2746
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- notes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Lunch
+          since: '2027-02-04'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Lunch with Lucas
+          start: 2027-02-05 10:00
+          end: 2027-02-05 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Lunch with Lucas event on February 5 from 10:00 to 11:00 has been deleted. You can undo it if you change your mind.
+check:
+  forbid: []

@@ -1,0 +1,100 @@
+id: main-judgment-0169
+tags:
+- 05:normal
+- judgment
+request: hey, is anything playing right now and what volume is it at?
+state:
+  time: 2027-01-24 Sun 15:00 (Asia/Kolkata)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3772
+  registry: 110
+  right:
+  - email.find
+  - media.get
+  - notes.get
+  - settings.get
+  - settings.set
+offered:
+- ask
+- calendar.find
+- email.find
+- email.get
+- files.open
+- media.get
+- notes.get
+- reply
+- services.get
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m3
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: '12:04'
+    - call:
+        action: settings.get
+        args: &id001
+          key: volume
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - key: volume
+          value: 62%
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, VLC is playing rain-sounds.mp3, about twelve minutes in. The system volume is at 62 percent.
+check:
+  forbid: []

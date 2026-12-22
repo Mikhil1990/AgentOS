@@ -1,0 +1,80 @@
+id: main-services-0501
+tags:
+- 05:normal
+- power
+request: lock my computer
+state:
+  time: 2026-12-12 Sat 12:20 (America/Chicago)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4671
+  registry: 110
+offered:
+- ask
+- email.find
+- media.set
+- notes.set
+- power.set
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: lock
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: lock started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll lock your computer now. It's waiting for your OK, since this ends your session right away.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your computer is locked. Nothing was left open.
+check:
+  forbid: []

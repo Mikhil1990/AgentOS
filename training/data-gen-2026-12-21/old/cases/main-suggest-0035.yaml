@@ -1,0 +1,88 @@
+id: main-suggest-0035
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Sam a quick message?
+state:
+  time: 2026-11-16 Mon 22:55 (Australia/Sydney)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-11-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 4031
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.find
+  - tabs.set
+  - web.open
+offered:
+- apps.close
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- docs.set
+- email.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.set
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send SMS text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send SMS text messages. I can search your contacts or email if that helps, but texting isn't something I can do.
+check:
+  forbid: []

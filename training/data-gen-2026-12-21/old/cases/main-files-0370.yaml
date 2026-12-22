@@ -1,0 +1,76 @@
+id: main-files-0370
+tags:
+- 05:normal
+- files
+request: make a folder called thesis-draft in my downloads
+state:
+  time: 2026-11-22 Sun 17:31 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9348
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.find
+- email.find
+- files.copy
+- files.create
+- files.edit
+- files.find
+- files.write
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Downloads/thesis-draft/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Downloads/thesis-draft/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder thesis-draft in your Downloads.
+check:
+  forbid: []

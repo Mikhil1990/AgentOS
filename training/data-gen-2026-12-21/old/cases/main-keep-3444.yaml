@@ -1,0 +1,78 @@
+id: main-keep-3444
+tags:
+- 05:normal
+- keep
+request: whats this song called
+state:
+  time: 2027-01-12 Tue 15:12 (Africa/Nairobi)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Spotify
+    title: Midnight City - M83
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Midnight City - M83
+retriever:
+  run: normal
+  seed: 956
+  registry: 110
+offered:
+- approval.get
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- contacts.get
+- devices.get
+- email.find
+- email.get
+- files.find
+- media.get
+- media.set
+- notes.get
+- reply
+- screen.get
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Midnight City
+          artist: M83
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's Midnight City by M83, playing on Spotify.
+check:
+  forbid: []

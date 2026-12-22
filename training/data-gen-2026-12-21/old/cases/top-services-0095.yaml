@@ -1,0 +1,85 @@
+id: top-services-0095
+tags:
+- 05:normal
+- reminders
+request: ok i payed the rent, mark it done
+state:
+  time: 2027-02-05 Fri 22:12 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8056
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- files.open
+- notes.find
+- notifications.find
+- printers.find
+- processes.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: pay rent
+          due: 2027-02-05 18:00
+          state: open
+    - call:
+        action: reminders.close
+        args:
+          reminder: l1
+      backend: sim
+      result:
+        ok: true
+        changed: marked l1 done
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the reminder pay rent is now marked as done. It was due today at 18:00, so it is cleared right on time. You can undo this if it was a mistake.
+check:
+  forbid: []

@@ -1,0 +1,76 @@
+id: main-keep-1859
+tags:
+- 05:normal
+- keep
+request: do i have a note about groceries?
+state:
+  time: 2026-11-16 Mon 14:12 (Asia/Kolkata)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 3235
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- email.find
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reply
+- shell.run
+- suggest
+- tools.find
+- undo.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Groceries
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Groceries
+          modified: '2026-11-16'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, you have a note titled Groceries, last modified today.
+check:
+  forbid: []

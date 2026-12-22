@@ -1,0 +1,81 @@
+id: top-services-0104
+tags:
+- 05:normal
+- devices
+request: I'm done listening to music, please disconnect my Jabra earbuds.
+state:
+  time: 2026-11-02 Mon 13:55 (Europe/Lisbon)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2420
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- email.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: earbuds
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Jabra Elite 4
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Jabra Elite 4
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your Jabra Elite 4 earbuds are disconnected.
+check:
+  forbid: []

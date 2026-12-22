@@ -1,0 +1,94 @@
+id: main-judgment-3089
+tags:
+- 05:normal
+- judgment
+request: turn the volume down a bit
+state:
+  time: 2026-11-19 Thu 17:12 (America/Chicago)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-11-19 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1317
+  registry: 110
+  right:
+  - devices.find
+  - email.get
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- email.create
+- email.get
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tools.find
+- web.get
+- windows.close
+- windows.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: volume
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: volume
+          value: 70%
+        - h: s2
+          key: mute
+          value: 'false'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Lower the overall system volume, or just mute the VLC rain sounds?
+        options: system volume|mute VLC
+check:
+  forbid: []

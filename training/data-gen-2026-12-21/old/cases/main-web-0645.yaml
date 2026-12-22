@@ -1,0 +1,98 @@
+id: main-web-0645
+tags:
+- 05:normal
+- web
+request: look up the fedora dnF command line docs for me
+state:
+  time: 2027-01-08 Fri 13:20 (Asia/Tokyo)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w5
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8286
+  registry: 110
+  right:
+  - tabs.find
+  - tabs.focus
+  - web.find
+  - web.get
+offered:
+- ask
+- contacts.find
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.find
+- web.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.find
+        args: &id001
+          query: dnf command line reference fedora docs
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: x1
+          title: 'DNF Command Reference :: Fedora Docs'
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          snippet: How to use DNF to install, update and remove packages on Fedora systems.
+        - h: x2
+          title: dnf(8) man page - Fedora
+          url: https://man.archlinux.org/man/dnf.8.en
+          snippet: dnf is the package manager for Fedora. Full list of commands and options.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Found the docs. The main page is the DNF quick doc on docs.fedoraproject.org, which covers installing, updating and removing packages. There is also a full dnf man page listing all commands and options.
+check:
+  forbid: []

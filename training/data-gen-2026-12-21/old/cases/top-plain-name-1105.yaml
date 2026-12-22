@@ -1,0 +1,84 @@
+id: top-plain-name-1105
+tags:
+- 05:normal
+- disks
+request: could you open my photo drive for me?
+state:
+  time: 2027-01-06 Wed 09:31 (America/Chicago)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6503
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.find
+- network.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Samsung T7 1TB at /run/media/hugo/SAMSUNG
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Samsung T7 1TB is mounted and ready at /run/media/hugo/SAMSUNG. Its files should now show up in Files.
+check:
+  forbid: []

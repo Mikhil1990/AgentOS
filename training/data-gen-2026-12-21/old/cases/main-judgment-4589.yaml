@@ -1,0 +1,92 @@
+id: main-judgment-4589
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: mute the volume
+state:
+  time: 2027-01-16 Sat 07:31 (America/Chicago)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2027-01-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 1755
+  registry: 110
+  right:
+  - calendar.delete
+  - settings.get
+  - settings.set
+  - tabs.find
+  - windows.close
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- reply
+- screen.get
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: mute
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: volume muted
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The volume is now muted. I can unmute it anytime.
+check:
+  forbid: []

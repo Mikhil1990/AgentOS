@@ -1,0 +1,81 @@
+id: main-office-3512
+tags:
+- 05:normal
+- docs
+request: make the word Summary in my q1 report a heading
+state:
+  time: 2026-11-09 Mon 11:55 (Europe/Warsaw)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Writer
+    title: q1-report.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-11-09 11:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: q1-report.odt
+retriever:
+  run: normal
+  seed: 8985
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.find
+- files.open
+- media.set
+- notes.set
+- power.set
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Summary
+          style: heading1
+      backend: sim
+      result:
+        ok: true
+        changed: set heading1 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Summary in q1-report.odt is now styled as heading1. You can undo it if it doesn't look right.
+check:
+  forbid: []

@@ -1,0 +1,66 @@
+id: main-exact-4513
+tags:
+- 05:normal
+- reminders
+request: remind me to call lucas tomorrow at 12:30
+state:
+  time: 2026-12-08 Tue 14:12 (Europe/Warsaw)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3826
+  registry: 110
+offered:
+- ask
+- print.create
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Lucas
+          due: 2026-12-09 12:30
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to call Lucas for tomorrow, December 9, at 12:30.
+check:
+  forbid: []

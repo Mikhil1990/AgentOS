@@ -1,0 +1,95 @@
+id: top-plain-name-0832
+tags:
+- 05:normal
+- devices
+request: My keyboard stopped connecting to the computer. Can you connect the keyboard again?
+state:
+  time: 2027-02-05 Fri 10:20 (Africa/Nairobi)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7372
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.open
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: keyboard
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech MX Keys
+          kind: bluetooth
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Logitech MX Keys
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your keyboard is connected again. The Logitech MX Keys should be working now.
+check:
+  forbid: []

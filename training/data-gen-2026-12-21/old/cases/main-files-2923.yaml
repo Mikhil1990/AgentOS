@@ -1,0 +1,76 @@
+id: main-files-2923
+tags:
+- 05:normal
+- files
+request: save a note in Documents called meeting-minutes.txt that says the wifi password is on the fridge
+state:
+  time: 2027-02-05 Fri 13:47 (America/Toronto)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1024
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.write
+- files.open
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2027-02-01 18:21
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/meeting-minutes.txt
+          content: Wifi password is on the fridge.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/meeting-minutes.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created meeting-minutes.txt in your Documents folder with the text "Wifi password is on the fridge."
+check:
+  forbid: []

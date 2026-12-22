@@ -1,0 +1,82 @@
+id: main-services-1962
+tags:
+- 05:normal
+- calendar
+request: when is my lunch with lucas?
+state:
+  time: 2027-01-07 Thu 11:00 (Europe/Warsaw)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5606
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.create
+- calendar.delete
+- calendar.find
+- context.find
+- email.find
+- files.find
+- files.open
+- processes.find
+- reminders.create
+- reply
+- services.find
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Lunch
+          since: '2027-01-07'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Lunch with Lucas
+          start: 2027-01-09 10:00
+          end: 2027-01-09 11:00
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Lunch with Lucas is on Saturday, January 9, from 10:00 to 11:00.
+check:
+  forbid: []

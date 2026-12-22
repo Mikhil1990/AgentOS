@@ -1,0 +1,87 @@
+id: main-plain-name-0831
+tags:
+- 05:normal
+- disks
+request: can you open my USB stick
+state:
+  time: 2027-01-11 Mon 14:31 (America/Chicago)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6477
+  registry: 110
+offered:
+- ask
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- network.open
+- processes.find
+- reminders.create
+- reply
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted SanDisk Ultra 64GB at /run/media/mateo/SANDISK
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your SanDisk Ultra 64GB is now mounted at /run/media/mateo/SANDISK, so its files are ready to use.
+check:
+  forbid: []

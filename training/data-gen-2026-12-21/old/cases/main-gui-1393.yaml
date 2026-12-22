@@ -1,0 +1,115 @@
+id: main-gui-1393
+tags:
+- 05:normal
+- gui
+request: press the Export As button in GIMP for me
+state:
+  time: 2026-11-07 Sat 18:20 (America/Toronto)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 1802
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.get
+- devices.get
+- email.find
+- files.get
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reply
+- screen.create
+- screen.get
+- sheets.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.get
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Undo
+          window: w1
+        - h: e3
+          role: button
+          label: Export As…
+          window: w1
+        - h: e2
+          role: button
+          label: Help
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll click the Export As… button in the GIMP window so you can export photo-edit.xcf. It's waiting for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Export As… button in GIMP has been clicked. The export dialog should be open now.
+check:
+  forbid: []

@@ -1,0 +1,101 @@
+id: main-gui-0582
+tags:
+- 05:normal
+- gui
+request: type Episode 4 intro into the file name field in gimp
+state:
+  time: 2026-12-18 Fri 17:31 (Asia/Tokyo)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: GIMP
+    title: Export Image
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: Export Image
+retriever:
+  run: normal
+  seed: 9113
+  registry: 110
+offered:
+- approval.get
+- apps.open
+- ask
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- media.get
+- page.type
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.get
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: File name
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: Episode 4 intro
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll type "Episode 4 intro" into the File name field of the GIMP export dialog. This waits for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the File name field now shows "Episode 4 intro".
+check:
+  forbid: []

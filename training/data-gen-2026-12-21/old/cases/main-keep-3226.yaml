@@ -1,0 +1,68 @@
+id: main-keep-3226
+tags:
+- 05:normal
+- keep
+request: did olga write this week?
+state:
+  time: 2027-01-16 Sat 10:47 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 26
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- email.create
+- email.find
+- email.get
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args:
+          query: Olga
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: olga@mailbox.example
+          subject: Contract draft
+          date: '2027-01-16'
+          unread: 'yes'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, Olga wrote today. She sent one message titled Contract draft, and it is still unread.
+check:
+  forbid: []

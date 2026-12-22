@@ -1,0 +1,81 @@
+id: main-plain-name-4250
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: hey can you close my backup drive so i can unplug it
+state:
+  time: 2026-12-01 Tue 22:00 (America/Bogota)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 445
+  registry: 110
+offered:
+- ask
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- processes.close
+- reminders.close
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- windows.close
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: WD Passport 2TB
+          size: 2TB
+          state: available
+        - h: d2
+          name: WD 256GB
+          size: 2TB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two drives that match: WD Passport 2TB and WD 256GB. Which one is your backup drive?'
+check:
+  forbid: []

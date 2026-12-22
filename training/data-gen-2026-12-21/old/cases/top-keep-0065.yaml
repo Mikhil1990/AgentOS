@@ -1,0 +1,75 @@
+id: top-keep-0065
+tags:
+- 05:normal
+- keep
+request: save invoice-0412 as pdf
+state:
+  time: 2026-11-15 Sun 18:12 (Asia/Kolkata)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Writer
+    title: invoice-0412.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-11-15 18:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: invoice-0412.odt
+retriever:
+  run: normal
+  seed: 8076
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.export
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/invoice-0412.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I exported invoice-0412.odt as a PDF copy at ~/Documents/invoice-0412.pdf.
+check:
+  forbid: []

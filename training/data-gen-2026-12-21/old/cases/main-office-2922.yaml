@@ -1,0 +1,69 @@
+id: main-office-2922
+tags:
+- 05:normal
+- docs
+request: make the word Risks in my lease renewal doc a heading 2
+state:
+  time: 2026-11-26 Thu 08:55 (Europe/Lisbon)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-11-26 08:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 7943
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.export
+- docs.set
+- files.open
+- notes.set
+- power.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Risks
+          style: heading2
+      backend: sim
+      result:
+        ok: true
+        changed: set heading2 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set the Risks section in lease-renewal.odt to the heading 2 style.
+check:
+  forbid: []

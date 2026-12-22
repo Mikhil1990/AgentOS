@@ -1,0 +1,68 @@
+id: main-judgment-1791
+tags:
+- 05:normal
+- judgment
+request: what time is it right now?
+state:
+  time: 2026-11-21 Sat 09:05 (Europe/Warsaw)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-11-21 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 5511
+  registry: 110
+  right:
+  - calendar.find
+  - reminders.find
+  - settings.get
+  - settings.set
+  - tabs.find
+offered:
+- ask
+- calendar.find
+- reminders.find
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: time
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It is 09:05 on Saturday, November 21, 2026, Europe/Warsaw time.
+check:
+  forbid: []

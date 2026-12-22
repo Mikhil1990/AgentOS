@@ -1,0 +1,87 @@
+id: main-files-1780
+tags:
+- 05:normal
+- files
+request: unzip the recipe book in my downloads
+state:
+  time: 2026-11-18 Wed 12:47 (America/Toronto)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/recipe-book.zip
+    modified: 2026-11-17 15:32
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 928
+  registry: 110
+offered:
+- ask
+- email.find
+- files.compress
+- files.edit
+- files.extract
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/recipe-book.zip
+  modified: 2026-11-17 15:32
+  type: archive
+  members:
+  - recipe-book/part-1.txt
+  - recipe-book/part-2.txt
+  - recipe-book/part-3.txt
+  - recipe-book/part-4.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 4 files to ~/Downloads/recipe-book/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the archive is unpacked. The 4 files went into ~/Downloads/recipe-book.
+check:
+  forbid: []

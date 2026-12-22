@@ -1,0 +1,85 @@
+id: main-keep-3480
+tags:
+- 05:normal
+- keep
+request: bring up the python pathlib docs tab
+state:
+  time: 2027-01-07 Thu 16:55 (Europe/Berlin)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 1762
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I switched to the Python docs pathlib tab in Firefox and brought the window to the front.
+check:
+  forbid: []

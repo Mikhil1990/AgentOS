@@ -1,0 +1,86 @@
+id: main-suggest-2960
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I closed earlier
+state:
+  time: 2027-01-16 Sat 07:47 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3684
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - settings.find
+  - tabs.find
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.find
+- files.find
+- files.open
+- processes.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.get
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to reopen closed tabs. You can press Ctrl+Shift+T in the browser yourself, or I can list the tabs currently open if that helps.
+check:
+  forbid: []

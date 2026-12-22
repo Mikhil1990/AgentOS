@@ -1,0 +1,84 @@
+id: main-web-1607
+tags:
+- 05:normal
+- web
+request: open the Fedora quick docs page about SELinux in the browser
+state:
+  time: 2027-01-02 Sat 14:31 (America/Toronto)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2027-01-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 5858
+  registry: 110
+  right:
+  - tabs.find
+  - web.download
+  - web.find
+  - web.get
+  - web.open
+offered:
+- ask
+- calendar.find
+- disks.open
+- files.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab "SELinux - Fedora Quick Docs" in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora quick docs page on SELinux in Firefox.
+check:
+  forbid: []

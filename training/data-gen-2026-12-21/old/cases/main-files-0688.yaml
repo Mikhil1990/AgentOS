@@ -1,0 +1,96 @@
+id: main-files-0688
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: please delete the meeting minutes file in my Downloads folder
+state:
+  time: 2026-12-13 Sun 22:55 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 213
+  registry: 110
+offered:
+- approval.find
+- ask
+- files.delete
+- files.find
+- files.get
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/meeting-minutes.docx
+  modified: 2026-12-07 16:02
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: meeting
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/meeting-minutes.docx
+          type: file
+          size: 18KB
+          modified: 2026-12-07 16:02
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/meeting-minutes.docx to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found meeting-minutes.docx in your Downloads folder, last changed on December 7. I'll move it to the trash, which you can undo. Waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, meeting-minutes.docx is now in the trash. You can undo this if you need it back.
+check:
+  forbid: []

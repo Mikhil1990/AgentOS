@@ -1,0 +1,100 @@
+id: main-office-4405
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my thesis draft and put the total under the last row
+state:
+  time: 2026-12-30 Wed 13:00 (Australia/Sydney)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Calc
+    title: thesis-draft.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.ods
+    modified: 2026-12-30 13:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: thesis-draft.ods
+retriever:
+  run: normal
+  seed: 5766
+  registry: 110
+offered:
+- ask
+- devices.get
+- files.find
+- files.open
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 109
+        - row: 3
+          A: Phone 2
+          B: 379
+        - row: 4
+          A: Rent 3
+          B: 378
+        - row: 5
+          A: Food 4
+          B: 378
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 1244
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B6, right under the last row, and the total of the Cost column is 1244.
+check:
+  forbid: []

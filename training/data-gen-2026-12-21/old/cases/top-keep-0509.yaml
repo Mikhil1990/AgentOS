@@ -1,0 +1,87 @@
+id: top-keep-0509
+tags:
+- 05:normal
+- keep
+request: I'd like to know what exactly that waiting request would do before I decide
+state:
+  time: 2026-11-03 Tue 20:40 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: files.delete
+    detail: ~/Downloads/old-isos/
+    asked: '20:40'
+  last_actions:
+  - t: '20:40'
+    who: agent
+    action: files.delete
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 8797
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- ask
+- calendar.find
+- devices.get
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.get
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: files.delete
+          detail: ~/Downloads/old-isos/
+          asked: '20:40'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The pending request would permanently delete the folder old-isos in your Downloads directory, along with everything inside it. It's been waiting since 20:40 and will only run once you approve it. Would you like to go ahead or leave it as is?
+check:
+  forbid: []

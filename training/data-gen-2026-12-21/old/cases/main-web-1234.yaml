@@ -1,0 +1,76 @@
+id: main-web-1234
+tags:
+- 05:normal
+- web
+request: open the MDN page for CSS grid in my browser
+state:
+  time: 2027-02-17 Wed 20:47 (Europe/Berlin)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2027-02-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4081
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- email.find
+- notes.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.focus
+- tabs.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab 'CSS Grid Layout - MDN' in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened the MDN page on CSS grid layout in Firefox for you.
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-recovery-3550
+tags:
+- 05:normal
+- recovery
+request: put a lunch with Mira on my calendar tomorrow at noon for an hour
+state:
+  time: 2026-11-05 Thu 14:12 (Asia/Tokyo)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 8711
+  registry: 110
+  right:
+  - calendar.create
+  - calendar.find
+  - reminders.close
+offered:
+- ask
+- calendar.create
+- calendar.find
+- email.find
+- reminders.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args: &id001
+          title: Lunch with Mira
+          start: tomorrow 12:00
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: use an ISO date-time like 2026-11-06T12:00
+    - call:
+        action: calendar.create
+        args: &id002
+          title: Lunch with Mira
+          start: 2026-11-06T12:00
+          end: 2026-11-06T13:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created event 'Lunch with Mira'
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, lunch with Mira is on your calendar for tomorrow, November 6, from 12:00 to 13:00.
+check:
+  forbid: []

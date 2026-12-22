@@ -1,0 +1,108 @@
+id: main-office-4148
+tags:
+- 05:normal
+- sheets
+request: can you add a total of the cost column at the bottom of my garden notes sheet
+state:
+  time: 2026-11-25 Wed 18:31 (America/Toronto)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Calc
+    title: garden-notes.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.ods
+    modified: 2026-11-25 18:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: garden-notes.ods
+retriever:
+  run: normal
+  seed: 6424
+  registry: 110
+offered:
+- apps.get
+- ask
+- calendar.find
+- clipboard.set
+- files.find
+- files.get
+- media.get
+- notes.get
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Food 1
+          B: 246
+        - row: 3
+          A: Books 2
+          B: 344
+        - row: 4
+          A: Gym 3
+          B: 265
+        - row: 5
+          A: Power 4
+          B: 128
+        - row: 6
+          A: Books 5
+          B: 48
+        - row: 7
+          A: Food 6
+          B: 32
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B8
+          value: =SUM(B2:B7)
+      backend: sim
+      result:
+        ok: true
+        changed: set B8 in f1; it shows 1063
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a SUM formula in cell B8, right under the last row, and it shows a total cost of 1063.
+check:
+  forbid: []

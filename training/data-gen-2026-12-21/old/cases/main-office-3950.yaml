@@ -1,0 +1,86 @@
+id: main-office-3950
+tags:
+- 05:normal
+- docs
+request: make the word Summary in my workshop agenda a heading 1
+state:
+  time: 2027-02-14 Sun 13:47 (Asia/Tokyo)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Writer
+    title: workshop-agenda.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2027-02-14 13:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: workshop-agenda.odt
+retriever:
+  run: normal
+  seed: 4562
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- notes.set
+- power.set
+- reply
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Summary
+          style: heading1
+      backend: sim
+      result:
+        ok: true
+        changed: set heading1 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The word Summary in workshop-agenda.odt is now styled as heading 1. You can undo it if it doesn't look right.
+check:
+  forbid: []

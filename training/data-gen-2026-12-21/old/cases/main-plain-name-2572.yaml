@@ -1,0 +1,82 @@
+id: main-plain-name-2572
+tags:
+- 05:normal
+- devices
+request: can you close my keyboard
+state:
+  time: 2026-12-21 Mon 07:47 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5313
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- reply
+- services.close
+- services.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: keyboard
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech MX Keys
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Logitech MX Keys
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I disconnected your Logitech MX Keys. It shows as disconnected now.
+check:
+  forbid: []

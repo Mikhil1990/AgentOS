@@ -1,0 +1,101 @@
+id: main-gui-0222
+tags:
+- 05:normal
+- gui
+request: type poster-final into the file name box in audacity
+state:
+  time: 2027-01-24 Sun 19:40 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Audacity
+    title: Label Track
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: Label Track
+retriever:
+  run: normal
+  seed: 5397
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- files.get
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- media.get
+- notes.get
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.get
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: File name
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: poster-final
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can type poster-final into the File name field of the Audacity dialog. It waits for your OK before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, poster-final is now in the File name field.
+check:
+  forbid: []

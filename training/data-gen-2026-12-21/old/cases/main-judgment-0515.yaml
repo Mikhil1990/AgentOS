@@ -1,0 +1,77 @@
+id: main-judgment-0515
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: open my recipe book document
+state:
+  time: 2027-01-14 Thu 22:05 (Africa/Nairobi)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2027-01-14 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 7793
+  registry: 110
+  right:
+  - settings.get
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- disks.find
+- files.find
+- files.open
+- reply
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args: &id001
+          file: f1
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened ~/Documents/recipe-book.odt in Writer
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened recipe-book.odt from your Documents folder in Writer.
+check:
+  forbid: []

@@ -1,0 +1,112 @@
+id: main-files-2558
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: what's on the list in my lease-renewal file in Documents?
+state:
+  time: 2027-01-30 Sat 09:47 (Europe/Warsaw)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9551
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.compress
+- files.edit
+- files.find
+- files.move
+- files.open
+- files.read
+- files.write
+- logs.find
+- notes.find
+- processes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/lease-renewal.txt
+  modified: 2027-01-14 16:12
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2027-02-02 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: lease
+          folder: ~/Documents
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/lease-renewal.txt
+          type: file
+          size: 87B
+          modified: 2027-01-14 16:12
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2027-02-02 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The file has a short shopping list: eggs, oat milk and coffee beans. It also notes a dentist appointment on February 2nd, 2027 at 10:30.'
+check:
+  forbid: []

@@ -1,0 +1,86 @@
+id: top-judgment-0604
+tags:
+- 05:normal
+- judgment
+request: what does that letter email say
+state:
+  time: 2026-11-07 Sat 12:47 (America/Bogota)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 7193
+  registry: 110
+  right:
+  - calendar.find
+  - email.find
+  - email.get
+  - notes.find
+  - windows.close
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- email.find
+- email.get
+- files.open
+- notes.find
+- reminders.close
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.close
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args: &id001
+          query: letter
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: m3
+          from: ana.rios@example.com
+          subject: 'Re: cover letter draft'
+          date: 2026-11-06 18:12
+          unread: true
+    - call:
+        action: email.get
+        args: &id002
+          message: m3
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        text: 'Hi Greta, I read your cover letter draft and it looks good. Two small fixes: change ''I am writing to apply'' to ''I am applying'', and add the date at the end. Send it back tonight if you can. Ana'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Ana says the cover letter draft looks good, with two small fixes: change ''I am writing to apply'' to ''I am applying'', and add the date at the end. She asks you to send it back tonight.'
+check:
+  forbid: []

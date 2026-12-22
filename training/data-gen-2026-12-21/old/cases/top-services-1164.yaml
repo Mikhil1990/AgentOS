@@ -1,0 +1,77 @@
+id: top-services-1164
+tags:
+- 05:normal
+- system
+request: Could you tell me which Fedora version and kernel I'm running? I want to check before installing an update.
+state:
+  time: 2026-12-03 Thu 13:40 (Australia/Sydney)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3987
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.get
+- context.get
+- reply
+- settings.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- web.open
+intent: answer
+status: unverified
+fixture: []
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: system.get
+        args:
+          what: os
+      backend: real
+      result:
+        ok: true
+        data:
+        - name: Fedora Linux
+          version: '45'
+          kernel: 7.0.0-44-generic
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're running Fedora Linux 45 with kernel 7.0.0-44-generic.
+check:
+  forbid: []

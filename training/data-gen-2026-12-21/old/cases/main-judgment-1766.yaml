@@ -1,0 +1,98 @@
+id: main-judgment-1766
+tags:
+- 05:normal
+- judgment
+request: do I have any unread emails?
+state:
+  time: 2027-02-08 Mon 11:55 (Asia/Tokyo)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2027-02-08 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 5128
+  registry: 110
+  right:
+  - devices.find
+  - email.find
+  - email.get
+  - reminders.find
+  - windows.find
+offered:
+- apps.open
+- ask
+- devices.find
+- email.find
+- email.get
+- reminders.close
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args: &id001
+          folder: inbox
+          since: any
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: e1
+          from: sana.tanaka@example.com
+          subject: Thesis chapter feedback
+          date: Mon 10:41
+          unread: true
+        - h: e2
+          from: library@univ.jp
+          subject: Loan renewal reminder
+          date: Sun 18:22
+          unread: true
+        - h: e3
+          from: kenji@example.com
+          subject: Lunch tomorrow?
+          date: Fri 14:03
+          unread: false
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have two unread emails in your inbox. One is thesis chapter feedback from Sana Tanaka from this morning, and one is a loan renewal reminder from the university library from Sunday evening.
+check:
+  forbid: []

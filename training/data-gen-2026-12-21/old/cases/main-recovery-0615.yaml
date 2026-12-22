@@ -1,0 +1,95 @@
+id: main-recovery-0615
+tags:
+- 05:normal
+- recovery
+request: move the letter.odt window over to workspace 1 where I can see it
+state:
+  time: 2027-02-10 Wed 07:05 (Europe/Berlin)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 9251
+  registry: 110
+  right:
+  - calendar.create
+  - media.set
+  - reminders.close
+  - windows.move
+offered:
+- ask
+- calendar.create
+- calendar.find
+- files.find
+- media.set
+- reminders.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args: &id001
+          window: letter.odt
+          workspace: 1a
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: workspace must be a number like 1 or 2
+    - call:
+        action: windows.move
+        args: &id002
+          window: letter.odt
+          workspace: '1'
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: moved window w3 to workspace 1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. Writer with letter.odt is now on workspace 1.
+check:
+  forbid: []

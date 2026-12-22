@@ -1,0 +1,84 @@
+id: main-keep-4390
+tags:
+- 05:normal
+- keep
+request: mute the Weather Lisbon tab, it keeps playing sound
+state:
+  time: 2026-12-14 Mon 20:00 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 3498
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- email.find
+- network.find
+- processes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: mute
+      backend: sim
+      result:
+        ok: true
+        changed: muted b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Weather Lisbon tab is muted now. It won't make any sound until you unmute it.
+check:
+  forbid: []

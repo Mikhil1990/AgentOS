@@ -1,0 +1,85 @@
+id: main-keep-3509
+tags:
+- 05:normal
+- keep
+request: reload the python pathlib docs tab
+state:
+  time: 2027-02-03 Wed 13:05 (America/Chicago)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 2965
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: reload
+      backend: sim
+      result:
+        ok: true
+        changed: reloaded b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Python docs page for pathlib is reloaded, so you are looking at the latest version now.
+check:
+  forbid: []

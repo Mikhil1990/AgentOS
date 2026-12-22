@@ -1,0 +1,81 @@
+id: main-keep-1612
+tags:
+- 05:normal
+- keep
+request: who has logged the most hours in the recipe book?
+state:
+  time: 2027-01-28 Thu 08:47 (America/Bogota)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Calc
+    title: recipe-book.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.ods
+    modified: 2027-01-28 08:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: recipe-book.ods
+retriever:
+  run: normal
+  seed: 3667
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.get
+- files.open
+- reminders.create
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Noor
+          B: 37
+        - row: 3
+          A: Ana
+          B: 32
+        - row: 4
+          A: Kenji
+          B: 13
+        - row: 5
+          A: Priyanka
+          B: 30
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Noor logged the most hours in recipe-book.ods with 37. Ana is next with 32, then Priyanka with 30 and Kenji with 13.
+check:
+  forbid: []

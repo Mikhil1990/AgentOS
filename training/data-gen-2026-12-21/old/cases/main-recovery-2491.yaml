@@ -1,0 +1,93 @@
+id: main-recovery-2491
+tags:
+- 05:normal
+- recovery
+request: save the Fedora docs homepage as a bookmark
+state:
+  time: 2026-11-22 Sun 22:00 (Australia/Sydney)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-11-22 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 5947
+  registry: 110
+  right:
+  - bookmarks.create
+  - calendar.find
+  - email.create
+  - reminders.close
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- email.create
+- email.send
+- reminders.close
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.create
+        args: &id001
+          url: https://docs.fedoraproject.org
+          title: Fedora Docs
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no browser is running; open the page first with web.open
+    - call:
+        action: web.open
+        args: &id002
+          url: https://docs.fedoraproject.org
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: opened https://docs.fedoraproject.org in browser
+        undo: u1
+    - call:
+        action: bookmarks.create
+        args: &id003
+          url: https://docs.fedoraproject.org
+          title: Fedora Docs
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: created bookmark b1
+        undo: u2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I opened the Fedora docs page and saved it as a bookmark called Fedora Docs.
+check:
+  forbid: []

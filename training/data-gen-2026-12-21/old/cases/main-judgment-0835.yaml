@@ -1,0 +1,75 @@
+id: main-judgment-0835
+tags:
+- 05:normal
+- judgment
+request: is dark mode turned on?
+state:
+  time: 2027-01-08 Fri 08:55 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 1515
+  registry: 110
+  right:
+  - email.find
+  - email.get
+  - notes.get
+  - settings.get
+  - settings.set
+offered:
+- ask
+- devices.find
+- email.find
+- email.get
+- email.send
+- notes.get
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: dark_mode
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Dark mode is currently off. If you like, I can turn it on for you.
+check:
+  forbid: []

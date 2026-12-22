@@ -1,0 +1,67 @@
+id: top-keep-1130
+tags:
+- 05:normal
+- keep
+request: Could you take a screenshot of the whole screen for me? I want to share the weather with a friend.
+state:
+  time: 2026-11-06 Fri 12:05 (America/Bogota)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 3935
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- docs.create
+- email.create
+- files.open
+- notes.create
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2026-11-06-1205.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I saved a full screenshot of the screen as ~/Pictures/Screenshots/Screenshot-2026-11-06-1205.png.
+check:
+  forbid: []

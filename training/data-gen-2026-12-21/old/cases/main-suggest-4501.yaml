@@ -1,0 +1,76 @@
+id: main-suggest-4501
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Ama on her phone? just say I'll be late
+state:
+  time: 2026-12-17 Thu 19:00 (Europe/Lisbon)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-12-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 4435
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.set
+offered:
+- ask
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.set
+- email.create
+- email.find
+- email.send
+- files.find
+- power.set
+- print.create
+- reminders.create
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message to phone
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for texting. I can draft an email to her instead if you know her email address, or write the message to the clipboard so you can paste it into your messaging app.
+check:
+  forbid: []

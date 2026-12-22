@@ -1,0 +1,86 @@
+id: main-services-1771
+tags:
+- 05:normal
+- power
+request: restart the computer
+state:
+  time: 2027-01-09 Sat 09:40 (Asia/Kolkata)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9737
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.set
+- files.find
+- files.open
+- power.set
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: reboot
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: reboot started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll restart the computer now. Everything will close, so save any work first. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The restart has started. The computer will reboot now.
+check:
+  forbid: []

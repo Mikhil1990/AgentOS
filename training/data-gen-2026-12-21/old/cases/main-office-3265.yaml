@@ -1,0 +1,90 @@
+id: main-office-3265
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in cv-2026
+state:
+  time: 2026-12-02 Wed 08:05 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Calc
+    title: cv-2026.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.ods
+    modified: 2026-12-02 08:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: cv-2026.ods
+retriever:
+  run: normal
+  seed: 1797
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.set
+- email.find
+- email.get
+- notes.set
+- reply
+- services.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 162
+        - row: 3
+          A: Power 2
+          B: 243
+        - row: 4
+          A: Food 3
+          B: 108
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 513
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a SUM formula in B5, right under the last row, and it totals the Cost column at 513.
+check:
+  forbid: []

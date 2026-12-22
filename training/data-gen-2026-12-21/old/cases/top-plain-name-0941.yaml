@@ -1,0 +1,79 @@
+id: top-plain-name-0941
+tags:
+- 05:normal
+- 03:ambiguous
+- network
+request: I'm settling in at the library to do some research. Could you connect me to the library wifi? I see there's a CityLibrary_Free and a CityLibrary_Free-2G, either one is fine.
+state:
+  time: 2027-02-09 Tue 08:55 (Europe/Warsaw)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8534
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.open
+- disks.open
+- email.find
+- network.find
+- network.open
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: CityLibrary_Free
+          signal: 84%
+          secure: 'yes'
+          state: available
+        - h: n2
+          name: CityLibrary_Free-2G
+          signal: 91%
+          secure: 'yes'
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Both CityLibrary_Free and CityLibrary_Free-2G are in range and they're separate networks. Which one should I connect to for the library wifi?
+check:
+  forbid: []

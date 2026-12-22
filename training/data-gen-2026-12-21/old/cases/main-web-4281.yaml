@@ -1,0 +1,81 @@
+id: main-web-4281
+tags:
+- 05:normal
+- web
+request: open the fedora docs page about selinux in the browser
+state:
+  time: 2027-02-06 Sat 14:40 (America/Bogota)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7680
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.find
+  - web.open
+offered:
+- apps.find
+- ask
+- bookmarks.create
+- calendar.find
+- print.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.focus
+- tabs.set
+- tools.find
+- web.find
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab t9 in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the SELinux quick doc from Fedora Docs in Firefox.
+check:
+  forbid: []

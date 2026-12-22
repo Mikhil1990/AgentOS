@@ -1,0 +1,94 @@
+id: main-services-2855
+tags:
+- 05:normal
+- services
+request: can you start the ssh server for me
+state:
+  time: 2027-01-20 Wed 19:05 (Australia/Sydney)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8791
+  registry: 110
+offered:
+- ask
+- devices.open
+- email.find
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: ssh
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: sshd.service
+          state: stopped
+          enabled: 'yes'
+    - call:
+        action: services.open
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started sshd.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll start the ssh server (sshd.service) so it accepts connections. I'm waiting for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The ssh server is now running. It started successfully.
+check:
+  forbid: []

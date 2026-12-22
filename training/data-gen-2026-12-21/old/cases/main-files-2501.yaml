@@ -1,0 +1,99 @@
+id: main-files-2501
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: rename thesis-draft.pdf in Downloads to thesis-draft-final.pdf
+state:
+  time: 2027-02-16 Tue 12:55 (America/Chicago)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 6421
+  registry: 110
+offered:
+- ask
+- contacts.find
+- files.copy
+- files.extract
+- files.find
+- files.move
+- files.open
+- processes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/thesis-draft.pdf
+  modified: 2027-01-31 10:07
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2027-02-15 10:31
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: thesis
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/thesis-draft.pdf
+          type: file
+          size: 18KB
+          modified: 2027-01-31 10:07
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Downloads/thesis-draft-final.pdf
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Downloads/thesis-draft-final.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your thesis draft is now called thesis-draft-final.pdf in Downloads. It's still 18KB, nothing else changed.
+check:
+  forbid: []

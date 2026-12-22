@@ -1,0 +1,71 @@
+id: top-keep-1195
+tags:
+- 05:normal
+- keep
+request: close the weather lisbon tab
+state:
+  time: 2026-11-04 Wed 07:12 (Australia/Sydney)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 2080
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Weather Lisbon tab is closed. Your Firefox window with the Rust book is still open.
+check:
+  forbid: []

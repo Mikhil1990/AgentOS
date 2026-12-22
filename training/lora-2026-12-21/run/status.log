@@ -1,0 +1,3 @@
+15:07 UTC | desiredStatus:RUNNING | step 2/445 loss 1.0207 tok/s 344 elapsed 3.4m peak 38.4GiB | base val loss 0.9629212741553783 | cost so far ~0.11 USD | 
+15:37 UTC | desiredStatus:RUNNING | step 28/445 loss 0.4356 tok/s 463 elapsed 34.6m peak 38.8GiB | base val loss 0.9629212741553783 | cost so far ~0.4 USD | 
+16:07 UTC | desiredStatus:RUNNING | step 50/445 loss 0.4873 tok/s 449 elapsed 64.0m peak 38.8GiB | step 44 val loss 0.3700 | cost so far ~0.7 USD | 

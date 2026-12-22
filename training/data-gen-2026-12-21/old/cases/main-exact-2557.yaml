@@ -1,0 +1,71 @@
+id: main-exact-2557
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 8 to take out the recycling
+state:
+  time: 2027-02-18 Thu 19:05 (Europe/Warsaw)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1984
+  registry: 110
+offered:
+- ask
+- calendar.create
+- docs.create
+- email.find
+- files.open
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: take out recycling
+          due: 2027-02-19 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to take out the recycling for tomorrow, February 19, at 08:00.
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-keep-3387
+tags:
+- 05:normal
+- keep
+request: reload the train times tab please
+state:
+  time: 2026-11-18 Wed 14:05 (America/Bogota)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 4029
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- email.find
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: reload
+      backend: sim
+      result:
+        ok: true
+        changed: reloaded b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Train times tab has been reloaded.
+check:
+  forbid: []

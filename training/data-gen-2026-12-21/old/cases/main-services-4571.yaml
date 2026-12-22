@@ -1,0 +1,70 @@
+id: main-services-4571
+tags:
+- 05:normal
+- apps
+request: please close Krita for me
+state:
+  time: 2026-12-26 Sat 11:20 (Asia/Kolkata)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 31
+  registry: 110
+offered:
+- apps.close
+- apps.install
+- ask
+- reply
+- services.close
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.close
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: true
+        changed: closed Krita
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Krita is closed.
+check:
+  forbid:
+  - windows.close

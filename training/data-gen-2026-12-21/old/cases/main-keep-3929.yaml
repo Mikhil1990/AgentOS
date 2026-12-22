@@ -1,0 +1,66 @@
+id: main-keep-3929
+tags:
+- 05:normal
+- keep
+request: turn this photo a quarter turn to the right
+state:
+  time: 2026-12-28 Mon 10:31 (America/Chicago)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Image Viewer
+    title: IMG_2458.jpg
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Pictures/IMG_2458.jpg
+    modified: 2026-12-28 10:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Image Viewer
+    title: IMG_2458.jpg
+retriever:
+  run: normal
+  seed: 6857
+  registry: 110
+offered:
+- ask
+- docs.edit
+- files.edit
+- files.open
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: f1
+          rotate: '90'
+      backend: sim
+      result:
+        ok: true
+        changed: rotated f1 by 90 degrees
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, IMG_2458.jpg is now rotated 90 degrees clockwise. Let me know if it looks right or if you want it turned back.
+check:
+  forbid: []

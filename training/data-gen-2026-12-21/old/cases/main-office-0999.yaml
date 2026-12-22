@@ -1,0 +1,66 @@
+id: main-office-0999
+tags:
+- 05:normal
+- docs
+request: change Berlin to Hamburg in my lease renewal document
+state:
+  time: 2026-11-08 Sun 09:12 (Asia/Tokyo)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-11-08 09:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 3046
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.export
+- files.find
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced Berlin with Hamburg in lease-renewal.odt. One match was changed and you can undo it if needed.
+check:
+  forbid: []

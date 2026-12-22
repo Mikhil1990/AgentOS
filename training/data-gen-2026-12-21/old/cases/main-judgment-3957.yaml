@@ -1,0 +1,82 @@
+id: main-judgment-3957
+tags:
+- 05:normal
+- judgment
+request: is night light enabled on this machine?
+state:
+  time: 2026-11-13 Fri 13:40 (Australia/Sydney)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 4353
+  registry: 110
+  right:
+  - media.get
+  - notes.get
+  - settings.get
+  - windows.close
+offered:
+- ask
+- email.find
+- files.find
+- files.get
+- media.get
+- notes.get
+- reply
+- settings.get
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: night-light
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, night light is enabled on this machine.
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-suggest-2154
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: how do I make the text on my screen bigger
+state:
+  time: 2026-11-16 Mon 12:05 (America/Chicago)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-11-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 4894
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.find
+  - tabs.find
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.set
+- docs.write
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that changes screen text size. You can open Settings and adjust the display scaling under Displays, or I can change system settings like brightness if that helps.
+check:
+  forbid: []

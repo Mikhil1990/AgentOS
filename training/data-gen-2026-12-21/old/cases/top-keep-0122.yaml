@@ -1,0 +1,86 @@
+id: top-keep-0122
+tags:
+- 05:normal
+- keep
+request: who loggd the most hours in budget-2027.ods?
+state:
+  time: 2027-01-28 Thu 16:00 (Europe/Warsaw)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Calc
+    title: budget-2027.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.ods
+    modified: 2027-01-28 16:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: budget-2027.ods
+retriever:
+  run: normal
+  seed: 5837
+  registry: 110
+offered:
+- approval.get
+- apps.open
+- ask
+- contacts.get
+- email.find
+- email.get
+- media.get
+- notes.get
+- reply
+- services.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Olga
+          B: 20
+        - row: 3
+          A: Mei
+          B: 15
+        - row: 4
+          A: Noor
+          B: 26
+        - row: 5
+          A: Fatima
+          B: 24
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Noor logged the most hours in budget-2027.ods, with 26 hours. Olga has 20, Mei 15, Noor 26 and Fatima 24.
+check:
+  forbid: []

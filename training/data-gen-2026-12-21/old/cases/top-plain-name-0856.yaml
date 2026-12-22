@@ -1,0 +1,75 @@
+id: top-plain-name-0856
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: close the Jabra earbuds, in a hurry here
+state:
+  time: 2027-01-06 Wed 13:55 (Europe/Warsaw)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8123
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.open
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: earbuds
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Jabra Elite 4
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Jabra II
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two Jabra devices connected here: Jabra Elite 4 and Jabra II. Which one should I disconnect?'
+check:
+  forbid: []

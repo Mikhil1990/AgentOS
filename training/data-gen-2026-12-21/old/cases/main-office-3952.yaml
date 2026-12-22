@@ -1,0 +1,84 @@
+id: main-office-3952
+tags:
+- 05:normal
+- slides
+request: add a slide titled Results at the end of my packing list presentation
+state:
+  time: 2027-01-23 Sat 13:47 (Europe/Lisbon)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Impress
+    title: packing-list.odp
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odp
+    modified: 2027-01-23 13:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: packing-list.odp
+retriever:
+  run: normal
+  seed: 2549
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- email.create
+- email.find
+- files.create
+- files.find
+- notes.create
+- notifications.create
+- print.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Results
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled Results at the end of packing-list.odp. It's now slide 4, and you can undo it if needed.
+check:
+  forbid: []

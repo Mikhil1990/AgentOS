@@ -1,0 +1,84 @@
+id: main-keep-1304
+tags:
+- 05:normal
+- keep
+request: who has the most hours logged in the workshop agenda sheet?
+state:
+  time: 2027-01-24 Sun 09:00 (America/Chicago)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Calc
+    title: workshop-agenda.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.ods
+    modified: 2027-01-24 09:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: workshop-agenda.ods
+retriever:
+  run: normal
+  seed: 2403
+  registry: 110
+offered:
+- approval.get
+- ask
+- email.find
+- reply
+- screen.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Fatima
+          B: 4
+        - row: 3
+          A: Noor
+          B: 20
+        - row: 4
+          A: Marek
+          B: 8
+        - row: 5
+          A: Tariq
+          B: 19
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Noor logged the most hours in workshop-agenda.ods with 20, just ahead of Tariq with 19. The other entries are Marek with 8 and Fatima with 4.
+check:
+  forbid: []

@@ -1,0 +1,91 @@
+id: main-files-1772
+tags:
+- 05:normal
+- files
+request: unpack packing-list.zip from my downloads folder please
+state:
+  time: 2027-01-22 Fri 17:00 (Asia/Tokyo)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/packing-list.zip
+    modified: 2027-01-21 09:14
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4215
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.create
+- files.edit
+- files.extract
+- files.get
+- files.open
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/packing-list.zip
+  modified: 2027-01-21 09:14
+  type: archive
+  members:
+  - packing-list/part-1.txt
+  - packing-list/part-2.txt
+  - packing-list/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/packing-list/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the archive is unpacked. The three files are now in ~/Downloads/packing-list/.
+check:
+  forbid: []

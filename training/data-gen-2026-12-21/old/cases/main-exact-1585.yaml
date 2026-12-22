@@ -1,0 +1,68 @@
+id: main-exact-1585
+tags:
+- 05:normal
+- settings
+request: brightness to 10 please
+state:
+  time: 2026-11-14 Sat 10:55 (Europe/Lisbon)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 6490
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.set
+- media.set
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '10'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 10
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now set to 10.
+check:
+  forbid: []

@@ -1,0 +1,89 @@
+id: top-services-0831
+tags:
+- 05:normal
+- calendar
+request: please cancel the Team sync before the call on Thursday
+state:
+  time: 2026-12-06 Sun 21:12 (Asia/Kolkata)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8687
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- devices.find
+- disks.find
+- email.find
+- files.find
+- logs.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Team
+          since: '2026-12-06'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Team sync
+          start: 2026-12-10 10:00
+          end: 2026-12-10 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I cancelled the Team sync that was scheduled for December 10 at 10:00. You can undo this if it was a mistake.
+check:
+  forbid: []

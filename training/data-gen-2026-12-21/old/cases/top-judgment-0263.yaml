@@ -1,0 +1,80 @@
+id: top-judgment-0263
+tags:
+- 05:normal
+- judgment
+request: get me back to my wrting
+state:
+  time: 2026-11-28 Sat 08:20 (Asia/Kolkata)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-11-28 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3682
+  registry: 110
+  right:
+  - apps.find
+  - calendar.find
+  - devices.find
+offered:
+- apps.find
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- devices.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.find
+        args: &id001
+          query: writer
+          state: running
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: a2
+          name: Writer
+          state: running
+          version: '24.8'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want me to bring the open Writer window with letter.odt to the front, or open the file client-brief.odt from Documents?
+        options: switch to letter.odt|open client-brief.odt
+check:
+  forbid: []

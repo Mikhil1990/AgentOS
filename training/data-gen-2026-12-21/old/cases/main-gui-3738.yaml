@@ -1,0 +1,84 @@
+id: main-gui-3738
+tags:
+- 05:normal
+- gui
+request: press ctrl+shift+e in gimp
+state:
+  time: 2027-01-21 Thu 21:12 (America/Toronto)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 9723
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.find
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+shift+e
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+shift+e to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'm about to send the ctrl+shift+e key combination to GIMP, which has your photo-edit.xcf file open. It will wait for your approval before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I sent ctrl+shift+e to the GIMP window.
+check:
+  forbid: []

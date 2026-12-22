@@ -1,0 +1,80 @@
+id: top-keep-0051
+tags:
+- 05:normal
+- 03:pending
+- approval
+request: I'd like to go ahead with removing Spotify, please.
+state:
+  time: 2027-01-14 Thu 10:31 (Africa/Nairobi)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '10:31'
+  last_actions:
+  - t: '10:31'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 6411
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.get
+- files.open
+- reminders.close
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Got it, Leila. There's already a pending request to remove Spotify, and I can't run it again. Please confirm it in the approval prompt the system shows, and the removal will go ahead once you OK it there.
+check:
+  forbid: []

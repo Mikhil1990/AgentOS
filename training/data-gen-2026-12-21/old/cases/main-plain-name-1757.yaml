@@ -1,0 +1,112 @@
+id: main-plain-name-1757
+tags:
+- 05:normal
+- 03:no_match
+- services
+request: can you start postgres for me
+state:
+  time: 2027-01-01 Fri 12:20 (Europe/Berlin)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8097
+  registry: 110
+offered:
+- ask
+- email.find
+- files.open
+- reply
+- services.close
+- services.find
+- services.open
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.open
+        args:
+          service: postgres
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for service. Try services.find with fewer words, or ask the user.
+    - call:
+        action: services.find
+        args:
+          query: postgres
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: postgresql.service
+          state: stopped
+          enabled: 'yes'
+    - call:
+        action: services.open
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started postgresql.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The service wasn't found under the name postgres, but I found postgresql.service, which is stopped. I'll start it once you give the OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, postgresql.service is now running.
+check:
+  forbid: []

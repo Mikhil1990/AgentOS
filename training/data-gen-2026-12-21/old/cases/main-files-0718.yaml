@@ -1,0 +1,85 @@
+id: main-files-0718
+tags:
+- 05:normal
+- files
+request: move invoice-0412.docx from my desktop to the backup folder
+state:
+  time: 2026-12-17 Thu 15:12 (America/Chicago)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/invoice-0412.docx
+    modified: 2026-12-13 18:58
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 6013
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.edit
+- files.find
+- files.get
+- files.move
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/invoice-0412.docx
+  modified: 2026-12-13 18:58
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-12-12 18:57
+  type: folder
+- path: ~/Backup/invoice-0412.docx
+  modified: 2026-12-03 16:41
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Backup/invoice-0412.docx already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There is already a file named invoice-0412.docx in ~/Backup, so the move can't go through as is. Do you want me to replace the one there, or keep both by renaming this copy, for example invoice-0412 (1).docx?
+check:
+  forbid: []

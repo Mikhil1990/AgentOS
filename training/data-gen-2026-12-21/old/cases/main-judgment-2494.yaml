@@ -1,0 +1,68 @@
+id: main-judgment-2494
+tags:
+- 05:normal
+- judgment
+request: make the screen easier on my eyes
+state:
+  time: 2027-01-11 Mon 15:00 (Africa/Nairobi)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 2026
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - email.get
+  - media.get
+  - settings.get
+  - settings.set
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- email.get
+- media.get
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: night_light
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I can do that two ways: turn on night light for warmer colors, or lower the brightness. Which do you want?'
+        options: night light|lower brightness|both
+check:
+  forbid: []

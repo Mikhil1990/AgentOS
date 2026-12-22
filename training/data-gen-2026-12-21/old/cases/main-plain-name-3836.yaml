@@ -1,0 +1,98 @@
+id: main-plain-name-3836
+tags:
+- 05:normal
+- network
+request: can you connect me to my home network
+state:
+  time: 2027-01-21 Thu 12:00 (Asia/Tokyo)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1968
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.find
+- email.find
+- files.find
+- files.open
+- logs.find
+- network.find
+- network.open
+- notes.find
+- printers.find
+- processes.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: network
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: 84%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to HomeNet-5G
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're connected to HomeNet-5G now. The first search by name failed, so I scanned the networks in range and found it there.
+check:
+  forbid: []

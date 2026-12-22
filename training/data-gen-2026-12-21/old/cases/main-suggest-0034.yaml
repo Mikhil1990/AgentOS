@@ -1,0 +1,83 @@
+id: main-suggest-0034
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I just closed in the browser?
+state:
+  time: 2027-02-14 Sun 07:20 (Europe/Lisbon)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-02-14 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 2802
+  registry: 110
+  right:
+  - docs.set
+  - settings.set
+  - tabs.find
+offered:
+- apps.open
+- ask
+- clipboard.set
+- docs.set
+- email.find
+- files.open
+- reply
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab browser history
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to reopen closed tabs. You can press Ctrl+Shift+T in the browser yourself, or I can search the web for the page if you remember its address.
+check:
+  forbid: []

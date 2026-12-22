@@ -1,0 +1,88 @@
+id: top-plain-name-1063
+tags:
+- 05:normal
+- 03:ambiguous
+- apps
+request: I'd like to listen to some music, so I need Spotify opened.
+state:
+  time: 2026-12-18 Fri 22:55 (America/Bogota)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4456
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- disks.open
+- files.open
+- network.open
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args:
+          app: Spotify
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: a1, a2. Pick one handle, or ask the user.'
+        data:
+        - h: a1
+          name: Spotify
+          state: available
+          version: '10.9'
+        - h: a2
+          name: Spotify Beta
+          state: available
+          version: '7.1'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two versions installed: Spotify and Spotify Beta. Which one would you like me to open?'
+check:
+  forbid: []

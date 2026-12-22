@@ -1,0 +1,76 @@
+id: main-keep-2065
+tags:
+- 05:normal
+- keep
+request: save my budget-2027.odt as a pdf copy please
+state:
+  time: 2027-02-16 Tue 08:20 (Europe/Lisbon)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Writer
+    title: budget-2027.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2027-02-16 08:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: budget-2027.odt
+retriever:
+  run: normal
+  seed: 5883
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.export
+- docs.set
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/budget-2027.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, budget-2027.odt is now saved as a PDF copy at ~/Documents/budget-2027.pdf. The original document is unchanged.
+check:
+  forbid: []

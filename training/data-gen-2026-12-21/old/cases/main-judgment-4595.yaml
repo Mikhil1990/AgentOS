@@ -1,0 +1,80 @@
+id: main-judgment-4595
+tags:
+- 05:normal
+- judgment
+request: is anything playing right now?
+state:
+  time: 2027-01-06 Wed 16:12 (America/Toronto)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 2194
+  registry: 110
+  right:
+  - media.get
+  - notes.get
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- files.open
+- media.get
+- network.find
+- notes.get
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.get
+- tools.find
+- windows.close
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m3
+          title: Everlong
+          artist: Foo Fighters
+          app: Rhythmbox
+          state: playing
+          position: 1:24 / 4:49
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, Everlong by Foo Fighters is playing in Rhythmbox, about a minute and a half in.
+check:
+  forbid: []

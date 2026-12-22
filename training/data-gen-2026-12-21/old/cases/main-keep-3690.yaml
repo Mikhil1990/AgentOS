@@ -1,0 +1,82 @@
+id: main-keep-3690
+tags:
+- 05:normal
+- trash
+request: i accidentally deleted packing-list.pdf, can you get it back?
+state:
+  time: 2027-02-08 Mon 18:40 (America/Chicago)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7098
+  registry: 110
+offered:
+- ask
+- context.find
+- devices.find
+- email.find
+- files.find
+- files.open
+- logs.find
+- network.find
+- notes.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- trash.restore
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query: packing
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/packing-list.pdf
+          deleted: yesterday 18:20
+          size: 220KB
+    - call:
+        action: trash.restore
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: restored f1 to ~/Documents/packing-list.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Good news, I found packing-list.pdf in the trash. It was deleted yesterday at 18:20. I've restored it to your Documents folder, so it's back at ~/Documents/packing-list.pdf.
+check:
+  forbid: []

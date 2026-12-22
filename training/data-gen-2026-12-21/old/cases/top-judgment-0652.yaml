@@ -1,0 +1,83 @@
+id: top-judgment-0652
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: It would help if the expenses spreadsheet were maximized.
+state:
+  time: 2026-11-09 Mon 09:12 (America/Toronto)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-11-09 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 715
+  registry: 110
+  right:
+  - notes.get
+  - reminders.find
+  - windows.close
+offered:
+- ask
+- devices.find
+- notes.get
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- undo.find
+- web.open
+- windows.close
+- windows.find
+- windows.get
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.set
+        args: &id001
+          state: maximized
+          window: w2
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: maximized window w2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, expenses.ods is now maximized. You can undo it if you want.
+check:
+  forbid: []

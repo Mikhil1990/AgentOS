@@ -1,0 +1,89 @@
+id: top-plain-name-0592
+tags:
+- 05:normal
+- disks
+request: unplug time — please close my USB stick before i head out tonight
+state:
+  time: 2027-02-02 Tue 12:12 (America/Chicago)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1633
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- devices.close
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- processes.close
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted SanDisk Ultra 64GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your USB stick (the SanDisk Ultra 64GB) is unmounted and it is safe to remove it now.
+check:
+  forbid: []

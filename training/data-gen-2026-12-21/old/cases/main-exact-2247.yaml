@@ -1,0 +1,65 @@
+id: main-exact-2247
+tags:
+- 05:normal
+- settings
+request: set screen brightness to max
+state:
+  time: 2026-11-03 Tue 07:55 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 4087
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- files.open
+- media.set
+- power.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '100'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 100
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now at 100. I can undo it if you want it back the way it was.
+check:
+  forbid: []

@@ -1,0 +1,86 @@
+id: main-plain-name-4274
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: safely remove my sd card please
+state:
+  time: 2026-12-20 Sun 10:05 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4813
+  registry: 110
+offered:
+- apps.close
+- ask
+- devices.close
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- reminders.close
+- reminders.create
+- reply
+- services.close
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: available
+        - h: d2
+          name: Lexar Backup
+          size: 128GB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two disks that match "SD card": Lexar SD 128GB and Lexar Backup. Which one do you want to unmount?'
+check:
+  forbid: []

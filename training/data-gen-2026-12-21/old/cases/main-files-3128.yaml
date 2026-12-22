@@ -1,0 +1,83 @@
+id: main-files-3128
+tags:
+- 05:normal
+- files
+request: copy my trip-plan.txt from the desktop into my Backup folder
+state:
+  time: 2026-11-23 Mon 18:05 (Asia/Kolkata)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/trip-plan.txt
+    modified: 2026-11-11 15:52
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 4990
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.copy
+- files.delete
+- files.find
+- files.get
+- files.open
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/trip-plan.txt
+  modified: 2026-11-11 15:52
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-11-10 17:44
+  type: folder
+- path: ~/Backup/trip-plan.txt
+  modified: 2026-11-07 14:40
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Backup/trip-plan.txt already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I couldn't copy trip-plan.txt to your Backup folder because a file with that name is already there. Would you like me to replace the old copy, or keep both by giving the new copy a different name?
+check:
+  forbid: []

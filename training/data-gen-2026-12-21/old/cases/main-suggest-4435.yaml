@@ -1,0 +1,77 @@
+id: main-suggest-4435
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend that I'll be late tonight
+state:
+  time: 2026-12-17 Thu 16:05 (Europe/Warsaw)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-12-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 1413
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.find
+  - settings.set
+  - tabs.find
+offered:
+- apps.close
+- apps.open
+- ask
+- contacts.find
+- docs.set
+- docs.write
+- logs.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending texts or messages. I could add a reminder to text your friend later, or you could send it yourself from your phone.
+check:
+  forbid: []

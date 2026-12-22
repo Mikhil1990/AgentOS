@@ -1,0 +1,65 @@
+id: top-keep-0707
+tags:
+- 05:normal
+- keep
+request: can you grab a screenshot of the whole screen before the call
+state:
+  time: 2027-02-07 Sun 20:47 (Europe/Berlin)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 8043
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- files.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2027-02-07-2047.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the full screen is saved as Screenshot-2027-02-07-2047.png in your Pictures/Screenshots folder.
+check:
+  forbid: []

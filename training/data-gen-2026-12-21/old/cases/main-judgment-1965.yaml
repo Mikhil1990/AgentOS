@@ -1,0 +1,73 @@
+id: main-judgment-1965
+tags:
+- 05:normal
+- judgment
+request: what song is playing right now?
+state:
+  time: 2026-11-17 Tue 15:00 (Europe/Warsaw)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2026-11-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6150
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - media.get
+  - notes.find
+offered:
+- ask
+- calendar.find
+- devices.find
+- files.open
+- media.get
+- notes.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: Nightcall
+          artist: Kavinsky
+          app: Rhythmbox
+          state: playing
+          position: 01:42
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nightcall by Kavinsky is playing in Rhythmbox, about a minute and a half in.
+check:
+  forbid: []

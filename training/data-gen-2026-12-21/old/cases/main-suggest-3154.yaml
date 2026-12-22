@@ -1,0 +1,73 @@
+id: main-suggest-3154
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my sister saying I'll be late?
+state:
+  time: 2027-01-09 Sat 08:40 (Asia/Tokyo)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 5371
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - settings.find
+  - settings.set
+  - tabs.set
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.send
+- logs.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.focus
+- tabs.set
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send SMS text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending texts. I could draft an email to her instead, or you can send the message from your phone.
+check:
+  forbid: []

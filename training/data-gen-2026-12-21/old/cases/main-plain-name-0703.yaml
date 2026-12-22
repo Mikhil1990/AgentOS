@@ -1,0 +1,84 @@
+id: main-plain-name-0703
+tags:
+- 05:normal
+- devices
+request: turn on my webcam please
+state:
+  time: 2027-01-31 Sun 09:05 (Africa/Nairobi)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 435
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.open
+- email.find
+- reply
+- services.open
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: webcam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech C920
+          kind: camera
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Logitech C920
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your webcam is connected. The Logitech C920 is ready to use.
+check:
+  forbid: []

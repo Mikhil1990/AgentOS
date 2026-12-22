@@ -1,0 +1,96 @@
+id: main-files-4363
+tags:
+- 05:normal
+- files
+request: change the port in my workshop agenda file from 8080 to 8081
+state:
+  time: 2026-11-17 Tue 17:40 (Australia/Sydney)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/workshop-agenda.md
+    modified: 2026-10-31 11:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 2197
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.edit
+- email.find
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- files.get
+- files.move
+- files.open
+- files.read
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/workshop-agenda.md
+  modified: 2026-10-31 11:12
+  content: 'name = "workshop-agenda"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the port in workshop-agenda.md from 8080 to 8081. You can undo it if needed.
+check:
+  forbid: []

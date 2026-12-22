@@ -1,0 +1,76 @@
+id: main-files-1675
+tags:
+- 05:normal
+- files
+request: copy the invoice pdf from my desktop into the Backup folder
+state:
+  time: 2027-02-08 Mon 11:20 (Asia/Kolkata)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/invoice-0412.pdf
+    modified: 2027-02-07 09:03
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 9091
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.copy
+- files.create
+- files.get
+- files.open
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/invoice-0412.pdf
+  modified: 2027-02-07 09:03
+  size: 18KB
+- path: ~/Backup/
+  modified: 2027-02-07 18:10
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Backup/invoice-0412.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, invoice-0412.pdf is copied to your Backup folder.
+check:
+  forbid: []

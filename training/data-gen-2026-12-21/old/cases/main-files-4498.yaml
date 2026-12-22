@@ -1,0 +1,80 @@
+id: main-files-4498
+tags:
+- 05:normal
+- files
+request: delete my cv from the desktop please, the cv-2026.docx one
+state:
+  time: 2026-11-19 Thu 22:20 (Asia/Tokyo)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/cv-2026.docx
+    modified: 2026-11-07 11:37
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 5060
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.delete
+- email.find
+- files.delete
+- files.move
+- files.open
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+status: unverified
+fixture:
+- path: ~/Desktop/cv-2026.docx
+  modified: 2026-11-07 11:37
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can move cv-2026.docx from your Desktop to the trash, which would let you undo it later if needed. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Okay, nothing was deleted. cv-2026.docx is still on your Desktop.
+check:
+  forbid: []

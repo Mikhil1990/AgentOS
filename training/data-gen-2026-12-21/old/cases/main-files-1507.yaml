@@ -1,0 +1,91 @@
+id: main-files-1507
+tags:
+- 05:normal
+- files
+request: what's in the file invoice-0412.txt in Downloads?
+state:
+  time: 2027-02-05 Fri 09:12 (Asia/Kolkata)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/invoice-0412.txt
+    modified: 2027-01-22 16:43
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 1635
+  registry: 110
+offered:
+- ask
+- files.compress
+- files.find
+- files.move
+- files.read
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Downloads/invoice-0412.txt
+  modified: 2027-01-22 16:43
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2027-02-08 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2027-02-08 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's a shopping list with eggs, oat milk and coffee beans, plus a dentist appointment on 2027-02-08 at 10:30.
+check:
+  forbid: []

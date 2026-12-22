@@ -1,0 +1,85 @@
+id: main-keep-1480
+tags:
+- 05:normal
+- keep
+request: pin the weather lisbon tab in firefox
+state:
+  time: 2026-12-10 Thu 14:05 (Asia/Tokyo)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 9139
+  registry: 110
+offered:
+- ask
+- docs.set
+- email.find
+- files.find
+- power.set
+- printers.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: pin
+      backend: sim
+      result:
+        ok: true
+        changed: pinned b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I pinned the Weather Lisbon tab in Firefox. It will now stay compact at the left side of the tab bar.
+check:
+  forbid: []

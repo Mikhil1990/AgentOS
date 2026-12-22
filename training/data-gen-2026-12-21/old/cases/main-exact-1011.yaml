@@ -1,0 +1,77 @@
+id: main-exact-1011
+tags:
+- 05:normal
+- reminders
+request: remind me to call Priyanka tomorrow at 8 in the morning
+state:
+  time: 2026-12-30 Wed 16:00 (America/Chicago)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 99
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- files.create
+- files.find
+- notes.create
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Priyanka
+          due: 2026-12-31 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to call Priyanka for tomorrow morning at 08:00.
+check:
+  forbid: []

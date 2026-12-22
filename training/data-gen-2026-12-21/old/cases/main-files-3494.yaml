@@ -1,0 +1,96 @@
+id: main-files-3494
+tags:
+- 05:normal
+- files
+request: what's on the list in my garden notes file on the desktop?
+state:
+  time: 2026-11-25 Wed 14:00 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/garden-notes.txt
+    modified: 2026-11-22 08:19
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 3307
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.compress
+- files.delete
+- files.extract
+- files.find
+- files.move
+- files.open
+- files.read
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Desktop/garden-notes.txt
+  modified: 2026-11-22 08:19
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2026-11-28 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2026-11-28 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The file has a shopping list for Saturday with eggs, oat milk and coffee beans, plus a note that your dentist appointment is on 28 November at 10:30.
+check:
+  forbid: []

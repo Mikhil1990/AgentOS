@@ -1,0 +1,84 @@
+id: top-judgment-0348
+tags:
+- 05:normal
+- judgment
+request: My eyes are tired from the bright screen at night. What is the night light setting set to?
+state:
+  time: 2026-11-02 Mon 08:40 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 5172
+  registry: 110
+  right:
+  - notes.get
+  - settings.set
+  - tabs.find
+  - windows.find
+offered:
+- apps.open
+- ask
+- contacts.find
+- files.find
+- notes.get
+- notes.set
+- notifications.find
+- reminders.create
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.get
+- tools.find
+- web.open
+- windows.find
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: night_light
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Night light is currently off. You can turn it on in the display settings to warm the screen colors in the evening.
+check:
+  forbid: []

@@ -1,0 +1,95 @@
+id: main-suggest-0854
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger
+state:
+  time: 2026-12-13 Sun 12:47 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-12-13 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3286
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - tabs.find
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.get
+- email.send
+- files.open
+- network.find
+- reminders.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.download
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that changes text size, but the Settings app is already open on Display, where you can adjust the text scaling yourself.
+check:
+  forbid: []

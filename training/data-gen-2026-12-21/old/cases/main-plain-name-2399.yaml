@@ -1,0 +1,86 @@
+id: main-plain-name-2399
+tags:
+- 05:normal
+- network
+request: connect me to my home network
+state:
+  time: 2026-12-24 Thu 19:00 (America/Toronto)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5530
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.open
+- disks.open
+- email.find
+- files.open
+- network.find
+- network.open
+- reply
+- services.open
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: network
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: 40%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to HomeNet-5G
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're connected to your home network (HomeNet-5G).
+check:
+  forbid: []

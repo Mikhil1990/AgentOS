@@ -1,0 +1,104 @@
+id: main-plain-name-1273
+tags:
+- 05:normal
+- services
+request: stop the printing service
+state:
+  time: 2027-02-14 Sun 18:20 (America/Bogota)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3032
+  registry: 110
+offered:
+- ask
+- files.find
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: service
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: cups.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.close
+        approval: p1
+        ok: true
+        changed: stopped cups.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the printing service as cups.service, which is currently running. I'd like to stop it for you. It will wait for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The printing service cups.service has been stopped successfully. You can undo this if you want to start it again later.
+check:
+  forbid: []

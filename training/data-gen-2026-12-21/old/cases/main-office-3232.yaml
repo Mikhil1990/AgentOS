@@ -1,0 +1,70 @@
+id: main-office-3232
+tags:
+- 05:normal
+- docs
+request: make a new doc for today's q1 report with today's date as the title line
+state:
+  time: 2026-11-24 Tue 08:47 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4312
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/q1-report-2026-11-24.odt
+          text: Q1 Report - 2026-11-24
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/q1-report-2026-11-24.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a new document at ~/Documents/q1-report-2026-11-24.odt with the title line "Q1 Report - 2026-11-24". Would you like me to open it for you?
+check:
+  forbid: []

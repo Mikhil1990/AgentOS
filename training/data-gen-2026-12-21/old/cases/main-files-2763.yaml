@@ -1,0 +1,78 @@
+id: main-files-2763
+tags:
+- 05:normal
+- files
+request: make a text file called tax-summary.txt in my Documents folder with the text "Bring the HDMI cable."
+state:
+  time: 2027-02-05 Fri 12:00 (Europe/Lisbon)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6696
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- files.edit
+- files.find
+- files.get
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2027-01-18 09:22
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/tax-summary.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/tax-summary.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created tax-summary.txt in your Documents folder with the text "Bring the HDMI cable.".
+check:
+  forbid: []

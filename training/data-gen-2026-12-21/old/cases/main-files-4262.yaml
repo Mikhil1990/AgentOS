@@ -1,0 +1,75 @@
+id: main-files-4262
+tags:
+- 05:normal
+- files
+request: copy trip-plan.txt from Downloads to the old folder on my Desktop
+state:
+  time: 2026-11-09 Mon 12:12 (Europe/Warsaw)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/trip-plan.txt
+    modified: 2026-10-27 19:18
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 5182
+  registry: 110
+offered:
+- ask
+- files.copy
+- files.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/trip-plan.txt
+  modified: 2026-10-27 19:18
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-10-26 12:03
+  type: folder
+- path: ~/Desktop/old/trip-plan.txt
+  modified: 2026-11-01 19:12
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Desktop/old/trip-plan.txt already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There's already a file called trip-plan.txt in ~/Desktop/old/. Do you want me to replace it, or keep both by copying this one under a new name?
+check:
+  forbid: []

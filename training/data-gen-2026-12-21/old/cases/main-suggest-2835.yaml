@@ -1,0 +1,84 @@
+id: main-suggest-2835
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you order me a pizza from the place on the corner
+state:
+  time: 2026-12-15 Tue 22:47 (Europe/Warsaw)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 5334
+  registry: 110
+  right:
+  - apps.open
+  - settings.find
+  - tabs.find
+offered:
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- disks.find
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tools.find
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: order food delivery
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can place a food order. I can't browse the web on my own or run apps for that. You could order it yourself at the pizzeria's website in Firefox, and I can set a reminder for when to pick it up.
+check:
+  forbid: []

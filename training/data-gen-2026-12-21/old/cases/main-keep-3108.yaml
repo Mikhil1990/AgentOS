@@ -1,0 +1,73 @@
+id: main-keep-3108
+tags:
+- 05:normal
+- keep
+request: do i have a note about car?
+state:
+  time: 2027-02-17 Wed 19:12 (Asia/Kolkata)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 8749
+  registry: 110
+offered:
+- ask
+- calendar.find
+- notes.find
+- notes.get
+- notes.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Car
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Car
+          modified: '2027-02-17'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, you have a note titled Car. It was last modified today, February 17. Want me to open it for you?
+check:
+  forbid: []

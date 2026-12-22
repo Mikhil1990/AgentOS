@@ -1,0 +1,74 @@
+id: main-exact-0163
+tags:
+- 05:normal
+- settings
+request: drop my screen brightness to 30
+state:
+  time: 2026-11-06 Fri 15:55 (Australia/Sydney)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7844
+  registry: 110
+offered:
+- ask
+- notes.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '30'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 30
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the brightness is now set to 30.
+check:
+  forbid: []

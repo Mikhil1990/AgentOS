@@ -1,0 +1,74 @@
+id: top-judgment-0308
+tags:
+- 05:normal
+- judgment
+request: I'm listening to rain sounds in VLC and it's a bit loud - turn the volume down for me
+state:
+  time: 2026-11-25 Wed 18:40 (Asia/Kolkata)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2026-11-25 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3680
+  registry: 110
+  right:
+  - notes.get
+  - reminders.find
+  - settings.get
+  - settings.set
+  - windows.close
+offered:
+- apps.open
+- ask
+- notes.get
+- reminders.find
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+- windows.move
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want me to lower the system volume overall, or just turn down the volume in the VLC player?
+        options: system volume|VLC only
+check:
+  forbid: []

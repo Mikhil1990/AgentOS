@@ -1,0 +1,69 @@
+id: main-exact-0121
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 8 in the morning to water the plants
+state:
+  time: 2027-02-01 Mon 11:31 (Africa/Nairobi)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 6066
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- files.create
+- files.open
+- notes.create
+- notifications.create
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: water the plants
+          due: 2027-02-02 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow, February 2nd at 08:00, to water the plants.
+check:
+  forbid: []

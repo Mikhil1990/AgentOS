@@ -1,0 +1,88 @@
+id: main-judgment-3468
+tags:
+- 05:normal
+- judgment
+request: what's my current night light setting
+state:
+  time: 2026-11-14 Sat 15:47 (Asia/Kolkata)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-11-14 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 5964
+  registry: 110
+  right:
+  - email.get
+  - notes.find
+  - settings.set
+offered:
+- apps.open
+- ask
+- context.get
+- email.find
+- email.get
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- reply
+- services.get
+- settings.find
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: night light
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: night_light
+          value: 'off'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Night light is currently off. If you'd like, I can turn it on for you.
+check:
+  forbid: []

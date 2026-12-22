@@ -1,0 +1,71 @@
+id: main-web-1460
+tags:
+- 05:normal
+- web
+request: open the fedora docs on selinux for me
+state:
+  time: 2027-01-11 Mon 14:40 (America/Toronto)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Train times
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1418
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - tabs.focus
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened https://docs.fedoraproject.org/en-US/quick-docs/selinux/ in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in Firefox.
+check:
+  forbid: []

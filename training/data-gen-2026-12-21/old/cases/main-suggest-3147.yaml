@@ -1,0 +1,82 @@
+id: main-suggest-3147
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger overall
+state:
+  time: 2026-12-05 Sat 18:12 (America/Bogota)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1815
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- ask
+- docs.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text bigger font size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to change the screen text scaling. You're already in Settings on the Display panel, where the text size option lives.
+check:
+  forbid: []

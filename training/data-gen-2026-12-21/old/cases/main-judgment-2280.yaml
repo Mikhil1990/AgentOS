@@ -1,0 +1,74 @@
+id: main-judgment-2280
+tags:
+- 05:normal
+- judgment
+request: open the letter
+state:
+  time: 2026-11-02 Mon 17:55 (Africa/Nairobi)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2026-11-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3364
+  registry: 110
+  right:
+  - calendar.delete
+  - devices.find
+  - tabs.find
+offered:
+- ask
+- bookmarks.find
+- calendar.create
+- calendar.delete
+- devices.find
+- files.open
+- notes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Which letter do you mean?
+        options: the Writer window letter.odt|tax-summary.odt in Documents
+check:
+  forbid: []

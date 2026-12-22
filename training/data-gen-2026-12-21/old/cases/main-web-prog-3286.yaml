@@ -1,0 +1,83 @@
+id: main-web-prog-3286
+tags:
+- 05:normal
+- web_prog
+request: switch to my rust book tab on ownership
+state:
+  time: 2027-01-12 Tue 12:00 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 3754
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.find
+- network.find
+- notifications.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Rust book Ownership tab in Firefox and switched to it. The window is now in the front.
+check:
+  forbid: []

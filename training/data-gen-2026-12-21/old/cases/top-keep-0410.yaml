@@ -1,0 +1,82 @@
+id: top-keep-0410
+tags:
+- 05:normal
+- keep
+request: I lose my Lisbon weather tab every time I close Firefox. Can you pin the Weather Lisbon tab so it stays?
+state:
+  time: 2026-11-18 Wed 19:05 (America/Bogota)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 9654
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- calendar.find
+- contacts.find
+- email.find
+- files.open
+- reminders.create
+- reply
+- settings.find
+- sheets.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- trash.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: pin
+      backend: sim
+      result:
+        ok: true
+        changed: pinned b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Weather Lisbon tab is now pinned in Firefox, so it will stay put when you close the browser.
+check:
+  forbid: []

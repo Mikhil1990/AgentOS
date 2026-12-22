@@ -1,0 +1,78 @@
+id: main-office-3949
+tags:
+- 05:normal
+- docs
+request: make the word Note italic in my lease renewal document
+state:
+  time: 2026-11-30 Mon 13:55 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-11-30 13:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 3522
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.find
+- media.set
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Note
+          style: italic
+      backend: sim
+      result:
+        ok: true
+        changed: set italic on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Note in lease-renewal.odt is now italic. If you want it back to normal, I can undo that.
+check:
+  forbid: []

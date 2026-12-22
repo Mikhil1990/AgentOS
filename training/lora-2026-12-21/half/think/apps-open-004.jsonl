@@ -1,0 +1,4 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "tools.find", "arguments": "{\"query\":\"edit photos\"}"}, "id": "PU4vDSURn92nQi0G4y15EWAXuaoGeKTO"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "apps.find", "arguments": "{\"query\":\"photo\"}"}, "id": "gF2xMOzxRaGoBZCiu26EyiPrOF8E6CAa"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "apps.open", "arguments": "{\"app\":\"a1\"}"}, "id": "fKFthkVcSHNIcFwiZEtkzvzysdGtoVPM"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I opened GIMP, which is installed and works for editing photos. You can open your picture from the Pictures folder inside GIMP.\"}"}, "id": "qmBMTXD2Giroww21p3bHgbZw8XXd5NO7"}]}

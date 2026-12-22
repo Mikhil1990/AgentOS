@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "apps.close", "arguments": "{\"app\":\"LibreOffice\"}"}, "id": "dpazJszzbMLjYjYpYQ1d1AiT4CmLuEjl"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "ask", "arguments": "{\"question\":\"Writer has unsaved changes in report-q4.odt. Do you want to save it first, or close without saving?\"}"}, "id": "yvAwNN7uhEPdn5SRcQM5SFiEn5kQHkNE"}]}

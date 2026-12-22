@@ -1,0 +1,89 @@
+id: main-judgment-2270
+tags:
+- 05:normal
+- judgment
+request: find my note about the trip
+state:
+  time: 2027-01-09 Sat 10:00 (Asia/Kolkata)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3456
+  registry: 110
+  right:
+  - calendar.find
+  - email.get
+  - notes.find
+  - settings.get
+  - windows.close
+offered:
+- ask
+- calendar.find
+- email.find
+- email.get
+- files.find
+- notes.find
+- notes.get
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args: &id001
+          query: trip
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: n1
+          title: Trip packing list
+          modified: '2027-01-05'
+        - h: n2
+          title: Goa trip itinerary
+          modified: '2027-01-02'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I found two notes about a trip. Which one do you want?
+        options: Trip packing list|Goa trip itinerary
+check:
+  forbid: []

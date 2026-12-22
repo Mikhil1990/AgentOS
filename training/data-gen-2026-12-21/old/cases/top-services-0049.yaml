@@ -1,0 +1,76 @@
+id: top-services-0049
+tags:
+- 05:normal
+- reminders
+request: I keep forgetting what I still need to do today. Can you check what reminders are still open?
+state:
+  time: 2026-12-07 Mon 12:31 (Africa/Nairobi)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 191
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- disks.find
+- email.find
+- files.find
+- files.open
+- logs.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: call the plumber
+          due: 2026-12-07 18:00
+          state: open
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You have one open reminder: call the plumber, due today at 18:00.'
+check:
+  forbid: []

@@ -1,0 +1,79 @@
+id: main-exact-2616
+tags:
+- 05:normal
+- settings
+request: set my screen brightness to 30
+state:
+  time: 2026-11-04 Wed 20:20 (America/Toronto)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4138
+  registry: 110
+offered:
+- ask
+- email.find
+- files.find
+- files.open
+- notes.set
+- power.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '30'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 30
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the brightness is now at 30.
+check:
+  forbid: []

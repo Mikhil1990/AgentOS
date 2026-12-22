@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "reasoning_content": "The user wants the boarding pass printed. It's open in Evince, so I'll print that file.", "tool_calls": [{"type": "function", "function": {"name": "files.open", "arguments": "{\"file\":\"f1\"}"}, "id": "DG6zriHomeK28z8gNo6lbdt4luLbRCYa"}]}

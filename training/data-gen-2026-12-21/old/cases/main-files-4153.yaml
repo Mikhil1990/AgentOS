@@ -1,0 +1,72 @@
+id: main-files-4153
+tags:
+- 05:normal
+- files
+request: create a text file meeting-minutes.txt in Documents that just says Bring the HDMI cable.
+state:
+  time: 2026-12-23 Wed 15:00 (America/Bogota)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7785
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- email.find
+- files.edit
+- files.find
+- files.move
+- files.open
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-12-05 15:55
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/meeting-minutes.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/meeting-minutes.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created meeting-minutes.txt in your Documents folder with the text "Bring the HDMI cable.".
+check:
+  forbid: []

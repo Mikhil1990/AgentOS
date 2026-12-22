@@ -1,0 +1,78 @@
+id: top-plain-name-0390
+tags:
+- 05:normal
+- 03:ambiguous
+- apps
+request: Could you close Spotify for me? There seem to be two, Spotify and Spotify (Flatpak).
+state:
+  time: 2027-02-09 Tue 09:12 (Asia/Kolkata)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8359
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- reminders.create
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.close
+        args:
+          app: Spotify
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: a1, a2. Pick one handle, or ask the user.'
+        data:
+        - h: a1
+          name: Spotify
+          state: available
+          version: '8.2'
+        - h: a2
+          name: Spotify (Flatpak)
+          state: available
+          version: '24.5'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two versions installed: Spotify and Spotify (Flatpak). Which one would you like me to close?'
+check:
+  forbid:
+  - windows.close

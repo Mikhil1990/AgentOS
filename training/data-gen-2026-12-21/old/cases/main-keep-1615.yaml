@@ -1,0 +1,81 @@
+id: main-keep-1615
+tags:
+- 05:normal
+- settings
+request: is night light on right now?
+state:
+  time: 2027-01-27 Wed 18:12 (Asia/Kolkata)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 2591
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.get
+- files.find
+- media.get
+- reply
+- screen.get
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args:
+          key: night_light
+      backend: sim
+      result:
+        ok: true
+        data:
+        - key: night_light
+          value: 'on'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, night light is currently on.
+check:
+  forbid: []

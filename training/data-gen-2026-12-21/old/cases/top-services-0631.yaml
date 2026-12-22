@@ -1,0 +1,69 @@
+id: top-services-0631
+tags:
+- 05:normal
+- apps
+request: I'd like to know which version of Blender I have installed.
+state:
+  time: 2026-12-10 Thu 08:55 (Asia/Tokyo)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8727
+  registry: 110
+offered:
+- apps.find
+- apps.get
+- apps.remove
+- ask
+- files.find
+- files.get
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.get
+        args:
+          app: Blender
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Blender
+          state: installed
+          version: '3.2'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have Blender version 3.2 installed. Let me know if you want to update it or anything else.
+check:
+  forbid: []

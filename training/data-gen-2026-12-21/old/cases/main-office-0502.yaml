@@ -1,0 +1,69 @@
+id: main-office-0502
+tags:
+- 05:normal
+- docs
+request: can you make a new document for today's invoice 0412? it should start with a title line with today's date
+state:
+  time: 2027-01-15 Fri 21:20 (America/Toronto)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5762
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.open
+- notifications.create
+- print.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/invoice-0412-2027-01-15.odt
+          text: Invoice 0412 - 2027-01-15
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/invoice-0412-2027-01-15.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created invoice-0412-2027-01-15.odt in your Documents folder. It starts with the title line Invoice 0412 - 2027-01-15, which holds today's date.
+check:
+  forbid: []

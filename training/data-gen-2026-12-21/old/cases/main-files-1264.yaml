@@ -1,0 +1,96 @@
+id: main-files-1264
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: rename my cv file to cv-2026-final.odt please
+state:
+  time: 2026-11-07 Sat 16:31 (America/Chicago)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7083
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- files.copy
+- files.delete
+- files.find
+- files.move
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/cv-2026.odt
+  modified: 2026-11-02 16:58
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-10-31 15:57
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: cv
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/cv-2026.odt
+          type: file
+          size: 18KB
+          modified: 2026-11-02 16:58
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/cv-2026-final.odt
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/cv-2026-final.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I renamed your file in Documents to cv-2026-final.odt. It's still 18KB and can be undone if you change your mind.
+check:
+  forbid: []

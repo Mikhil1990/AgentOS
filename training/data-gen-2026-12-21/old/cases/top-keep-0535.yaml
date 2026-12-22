@@ -1,0 +1,82 @@
+id: top-keep-0535
+tags:
+- 05:normal
+- notifications
+request: what notifcations did i miss today
+state:
+  time: 2027-02-13 Sat 07:05 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 4504
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- context.find
+- email.find
+- files.find
+- logs.find
+- network.find
+- notifications.create
+- notifications.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.find
+        args:
+          since: today
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: o1
+          app: Calendar
+          title: Call with Kenji in 15 minutes
+          when: 07:05
+        - h: o2
+          app: Software
+          title: 3 updates ready
+          when: 07:05
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You missed two notifications today. Calendar reminded you about a call with Kenji in 15 minutes at 07:05, and Software told you 3 updates are ready, also at 07:05.
+check:
+  forbid: []

@@ -1,0 +1,106 @@
+id: main-plain-name-0129
+tags:
+- 05:normal
+- 03:no_match
+- apps
+request: open GIMP
+state:
+  time: 2027-01-06 Wed 11:55 (America/Bogota)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1096
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- devices.find
+- email.find
+- files.find
+- files.open
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for app. Try apps.find with fewer words, or ask the user.
+    - call:
+        action: apps.find
+        args:
+          query: GIMP
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: GIMP
+          state: installed
+          version: '13.4'
+    - call:
+        action: apps.open
+        args:
+          app: a1
+      backend: sim
+      result:
+        ok: true
+        changed: opened GIMP
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: GIMP is open now. It was already installed, version 13.4.
+check:
+  forbid: []

@@ -1,0 +1,79 @@
+id: top-judgment-0746
+tags:
+- 05:normal
+- judgment
+request: I'm listening to rain sounds in VLC but I need to hop on a work call soon - can you mute this for me?
+state:
+  time: 2026-11-21 Sat 14:05 (Asia/Kolkata)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2026-11-21 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 2637
+  registry: 110
+  right:
+  - calendar.find
+  - notes.find
+  - notes.get
+  - tabs.find
+offered:
+- ask
+- calendar.create
+- calendar.find
+- context.get
+- notes.create
+- notes.find
+- notes.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Should I mute just VLC, or mute the whole system volume for your call?
+        options: mute VLC only|mute system volume
+check:
+  forbid: []

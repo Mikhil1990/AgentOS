@@ -1,0 +1,78 @@
+id: main-suggest-0604
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I closed a few minutes ago?
+state:
+  time: 2026-12-14 Mon 14:00 (Africa/Nairobi)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-12-14 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 8327
+  registry: 110
+  right:
+  - settings.set
+  - tabs.set
+  - web.open
+offered:
+- ask
+- calendar.find
+- docs.set
+- files.open
+- media.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to reopen closed tabs. You can press Ctrl+Shift+T in the browser yourself, or ask me to reopen the page by its web address.
+check:
+  forbid: []

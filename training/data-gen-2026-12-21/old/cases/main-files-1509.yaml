@@ -1,0 +1,106 @@
+id: main-files-1509
+tags:
+- 05:normal
+- files
+request: which 3 files on my desktop were changed most recently?
+state:
+  time: 2026-11-20 Fri 10:47 (Europe/Berlin)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 6987
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.copy
+- files.delete
+- files.extract
+- files.find
+- files.read
+- files.write
+- network.find
+- notes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Desktop/thesis-draft.pdf
+  modified: 2026-11-19 10:15
+  size: 706KB
+- path: ~/Desktop/garden-notes.zip
+  modified: 2026-11-17 11:15
+  size: 22KB
+- path: ~/Desktop/workshop-agenda.png
+  modified: 2026-11-15 12:15
+  size: 263KB
+- path: ~/Desktop/meeting-minutes.odt
+  modified: 2026-11-13 13:15
+  size: 335KB
+- path: ~/Desktop/q1-report.zip
+  modified: 2026-11-11 14:15
+  size: 448KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Desktop
+          sort: modified
+          limit: '3'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/thesis-draft.pdf
+          type: file
+          size: 706KB
+          modified: 2026-11-19 10:15
+        - h: f2
+          path: ~/Desktop/garden-notes.zip
+          type: file
+          size: 22KB
+          modified: 2026-11-17 11:15
+        - h: f3
+          path: ~/Desktop/workshop-agenda.png
+          type: file
+          size: 263KB
+          modified: 2026-11-15 12:15
+        more: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Here are the 3 most recently changed files on your Desktop: thesis-draft.pdf (706KB, changed 2026-11-19 10:15), garden-notes.zip (22KB, changed 2026-11-17 11:15), and workshop-agenda.png (263KB, changed 2026-11-15 12:15).'
+check:
+  forbid: []

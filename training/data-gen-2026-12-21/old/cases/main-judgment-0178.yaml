@@ -1,0 +1,89 @@
+id: main-judgment-0178
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: pause the music for now
+state:
+  time: 2026-11-27 Fri 21:47 (Asia/Kolkata)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 9497
+  registry: 110
+  right:
+  - devices.find
+  - email.get
+  - media.get
+offered:
+- apps.find
+- ask
+- calendar.find
+- devices.find
+- devices.open
+- email.get
+- media.get
+- media.set
+- reminders.create
+- reply
+- services.get
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: Nightcall
+          artist: Kavinsky
+          app: Rhythmbox
+          state: playing
+          position: '1:12'
+    - call:
+        action: media.set
+        args: &id001
+          state: pause
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: paused Nightcall in Rhythmbox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Paused Nightcall in Rhythmbox. Say the word and I'll start it again.
+check:
+  forbid: []

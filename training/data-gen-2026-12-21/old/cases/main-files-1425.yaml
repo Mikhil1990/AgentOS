@@ -1,0 +1,79 @@
+id: main-files-1425
+tags:
+- 05:normal
+- files
+request: how big is my thesis-draft.pdf file?
+state:
+  time: 2026-12-19 Sat 13:55 (Australia/Sydney)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.pdf
+    modified: 2026-12-07 12:40
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5124
+  registry: 110
+offered:
+- ask
+- contacts.get
+- email.find
+- files.delete
+- files.edit
+- files.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/thesis-draft.pdf
+  modified: 2026-12-07 12:40
+  size: 28MB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.get
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/thesis-draft.pdf
+          type: file
+          size: 28MB
+          modified: 2026-12-07 12:40
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your thesis-draft.pdf in Documents is 28 MB. It was last modified on 7 December at 12:40.
+check:
+  forbid: []

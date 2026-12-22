@@ -1,0 +1,78 @@
+id: main-files-2401
+tags:
+- 05:normal
+- files
+request: change the port in my workshop-agenda file to 5433, it's in Documents
+state:
+  time: 2026-12-17 Thu 09:00 (Australia/Sydney)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.toml
+    modified: 2026-12-15 19:35
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6659
+  registry: 110
+offered:
+- ask
+- docs.edit
+- files.delete
+- files.edit
+- files.get
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/workshop-agenda.toml
+  modified: 2026-12-15 19:35
+  content: 'name = "workshop-agenda"
+
+    port = 5432
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 5432
+          replace: port = 5433
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I changed the port in workshop-agenda.toml from 5432 to 5433. You can undo it if needed.
+check:
+  forbid: []

@@ -1,0 +1,62 @@
+id: main-office-3954
+tags:
+- 05:normal
+- docs
+request: can you make a new document for my recipe book? today's date should be the title line
+state:
+  time: 2027-02-09 Tue 09:20 (Europe/Berlin)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2919
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.set
+- docs.write
+- email.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/recipe-book-2027-02-09.odt
+          text: Recipe Book - 2027-02-09
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/recipe-book-2027-02-09.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the new document at ~/Documents/recipe-book-2027-02-09.odt with the title line Recipe Book - 2027-02-09.
+check:
+  forbid: []

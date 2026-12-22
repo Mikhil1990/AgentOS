@@ -1,0 +1,67 @@
+id: main-exact-0792
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 7pm to pay the electricity bill
+state:
+  time: 2026-12-28 Mon 22:55 (Asia/Kolkata)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1801
+  registry: 110
+offered:
+- ask
+- email.create
+- email.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: pay the electricity bill
+          due: 2026-12-29 19:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow at 19:00 to pay the electricity bill.
+check:
+  forbid: []

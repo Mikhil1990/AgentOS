@@ -1,0 +1,92 @@
+id: main-services-2587
+tags:
+- 05:normal
+- disks
+request: close my photo drive please
+state:
+  time: 2026-11-13 Fri 15:20 (Europe/Warsaw)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2915
+  registry: 110
+offered:
+- ask
+- devices.close
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- processes.close
+- reminders.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Samsung T7 1TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your photo drive, the Samsung T7 1TB, has been unmounted and it's now safe to remove it.
+check:
+  forbid: []

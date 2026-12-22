@@ -1,0 +1,91 @@
+id: main-files-1862
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: unpack lease-renewal.zip in my downloads folder
+state:
+  time: 2026-11-26 Thu 08:00 (Asia/Tokyo)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 362
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- email.find
+- files.compress
+- files.copy
+- files.extract
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- services.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/lease-renewal.zip
+  modified: 2026-11-26 19:50
+  type: archive
+  members:
+  - lease-renewal/part-1.txt
+  - lease-renewal/part-2.txt
+  - lease-renewal/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: lease
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/lease-renewal.zip
+          type: file
+          size: 706B
+          modified: 2026-11-26 19:50
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/lease-renewal/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I extracted lease-renewal.zip from your Downloads folder, and the 3 files are now in ~/Downloads/lease-renewal/.
+check:
+  forbid: []

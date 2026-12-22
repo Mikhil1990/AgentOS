@@ -1,0 +1,113 @@
+id: main-plain-name-2073
+tags:
+- 05:normal
+- 03:no_match
+- apps
+request: please remove Thunderbird from my computer
+state:
+  time: 2026-11-03 Tue 21:55 (Australia/Sydney)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5281
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- context.find
+- disks.find
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for app. Try apps.find with fewer words, or ask the user.
+    - call:
+        action: apps.find
+        args:
+          query: Thunderbird
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Thunderbird
+          state: installed
+          version: '10.9'
+    - call:
+        action: apps.remove
+        args:
+          app: a1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed Thunderbird
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found Thunderbird version 10.9 installed and I'm ready to uninstall it. This will remove the app and its data from your system. Just say the word and I'll go ahead.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Thunderbird has been removed from your system. If you change your mind, I can undo this and reinstall it.
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-gui-0087
+tags:
+- 05:normal
+- gui
+request: undo in darktable please
+state:
+  time: 2027-01-02 Sat 13:40 (Europe/Berlin)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Darktable
+    title: IMG_2031.raw
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Darktable
+    title: IMG_2031.raw
+retriever:
+  run: normal
+  seed: 689
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.get
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can press ctrl+z in Darktable to undo your last change. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Alright, I didn't press anything. Let me know if you change your mind.
+check:
+  forbid: []

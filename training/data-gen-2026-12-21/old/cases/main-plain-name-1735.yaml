@@ -1,0 +1,90 @@
+id: main-plain-name-1735
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: turn off my webcam please
+state:
+  time: 2027-01-09 Sat 13:05 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6521
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- reminders.close
+- reply
+- services.close
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: webcam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech C920
+          kind: camera
+          state: available
+        - h: x2
+          name: Logitech II
+          kind: camera
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two cameras: the Logitech C920 and the Logitech II. Which one is your webcam?'
+check:
+  forbid: []

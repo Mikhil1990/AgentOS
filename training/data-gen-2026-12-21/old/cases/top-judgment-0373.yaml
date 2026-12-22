@@ -1,0 +1,80 @@
+id: top-judgment-0373
+tags:
+- 05:normal
+- judgment
+request: turn down brightness
+state:
+  time: 2026-12-13 Sun 07:55 (Asia/Kolkata)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7262
+  registry: 110
+  right:
+  - apps.find
+  - windows.close
+  - windows.find
+offered:
+- approval.find
+- apps.close
+- apps.find
+- apps.remove
+- ask
+- contacts.find
+- devices.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: brightness
+          value: 50%
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: give a number between 10 and 100
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: To what level should I set the brightness?
+        options: 30|60
+check:
+  forbid: []

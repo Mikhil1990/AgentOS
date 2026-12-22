@@ -1,0 +1,88 @@
+id: top-plain-name-0326
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: I'm done serving my site locally for now, so nginx can stop. Which one is it you'd stop, nginx.service or nginx-user.service?
+state:
+  time: 2027-01-04 Mon 17:47 (America/Chicago)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6050
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- disks.close
+- files.open
+- processes.close
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: nginx
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: s1, s2. Pick one handle, or ask the user.'
+        data:
+        - h: s1
+          name: nginx.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: nginx-user.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two matches: nginx.service and nginx-user.service. Which one should I stop?'
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-files-0410
+tags:
+- 05:normal
+- files
+request: make a folder called invoice-0412 on my desktop
+state:
+  time: 2026-11-06 Fri 07:47 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 1766
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- email.find
+- files.create
+- files.edit
+- files.find
+- files.open
+- reply
+- shell.run
+- slides.create
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Desktop/invoice-0412/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Desktop/invoice-0412/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the folder invoice-0412 is now on your Desktop.
+check:
+  forbid: []

@@ -1,0 +1,106 @@
+id: main-recovery-3901
+tags:
+- 05:normal
+- recovery
+request: bring up LibreOffice Writer for me
+state:
+  time: 2026-11-21 Sat 17:31 (Europe/Berlin)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2026-11-21 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9800
+  registry: 110
+  right:
+  - bookmarks.create
+  - calendar.create
+  - windows.find
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args: &id001
+          app: Writer
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: find the exact window or app name with windows.find
+    - call:
+        action: windows.find
+        args: &id002
+          query: letter
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: w5
+          app: Writer
+          title: letter.odt
+          workspace: 2
+          flags: active
+    - call:
+        action: apps.open
+        args: &id003
+          app: w5
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: brought Writer forward on workspace 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: LibreOffice Writer is now in front, showing letter.odt on workspace 2.
+check:
+  forbid: []

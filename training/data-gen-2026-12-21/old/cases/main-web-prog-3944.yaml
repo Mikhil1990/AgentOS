@@ -1,0 +1,91 @@
+id: main-web-prog-3944
+tags:
+- 05:normal
+- web_prog
+request: reload the pathlib tab in the python docs
+state:
+  time: 2027-02-15 Mon 08:55 (Australia/Sydney)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 4555
+  registry: 110
+offered:
+- ask
+- email.find
+- notifications.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: reload
+      backend: sim
+      result:
+        ok: true
+        changed: reloaded b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I've reloaded the Python docs pathlib tab in Firefox.
+check:
+  forbid: []

@@ -1,0 +1,90 @@
+id: main-files-0889
+tags:
+- 05:normal
+- files
+request: zip up the invoice-0412 folder in my Downloads
+state:
+  time: 2026-12-17 Thu 21:20 (Asia/Kolkata)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/invoice-0412/
+    modified: 2026-12-16 09:40
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 6377
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.create
+- files.extract
+- files.get
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/invoice-0412/
+  modified: 2026-12-15 09:00
+  type: folder
+- path: ~/Downloads/invoice-0412/notes.txt
+  modified: 2026-12-08 13:24
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/invoice-0412.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/invoice-0412.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the invoice-0412 folder is packed into invoice-0412.zip in your Downloads.
+check:
+  forbid: []

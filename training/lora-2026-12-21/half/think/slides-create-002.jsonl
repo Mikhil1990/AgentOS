@@ -1,0 +1,3 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "slides.get", "arguments": "{\"file\":\"f3\"}"}, "id": "LHsmJ94BKp5aJmFAXtajxWvOqtE4e4aG"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "slides.create", "arguments": "{\"after\":\"3\",\"file\":\"f3\",\"title\":\"Thank you\"}"}, "id": "UUlfGCW0dOmEK1hiErWbufeK4yV8se9H"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"Done \u2014 I added a \\\"Thank you\\\" slide right after \\\"Our approach\\\" (now slide 4).\"}"}, "id": "MvumlgFtArrC9bRC9K0aw4BgLTRaNtfZ"}]}

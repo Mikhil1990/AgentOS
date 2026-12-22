@@ -1,0 +1,86 @@
+id: main-web-4207
+tags:
+- 05:normal
+- web
+request: look up the firefox wayland article on the arch wiki
+state:
+  time: 2027-02-15 Mon 18:05 (Europe/Lisbon)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Hacker News
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 4771
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - tabs.focus
+  - web.find
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://wiki.archlinux.org/title/Firefox#Wayland
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab 'Firefox - ArchWiki' in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Firefox Wayland section of the Arch Wiki in Firefox.
+check:
+  forbid: []

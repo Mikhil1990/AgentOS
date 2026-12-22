@@ -1,0 +1,96 @@
+id: main-files-0523
+tags:
+- 05:normal
+- files
+request: please delete client-brief.pdf from my downloads
+state:
+  time: 2027-01-13 Wed 12:31 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/client-brief.pdf
+    modified: 2026-12-26 19:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 6088
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.delete
+- email.find
+- files.copy
+- files.delete
+- files.edit
+- files.find
+- files.open
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/client-brief.pdf
+  modified: 2026-12-26 19:12
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/client-brief.pdf to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can move client-brief.pdf from your Downloads folder to the trash. You can undo this later if you change your mind. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, client-brief.pdf is now in the trash. You can restore it anytime if you need it back.
+check:
+  forbid: []

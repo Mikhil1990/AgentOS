@@ -1,0 +1,79 @@
+id: main-judgment-3529
+tags:
+- 05:normal
+- judgment
+request: turn the volume down a bit
+state:
+  time: 2027-01-25 Mon 18:31 (Europe/Warsaw)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2027-01-25 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 7580
+  registry: 110
+  right:
+  - calendar.delete
+  - media.get
+  - tabs.find
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- clipboard.get
+- email.find
+- files.find
+- media.get
+- media.set
+- network.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want the system volume lowered, or the VLC playback volume for rain-sounds.mp3?
+        options: system volume|VLC volume
+check:
+  forbid: []

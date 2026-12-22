@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "disks.close", "arguments": "{\"disk\":\"SANDISK\"}"}, "id": "uxWNWScKemOTLd0R58beRCaxJM9TmRwF"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "ask", "arguments": "{\"question\":\"SANDISK is in use by Writer (notes-usb.odt). Do you want me to close Writer first, or leave the drive mounted?\"}"}, "id": "1jeP3np4YCTv0vy5TkRlEGvwQcVBnpdv"}]}

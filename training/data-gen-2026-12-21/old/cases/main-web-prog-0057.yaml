@@ -1,0 +1,74 @@
+id: main-web-prog-0057
+tags:
+- 05:normal
+- web_prog
+request: what does the Rust book ownership tab say?
+state:
+  time: 2026-12-11 Fri 17:31 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 813
+  registry: 110
+offered:
+- ask
+- context.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Rust book - Ownership. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Ownership chapter of the Rust book is open in Firefox. The page covers the topic in five sections, and the first one is called Basics.
+check:
+  forbid: []

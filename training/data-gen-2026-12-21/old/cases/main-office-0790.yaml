@@ -1,0 +1,75 @@
+id: main-office-0790
+tags:
+- 05:normal
+- docs
+request: make the word Note italic in my packing list
+state:
+  time: 2027-02-08 Mon 18:05 (America/Bogota)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Writer
+    title: packing-list.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-02-08 18:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: packing-list.odt
+retriever:
+  run: normal
+  seed: 1776
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- files.open
+- notes.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Note
+          style: italic
+      backend: sim
+      result:
+        ok: true
+        changed: set italic on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Note in your packing list is now italic. You can undo it if you want.
+check:
+  forbid: []

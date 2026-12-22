@@ -1,0 +1,91 @@
+id: main-files-2128
+tags:
+- 05:normal
+- files
+request: delete the q1-report file from my desktop, it goes to trash right?
+state:
+  time: 2027-01-16 Sat 08:40 (Europe/Lisbon)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/q1-report.odt
+    modified: 2027-01-02 14:47
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 8348
+  registry: 110
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- files.create
+- files.delete
+- files.extract
+- files.find
+- files.open
+- files.write
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'no'
+status: unverified
+fixture:
+- path: ~/Desktop/q1-report.odt
+  modified: 2027-01-02 14:47
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll move q1-report.odt from your Desktop to the trash, where you can restore it if needed. Waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nothing was deleted, the file is still on your Desktop.
+check:
+  forbid: []

@@ -1,0 +1,76 @@
+id: top-keep-0798
+tags:
+- 05:normal
+- keep
+request: I'd like 'book the service' added to my Car note, please.
+state:
+  time: 2027-01-20 Wed 11:00 (Europe/Berlin)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 3501
+  registry: 110
+offered:
+- ask
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Car
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Car
+          modified: '2027-01-20'
+    - call:
+        action: notes.set
+        args:
+          note: t1
+          text: book the service
+          mode: append
+      backend: sim
+      result:
+        ok: true
+        changed: added text to t1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've added "book the service" to your Car note. You can undo it if that wasn't what you wanted.
+check:
+  forbid: []

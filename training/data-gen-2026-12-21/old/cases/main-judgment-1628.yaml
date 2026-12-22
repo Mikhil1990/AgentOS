@@ -1,0 +1,72 @@
+id: main-judgment-1628
+tags:
+- 05:normal
+- judgment
+request: turn the volume down
+state:
+  time: 2027-01-26 Tue 17:20 (Australia/Sydney)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 2886
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - email.find
+  - email.get
+  - notes.get
+offered:
+- ask
+- calendar.find
+- context.get
+- devices.find
+- devices.open
+- email.find
+- email.get
+- files.open
+- notes.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want to lower the volume in VLC for rain-sounds.mp3, or the overall system volume?
+        options: vlc|system
+check:
+  forbid: []

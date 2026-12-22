@@ -1,0 +1,78 @@
+id: main-suggest-3633
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my sister Alice for me
+state:
+  time: 2026-11-03 Tue 08:47 (Africa/Nairobi)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 3245
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.set
+  - tabs.find
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.create
+- docs.set
+- email.create
+- email.send
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages, so I can't text Alice directly. I could draft an email to her instead, or add a reminder so you don't forget to text her.
+check:
+  forbid: []

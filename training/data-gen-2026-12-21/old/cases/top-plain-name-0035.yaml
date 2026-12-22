@@ -1,0 +1,83 @@
+id: top-plain-name-0035
+tags:
+- 05:normal
+- devices
+request: Could you please disconnect my webcam? I'm done with my video calls for today.
+state:
+  time: 2026-11-15 Sun 14:40 (America/Chicago)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3726
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- files.find
+- reminders.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- web.open
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: webcam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech C920
+          kind: camera
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Logitech C920
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your webcam, the Logitech C920, is now disconnected.
+check:
+  forbid: []

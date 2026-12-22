@@ -1,0 +1,86 @@
+id: top-keep-0975
+tags:
+- 05:normal
+- keep
+request: I need Marek's phone number before I call him tonight
+state:
+  time: 2026-11-06 Fri 15:12 (Europe/Lisbon)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7085
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- contacts.get
+- email.get
+- media.get
+- processes.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: contacts.find
+        args:
+          query: Marek
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Marek Ito
+          email: marek@northwind.example
+          phone: +70 590 5766
+    - call:
+        action: contacts.get
+        args:
+          contact: k1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Marek
+          email: marek@northwind.example
+          phone: +70 590 5766
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I found him in your address book: Marek Ito, phone +70 590 5766. His email is marek@northwind.example if you''d rather write instead of call.'
+check:
+  forbid: []

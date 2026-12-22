@@ -1,0 +1,73 @@
+id: main-keep-4080
+tags:
+- 05:normal
+- keep
+request: save my lease-renewal.odt as a docx copy please
+state:
+  time: 2026-12-08 Tue 13:05 (Africa/Nairobi)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-12-08 13:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 5450
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: docx
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/lease-renewal.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. A DOCX copy was saved as lease-renewal.docx in your Documents folder, next to the original file.
+check:
+  forbid: []

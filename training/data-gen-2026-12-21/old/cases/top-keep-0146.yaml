@@ -1,0 +1,69 @@
+id: top-keep-0146
+tags:
+- 05:normal
+- keep
+request: I need to send my lease renewal to my landlord tonight - can you make a PDF copy of lease-renewal.odt before I forget?
+state:
+  time: 2027-01-10 Sun 09:05 (Asia/Tokyo)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-01-10 09:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 6685
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/lease-renewal.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I exported lease-renewal.odt as a PDF, saved as lease-renewal.pdf in your Documents folder.
+check:
+  forbid: []

@@ -1,0 +1,94 @@
+id: main-files-2141
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: copy the meeting minutes into my Documents archive folder
+state:
+  time: 2026-12-17 Thu 07:55 (Australia/Sydney)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1750
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.copy
+- files.delete
+- files.edit
+- files.find
+- files.read
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/meeting-minutes.docx
+  modified: 2026-12-07 19:58
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-12-13 19:53
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: meeting
+          folder: ~/Documents
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/meeting-minutes.docx
+          type: file
+          size: 18KB
+          modified: 2026-12-07 19:58
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Documents/Archive/meeting-minutes.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied meeting-minutes.docx into ~/Documents/Archive/. The original is still in Documents.
+check:
+  forbid: []

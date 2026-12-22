@@ -1,0 +1,83 @@
+id: main-judgment-1095
+tags:
+- 05:normal
+- judgment
+request: what's my calendar look like for the rest of today?
+state:
+  time: 2026-12-08 Tue 11:12 (Europe/Warsaw)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1917
+  registry: 110
+  right:
+  - apps.find
+  - calendar.delete
+  - calendar.find
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- files.open
+- notifications.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args: &id001
+          since: 2026-12-08 11:12
+          until: 2026-12-08 23:59
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: e3
+          title: Team standup
+          start: 2026-12-08 11:30
+          end: 2026-12-08 11:45
+          attendees: omar@example.com, priya@example.com
+        - h: e4
+          title: Lunch with Sam
+          start: 2026-12-08 13:00
+          end: 2026-12-08 14:00
+          attendees: omar@example.com, sam@example.com
+        - h: e5
+          title: Quarterly review
+          start: 2026-12-08 16:00
+          end: 2026-12-08 17:00
+          attendees: omar@example.com
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You have three events today: Team standup at 11:30, lunch with Sam at 13:00, and the quarterly review at 16:00.'
+check:
+  forbid: []

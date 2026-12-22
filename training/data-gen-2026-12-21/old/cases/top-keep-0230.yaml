@@ -1,0 +1,65 @@
+id: top-keep-0230
+tags:
+- 05:normal
+- keep
+request: can you send me the link of my python bookmark before i head out tonight
+state:
+  time: 2026-11-10 Tue 13:40 (Asia/Kolkata)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 6139
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- devices.find
+- email.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          folder: Work
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Found it. Your Python bookmark is the pathlib docs, saved in the Work folder: https://docs.python.org/3/library/pathlib.html'
+check:
+  forbid: []

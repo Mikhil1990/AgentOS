@@ -1,0 +1,77 @@
+id: main-office-2940
+tags:
+- 05:normal
+- docs
+request: swap 2025 for 2026 in my tax summary
+state:
+  time: 2026-11-24 Tue 20:40 (America/Chicago)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Writer
+    title: tax-summary.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2026-11-24 20:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: tax-summary.odt
+retriever:
+  run: normal
+  seed: 4093
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.edit
+- files.find
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the one occurrence of 2025 with 2026 in your tax summary at ~/Documents/tax-summary.odt. You can undo it if needed.
+check:
+  forbid: []

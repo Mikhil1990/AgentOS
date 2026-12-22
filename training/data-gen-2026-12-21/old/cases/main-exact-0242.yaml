@@ -1,0 +1,71 @@
+id: main-exact-0242
+tags:
+- 05:normal
+- calendar
+request: hey can you put yoga on my calendar for monday at 16:15?
+state:
+  time: 2026-11-20 Fri 07:05 (America/Chicago)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8319
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- files.find
+- files.open
+- notes.create
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Yoga
+          start: 2026-11-23 16:15
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Yoga" on 2026-11-23 16:15
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a Yoga event to your calendar for Monday, November 23 at 16:15. You can undo it if that was not right.
+check:
+  forbid: []

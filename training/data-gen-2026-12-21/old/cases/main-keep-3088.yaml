@@ -1,0 +1,85 @@
+id: main-keep-3088
+tags:
+- 05:normal
+- windows
+request: which workspace is my terminal on?
+state:
+  time: 2026-12-14 Mon 20:40 (Africa/Nairobi)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8011
+  registry: 110
+offered:
+- approval.get
+- apps.open
+- ask
+- files.find
+- files.get
+- files.open
+- reply
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+- windows.get
+- windows.move
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args:
+          window: w4
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w4
+          app: Terminal
+          title: '~'
+          workspace: 3
+          flags: none
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Terminal is on workspace 3, the same one as Writer and Firefox.
+check:
+  forbid: []

@@ -1,0 +1,67 @@
+id: main-exact-1357
+tags:
+- 05:normal
+- settings
+request: keep my computer awake
+state:
+  time: 2027-01-04 Mon 16:31 (America/Toronto)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 7550
+  registry: 110
+offered:
+- ask
+- calendar.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: keep_awake
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set keep_awake to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Keep awake is now on, so your machine won't sleep on its own. Let me know if you want it turned off later.
+check:
+  forbid: []

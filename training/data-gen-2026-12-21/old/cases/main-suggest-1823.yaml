@@ -1,0 +1,73 @@
+id: main-suggest-1823
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you send a text message to Sam from my phone
+state:
+  time: 2027-01-17 Sun 22:31 (Australia/Sydney)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9682
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.set
+  - tabs.find
+offered:
+- apps.open
+- ask
+- docs.set
+- files.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send text messages. You'll need to do that from your phone directly. If you like, I can set a reminder so you don't forget to text Sam.
+check:
+  forbid: []

@@ -1,0 +1,74 @@
+id: main-keep-3165
+tags:
+- 05:normal
+- keep
+request: save my trip plan as a pdf too
+state:
+  time: 2026-12-31 Thu 21:12 (America/Chicago)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Writer
+    title: trip-plan.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2026-12-31 21:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: trip-plan.odt
+retriever:
+  run: normal
+  seed: 2288
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/trip-plan.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done — trip-plan.odt is saved as a PDF copy at ~/Documents/trip-plan.pdf. The original document is unchanged.
+check:
+  forbid: []

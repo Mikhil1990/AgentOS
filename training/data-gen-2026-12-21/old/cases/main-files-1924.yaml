@@ -1,0 +1,91 @@
+id: main-files-1924
+tags:
+- 05:normal
+- files
+request: in meeting-minutes.md on my desktop change the port from 5432 to 5433
+state:
+  time: 2026-11-03 Tue 16:31 (Europe/Lisbon)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/meeting-minutes.md
+    modified: 2026-10-24 17:17
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 8402
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.edit
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- files.get
+- files.move
+- files.open
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/meeting-minutes.md
+  modified: 2026-10-24 17:17
+  content: 'name = "meeting-minutes"
+
+    port = 5432
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 5432
+          replace: port = 5433
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done — I replaced the port in meeting-minutes.md on your Desktop from 5432 to 5433. You can undo it if needed.
+check:
+  forbid: []

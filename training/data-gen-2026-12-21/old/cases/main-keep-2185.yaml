@@ -1,0 +1,74 @@
+id: main-keep-2185
+tags:
+- 05:normal
+- files
+request: open the meeting minutes pdf
+state:
+  time: 2026-11-13 Fri 18:47 (Europe/Berlin)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.pdf
+    modified: 2026-11-13 18:47
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8663
+  registry: 110
+offered:
+- ask
+- disks.open
+- email.find
+- files.copy
+- files.create
+- files.delete
+- files.find
+- files.open
+- files.read
+- network.open
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: opened f1 in Document Viewer
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Meeting-minutes.pdf is open in Document Viewer.
+check:
+  forbid: []

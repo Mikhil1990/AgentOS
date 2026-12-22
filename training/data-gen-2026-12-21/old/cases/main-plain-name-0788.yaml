@@ -1,0 +1,84 @@
+id: main-plain-name-0788
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: turn off my Marshall speaker
+state:
+  time: 2027-01-20 Wed 07:20 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5099
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- processes.close
+- reply
+- services.close
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Marshall Emberton II
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Marshall Mini
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two Marshall devices paired here: the Marshall Emberton II and the Marshall Mini. Which one should I disconnect?'
+check:
+  forbid: []

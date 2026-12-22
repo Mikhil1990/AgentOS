@@ -1,0 +1,81 @@
+id: main-files-2339
+tags:
+- 05:normal
+- files
+request: unpack the cv-2026.zip in my downloads folder
+state:
+  time: 2026-11-22 Sun 10:05 (Australia/Sydney)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/cv-2026.zip
+    modified: 2026-11-10 16:36
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5620
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.create
+- files.extract
+- files.find
+- files.open
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/cv-2026.zip
+  modified: 2026-11-10 16:36
+  type: archive
+  members:
+  - cv-2026/part-1.txt
+  - cv-2026/part-2.txt
+  - cv-2026/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/cv-2026/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the archive cv-2026.zip is unpacked. The 3 files are now in ~/Downloads/cv-2026/.
+check:
+  forbid: []

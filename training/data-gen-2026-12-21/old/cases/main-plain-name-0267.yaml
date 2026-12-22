@@ -1,0 +1,87 @@
+id: main-plain-name-0267
+tags:
+- 05:normal
+- network
+request: connect to library wifi
+state:
+  time: 2026-11-03 Tue 20:00 (America/Chicago)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2037
+  registry: 110
+offered:
+- approval.find
+- ask
+- contacts.find
+- email.find
+- network.find
+- network.open
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: CityLibrary_Free
+          signal: 79%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to CityLibrary_Free
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're now connected to CityLibrary_Free, the network you know as library wifi.
+check:
+  forbid: []

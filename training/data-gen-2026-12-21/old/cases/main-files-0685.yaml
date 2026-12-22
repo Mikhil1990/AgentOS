@@ -1,0 +1,107 @@
+id: main-files-0685
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: delete the invoice file from my desktop
+state:
+  time: 2027-01-18 Mon 11:05 (Europe/Lisbon)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 9020
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- calendar.delete
+- calendar.find
+- files.compress
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- files.open
+- network.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Desktop/invoice-0412.txt
+  modified: 2027-01-17 08:41
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: invoice
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/invoice-0412.txt
+          type: file
+          size: 18KB
+          modified: 2027-01-17 08:41
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Desktop/invoice-0412.txt to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found invoice-0412.txt on your Desktop. I'll move it to the trash, which you can undo if needed. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. invoice-0412.txt is now in the trash, and you can restore it if you change your mind.
+check:
+  forbid: []

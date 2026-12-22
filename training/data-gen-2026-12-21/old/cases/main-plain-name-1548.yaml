@@ -1,0 +1,89 @@
+id: main-plain-name-1548
+tags:
+- 05:normal
+- disks
+request: please close my backup drive, it's the WD Passport 2TB
+state:
+  time: 2027-01-19 Tue 12:40 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6160
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.find
+- processes.close
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: WD Passport 2TB
+          size: 2TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted WD Passport 2TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your backup drive, the WD Passport 2TB, has been unmounted and it's now safe to remove it.
+check:
+  forbid: []

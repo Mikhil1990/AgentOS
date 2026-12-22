@@ -1,0 +1,81 @@
+id: main-suggest-0402
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Kenji that I'll be late tonight
+state:
+  time: 2027-01-01 Fri 13:55 (Asia/Tokyo)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 4311
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - tabs.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.edit
+- docs.set
+- email.create
+- notifications.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message to a contact
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send text messages. I could draft an email to Kenji instead, or set a reminder so you don't forget to text him.
+check:
+  forbid: []

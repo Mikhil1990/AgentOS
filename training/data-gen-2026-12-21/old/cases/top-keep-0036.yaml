@@ -1,0 +1,74 @@
+id: top-keep-0036
+tags:
+- 05:normal
+- keep
+request: i'd love to know what this song is, i can never place it
+state:
+  time: 2026-11-07 Sat 13:31 (Asia/Kolkata)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Spotify
+    title: Teardrop - Massive Attack
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Teardrop - Massive Attack
+retriever:
+  run: normal
+  seed: 2128
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- media.get
+- media.set
+- reply
+- screen.get
+- shell.run
+- slides.get
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Teardrop
+          artist: Massive Attack
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're listening to Teardrop by Massive Attack, playing in Spotify.
+check:
+  forbid: []

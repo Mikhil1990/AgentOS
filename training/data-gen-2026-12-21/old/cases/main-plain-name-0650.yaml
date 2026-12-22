@@ -1,0 +1,83 @@
+id: main-plain-name-0650
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: please close the SD card so I can remove it
+state:
+  time: 2026-12-04 Fri 14:12 (Africa/Nairobi)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6550
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- calendar.find
+- devices.close
+- disks.close
+- disks.find
+- disks.open
+- files.open
+- processes.close
+- reminders.close
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: available
+        - h: d2
+          name: Lexar 256GB
+          size: 128GB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matches: Lexar SD 128GB and Lexar 256GB. Which one should I close?'
+check:
+  forbid: []

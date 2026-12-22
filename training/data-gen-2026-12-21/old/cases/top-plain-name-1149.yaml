@@ -1,0 +1,92 @@
+id: top-plain-name-1149
+tags:
+- 05:normal
+- services
+request: I'm setting up my web server right now, can you start nginx for me?
+state:
+  time: 2026-12-08 Tue 15:31 (America/Bogota)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7273
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.open
+- email.find
+- files.open
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.open
+        args:
+          service: nginx
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started nginx.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can start the nginx service for you. It will begin serving in the background. This waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, nginx is now running in the background.
+check:
+  forbid: []

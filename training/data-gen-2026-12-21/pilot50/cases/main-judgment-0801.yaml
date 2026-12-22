@@ -1,0 +1,75 @@
+id: main-judgment-0801
+tags:
+- 05:normal
+- judgment
+request: set up a reminder for my meeting prep
+state:
+  time: 2027-01-03 Sun 17:47 (Australia/Sydney)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7130
+  registry: 110
+  right:
+  - apps.find
+  - media.get
+  - notes.get
+offered:
+- apps.find
+- ask
+- calendar.find
+- media.get
+- notes.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args: &id001
+          query: meeting
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: c1
+          title: Team sync
+          start: 2027-01-04 Mon 09:30
+          end: 2027-01-04 Mon 10:00
+          attendees: amara@fastmail.com, jules@fastmail.com
+        - h: c2
+          title: Project review
+          start: 2027-01-05 Tue 14:00
+          end: 2027-01-05 Tue 15:30
+          attendees: amara@fastmail.com, priya@fastmail.com, sam@fastmail.com
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: You have two meetings coming up. Which one should the reminder be for?
+        options: Team sync Monday 9:30|Project review Tuesday 14:00
+check:
+  forbid: []

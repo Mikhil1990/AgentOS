@@ -1,0 +1,84 @@
+id: main-gui-1387
+tags:
+- 05:normal
+- gui
+request: press f11 in GIMP for me
+state:
+  time: 2026-12-09 Wed 21:31 (Europe/Lisbon)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 6536
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: f11
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent f11 to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can send the F11 key to GIMP, where photo-edit.xcf is open. It waits for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, F11 was sent to GIMP.
+check:
+  forbid: []

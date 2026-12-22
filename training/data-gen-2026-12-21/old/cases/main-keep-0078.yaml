@@ -1,0 +1,72 @@
+id: main-keep-0078
+tags:
+- 05:normal
+- keep
+request: reload the Weather Lisbon tab
+state:
+  time: 2027-02-02 Tue 18:05 (America/Toronto)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 2832
+  registry: 110
+offered:
+- ask
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: reload
+      backend: sim
+      result:
+        ok: true
+        changed: reloaded b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Weather Lisbon tab has been reloaded.
+check:
+  forbid: []

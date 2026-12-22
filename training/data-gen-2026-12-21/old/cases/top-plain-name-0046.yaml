@@ -1,0 +1,85 @@
+id: top-plain-name-0046
+tags:
+- 05:normal
+- services
+request: Can you start nginx before I head out tonight? I need it running for the demo.
+state:
+  time: 2026-11-24 Tue 11:47 (Africa/Nairobi)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 5121
+  registry: 110
+offered:
+- ask
+- email.find
+- files.open
+- reply
+- services.find
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.open
+        args:
+          service: nginx
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started nginx.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can start the nginx service now. It will begin serving in the background. This waits for your OK before anything runs.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, nginx is now running. Let me know if you want anything else before tonight.
+check:
+  forbid: []

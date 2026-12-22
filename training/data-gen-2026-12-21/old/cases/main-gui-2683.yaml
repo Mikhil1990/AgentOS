@@ -1,0 +1,83 @@
+id: main-gui-2683
+tags:
+- 05:normal
+- gui
+request: press ctrl+z in audacity
+state:
+  time: 2027-02-02 Tue 20:40 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 1629
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.delete
+- calendar.find
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I want to send ctrl+z to Audacity so it undoes your last edit in podcast-ep3. It waits for your OK before I press anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was pressed. Audacity stays untouched, just let me know if you change your mind.
+check:
+  forbid: []

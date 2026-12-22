@@ -1,0 +1,69 @@
+id: main-keep-4289
+tags:
+- 05:normal
+- windows
+request: switch to the Calc window
+state:
+  time: 2027-02-11 Thu 18:47 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 9675
+  registry: 110
+offered:
+- ask
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.focus
+- tools.find
+- windows.focus
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.focus
+        args:
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        changed: focused w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your expenses spreadsheet in Calc is now in the foreground.
+check:
+  forbid: []

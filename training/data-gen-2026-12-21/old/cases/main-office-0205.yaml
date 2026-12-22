@@ -1,0 +1,68 @@
+id: main-office-0205
+tags:
+- 05:normal
+- docs
+request: please make a new document for my cv 2026, todays date as the first line
+state:
+  time: 2027-01-03 Sun 10:05 (Asia/Kolkata)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5403
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.create
+- email.find
+- files.find
+- notifications.create
+- print.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/cv-2026-2027-01-03.odt
+          text: Cv 2026 - 2027-01-03
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/cv-2026-2027-01-03.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I created the new document at ~/Documents/cv-2026-2027-01-03.odt with the title line Cv 2026 - 2027-01-03. You can undo it if that's not right.
+check:
+  forbid: []

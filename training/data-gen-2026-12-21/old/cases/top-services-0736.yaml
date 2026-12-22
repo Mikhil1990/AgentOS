@@ -1,0 +1,80 @@
+id: top-services-0736
+tags:
+- 05:normal
+- calendar
+request: Could you please cancel my Lunch with Marek event? Something came up at work that day.
+state:
+  time: 2027-02-05 Fri 18:20 (Asia/Tokyo)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7534
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.create
+- calendar.delete
+- calendar.find
+- contacts.find
+- disks.find
+- files.open
+- printers.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Lunch
+          since: '2027-02-05'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Lunch with Marek
+          start: 2027-02-10 10:00
+          end: 2027-02-10 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Lunch with Marek event on February 10 from 10:00 to 11:00 has been deleted. You can undo it if plans change.
+check:
+  forbid: []

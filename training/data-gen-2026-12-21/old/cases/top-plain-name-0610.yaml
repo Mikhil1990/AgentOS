@@ -1,0 +1,105 @@
+id: top-plain-name-0610
+tags:
+- 05:normal
+- services
+request: could you start the ssh server for me?
+state:
+  time: 2027-01-30 Sat 20:05 (America/Toronto)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1894
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- disks.open
+- files.open
+- network.open
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: ssh
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: sshd.service
+          state: stopped
+          enabled: 'yes'
+    - call:
+        action: services.open
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started sshd.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can start the ssh server (sshd.service) so it runs in the background. It will wait for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The ssh server is now running. I can undo this if you want it stopped again.
+check:
+  forbid: []

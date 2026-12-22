@@ -1,0 +1,85 @@
+id: main-web-prog-0413
+tags:
+- 05:normal
+- web_prog
+request: close the train times tab in firefox
+state:
+  time: 2026-12-07 Mon 11:40 (Asia/Tokyo)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 4293
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.open
+- notifications.find
+- reply
+- services.close
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Train times tab is closed. Your Rust book tab is still open in Firefox.
+check:
+  forbid: []

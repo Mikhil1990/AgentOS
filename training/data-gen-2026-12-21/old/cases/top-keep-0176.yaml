@@ -1,0 +1,71 @@
+id: top-keep-0176
+tags:
+- 05:normal
+- keep
+request: Could you pause the music please? I need to take this phone call.
+state:
+  time: 2026-11-17 Tue 09:20 (Europe/Warsaw)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Spotify
+    title: Spotify Premium
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Spotify Premium
+retriever:
+  run: normal
+  seed: 577
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- docs.set
+- email.find
+- files.find
+- media.get
+- media.set
+- notes.set
+- power.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args:
+          state: pause
+      backend: sim
+      result:
+        ok: true
+        changed: media pause
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your music is paused.
+check:
+  forbid: []

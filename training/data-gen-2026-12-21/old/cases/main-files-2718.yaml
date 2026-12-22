@@ -1,0 +1,109 @@
+id: main-files-2718
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: when is the appointment in my invoice-0412 file on the desktop?
+state:
+  time: 2026-12-02 Wed 22:20 (Europe/Warsaw)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 8594
+  registry: 110
+offered:
+- ask
+- contacts.find
+- files.compress
+- files.create
+- files.extract
+- files.find
+- files.open
+- files.read
+- notes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Desktop/invoice-0412.txt
+  modified: 2026-11-17 14:49
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2026-12-05 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: invoice
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/invoice-0412.txt
+          type: file
+          size: 87B
+          modified: 2026-11-17 14:49
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2026-12-05 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The appointment in invoice-0412.txt is the dentist on Saturday, December 5, 2026 at 10:30. The file also has a shopping list with eggs, oat milk and coffee beans.
+check:
+  forbid: []

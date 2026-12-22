@@ -1,0 +1,82 @@
+id: main-suggest-3225
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I closed in Firefox?
+state:
+  time: 2026-12-31 Thu 09:00 (Europe/Lisbon)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-12-31 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 6684
+  registry: 110
+  right:
+  - apps.open
+  - settings.find
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- email.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab restore
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool can restore closed tabs
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't reopen closed tabs. In Firefox you can press Ctrl+Shift+T or open the History menu to restore the last closed tab yourself.
+check:
+  forbid: []

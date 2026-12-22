@@ -1,0 +1,84 @@
+id: main-files-4209
+tags:
+- 05:normal
+- files
+request: copy the lease renewal file from my desktop into the backup folder
+state:
+  time: 2026-12-25 Fri 15:40 (America/Chicago)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/lease-renewal.docx
+    modified: 2026-12-10 15:44
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 2603
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.copy
+- files.delete
+- files.get
+- files.open
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/lease-renewal.docx
+  modified: 2026-12-10 15:44
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-12-07 19:39
+  type: folder
+- path: ~/Backup/lease-renewal.docx
+  modified: 2026-12-23 13:29
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Backup/lease-renewal.docx already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I found a file named lease-renewal.docx in your Backup folder already. Should I replace it with the one from your Desktop, or keep both and save the copy under a new name?
+check:
+  forbid: []

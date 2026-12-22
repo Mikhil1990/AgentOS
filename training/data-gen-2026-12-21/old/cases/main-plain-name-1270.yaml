@@ -1,0 +1,94 @@
+id: main-plain-name-1270
+tags:
+- 05:normal
+- disks
+request: open my sd card
+state:
+  time: 2027-01-21 Thu 19:00 (America/Chicago)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1807
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.open
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.open
+- network.open
+- reminders.create
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Lexar SD 128GB at /run/media/piotr/LEXAR
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your SD card is mounted. The Lexar SD 128GB is available at /run/media/piotr/LEXAR, so you can browse its files now.
+check:
+  forbid: []

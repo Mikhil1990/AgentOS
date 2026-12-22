@@ -1,0 +1,91 @@
+id: top-plain-name-0691
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: Nginx is still running and I want it stopped. Please close the nginx service, either nginx.service or nginx-discovery.service, whichever is the web server.
+state:
+  time: 2027-01-07 Thu 15:12 (America/Chicago)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6473
+  registry: 110
+offered:
+- apps.close
+- ask
+- devices.close
+- disks.close
+- email.find
+- files.find
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: nginx
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: s1, s2. Pick one handle, or ask the user.'
+        data:
+        - h: s1
+          name: nginx.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: nginx-discovery.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matches for nginx: nginx.service and nginx-discovery.service. Which one should I stop?'
+check:
+  forbid: []

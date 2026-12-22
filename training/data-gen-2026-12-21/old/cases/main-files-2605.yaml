@@ -1,0 +1,77 @@
+id: main-files-2605
+tags:
+- 05:normal
+- files
+request: make a folder called lease-renewal in Downloads
+state:
+  time: 2027-02-03 Wed 13:40 (Europe/Berlin)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9
+  registry: 110
+offered:
+- ask
+- docs.create
+- files.create
+- files.edit
+- files.find
+- files.get
+- files.move
+- files.open
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Downloads/lease-renewal/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Downloads/lease-renewal/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder lease-renewal in your Downloads.
+check:
+  forbid: []

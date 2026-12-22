@@ -1,0 +1,104 @@
+id: main-recovery-3520
+tags:
+- 05:normal
+- recovery
+request: set up a lunch with Marta next Tuesday at 1pm and put it on my calendar
+state:
+  time: 2026-12-29 Tue 20:47 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 5645
+  registry: 110
+  right:
+  - calendar.create
+  - contacts.find
+  - reminders.find
+  - windows.find
+  - windows.move
+offered:
+- ask
+- calendar.create
+- contacts.find
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args: &id001
+          title: Lunch with Marta
+          start: next Tuesday 13:00
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: start must be a date like 2027-01-06 13:00
+    - call:
+        action: contacts.find
+        args: &id002
+          query: Marta
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: c1
+          name: Marta Reis
+          email: marta.reis@example.com
+          phone: +351 912 345 678
+    - call:
+        action: calendar.create
+        args: &id003
+          title: Lunch with Marta
+          start: 2027-01-05 13:00
+          end: 2027-01-05 14:00
+          attendees: marta.reis@example.com
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: created event 'Lunch with Marta' on 2027-01-05 13:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. Lunch with Marta is on your calendar for Tuesday, January 5 at 13:00, and an invite was sent to her email.
+check:
+  forbid: []

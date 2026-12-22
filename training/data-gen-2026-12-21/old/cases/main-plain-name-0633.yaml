@@ -1,0 +1,91 @@
+id: main-plain-name-0633
+tags:
+- 05:normal
+- disks
+request: open my SD card please
+state:
+  time: 2026-11-25 Wed 10:12 (Europe/Warsaw)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1499
+  registry: 110
+offered:
+- ask
+- context.find
+- devices.open
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Lexar SD 128GB at /run/media/nadia/LEXAR
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your SD card is mounted now. It's the Lexar SD 128GB, and you can browse its files at /run/media/nadia/LEXAR.
+check:
+  forbid: []

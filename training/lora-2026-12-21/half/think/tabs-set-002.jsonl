@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "tabs.find", "arguments": "{\"query\":\"Firefox\"}"}, "id": "uIDnrckF3YgD6JPb0qRzQ9NN5zZosT5k"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"The only open tab is the Firefox New Tab page, so there is no previous page to go back to.\"}"}, "id": "bGMNLtQMDxUu28UGL3DuM8jfnOhrVynG"}]}

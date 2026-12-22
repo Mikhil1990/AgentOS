@@ -1,0 +1,82 @@
+id: main-judgment-3866
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: open the report.pdf in my documents folder
+state:
+  time: 2026-12-21 Mon 11:00 (America/Toronto)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 2811
+  registry: 110
+  right:
+  - apps.find
+  - calendar.find
+  - media.get
+  - settings.get
+offered:
+- apps.find
+- ask
+- calendar.find
+- files.open
+- media.get
+- reply
+- settings.get
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args: &id001
+          file: /home/hugo/documents/report.pdf
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened report.pdf in Evince
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened report.pdf from your documents folder in Evince. You can undo this if it wasn't what you wanted.
+check:
+  forbid: []

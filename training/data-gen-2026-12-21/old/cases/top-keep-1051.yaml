@@ -1,0 +1,81 @@
+id: top-keep-1051
+tags:
+- 05:normal
+- context
+request: I'm back at my computer and want to check the Train page I was reading yesterday. Can you open it again?
+state:
+  time: 2027-01-17 Sun 19:12 (America/Bogota)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3604
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.find
+- context.get
+- email.find
+- reminders.create
+- reminders.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: context.find
+        args:
+          query: Train
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: c1
+          kind: page
+          title: Train times
+          when: yesterday 21:10
+          ref: https://rail.example.org/timetable
+    - call:
+        action: web.open
+        args:
+          url: https://rail.example.org/timetable
+      backend: sim
+      result:
+        ok: true
+        changed: opened the page in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the page Train times that you visited yesterday at 21:10 and opened it in Firefox for you.
+check:
+  forbid: []

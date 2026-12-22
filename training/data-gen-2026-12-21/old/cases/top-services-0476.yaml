@@ -1,0 +1,77 @@
+id: top-services-0476
+tags:
+- 05:normal
+- power
+request: I'm stepping away from my desk for a bit, please lock the computer.
+state:
+  time: 2026-12-10 Thu 09:20 (Europe/Warsaw)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3257
+  registry: 110
+offered:
+- ask
+- docs.set
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: lock
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: lock started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can lock the screen now so nobody can use the computer while you're away. It waits for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen is locked. You'll need your password to get back in.
+check:
+  forbid: []

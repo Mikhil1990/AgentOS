@@ -1,0 +1,73 @@
+id: top-keep-0016
+tags:
+- 05:normal
+- clipboard
+request: I copied something earlier but I can't remember what it was. Can you check my clipboard for me?
+state:
+  time: 2027-01-05 Tue 13:20 (Asia/Tokyo)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 6868
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- ask
+- calendar.find
+- clipboard.get
+- clipboard.set
+- contacts.get
+- devices.get
+- email.find
+- email.get
+- files.find
+- reply
+- sheets.get
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: clipboard.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        text: https://example.org/order/88231
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Your clipboard holds this link: https://example.org/order/88231.'
+check:
+  forbid: []

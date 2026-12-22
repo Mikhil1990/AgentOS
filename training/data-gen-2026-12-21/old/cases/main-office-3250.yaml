@@ -1,0 +1,74 @@
+id: main-office-3250
+tags:
+- 05:normal
+- docs
+request: in my trip plan change 2025 to 2026 please
+state:
+  time: 2026-12-29 Tue 22:47 (Asia/Kolkata)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Writer
+    title: trip-plan.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2026-12-29 22:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: trip-plan.odt
+retriever:
+  run: normal
+  seed: 7505
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I replaced 2025 with 2026 in trip-plan.odt, and the document is saved with the change.
+check:
+  forbid: []

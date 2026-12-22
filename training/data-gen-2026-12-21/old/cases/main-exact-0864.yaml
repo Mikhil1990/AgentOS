@@ -1,0 +1,77 @@
+id: main-exact-0864
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 7 in the evening to call mei
+state:
+  time: 2027-02-08 Mon 08:55 (Asia/Tokyo)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 6423
+  registry: 110
+offered:
+- ask
+- calendar.create
+- docs.create
+- email.create
+- email.find
+- files.create
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Mei
+          due: 2027-02-09 19:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow, February 9 at 19:00, to call Mei.
+check:
+  forbid: []

@@ -1,0 +1,66 @@
+id: main-judgment-0331
+tags:
+- 05:normal
+- judgment
+request: pick up where I left off before lunch
+state:
+  time: 2026-12-23 Wed 14:05 (Asia/Tokyo)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9341
+  registry: 110
+  right:
+  - calendar.find
+  - email.get
+  - settings.get
+offered:
+- ask
+- calendar.find
+- email.get
+- files.open
+- reply
+- settings.get
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'You have two things open: Writer with letter.odt on workspace 2, and Firefox showing your mail on workspace 3. Which one should I bring up?'
+        options: letter.odt|Firefox mail
+check:
+  forbid: []

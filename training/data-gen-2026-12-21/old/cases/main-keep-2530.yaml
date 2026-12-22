@@ -1,0 +1,71 @@
+id: main-keep-2530
+tags:
+- 05:normal
+- keep
+request: what's this song that's playing right now?
+state:
+  time: 2027-02-15 Mon 16:20 (Asia/Kolkata)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Spotify
+    title: Teardrop - Massive Attack
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Teardrop - Massive Attack
+retriever:
+  run: normal
+  seed: 4911
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.get
+- files.open
+- media.get
+- media.set
+- notes.get
+- reply
+- screen.get
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- web.open
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Teardrop
+          artist: Massive Attack
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's Teardrop by Massive Attack, currently playing in Spotify.
+check:
+  forbid: []

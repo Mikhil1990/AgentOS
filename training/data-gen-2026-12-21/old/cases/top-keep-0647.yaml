@@ -1,0 +1,73 @@
+id: top-keep-0647
+tags:
+- 05:normal
+- keep
+request: i'd like the link of my Fedora bookmark please
+state:
+  time: 2026-11-05 Thu 07:05 (America/Toronto)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 4160
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- disks.find
+- files.find
+- printers.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- web.find
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Fedora
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Fedora Docs - DNF
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          folder: Reading
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I found it. Your Fedora bookmark is titled "Fedora Docs - DNF" in the Reading folder: https://docs.fedoraproject.org/en-US/quick-docs/dnf/'
+check:
+  forbid: []

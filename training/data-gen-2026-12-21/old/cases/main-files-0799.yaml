@@ -1,0 +1,76 @@
+id: main-files-0799
+tags:
+- 05:normal
+- files
+request: unzip tax-summary.zip from my downloads please
+state:
+  time: 2027-01-30 Sat 10:12 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/tax-summary.zip
+    modified: 2027-01-29 15:38
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6085
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.extract
+- files.find
+- files.open
+- files.read
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/tax-summary.zip
+  modified: 2027-01-29 15:38
+  type: archive
+  members:
+  - tax-summary/part-1.txt
+  - tax-summary/part-2.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 2 files to ~/Downloads/tax-summary/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I unpacked tax-summary.zip and the 2 files are now in ~/Downloads/tax-summary/.
+check:
+  forbid: []

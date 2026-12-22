@@ -1,0 +1,77 @@
+id: top-keep-0175
+tags:
+- 05:normal
+- keep
+request: what will that pending request do
+state:
+  time: 2026-12-27 Sun 08:12 (America/Bogota)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: 08:12
+  last_actions:
+  - t: 08:12
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 9633
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- ask
+- context.get
+- email.find
+- media.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: 08:12
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The pending request would remove the Spotify app from your system. It waits for your OK before anything happens, so nothing has been uninstalled yet.
+check:
+  forbid: []

@@ -1,0 +1,72 @@
+id: main-office-1156
+tags:
+- 05:normal
+- slides
+request: add a slide titled Results at the end of my garden notes presentation
+state:
+  time: 2027-02-18 Thu 07:00 (Asia/Kolkata)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Impress
+    title: garden-notes.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odp
+    modified: 2027-02-18 07:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: garden-notes.odp
+retriever:
+  run: normal
+  seed: 4495
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- notifications.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Results
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Results at the end of garden-notes.odp. It's now slide 4, and you can undo it if you want.
+check:
+  forbid: []

@@ -1,0 +1,96 @@
+id: top-plain-name-0767
+tags:
+- 05:normal
+- devices
+request: connect Jabra earbuds
+state:
+  time: 2027-01-29 Fri 19:31 (Africa/Nairobi)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 638
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- bookmarks.find
+- calendar.find
+- contacts.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.open
+- files.open
+- network.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: earbuds
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Jabra Elite 4
+          kind: bluetooth
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Jabra Elite 4
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Jabra Elite 4 earbuds are now connected.
+check:
+  forbid: []

@@ -1,0 +1,67 @@
+id: main-exact-0472
+tags:
+- 05:normal
+- reminders
+request: remind me to water the plants tomorrow at 7 in the evening
+state:
+  time: 2026-12-09 Wed 08:40 (America/Bogota)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7452
+  registry: 110
+offered:
+- ask
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: water the plants
+          due: 2026-12-10 19:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a reminder to water the plants for tomorrow, December 10, at 19:00.
+check:
+  forbid: []

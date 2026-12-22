@@ -1,0 +1,89 @@
+id: main-gui-1500
+tags:
+- 05:normal
+- gui
+request: save my photo in gimp with ctrl+s
+state:
+  time: 2027-01-06 Wed 08:12 (Europe/Berlin)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 7684
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.create
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- sheets.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+s
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can press ctrl+s in GIMP to save your photo, but it will only run once you say yes. Should I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Okay, I did not press anything, so photo-edit.xcf is untouched. Let me know if you want to save it later.
+check:
+  forbid: []

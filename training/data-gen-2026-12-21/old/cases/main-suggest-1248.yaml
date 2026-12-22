@@ -1,0 +1,83 @@
+id: main-suggest-1248
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger everywhere
+state:
+  time: 2026-11-11 Wed 07:00 (Europe/Warsaw)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2845
+  registry: 110
+  right:
+  - email.create
+  - tabs.find
+  - tabs.set
+offered:
+- ask
+- bookmarks.find
+- email.create
+- email.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size accessibility
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for changing screen text size. You can do it yourself in Settings under Accessibility, Large Text.
+check:
+  forbid: []

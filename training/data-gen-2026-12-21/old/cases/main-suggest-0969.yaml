@@ -1,0 +1,86 @@
+id: main-suggest-0969
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you send a text message to my friend Marta from my phone?
+state:
+  time: 2027-01-11 Mon 18:55 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1827
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - settings.find
+  - tabs.find
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- files.open
+- notes.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send text messages. You could text Marta from your phone, or I can draft an email to her instead if you'd like.
+check:
+  forbid: []

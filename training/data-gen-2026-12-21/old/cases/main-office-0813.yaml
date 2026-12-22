@@ -1,0 +1,68 @@
+id: main-office-0813
+tags:
+- 05:normal
+- docs
+request: replace 2025 with 2026 in my garden notes
+state:
+  time: 2027-01-05 Tue 20:31 (America/Toronto)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: garden-notes.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2027-01-05 20:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: garden-notes.odt
+retriever:
+  run: normal
+  seed: 7944
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.set
+- email.find
+- files.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced 2025 with 2026 in garden-notes.odt. That was the only match, and the change can be undone if needed.
+check:
+  forbid: []

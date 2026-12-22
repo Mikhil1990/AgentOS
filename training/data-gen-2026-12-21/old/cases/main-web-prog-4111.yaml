@@ -1,0 +1,84 @@
+id: main-web-prog-4111
+tags:
+- 05:normal
+- web_prog
+request: close the fedora docs dnf tab in firefox
+state:
+  time: 2026-11-28 Sat 22:47 (Africa/Nairobi)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 3449
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.open
+- printers.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Fedora
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Fedora Docs - DNF
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I closed the Fedora Docs - DNF tab in Firefox. Your Train times window is still open.
+check:
+  forbid: []

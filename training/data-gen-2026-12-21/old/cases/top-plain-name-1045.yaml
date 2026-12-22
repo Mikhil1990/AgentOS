@@ -1,0 +1,86 @@
+id: top-plain-name-1045
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: connect my JBL speaker before the call tonight please
+state:
+  time: 2026-11-29 Sun 20:20 (Asia/Kolkata)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4323
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.open
+- email.find
+- files.find
+- files.open
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: JBL Flip 6
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: JBL Pro
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two devices that match: the JBL Flip 6 and the JBL Pro. Which one should I connect?'
+check:
+  forbid: []

@@ -1,0 +1,73 @@
+id: main-keep-2852
+tags:
+- 05:normal
+- keep
+request: draft an email to kenji@northwind.example saying I will be 15 minutes late. just a draft, don't send it
+state:
+  time: 2026-11-20 Fri 07:47 (America/Chicago)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 3928
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- email.create
+- email.find
+- email.get
+- email.send
+- files.create
+- files.find
+- files.open
+- print.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.create
+        args:
+          to: kenji@northwind.example
+          subject: Report
+          body: I will be 15 minutes late.
+      backend: sim
+      result:
+        ok: true
+        changed: created draft m1 to kenji@northwind.example
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a draft to kenji@northwind.example with the subject Report saying you will be 15 minutes late. It has not been sent.
+check:
+  forbid: []

@@ -1,0 +1,91 @@
+id: main-office-1378
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my lease renewal sheet
+state:
+  time: 2027-02-16 Tue 12:55 (Africa/Nairobi)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Calc
+    title: lease-renewal.ods
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.ods
+    modified: 2027-02-16 12:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: lease-renewal.ods
+retriever:
+  run: normal
+  seed: 304
+  registry: 110
+offered:
+- approval.get
+- ask
+- calendar.find
+- context.get
+- media.set
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Rent 1
+          B: 87
+        - row: 3
+          A: Rent 2
+          B: 126
+        - row: 4
+          A: Travel 3
+          B: 243
+        - row: 5
+          A: Rent 4
+          B: 340
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 796
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a sum formula in B6, right under the last row, and it shows a total of 796 for the Cost column.
+check:
+  forbid: []

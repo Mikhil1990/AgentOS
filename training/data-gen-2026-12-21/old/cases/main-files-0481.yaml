@@ -1,0 +1,76 @@
+id: main-files-0481
+tags:
+- 05:normal
+- files
+request: change the port in my thesis-draft.toml in Downloads from 3000 to 5000
+state:
+  time: 2026-11-08 Sun 21:47 (Australia/Sydney)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/thesis-draft.toml
+    modified: 2026-11-08 11:44
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 3876
+  registry: 110
+offered:
+- ask
+- files.edit
+- files.find
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/thesis-draft.toml
+  modified: 2026-11-08 11:44
+  content: 'name = "thesis-draft"
+
+    port = 3000
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 3000
+          replace: port = 5000
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the port in thesis-draft.toml in your Downloads folder is now set to 5000. You can undo this if needed.
+check:
+  forbid: []

@@ -1,0 +1,88 @@
+id: top-plain-name-0991
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: I plugged in my photo drive, can you open it? I think it's the Samsung T7 1TB, not the Samsung 256GB.
+state:
+  time: 2027-02-02 Tue 20:00 (Asia/Kolkata)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6767
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.open
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- network.open
+- reminders.create
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: available
+        - h: d2
+          name: Samsung 256GB
+          size: 1TB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I found two Samsung drives connected. Should I open the Samsung T7 1TB or the Samsung 256GB?
+check:
+  forbid: []

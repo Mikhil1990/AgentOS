@@ -1,0 +1,79 @@
+id: top-keep-0321
+tags:
+- 05:normal
+- keep
+request: what's this song that's been playing since before the call? i love it
+state:
+  time: 2027-01-22 Fri 22:55 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Spotify
+    title: 'Re: Stacks - Bon Iver'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: 'Re: Stacks - Bon Iver'
+retriever:
+  run: normal
+  seed: 4878
+  registry: 110
+offered:
+- approval.get
+- ask
+- calendar.find
+- devices.get
+- email.find
+- files.get
+- files.open
+- media.get
+- media.set
+- reply
+- sheets.get
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: 'Re: Stacks'
+          artist: Bon Iver
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You''re listening to Re: Stacks by Bon Iver on Spotify. It''s been playing for about two minutes.'
+check:
+  forbid: []

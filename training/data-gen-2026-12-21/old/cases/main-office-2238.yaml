@@ -1,0 +1,108 @@
+id: main-office-2238
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my meeting minutes sheet
+state:
+  time: 2027-02-09 Tue 09:20 (America/Chicago)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Calc
+    title: meeting-minutes.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2027-02-09 09:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: meeting-minutes.ods
+retriever:
+  run: normal
+  seed: 3011
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.get
+- reply
+- settings.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Phone 1
+          B: 363
+        - row: 3
+          A: Food 2
+          B: 309
+        - row: 4
+          A: Power 3
+          B: 177
+        - row: 5
+          A: Gym 4
+          B: 168
+        - row: 6
+          A: Food 5
+          B: 382
+        - row: 7
+          A: Gym 6
+          B: 94
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B8
+          value: =SUM(B2:B7)
+      backend: sim
+      result:
+        ok: true
+        changed: set B8 in f1; it shows 1493
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a sum formula in B8 that totals the Cost column, and it shows 1493.
+check:
+  forbid: []

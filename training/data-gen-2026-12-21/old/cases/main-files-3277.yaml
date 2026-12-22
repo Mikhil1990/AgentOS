@@ -1,0 +1,89 @@
+id: main-files-3277
+tags:
+- 05:normal
+- files
+request: create a text file in Documents called workshop-agenda.txt that just says Bring the HDMI cable.
+state:
+  time: 2026-11-29 Sun 17:47 (America/Toronto)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8237
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- files.compress
+- files.create
+- files.find
+- files.open
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-11-27 16:42
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/workshop-agenda.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/workshop-agenda.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created workshop-agenda.txt in your Documents folder with the text "Bring the HDMI cable.".
+check:
+  forbid: []

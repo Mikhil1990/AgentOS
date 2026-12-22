@@ -1,0 +1,81 @@
+id: top-judgment-0536
+tags:
+- 05:normal
+- judgment
+request: Could you tell me what's playing right now? I want to check before I put on headphones.
+state:
+  time: 2027-01-12 Tue 18:47 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2027-01-12 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 6500
+  registry: 110
+  right:
+  - media.get
+  - settings.get
+  - tabs.find
+  - windows.find
+offered:
+- apps.open
+- ask
+- clipboard.get
+- media.get
+- reply
+- settings.get
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tools.find
+- windows.find
+- windows.focus
+- windows.move
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: Blue in Green
+          artist: Miles Davis
+          app: Rhythmbox
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Rhythmbox is playing "Blue in Green" by Miles Davis, about a minute and a half in.
+check:
+  forbid: []

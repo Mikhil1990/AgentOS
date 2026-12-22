@@ -1,0 +1,85 @@
+id: main-files-2723
+tags:
+- 05:normal
+- files
+request: hey can you change the port in my invoice-0412.txt in Documents from 8080 to 8081
+state:
+  time: 2027-01-07 Thu 21:12 (America/Bogota)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.txt
+    modified: 2027-01-01 19:15
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9522
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.edit
+- email.find
+- files.compress
+- files.copy
+- files.create
+- files.edit
+- files.open
+- files.read
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/invoice-0412.txt
+  modified: 2027-01-01 19:15
+  content: 'name = "invoice-0412"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the port in invoice-0412.txt from 8080 to 8081. One change was made and you can undo it if needed.
+check:
+  forbid: []

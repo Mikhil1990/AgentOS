@@ -1,0 +1,91 @@
+id: top-judgment-0164
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Can you disconnect my Bluetooth headphones for a bit?
+state:
+  time: 2027-01-12 Tue 10:31 (America/Chicago)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-01-12 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2909
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - notes.find
+offered:
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- notes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args: &id001
+          kind: bluetooth
+          query: headphones
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Yara's Headphones
+          kind: audio
+          state: connected
+    - call:
+        action: devices.close
+        args: &id002
+          device: d1
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: disconnected Yara's Headphones
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I disconnected Yara's Headphones. You can reconnect them anytime from the Bluetooth settings.
+check:
+  forbid: []

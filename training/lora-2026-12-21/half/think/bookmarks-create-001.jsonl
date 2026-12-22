@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "bookmarks.create", "arguments": "{\"url\":\"https://cookbook.example.com/recipes/paneer-tikka\"}"}, "id": "y0N3WsDmXguQmGsvxSvVebgqmn93LXU6"}]}

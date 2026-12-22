@@ -1,0 +1,113 @@
+id: main-recovery-4495
+tags:
+- 05:normal
+- recovery
+request: Add a reminder to renew my lease next month
+state:
+  time: 2027-01-26 Tue 13:12 (Europe/Berlin)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-01-26 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 7005
+  registry: 110
+  right:
+  - calendar.create
+  - calendar.find
+  - contacts.find
+  - media.set
+  - notes.set
+offered:
+- ask
+- calendar.create
+- calendar.find
+- contacts.find
+- contacts.get
+- context.find
+- files.find
+- files.open
+- media.set
+- notes.get
+- notes.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Renew lease
+          due: '2027-02-01'
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no date matched; use context.find to check the lease document for a due date
+    - call:
+        action: context.find
+        args: &id002
+          query: lease
+          kind: file
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: x1
+          kind: file
+          title: lease-renewal.odt
+          when: today 09:12
+          ref: ~/Documents/lease-renewal.odt
+    - call:
+        action: reminders.create
+        args: &id003
+          text: Renew lease
+          due: '2027-02-26'
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Added a reminder to renew your lease, due February 26. I found the renewal document in your Documents folder from this morning and set the date one month from now.
+check:
+  forbid: []

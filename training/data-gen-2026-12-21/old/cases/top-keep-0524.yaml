@@ -1,0 +1,83 @@
+id: top-keep-0524
+tags:
+- 05:normal
+- keep
+request: can you undo that brightness change from before the call? put it back where it was
+state:
+  time: 2027-01-09 Sat 13:47 (America/Toronto)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: '13:47'
+    who: agent
+    action: settings.set
+    args:
+      key: brightness
+      value: '80'
+    result: ok, undo=u2
+  - t: '13:47'
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 9315
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- email.find
+- files.compress
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.apply
+- undo.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.apply
+        args:
+          undo_id: u2
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness back to 30
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set the brightness back to 30. The dark mode change from tonight is still in place.
+check:
+  forbid: []

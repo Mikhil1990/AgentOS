@@ -1,0 +1,72 @@
+id: main-keep-1290
+tags:
+- 05:normal
+- 03:pending
+- approval
+request: yes, remove Spotify
+state:
+  time: 2027-01-22 Fri 11:00 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '11:00'
+  last_actions:
+  - t: '11:00'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 3793
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- contacts.get
+- devices.open
+- email.find
+- files.find
+- files.open
+- media.get
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'm ready to remove Spotify. A system approval prompt should be on your screen — please confirm the removal there. I can't run it again from my side.
+check:
+  forbid: []

@@ -1,0 +1,128 @@
+id: top-plain-name-0917
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- services
+request: My printing service won't stop sending jobs to the old printer. Can you close the printing service for me?
+state:
+  time: 2026-12-18 Fri 14:40 (America/Chicago)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 961
+  registry: 110
+offered:
+- ask
+- context.find
+- context.get
+- files.find
+- notes.get
+- reminders.create
+- reminders.find
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: Is the printing service still running?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: service
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: cups.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the cups.service, which is the printing service, and it is currently running. I would stop it now, but the change waits for your OK first.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was done. The printing service is still running as before.
+    - call:
+        action: services.get
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s2
+          name: cups.service
+          state: running
+          enabled: 'yes'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, the printing service is still running and enabled. Nothing has changed since you declined.
+      turn: 2
+check:
+  forbid: []

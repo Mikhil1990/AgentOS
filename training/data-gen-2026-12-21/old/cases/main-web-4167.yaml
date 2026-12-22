@@ -1,0 +1,93 @@
+id: main-web-4167
+tags:
+- 05:normal
+- web
+request: open the fedora docs page about selinux in my browser
+state:
+  time: 2026-12-07 Mon 16:20 (America/Toronto)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-12-07 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 5962
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - tabs.focus
+  - web.get
+  - web.open
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- email.find
+- files.open
+- logs.find
+- notifications.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab t2 in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in a new Firefox tab.
+check:
+  forbid: []

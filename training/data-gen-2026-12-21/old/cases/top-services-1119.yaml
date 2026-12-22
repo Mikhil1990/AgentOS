@@ -1,0 +1,63 @@
+id: top-services-1119
+tags:
+- 05:normal
+- reminders
+request: what reminders do i still have open before tonight
+state:
+  time: 2026-12-18 Fri 10:55 (Asia/Tokyo)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 206
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: call the plumber
+          due: 2026-12-18 18:00
+          state: open
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You have one open reminder: call the plumber, due today at 18:00. That''s everything on your list.'
+check:
+  forbid: []

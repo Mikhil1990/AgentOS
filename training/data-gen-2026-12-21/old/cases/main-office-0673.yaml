@@ -1,0 +1,91 @@
+id: main-office-0673
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row
+state:
+  time: 2026-11-14 Sat 10:00 (Europe/Warsaw)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Calc
+    title: cv-2026.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.ods
+    modified: 2026-11-14 10:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: cv-2026.ods
+retriever:
+  run: normal
+  seed: 5462
+  registry: 110
+offered:
+- ask
+- context.get
+- files.open
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 394
+        - row: 3
+          A: Travel 2
+          B: 184
+        - row: 4
+          A: Gym 3
+          B: 364
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 942
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a sum formula in cell B5 under the last row, and it shows 942 for the Cost column.
+check:
+  forbid: []

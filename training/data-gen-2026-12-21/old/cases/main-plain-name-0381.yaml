@@ -1,0 +1,86 @@
+id: main-plain-name-0381
+tags:
+- 05:normal
+- devices
+request: connect my marshall speaker please
+state:
+  time: 2026-12-20 Sun 21:47 (America/Toronto)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5830
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- files.find
+- files.open
+- notifications.find
+- reminders.create
+- reminders.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Marshall Emberton II
+          kind: bluetooth
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Marshall Emberton II
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Marshall Emberton II speaker is now connected and ready to play.
+check:
+  forbid: []

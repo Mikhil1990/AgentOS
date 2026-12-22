@@ -1,0 +1,89 @@
+id: main-judgment-0806
+tags:
+- 05:normal
+- judgment
+request: what song is playing right now?
+state:
+  time: 2026-12-24 Thu 09:12 (Africa/Nairobi)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2026-12-24 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 2700
+  registry: 110
+  right:
+  - email.get
+  - media.get
+  - reminders.find
+offered:
+- apps.open
+- ask
+- email.get
+- email.send
+- files.find
+- media.get
+- reminders.close
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 00:04:37 / 01:00:00
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3, about four and a half minutes into a one-hour track.
+check:
+  forbid: []

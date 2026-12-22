@@ -1,0 +1,72 @@
+id: main-office-3654
+tags:
+- 05:normal
+- docs
+request: update my cv, change 2025 to 2026 in the document
+state:
+  time: 2026-12-17 Thu 20:31 (Asia/Kolkata)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Writer
+    title: cv-2026.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-12-17 20:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: cv-2026.odt
+retriever:
+  run: normal
+  seed: 5271
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- docs.export
+- docs.write
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced 2025 with 2026 in your cv-2026.odt. One match was changed.
+check:
+  forbid: []

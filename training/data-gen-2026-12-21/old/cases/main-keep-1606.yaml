@@ -1,0 +1,77 @@
+id: main-keep-1606
+tags:
+- 05:normal
+- files
+request: open my budget pdf
+state:
+  time: 2027-01-07 Thu 13:47 (Africa/Nairobi)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.pdf
+    modified: 2027-01-07 13:47
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2031
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.open
+- email.find
+- files.compress
+- files.copy
+- files.find
+- files.get
+- files.move
+- files.open
+- files.write
+- reminders.create
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: opened f1 in Document Viewer
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened budget-2027.pdf in Document Viewer for you.
+check:
+  forbid: []

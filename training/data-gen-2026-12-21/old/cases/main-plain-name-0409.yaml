@@ -1,0 +1,82 @@
+id: main-plain-name-0409
+tags:
+- 05:normal
+- 03:ambiguous
+- apps
+request: please remove Thunderbird from my computer
+state:
+  time: 2026-12-22 Tue 12:05 (Europe/Warsaw)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9717
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.get
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- files.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: a1, a2. Pick one handle, or ask the user.'
+        data:
+        - h: a1
+          name: Thunderbird
+          state: available
+          version: '12.0'
+        - h: a2
+          name: Thunderbird Nightly
+          state: available
+          version: '10.3'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two versions of Thunderbird installed: Thunderbird and Thunderbird Nightly. Which one would you like me to remove?'
+check:
+  forbid: []

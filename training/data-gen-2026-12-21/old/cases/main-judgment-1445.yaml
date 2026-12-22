@@ -1,0 +1,85 @@
+id: main-judgment-1445
+tags:
+- 05:normal
+- judgment
+request: what's currently playing in vlc and how far into it
+state:
+  time: 2027-01-28 Thu 17:05 (Asia/Tokyo)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 2840
+  registry: 110
+  right:
+  - calendar.find
+  - media.get
+  - reminders.find
+  - settings.set
+  - tabs.find
+offered:
+- approval.get
+- ask
+- calendar.find
+- files.find
+- media.get
+- reminders.close
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 00:12:43
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3, currently about 12 minutes 43 seconds in.
+check:
+  forbid: []

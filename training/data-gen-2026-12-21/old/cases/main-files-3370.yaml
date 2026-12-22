@@ -1,0 +1,83 @@
+id: main-files-3370
+tags:
+- 05:normal
+- files
+request: zip the client-brief folder on my desktop
+state:
+  time: 2027-02-17 Wed 18:40 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/client-brief/
+    modified: 2027-02-15 11:27
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 4577
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.create
+- files.find
+- files.get
+- files.move
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/client-brief/
+  modified: 2027-02-13 15:09
+  type: folder
+- path: ~/Desktop/client-brief/notes.txt
+  modified: 2027-02-06 08:38
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/client-brief.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/client-brief.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the client-brief folder from your Desktop is now packed into client-brief.zip, saved right next to it on the Desktop.
+check:
+  forbid: []

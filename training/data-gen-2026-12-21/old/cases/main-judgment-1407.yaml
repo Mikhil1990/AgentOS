@@ -1,0 +1,84 @@
+id: main-judgment-1407
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: close the Settings window
+state:
+  time: 2026-12-19 Sat 15:05 (Africa/Nairobi)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 1482
+  registry: 110
+  right:
+  - media.get
+  - notes.find
+  - notes.get
+  - reminders.find
+  - windows.close
+offered:
+- ask
+- media.get
+- notes.find
+- notes.get
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.close
+        args: &id001
+          window: w4
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: closed window w4
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Closed the Settings window.
+check:
+  forbid: []

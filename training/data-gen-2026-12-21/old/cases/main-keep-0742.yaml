@@ -1,0 +1,81 @@
+id: main-keep-0742
+tags:
+- 05:normal
+- keep
+request: switch to the rust ownership chapter tab
+state:
+  time: 2027-01-01 Fri 16:31 (Asia/Kolkata)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 9281
+  registry: 110
+offered:
+- ask
+- calendar.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I switched Firefox to the Rust book Ownership chapter tab.
+check:
+  forbid: []

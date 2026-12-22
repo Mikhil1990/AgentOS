@@ -1,0 +1,89 @@
+id: top-keep-0499
+tags:
+- 05:normal
+- windows
+request: could you check which workspace my budget spreadsheet in Calc is on?
+state:
+  time: 2027-02-04 Thu 13:31 (Australia/Sydney)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w4
+    app: Calc
+    title: budget.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 2458
+  registry: 110
+offered:
+- apps.get
+- ask
+- calendar.find
+- contacts.get
+- email.find
+- files.find
+- reminders.create
+- reply
+- settings.set
+- sheets.get
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- windows.close
+- windows.find
+- windows.focus
+- windows.get
+- windows.move
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args:
+          window: w4
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w4
+          app: Calc
+          title: budget.ods
+          workspace: 3
+          flags: none
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your budget.ods window in Calc is on workspace 3.
+check:
+  forbid: []

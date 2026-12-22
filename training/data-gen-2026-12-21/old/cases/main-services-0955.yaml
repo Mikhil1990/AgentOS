@@ -1,0 +1,73 @@
+id: main-services-0955
+tags:
+- 05:normal
+- calendar
+request: when is the lunch with marek
+state:
+  time: 2027-01-03 Sun 22:00 (Asia/Tokyo)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5498
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- devices.find
+- disks.find
+- email.find
+- files.find
+- files.open
+- reminders.find
+- reply
+- services.find
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Lunch
+          since: '2027-01-03'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Lunch with Marek
+          start: 2027-01-07 10:00
+          end: 2027-01-07 11:00
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Lunch with Marek is on Thursday, January 7, from 10:00 to 11:00.
+check:
+  forbid: []

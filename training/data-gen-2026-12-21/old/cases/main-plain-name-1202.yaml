@@ -1,0 +1,77 @@
+id: main-plain-name-1202
+tags:
+- 05:normal
+- apps
+request: open Inkscape for me
+state:
+  time: 2026-12-09 Wed 10:00 (Africa/Nairobi)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2544
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.get
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- network.open
+- reply
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args:
+          app: Inkscape
+      backend: sim
+      result:
+        ok: true
+        changed: opened Inkscape
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Inkscape is open now. Let me know if you want anything else.
+check:
+  forbid: []

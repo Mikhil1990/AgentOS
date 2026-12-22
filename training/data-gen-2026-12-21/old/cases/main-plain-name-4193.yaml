@@ -1,0 +1,95 @@
+id: main-plain-name-4193
+tags:
+- 05:normal
+- network
+request: can you connect me to the library wifi please
+state:
+  time: 2027-02-16 Tue 20:20 (Africa/Nairobi)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 106
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- contacts.find
+- disks.open
+- email.find
+- files.open
+- network.find
+- network.open
+- reply
+- services.open
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- trash.find
+- web.open
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: CityLibrary_Free
+          signal: 78%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to CityLibrary_Free
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The network shows up as CityLibrary_Free, and you're now connected to it. It's a secured network with a strong signal.
+check:
+  forbid: []

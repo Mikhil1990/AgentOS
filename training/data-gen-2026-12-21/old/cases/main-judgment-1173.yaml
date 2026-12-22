@@ -1,0 +1,69 @@
+id: main-judgment-1173
+tags:
+- 05:normal
+- judgment
+request: is bluetooth turned on right now?
+state:
+  time: 2027-01-02 Sat 12:31 (America/Bogota)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 9422
+  registry: 110
+  right:
+  - devices.find
+  - notes.find
+  - settings.get
+offered:
+- ask
+- calendar.find
+- devices.find
+- devices.get
+- files.find
+- notes.find
+- reply
+- settings.get
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: bluetooth.enabled
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, Bluetooth is turned on.
+check:
+  forbid: []

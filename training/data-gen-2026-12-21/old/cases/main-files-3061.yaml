@@ -1,0 +1,111 @@
+id: main-files-3061
+tags:
+- 05:normal
+- files
+request: what are the 3 most recently changed files on my desktop
+state:
+  time: 2026-11-17 Tue 13:05 (Europe/Lisbon)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 1053
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.compress
+- files.copy
+- files.find
+- files.move
+- reply
+- services.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Desktop/thesis-draft.odt
+  modified: 2026-11-16 10:15
+  size: 441KB
+- path: ~/Desktop/client-brief.pdf
+  modified: 2026-11-14 11:15
+  size: 777KB
+- path: ~/Desktop/workshop-agenda.png
+  modified: 2026-11-12 12:15
+  size: 876KB
+- path: ~/Desktop/lease-renewal.pdf
+  modified: 2026-11-10 13:15
+  size: 225KB
+- path: ~/Desktop/cv-2026.pdf
+  modified: 2026-11-08 14:15
+  size: 13KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Desktop
+          sort: modified
+          limit: '3'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/thesis-draft.odt
+          type: file
+          size: 441KB
+          modified: 2026-11-16 10:15
+        - h: f2
+          path: ~/Desktop/client-brief.pdf
+          type: file
+          size: 777KB
+          modified: 2026-11-14 11:15
+        - h: f3
+          path: ~/Desktop/workshop-agenda.png
+          type: file
+          size: 876KB
+          modified: 2026-11-12 12:15
+        more: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The 3 most recently changed files on your Desktop are thesis-draft.odt, changed yesterday at 10:15, client-brief.pdf, changed on November 14, and workshop-agenda.png, changed on November 12.
+check:
+  forbid: []

@@ -1,0 +1,80 @@
+id: main-files-0876
+tags:
+- 05:normal
+- files
+request: change the port in my meeting minutes file in Downloads from 8080 to 8081
+state:
+  time: 2026-12-24 Thu 11:12 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/meeting-minutes.toml
+    modified: 2026-12-18 10:48
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 119
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- email.find
+- files.edit
+- files.extract
+- files.find
+- files.write
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/meeting-minutes.toml
+  modified: 2026-12-18 10:48
+  content: 'name = "meeting-minutes"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the port in meeting-minutes.toml is now 8081. One replacement was made.
+check:
+  forbid: []

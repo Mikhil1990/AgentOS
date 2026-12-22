@@ -1,0 +1,84 @@
+id: main-suggest-0919
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text on my screen bigger
+state:
+  time: 2026-12-19 Sat 12:00 (Europe/Warsaw)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 3381
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.set
+  - tabs.find
+offered:
+- ask
+- docs.edit
+- docs.set
+- email.create
+- email.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try a different wording or check system settings
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: There is no tool that changes the screen text size. You can open Settings and adjust the display scaling or font size there, or I can help with something else.
+check:
+  forbid: []

@@ -1,0 +1,94 @@
+id: top-keep-1117
+tags:
+- 05:normal
+- keep
+request: could you undo that brightness change please?
+state:
+  time: 2027-02-15 Mon 21:40 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: '21:40'
+    who: agent
+    action: settings.set
+    args:
+      key: brightness
+      value: '80'
+    result: ok, undo=u2
+  - t: '21:40'
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 8982
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.apply
+- undo.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.apply
+        args:
+          undo_id: u2
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness back to 30
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the brightness is back to 30.
+check:
+  forbid: []

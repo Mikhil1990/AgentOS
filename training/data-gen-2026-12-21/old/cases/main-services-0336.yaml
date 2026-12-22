@@ -1,0 +1,90 @@
+id: main-services-0336
+tags:
+- 05:normal
+- apps
+request: can you uninstall Thunderbird for me please
+state:
+  time: 2026-12-20 Sun 18:31 (Europe/Lisbon)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 113
+  registry: 110
+offered:
+- apps.install
+- apps.remove
+- ask
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed Thunderbird
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll uninstall Thunderbird from your system. This can be undone if you change your mind later. Waiting for your OK before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Thunderbird has been removed from your computer. Let me know if you'd like anything else.
+check:
+  forbid: []

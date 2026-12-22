@@ -1,0 +1,105 @@
+id: main-files-0525
+tags:
+- 05:normal
+- files
+request: which 2 files on my desktop were changed most recently?
+state:
+  time: 2026-11-03 Tue 15:47 (America/Toronto)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 4019
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.compress
+- files.create
+- files.find
+- files.get
+- printers.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Desktop/q1-report.zip
+  modified: 2026-11-02 10:15
+  size: 624KB
+- path: ~/Desktop/cv-2026.png
+  modified: 2026-10-31 11:15
+  size: 460KB
+- path: ~/Desktop/workshop-agenda.zip
+  modified: 2026-10-29 12:15
+  size: 456KB
+- path: ~/Desktop/packing-list.pdf
+  modified: 2026-10-27 13:15
+  size: 142KB
+- path: ~/Desktop/tax-summary.odt
+  modified: 2026-10-25 14:15
+  size: 291KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Desktop
+          sort: modified
+          limit: '2'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/q1-report.zip
+          type: file
+          size: 624KB
+          modified: 2026-11-02 10:15
+        - h: f2
+          path: ~/Desktop/cv-2026.png
+          type: file
+          size: 460KB
+          modified: 2026-10-31 11:15
+        more: 3
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The two most recently changed files on your Desktop are q1-report.zip, modified November 2 at 10:15, and cv-2026.png, modified October 31 at 11:15.
+check:
+  forbid: []

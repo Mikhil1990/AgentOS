@@ -1,0 +1,84 @@
+id: main-plain-name-1140
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: please close the SD card so I can remove it
+state:
+  time: 2027-01-21 Thu 11:31 (Asia/Tokyo)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4525
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- reply
+- services.close
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: available
+        - h: d2
+          name: Lexar 32GB
+          size: 128GB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two SD cards plugged in: the Lexar SD 128GB and the Lexar 32GB. Which one should I close?'
+check:
+  forbid: []

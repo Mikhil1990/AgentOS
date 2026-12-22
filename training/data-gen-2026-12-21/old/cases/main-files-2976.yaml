@@ -1,0 +1,81 @@
+id: main-files-2976
+tags:
+- 05:normal
+- files
+request: zip the meeting-minutes folder in my downloads
+state:
+  time: 2026-12-02 Wed 18:00 (Australia/Sydney)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/meeting-minutes/
+    modified: 2026-11-17 09:51
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 5697
+  registry: 110
+offered:
+- ask
+- email.find
+- files.compress
+- files.edit
+- files.find
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/meeting-minutes/
+  modified: 2026-11-16 16:21
+  type: folder
+- path: ~/Downloads/meeting-minutes/notes.txt
+  modified: 2026-11-13 08:06
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/meeting-minutes.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/meeting-minutes.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the meeting-minutes folder into meeting-minutes.zip in your Downloads folder.
+check:
+  forbid: []

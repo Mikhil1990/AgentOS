@@ -1,0 +1,71 @@
+id: main-exact-2028
+tags:
+- 05:normal
+- notes
+request: make a note titled "Gate code" with the text "password is on the router sticker"
+state:
+  time: 2027-02-03 Wed 18:47 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 8754
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- files.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- print.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Gate code
+          text: password is on the router sticker
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Gate code"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note called Gate code with the text password is on the router sticker.
+check:
+  forbid: []

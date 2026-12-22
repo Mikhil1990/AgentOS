@@ -1,0 +1,81 @@
+id: main-judgment-0507
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: switch to the Firefox window with my mail
+state:
+  time: 2027-01-06 Wed 21:05 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2027-01-06 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 3859
+  registry: 110
+  right:
+  - apps.find
+  - calendar.find
+  - devices.find
+  - email.find
+  - tabs.find
+offered:
+- apps.find
+- ask
+- calendar.create
+- calendar.find
+- devices.find
+- devices.open
+- email.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.focus
+        args: &id001
+          window: w2
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: focused Firefox window 'Inbox - Mail' on workspace 1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Brought up the Firefox window with your inbox. It was on workspace 1, so you may have been moved there too.
+check:
+  forbid: []

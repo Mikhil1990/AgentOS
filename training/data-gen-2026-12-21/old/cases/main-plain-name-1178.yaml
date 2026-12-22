@@ -1,0 +1,106 @@
+id: main-plain-name-1178
+tags:
+- 05:normal
+- services
+request: stop the printing service please
+state:
+  time: 2026-11-15 Sun 20:12 (Asia/Kolkata)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1616
+  registry: 110
+offered:
+- apps.close
+- ask
+- devices.close
+- files.find
+- logs.find
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- web.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: service
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: cups.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.close
+        approval: p1
+        ok: true
+        changed: stopped cups.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the printing service, it runs as cups.service and is currently running. I'll stop it for you, and it will wait for your approval first.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the printing service cups.service is now stopped. You can undo this if you want it back on.
+check:
+  forbid: []

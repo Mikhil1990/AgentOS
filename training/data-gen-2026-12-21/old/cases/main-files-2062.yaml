@@ -1,0 +1,95 @@
+id: main-files-2062
+tags:
+- 05:normal
+- files
+request: change the port in my cv file in Documents from 8080 to 8081
+state:
+  time: 2027-02-05 Fri 16:40 (Asia/Tokyo)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.md
+    modified: 2027-02-04 15:27
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2642
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.edit
+- email.find
+- files.copy
+- files.delete
+- files.edit
+- files.find
+- files.open
+- files.write
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/cv-2026.md
+  modified: 2027-02-04 15:27
+  content: 'name = "cv-2026"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I replaced the port line in cv-2026.md, so it now reads port = 8081. You can undo it if that wasn't what you wanted.
+check:
+  forbid: []

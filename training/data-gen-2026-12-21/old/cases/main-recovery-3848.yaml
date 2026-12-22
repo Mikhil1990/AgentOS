@@ -1,0 +1,99 @@
+id: main-recovery-3848
+tags:
+- 05:normal
+- recovery
+request: remind me to water the plants tomorrow morning
+state:
+  time: 2027-01-16 Sat 20:12 (America/Toronto)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 596
+  registry: 110
+  right:
+  - calendar.find
+  - notes.find
+  - reminders.find
+  - windows.move
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- contacts.find
+- files.open
+- notes.find
+- notes.set
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Water the plants
+          due: tomorrow morning
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: give the due time as a date, for example 2027-01-17 09:00
+    - call:
+        action: reminders.create
+        args: &id002
+          text: Water the plants
+          due: 2027-01-17 09:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I set a reminder to water the plants tomorrow at 9:00 in the morning.
+check:
+  forbid: []

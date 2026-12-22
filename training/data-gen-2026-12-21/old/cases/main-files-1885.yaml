@@ -1,0 +1,108 @@
+id: main-files-1885
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: in my cv file on the desktop change the port from 8080 to 8081
+state:
+  time: 2027-01-18 Mon 08:55 (America/Bogota)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 8377
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- files.get
+- files.move
+- files.open
+- files.write
+- images.edit
+- processes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/cv-2026.md
+  modified: 2027-01-17 14:57
+  content: 'name = "cv-2026"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: cv
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/cv-2026.md
+          type: file
+          size: 42B
+          modified: 2027-01-17 14:57
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I changed the port in cv-2026.md on your Desktop from 8080 to 8081. You can undo it if needed.
+check:
+  forbid: []

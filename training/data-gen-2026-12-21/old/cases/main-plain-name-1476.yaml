@@ -1,0 +1,90 @@
+id: main-plain-name-1476
+tags:
+- 05:normal
+- network
+request: connect to the guest wifi
+state:
+  time: 2026-12-21 Mon 10:20 (Asia/Kolkata)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8796
+  registry: 110
+offered:
+- apps.find
+- ask
+- devices.open
+- files.find
+- logs.find
+- network.find
+- network.open
+- printers.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- undo.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Office-Guest
+          signal: 46%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to Office-Guest
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're now connected to the guest wifi (Office-Guest).
+check:
+  forbid: []

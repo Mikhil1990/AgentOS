@@ -1,0 +1,78 @@
+id: top-keep-0033
+tags:
+- 05:normal
+- keep
+request: I'm going through our packing-list.ods and wondering who logged the most hours in it?
+state:
+  time: 2026-12-04 Fri 09:40 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Calc
+    title: packing-list.ods
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.ods
+    modified: 2026-12-04 09:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: packing-list.ods
+retriever:
+  run: normal
+  seed: 6734
+  registry: 110
+offered:
+- ask
+- reminders.create
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Jonas
+          B: 23
+        - row: 3
+          A: Noor
+          B: 39
+        - row: 4
+          A: Priyanka
+          B: 6
+        - row: 5
+          A: Lucas
+          B: 27
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Noor logged the most hours with 39. Next are Lucas with 27, Jonas with 23, and Priyanka with 6.
+check:
+  forbid: []

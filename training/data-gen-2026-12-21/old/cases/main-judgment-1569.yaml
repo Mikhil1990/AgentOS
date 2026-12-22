@@ -1,0 +1,80 @@
+id: main-judgment-1569
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: add a reminder to water the plants tomorrow at 9 in the morning
+state:
+  time: 2026-11-10 Tue 10:20 (Asia/Tokyo)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 8390
+  registry: 110
+  right:
+  - calendar.delete
+  - devices.find
+  - email.get
+  - notes.get
+  - windows.find
+offered:
+- apps.open
+- ask
+- calendar.delete
+- contacts.find
+- devices.find
+- devices.open
+- email.get
+- files.open
+- notes.create
+- notes.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Water the plants
+          due: 2026-11-11 09:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: added reminder r3
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Added a reminder to water the plants for tomorrow at 9:00.
+check:
+  forbid: []

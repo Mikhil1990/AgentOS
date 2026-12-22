@@ -1,0 +1,73 @@
+id: main-keep-1107
+tags:
+- 05:normal
+- 03:pending
+- approval
+request: yes go ahead and open docker
+state:
+  time: 2026-12-30 Wed 08:47 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: services.open
+    detail: docker
+    asked: 08:47
+  last_actions:
+  - t: 08:47
+    who: agent
+    action: services.open
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 1457
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I've already asked to start Docker and it's waiting for your approval. Please confirm it in the approval prompt shown on your screen, and it will open right away.
+check:
+  forbid: []

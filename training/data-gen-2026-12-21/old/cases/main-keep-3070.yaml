@@ -1,0 +1,91 @@
+id: main-keep-3070
+tags:
+- 05:normal
+- keep
+request: what's sam's phone number?
+state:
+  time: 2027-02-07 Sun 09:05 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 4208
+  registry: 110
+offered:
+- apps.find
+- apps.get
+- apps.open
+- ask
+- contacts.find
+- contacts.get
+- devices.find
+- email.get
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: contacts.find
+        args:
+          query: Sam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Sam Ito
+          email: sam@northwind.example
+          phone: +89 650 6285
+    - call:
+        action: contacts.get
+        args:
+          contact: k1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Sam
+          email: sam@northwind.example
+          phone: +89 650 6285
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Sam's phone number is +89 650 6285.
+check:
+  forbid: []

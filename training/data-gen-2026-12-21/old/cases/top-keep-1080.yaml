@@ -1,0 +1,73 @@
+id: top-keep-1080
+tags:
+- 05:normal
+- keep
+request: I'd like to get the link of my Hacker bookmark, could you look it up?
+state:
+  time: 2027-01-20 Wed 12:55 (Asia/Tokyo)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 5766
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Hacker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Hacker News
+          url: https://news.ycombinator.com/
+          folder: Reading
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Found it. Your Hacker News bookmark points to https://news.ycombinator.com/ and it's saved in the Reading folder.
+check:
+  forbid: []

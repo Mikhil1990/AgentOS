@@ -1,0 +1,76 @@
+id: main-office-1315
+tags:
+- 05:normal
+- docs
+request: add "Please send comments by Monday." under the Introduction section in my client brief
+state:
+  time: 2026-11-02 Mon 09:05 (Australia/Sydney)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Writer
+    title: client-brief.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-11-02 09:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: client-brief.odt
+retriever:
+  run: normal
+  seed: 6554
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.write
+- email.find
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.write
+        args:
+          file: f1
+          text: Please send comments by Monday.
+          after: Introduction
+      backend: sim
+      result:
+        ok: true
+        changed: added 1 paragraph to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added "Please send comments by Monday." as a new paragraph right below the Introduction section in client-brief.odt. You can undo it if it doesn't look right.
+check:
+  forbid: []

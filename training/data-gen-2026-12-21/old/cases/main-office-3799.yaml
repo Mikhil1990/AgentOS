@@ -1,0 +1,67 @@
+id: main-office-3799
+tags:
+- 05:normal
+- docs
+request: can you make a new doc for today's thesis draft, with the date as the title line
+state:
+  time: 2026-11-22 Sun 13:12 (America/Toronto)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3847
+  registry: 110
+offered:
+- ask
+- calendar.create
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.create
+- email.find
+- files.find
+- print.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/thesis-draft-2026-11-22.odt
+          text: Thesis Draft - 2026-11-22
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/thesis-draft-2026-11-22.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created thesis-draft-2026-11-22.odt in your Documents folder. It starts with the title line "Thesis Draft - 2026-11-22". You can undo this if you want it removed.
+check:
+  forbid: []

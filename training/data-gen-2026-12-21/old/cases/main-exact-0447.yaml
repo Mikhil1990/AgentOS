@@ -1,0 +1,74 @@
+id: main-exact-0447
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at half past twelve to water the plants
+state:
+  time: 2027-01-27 Wed 12:31 (Asia/Tokyo)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 3571
+  registry: 110
+offered:
+- ask
+- email.create
+- email.find
+- files.find
+- files.open
+- notes.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: water the plants
+          due: 2027-01-28 12:30
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow at 12:30 to water the plants.
+check:
+  forbid: []

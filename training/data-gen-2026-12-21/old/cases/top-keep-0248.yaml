@@ -1,0 +1,85 @@
+id: top-keep-0248
+tags:
+- 05:normal
+- keep
+request: could you take a screenshot of my whole screen?
+state:
+  time: 2026-11-29 Sun 20:55 (Australia/Sydney)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 158
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- docs.create
+- email.find
+- files.create
+- notes.create
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2026-11-29-2055.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I saved a screenshot of the whole screen as ~/Pictures/Screenshots/Screenshot-2026-11-29-2055.png.
+check:
+  forbid: []

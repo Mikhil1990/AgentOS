@@ -1,0 +1,70 @@
+id: main-office-0137
+tags:
+- 05:normal
+- docs
+request: change Berlin to Hamburg in my thesis draft
+state:
+  time: 2026-11-18 Wed 07:47 (America/Bogota)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Writer
+    title: thesis-draft.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2026-11-18 07:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: thesis-draft.odt
+retriever:
+  run: normal
+  seed: 6918
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.write
+- email.find
+- files.edit
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced Berlin with Hamburg in your thesis draft. The file was already open in Writer, so you'll see the change there right away.
+check:
+  forbid: []

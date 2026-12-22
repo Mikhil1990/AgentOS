@@ -1,0 +1,95 @@
+id: main-services-1233
+tags:
+- 05:normal
+- reminders
+request: i already paid the rent, can you mark that reminder as done
+state:
+  time: 2027-01-09 Sat 10:05 (Europe/Lisbon)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 963
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.find
+- network.find
+- notifications.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: pay rent
+          due: 2027-01-09 18:00
+          state: open
+    - call:
+        action: reminders.close
+        args:
+          reminder: l1
+      backend: sim
+      result:
+        ok: true
+        changed: marked l1 done
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The reminder "pay rent", which was due today at 18:00, is now marked as completed. You can undo it if that was a mistake.
+check:
+  forbid: []

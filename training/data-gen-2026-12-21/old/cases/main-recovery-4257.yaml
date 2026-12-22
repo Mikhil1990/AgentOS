@@ -1,0 +1,103 @@
+id: main-recovery-4257
+tags:
+- 05:normal
+- recovery
+request: move my mail window to workspace 3 please
+state:
+  time: 2027-01-30 Sat 09:47 (Africa/Nairobi)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1302
+  registry: 110
+  right:
+  - bookmarks.create
+  - windows.find
+  - windows.move
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- disks.find
+- docs.create
+- email.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.find
+- windows.focus
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args: &id001
+          window: Inbox
+          workspace: '3'
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: window takes a handle or an exact title; list windows first
+    - call:
+        action: windows.find
+        args: &id002
+          app: Thunderbird
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: w1
+          app: Thunderbird
+          title: Inbox
+          workspace: '1'
+          flags: active
+    - call:
+        action: windows.move
+        args: &id003
+          window: w1
+          workspace: '3'
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: moved Thunderbird Inbox to workspace 3
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Moved the Thunderbird Inbox window to workspace 3. You can undo it if you want it back on workspace 1.
+check:
+  forbid: []

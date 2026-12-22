@@ -1,0 +1,67 @@
+id: main-exact-4530
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 7pm to water the plants
+state:
+  time: 2026-11-13 Fri 21:40 (Europe/Lisbon)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4628
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- notifications.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: water the plants
+          due: 2026-11-14 19:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow, November 14, at 19:00 to water the plants.
+check:
+  forbid: []

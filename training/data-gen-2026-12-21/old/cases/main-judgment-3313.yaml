@@ -1,0 +1,84 @@
+id: main-judgment-3313
+tags:
+- 05:normal
+- judgment
+request: open the brief for me
+state:
+  time: 2026-11-04 Wed 07:20 (America/Toronto)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-11-04 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 4547
+  registry: 110
+  right:
+  - email.find
+  - reminders.find
+  - windows.find
+offered:
+- ask
+- email.find
+- files.open
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.find
+- windows.get
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.find
+        args: &id001
+          query: brief
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data: []
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: No window matches 'brief'. Did you mean the file client-brief.odt in Documents, or something else?
+        options: open client-brief.odt|something else
+check:
+  forbid: []

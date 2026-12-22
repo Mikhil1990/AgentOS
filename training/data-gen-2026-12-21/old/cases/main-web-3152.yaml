@@ -1,0 +1,89 @@
+id: main-web-3152
+tags:
+- 05:normal
+- web
+request: look up how to use rsync on the arch wiki
+state:
+  time: 2027-01-13 Wed 21:47 (America/Toronto)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w5
+    app: Firefox
+    title: Train times
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1042
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.download
+  - web.find
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://wiki.archlinux.org/title/Rsync
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab t1 in w5
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Arch Wiki rsync page in Firefox.
+check:
+  forbid: []

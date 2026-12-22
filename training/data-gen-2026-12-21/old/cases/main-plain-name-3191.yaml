@@ -1,0 +1,93 @@
+id: main-plain-name-3191
+tags:
+- 05:normal
+- apps
+request: please uninstall Inkscape from my machine
+state:
+  time: 2026-11-10 Tue 16:47 (Europe/Warsaw)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1516
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- apps.remove
+- ask
+- email.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Inkscape
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed Inkscape
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can remove Inkscape for you. This will uninstall the app from your system. It waits for your OK, and it can be undone afterwards.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Inkscape has been removed. If you change your mind, I can undo this and reinstall it.
+check:
+  forbid: []

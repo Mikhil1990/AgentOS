@@ -1,0 +1,76 @@
+id: main-exact-0155
+tags:
+- 05:normal
+- settings
+request: set the volume to 80
+state:
+  time: 2026-12-16 Wed 15:12 (Asia/Tokyo)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3829
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.set
+- files.open
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: volume
+          value: '80'
+      backend: sim
+      result:
+        ok: true
+        changed: set volume to 80
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is now set to 80.
+check:
+  forbid: []

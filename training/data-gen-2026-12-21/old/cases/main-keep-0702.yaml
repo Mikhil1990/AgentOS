@@ -1,0 +1,73 @@
+id: main-keep-0702
+tags:
+- 05:normal
+- settings
+request: hey, do i have dark mode on this computer?
+state:
+  time: 2026-12-02 Wed 09:31 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 2553
+  registry: 110
+offered:
+- apps.get
+- ask
+- files.open
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args:
+          key: dark_mode
+      backend: sim
+      result:
+        ok: true
+        data:
+        - key: dark_mode
+          value: 'off'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You do have dark mode, but it's currently turned off. Everything is still in the light theme. If you'd like, I can switch it on for you.
+check:
+  forbid: []

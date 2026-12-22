@@ -1,0 +1,80 @@
+id: main-files-3800
+tags:
+- 05:normal
+- files
+request: unpack the lease-renewal.zip in my downloads folder
+state:
+  time: 2027-01-20 Wed 10:55 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/lease-renewal.zip
+    modified: 2027-01-11 13:25
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9976
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.create
+- files.extract
+- files.find
+- files.get
+- files.open
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/lease-renewal.zip
+  modified: 2027-01-11 13:25
+  type: archive
+  members:
+  - lease-renewal/part-1.txt
+  - lease-renewal/part-2.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 2 files to ~/Downloads/lease-renewal/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I unpacked lease-renewal.zip into the folder ~/Downloads/lease-renewal/. It contains 2 files.
+check:
+  forbid: []

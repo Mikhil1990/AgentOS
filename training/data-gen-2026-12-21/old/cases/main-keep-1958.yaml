@@ -1,0 +1,76 @@
+id: main-keep-1958
+tags:
+- 05:normal
+- keep
+request: did ana email me this week?
+state:
+  time: 2027-01-12 Tue 14:20 (Africa/Nairobi)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 5977
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.get
+- email.send
+- files.open
+- notes.find
+- notifications.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args:
+          query: Ana
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: ana@studio.example
+          subject: Contract draft
+          date: '2027-01-12'
+          unread: 'yes'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, Ana wrote this week. She sent you one email today, January 12, with the subject Contract draft. It is still unread.
+check:
+  forbid: []

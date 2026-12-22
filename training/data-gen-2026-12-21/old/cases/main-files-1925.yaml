@@ -1,0 +1,75 @@
+id: main-files-1925
+tags:
+- 05:normal
+- files
+request: make a new folder in Downloads called cv-2026
+state:
+  time: 2026-12-07 Mon 20:12 (Europe/Lisbon)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9702
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.find
+- files.create
+- files.edit
+- files.open
+- files.read
+- notifications.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Downloads/cv-2026/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Downloads/cv-2026/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder cv-2026 in your Downloads.
+check:
+  forbid: []

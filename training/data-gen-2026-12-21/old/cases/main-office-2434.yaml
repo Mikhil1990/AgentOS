@@ -1,0 +1,77 @@
+id: main-office-2434
+tags:
+- 05:normal
+- docs
+request: make the Risks section in my trip plan a level 2 heading
+state:
+  time: 2026-12-22 Tue 21:20 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Writer
+    title: trip-plan.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2026-12-22 21:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: trip-plan.odt
+retriever:
+  run: normal
+  seed: 5936
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- docs.export
+- docs.set
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Risks
+          style: heading2
+      backend: sim
+      result:
+        ok: true
+        changed: set heading2 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Risks section in trip-plan.odt is now styled as heading2.
+check:
+  forbid: []

@@ -1,0 +1,86 @@
+id: main-web-3351
+tags:
+- 05:normal
+- web
+request: look up the fedora podman docs for me
+state:
+  time: 2027-01-10 Sun 08:12 (Asia/Kolkata)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9363
+  registry: 110
+  right:
+  - tabs.focus
+  - web.download
+  - web.get
+  - web.open
+offered:
+- apps.get
+- apps.open
+- ask
+- files.open
+- media.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.focus
+- tabs.set
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/fedora-silverblue/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened docs page in Firefox w4
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora docs in Firefox. The page covers container tooling setup on Silverblue.
+check:
+  forbid: []

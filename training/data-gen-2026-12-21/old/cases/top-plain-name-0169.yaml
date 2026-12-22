@@ -1,0 +1,85 @@
+id: top-plain-name-0169
+tags:
+- 05:normal
+- disks
+request: My SD card won't show up when I plug it in. Can you open the SD card for me?
+state:
+  time: 2026-11-06 Fri 10:12 (Asia/Tokyo)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4577
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- devices.find
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Lexar SD 128GB at /run/media/eli/LEXAR
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your SD card is mounted now. You can find its files at /run/media/eli/LEXAR, and it should also appear in Files.
+check:
+  forbid: []

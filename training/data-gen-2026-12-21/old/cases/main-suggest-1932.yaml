@@ -1,0 +1,84 @@
+id: main-suggest-1932
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger, it's too small to read
+state:
+  time: 2026-12-26 Sat 10:12 (Europe/Warsaw)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-12-26 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9340
+  registry: 110
+  right:
+  - docs.set
+  - settings.set
+  - tabs.set
+offered:
+- ask
+- clipboard.set
+- docs.create
+- docs.export
+- docs.set
+- docs.write
+- files.find
+- files.open
+- media.set
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: text size accessibility screen zoom
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this query
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for changing text size. You can open Settings and go to Accessibility to turn on Large Text or increase the interface scale yourself.
+check:
+  forbid: []

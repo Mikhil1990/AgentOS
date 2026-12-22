@@ -1,0 +1,105 @@
+id: main-office-3102
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my tax summary and put the total under the last row
+state:
+  time: 2026-12-03 Thu 14:47 (America/Toronto)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Calc
+    title: tax-summary.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.ods
+    modified: 2026-12-03 14:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: tax-summary.ods
+retriever:
+  run: normal
+  seed: 2965
+  registry: 110
+offered:
+- ask
+- email.find
+- files.find
+- notes.get
+- power.set
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Books 1
+          B: 64
+        - row: 3
+          A: Power 2
+          B: 387
+        - row: 4
+          A: Rent 3
+          B: 82
+        - row: 5
+          A: Gym 4
+          B: 124
+        - row: 6
+          A: Power 5
+          B: 129
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B7
+          value: =SUM(B2:B6)
+      backend: sim
+      result:
+        ok: true
+        changed: set B7 in f1; it shows 786
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum formula in cell B7, right under the last row, and it totals the Cost column to 786.
+check:
+  forbid: []

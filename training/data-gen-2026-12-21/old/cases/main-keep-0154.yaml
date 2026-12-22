@@ -1,0 +1,77 @@
+id: main-keep-0154
+tags:
+- 05:normal
+- settings
+request: hey is night light on my computer right now?
+state:
+  time: 2027-02-03 Wed 13:47 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 5570
+  registry: 110
+offered:
+- approval.get
+- ask
+- files.open
+- reminders.create
+- reply
+- screen.get
+- services.get
+- settings.find
+- settings.get
+- settings.set
+- sheets.get
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args:
+          key: night_light
+      backend: sim
+      result:
+        ok: true
+        data:
+        - key: night_light
+          value: 'on'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, night light is currently on.
+check:
+  forbid: []

@@ -1,0 +1,66 @@
+id: main-exact-2867
+tags:
+- 05:normal
+- settings
+request: set the screen brightness to 80
+state:
+  time: 2027-01-20 Wed 21:47 (Europe/Berlin)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8221
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.set
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '80'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 80
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now set to 80.
+check:
+  forbid: []

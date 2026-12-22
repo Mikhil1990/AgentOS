@@ -1,0 +1,72 @@
+id: main-suggest-1142
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my brother that I'll be late tonight
+state:
+  time: 2026-12-30 Wed 16:55 (America/Chicago)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 5099
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.set
+  - tabs.set
+offered:
+- ask
+- docs.set
+- docs.write
+- email.create
+- email.get
+- files.find
+- notes.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages. I could draft an email to him instead, or write a note reminding you to text him later.
+check:
+  forbid: []

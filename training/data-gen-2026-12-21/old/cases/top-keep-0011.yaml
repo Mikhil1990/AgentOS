@@ -1,0 +1,77 @@
+id: top-keep-0011
+tags:
+- 05:normal
+- files
+request: I'm going through my notes from this morning — open meeting-minutes.pdf for me
+state:
+  time: 2026-12-20 Sun 07:31 (Africa/Nairobi)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.pdf
+    modified: 2026-12-20 07:31
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7990
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- disks.open
+- files.delete
+- files.find
+- files.open
+- files.write
+- network.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: opened f1 in Document Viewer
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, meeting-minutes.pdf is open in Document Viewer.
+check:
+  forbid: []

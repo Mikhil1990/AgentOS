@@ -1,0 +1,67 @@
+id: main-keep-0895
+tags:
+- 05:normal
+- keep
+request: do i have a note about trip ideas?
+state:
+  time: 2026-12-26 Sat 18:55 (Asia/Tokyo)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 2785
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.find
+- files.open
+- network.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Trip ideas
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Trip ideas
+          modified: '2026-12-26'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, you have a note called Trip ideas. It was last modified today. Want me to open it?
+check:
+  forbid: []

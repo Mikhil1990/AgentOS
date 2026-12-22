@@ -1,0 +1,76 @@
+id: main-exact-2566
+tags:
+- 05:normal
+- settings
+request: kill all the radios please
+state:
+  time: 2027-01-13 Wed 18:00 (America/Toronto)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 4893
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- files.find
+- files.open
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: airplane_mode
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set airplane_mode to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, everything wireless is off now. Wi-Fi and Bluetooth are both disabled.
+check:
+  forbid: []

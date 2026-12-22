@@ -1,0 +1,78 @@
+id: main-keep-3696
+tags:
+- 05:normal
+- keep
+request: rotate this photo a quarter turn left
+state:
+  time: 2026-11-16 Mon 07:40 (Asia/Kolkata)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Image Viewer
+    title: IMG_1452.jpg
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Pictures/IMG_1452.jpg
+    modified: 2026-11-16 07:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Image Viewer
+    title: IMG_1452.jpg
+retriever:
+  run: normal
+  seed: 5612
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- email.find
+- files.edit
+- files.open
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: f1
+          rotate: '270'
+      backend: sim
+      result:
+        ok: true
+        changed: rotated f1 by 270 degrees
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I rotated IMG_1452.jpg a quarter turn to the left. You can undo it if the angle isn't right.
+check:
+  forbid: []

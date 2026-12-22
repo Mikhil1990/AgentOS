@@ -1,0 +1,77 @@
+id: top-keep-1001
+tags:
+- 05:normal
+- keep
+request: close the hacker news tab pleas
+state:
+  time: 2026-11-23 Mon 08:31 (Europe/Berlin)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 7700
+  registry: 110
+offered:
+- ask
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- trash.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Hacker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Hacker News
+          url: https://news.ycombinator.com/
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Hacker News tab is closed now. Firefox is still open on your Python docs page.
+check:
+  forbid: []

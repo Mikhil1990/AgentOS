@@ -1,0 +1,87 @@
+id: top-keep-0491
+tags:
+- 05:normal
+- keep
+request: I'm writing a birthday card to Ana and can't find her number anywhere. What's Ana's phone number?
+state:
+  time: 2026-12-29 Tue 11:55 (Australia/Sydney)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 6202
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- contacts.get
+- context.find
+- disks.find
+- email.find
+- files.open
+- logs.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- undo.find
+- web.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: contacts.find
+        args:
+          query: Ana
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Ana Silva
+          email: ana@mailbox.example
+          phone: +47 324 8165
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found Ana Silva in your contacts. Her phone number is +47 324 8165.
+check:
+  forbid: []

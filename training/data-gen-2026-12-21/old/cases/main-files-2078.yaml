@@ -1,0 +1,86 @@
+id: main-files-2078
+tags:
+- 05:normal
+- files
+request: delete client-brief.odt from my desktop
+state:
+  time: 2026-11-19 Thu 22:31 (America/Toronto)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/client-brief.odt
+    modified: 2026-11-09 15:41
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 7793
+  registry: 110
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- files.compress
+- files.delete
+- files.move
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Desktop/client-brief.odt
+  modified: 2026-11-09 15:41
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Desktop/client-brief.odt to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll move client-brief.odt from your Desktop to the trash. It can be restored if you change your mind. Just give me the OK and I'll do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, client-brief.odt is now in the trash. You can undo this if you need the file back.
+check:
+  forbid: []

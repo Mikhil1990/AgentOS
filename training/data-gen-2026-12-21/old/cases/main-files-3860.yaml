@@ -1,0 +1,89 @@
+id: main-files-3860
+tags:
+- 05:normal
+- files
+request: move trip-plan.pdf to my Archive folder
+state:
+  time: 2026-12-23 Wed 21:20 (Africa/Nairobi)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.pdf
+    modified: 2026-12-04 11:35
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8975
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.compress
+- files.edit
+- files.find
+- files.move
+- files.read
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/trip-plan.pdf
+  modified: 2026-12-04 11:35
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-12-15 11:44
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/Archive/trip-plan.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, trip-plan.pdf is now in ~/Documents/Archive/.
+check:
+  forbid: []

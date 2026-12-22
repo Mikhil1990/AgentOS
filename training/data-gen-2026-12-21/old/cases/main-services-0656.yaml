@@ -1,0 +1,79 @@
+id: main-services-0656
+tags:
+- 05:normal
+- power
+request: lock my screen please
+state:
+  time: 2027-01-05 Tue 14:31 (America/Chicago)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3947
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.set
+- files.find
+- media.set
+- notes.set
+- power.set
+- reply
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: lock
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: lock started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll lock the computer now. It needs your OK first since you'd have to unlock it to get back in. Waiting for your approval.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the computer is locked. See you when you're back.
+check:
+  forbid: []

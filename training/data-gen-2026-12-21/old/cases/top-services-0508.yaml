@@ -1,0 +1,67 @@
+id: top-services-0508
+tags:
+- 05:normal
+- logs
+request: could you check why cups had problems today?
+state:
+  time: 2027-01-29 Fri 10:40 (Europe/Warsaw)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7651
+  registry: 110
+offered:
+- apps.find
+- ask
+- email.find
+- files.find
+- logs.find
+- processes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: cups
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: '10:40'
+          level: error
+          service: cups
+          message: printer HP-4155 not responding
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The cups log shows one error today at 10:40: the printer HP-4155 was not responding. That is why the print jobs had problems this morning.'
+check:
+  forbid: []

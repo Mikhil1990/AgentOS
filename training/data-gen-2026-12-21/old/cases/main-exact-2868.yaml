@@ -1,0 +1,72 @@
+id: main-exact-2868
+tags:
+- 05:normal
+- notes
+request: make a new note titled "Wifi for guests" with the text "Piranesi, The Overstory"
+state:
+  time: 2027-01-10 Sun 17:05 (Asia/Kolkata)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 952
+  registry: 110
+offered:
+- ask
+- docs.create
+- email.find
+- notes.create
+- notes.find
+- notes.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Wifi for guests
+          text: Piranesi, The Overstory
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Wifi for guests"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note called "Wifi for guests" with the text "Piranesi, The Overstory".
+check:
+  forbid: []

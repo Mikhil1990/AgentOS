@@ -1,0 +1,86 @@
+id: main-files-4219
+tags:
+- 05:normal
+- files
+request: what's in the list in my cv-2026.txt in Downloads? and when's the dentist thing
+state:
+  time: 2027-01-30 Sat 19:55 (America/Toronto)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/cv-2026.txt
+    modified: 2027-01-19 19:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 7765
+  registry: 110
+offered:
+- ask
+- files.find
+- files.move
+- files.open
+- files.read
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+status: unverified
+fixture:
+- path: ~/Downloads/cv-2026.txt
+  modified: 2027-01-19 19:12
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2027-02-02 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2027-02-02 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The list in cv-2026.txt has eggs, oat milk and coffee beans on the shopping list for Saturday. It also shows your dentist appointment on February 2, 2027 at 10:30.
+check:
+  forbid: []

@@ -1,0 +1,105 @@
+id: top-plain-name-0130
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- apps
+request: Could you please install Blender for me? I'd like to start learning 3D modeling this weekend.
+state:
+  time: 2027-01-17 Sun 22:31 (Africa/Nairobi)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7554
+  registry: 110
+offered:
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- contacts.get
+- email.find
+- files.find
+- reply
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: Is Blender actually installed right now?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Blender
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can install Blender from the app store for you. It's waiting for your approval before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, I did not install Blender since you said no. Nothing was changed on your system.
+    - call:
+        action: apps.get
+        args:
+          app: Blender
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Blender
+          state: installed
+          version: '33.8'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Blender is currently installed on your system, version 33.8. It was already there, so no installation was needed.
+      turn: 2
+check:
+  forbid: []

@@ -1,0 +1,73 @@
+id: top-judgment-0078
+tags:
+- 05:normal
+- judgment
+request: I keep forgetting what my screen brightness is set to at night. Can you check the current brightness setting for me?
+state:
+  time: 2027-01-23 Sat 21:40 (Europe/Warsaw)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-01-23 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 2596
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - email.find
+  - settings.set
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- email.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: brightness
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: brightness
+          value: 40%
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your brightness is set to 40%. That is a fairly low level, typical for evening use.
+check:
+  forbid: []

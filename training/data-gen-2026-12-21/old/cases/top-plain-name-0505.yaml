@@ -1,0 +1,118 @@
+id: top-plain-name-0505
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- services
+request: i'd like to shut down the ssh server
+state:
+  time: 2026-12-08 Tue 09:47 (America/Toronto)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8647
+  registry: 110
+offered:
+- ask
+- email.find
+- reply
+- services.close
+- services.find
+- services.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: is the ssh server still running?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: server
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: sshd.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the sshd.service, which is the ssh server, and it's currently running. I'd stop it to close it down. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was done. The ssh server is still running exactly as before.
+    - call:
+        action: services.get
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s2
+          name: sshd.service
+          state: running
+          enabled: 'yes'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The ssh server is running and enabled. Nothing has been changed.
+      turn: 2
+check:
+  forbid: []

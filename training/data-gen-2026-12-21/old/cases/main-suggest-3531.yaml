@@ -1,0 +1,70 @@
+id: main-suggest-3531
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text bigger everywhere on my screen
+state:
+  time: 2027-01-14 Thu 08:40 (Asia/Tokyo)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 7601
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - settings.set
+  - tabs.find
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size accessibility font
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try a broader query or a different tool
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: No tool here can change the screen text size. You can open GNOME Settings and adjust the Large Text option under Accessibility yourself.
+check:
+  forbid: []

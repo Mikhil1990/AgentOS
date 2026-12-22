@@ -1,0 +1,71 @@
+id: main-exact-1760
+tags:
+- 05:normal
+- notes
+request: make a note titled "Wifi for guests" with the text "code 0927"
+state:
+  time: 2027-01-01 Fri 14:20 (America/Bogota)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6638
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- email.find
+- files.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- print.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Wifi for guests
+          text: code 0927
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Wifi for guests"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note titled "Wifi for guests" with the text "code 0927".
+check:
+  forbid: []

@@ -1,0 +1,109 @@
+id: main-gui-0924
+tags:
+- 05:normal
+- gui
+request: press Export As in gimp for me
+state:
+  time: 2026-12-01 Tue 17:00 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 3157
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- ask
+- email.find
+- email.get
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Undo
+          window: w1
+        - h: e3
+          role: button
+          label: Export As…
+          window: w1
+        - h: e2
+          role: button
+          label: Zoom In
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Export As… button in your GIMP window. I'd like to click it to open the export dialog. This waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Export As… button in GIMP has been clicked and the export dialog should now be open.
+check:
+  forbid: []

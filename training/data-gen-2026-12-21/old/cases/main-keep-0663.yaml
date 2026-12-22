@@ -1,0 +1,95 @@
+id: main-keep-0663
+tags:
+- 05:normal
+- keep
+request: who has the most hours logged in tax-summary.ods?
+state:
+  time: 2027-01-05 Tue 17:12 (Asia/Kolkata)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Calc
+    title: tax-summary.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.ods
+    modified: 2027-01-05 17:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: tax-summary.ods
+retriever:
+  run: normal
+  seed: 5641
+  registry: 110
+offered:
+- ask
+- clipboard.get
+- contacts.get
+- email.find
+- files.find
+- reminders.create
+- reply
+- screen.get
+- services.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- web.get
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Lucas
+          B: 27
+        - row: 3
+          A: Marek
+          B: 28
+        - row: 4
+          A: Priyanka
+          B: 4
+        - row: 5
+          A: Fatima
+          B: 15
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Marek logged the most hours with 28. Lucas is close behind at 27, then Fatima with 15 and Priyanka with 4.
+check:
+  forbid: []

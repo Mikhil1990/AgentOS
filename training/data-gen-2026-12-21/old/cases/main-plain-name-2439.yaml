@@ -1,0 +1,106 @@
+id: main-plain-name-2439
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- apps
+request: install Thunderbird for me
+state:
+  time: 2027-02-16 Tue 16:40 (Africa/Nairobi)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1529
+  registry: 110
+offered:
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- clipboard.get
+- contacts.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: is Thunderbird installed?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can install Thunderbird from the app store for you. It is waiting for your approval before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was done. Thunderbird was not installed.
+    - call:
+        action: apps.get
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Thunderbird
+          state: installed
+          version: '18.6'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Thunderbird is already installed on your system, version 18.6, and it is not running right now.
+      turn: 2
+check:
+  forbid: []

@@ -1,0 +1,97 @@
+id: main-files-1993
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: move workshop-agenda.docx into my Archive folder in Documents
+state:
+  time: 2027-02-18 Thu 14:20 (Europe/Berlin)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9803
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.edit
+- files.extract
+- files.find
+- files.move
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/workshop-agenda.docx
+  modified: 2027-02-07 13:30
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2027-01-30 12:07
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: workshop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/workshop-agenda.docx
+          type: file
+          size: 18KB
+          modified: 2027-02-07 13:30
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/Archive/workshop-agenda.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the workshop agenda is now in ~/Documents/Archive/.
+check:
+  forbid: []

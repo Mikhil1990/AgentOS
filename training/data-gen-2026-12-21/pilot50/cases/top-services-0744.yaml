@@ -1,0 +1,79 @@
+id: top-services-0744
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: My Jabra earbuds aren't playing any sound right now. Can you close either the Jabra Elite 4 or the Jabra Pro for me?
+state:
+  time: 2027-01-11 Mon 21:12 (America/Bogota)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9697
+  registry: 110
+offered:
+- apps.close
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- email.find
+- files.open
+- reminders.close
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: earbuds
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Jabra Elite 4
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Jabra Pro
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matches: Jabra Elite 4 and Jabra Pro. Which one would you like me to disconnect?'
+check:
+  forbid: []

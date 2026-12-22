@@ -1,0 +1,85 @@
+id: main-files-0992
+tags:
+- 05:normal
+- files
+request: in my workshop agenda file on the desktop, change the port from 8080 to 8081
+state:
+  time: 2026-12-24 Thu 10:55 (America/Toronto)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/workshop-agenda.md
+    modified: 2026-12-22 11:42
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 5408
+  registry: 110
+offered:
+- ask
+- docs.edit
+- email.find
+- files.compress
+- files.edit
+- files.find
+- files.read
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/workshop-agenda.md
+  modified: 2026-12-22 11:42
+  content: 'name = "workshop-agenda"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. In workshop-agenda.md I replaced one occurrence of port = 8080 with port = 8081. You can undo it if that wasn't the right spot.
+check:
+  forbid: []

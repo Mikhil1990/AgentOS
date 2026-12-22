@@ -1,0 +1,97 @@
+id: main-office-0071
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my budget sheet and put the total under the last row
+state:
+  time: 2027-01-08 Fri 17:40 (Europe/Berlin)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Calc
+    title: budget-2027.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.ods
+    modified: 2027-01-08 17:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: budget-2027.ods
+retriever:
+  run: normal
+  seed: 6954
+  registry: 110
+offered:
+- ask
+- contacts.get
+- reminders.create
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Gym 1
+          B: 294
+        - row: 3
+          A: Power 2
+          B: 235
+        - row: 4
+          A: Rent 3
+          B: 99
+        - row: 5
+          A: Books 4
+          B: 120
+        - row: 6
+          A: Phone 5
+          B: 74
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B7
+          value: =SUM(B2:B6)
+      backend: sim
+      result:
+        ok: true
+        changed: set B7 in f1; it shows 822
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B7 of budget-2027.ods. The total of the Cost column is 822.
+check:
+  forbid: []

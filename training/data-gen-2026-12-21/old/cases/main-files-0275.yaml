@@ -1,0 +1,89 @@
+id: main-files-0275
+tags:
+- 05:normal
+- files
+request: how big is packing-list.pdf?
+state:
+  time: 2026-12-30 Wed 07:31 (Asia/Tokyo)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.pdf
+    modified: 2026-12-22 19:33
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2746
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.get
+- files.copy
+- files.get
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/packing-list.pdf
+  modified: 2026-12-22 19:33
+  size: 27MB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.get
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/packing-list.pdf
+          type: file
+          size: 27MB
+          modified: 2026-12-22 19:33
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: packing-list.pdf in your Documents folder is 27 MB. It was last modified on December 22 at 19:33.
+check:
+  forbid: []

@@ -1,0 +1,82 @@
+id: main-judgment-0103
+tags:
+- 05:normal
+- judgment
+request: turn down the rain sounds
+state:
+  time: 2026-12-27 Sun 18:40 (America/Toronto)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-12-27 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 2601
+  registry: 110
+  right:
+  - devices.find
+  - media.get
+  - notes.find
+offered:
+- ask
+- devices.find
+- media.get
+- notes.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m3
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: '12:04'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Turn down the whole system volume, or just VLC?
+        options: system volume|VLC only
+check:
+  forbid: []

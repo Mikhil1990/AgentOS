@@ -1,0 +1,73 @@
+id: top-keep-0002
+tags:
+- 05:normal
+- keep
+request: I'd like to know if Fatima wrote this week.
+state:
+  time: 2026-11-26 Thu 08:20 (Asia/Tokyo)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 572
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.send
+- logs.find
+- notes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args:
+          query: Fatima
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: fatima@studio.example
+          subject: Contract draft
+          date: '2026-11-26'
+          unread: 'yes'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, Fatima emailed you today. The message has the subject Contract draft and it is still unread in your inbox.
+check:
+  forbid: []

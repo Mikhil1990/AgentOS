@@ -1,0 +1,86 @@
+id: top-plain-name-0850
+tags:
+- 05:normal
+- devices
+request: I'm done listening for tonight, please disconnect my headphones.
+state:
+  time: 2027-02-10 Wed 22:31 (Europe/Lisbon)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9036
+  registry: 110
+offered:
+- apps.close
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- files.find
+- processes.close
+- reminders.close
+- reminders.create
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: headphones
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Sony WH-1000XM5
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Sony WH-1000XM5
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your headphones are disconnected. The Sony WH-1000XM5 are now off.
+check:
+  forbid: []

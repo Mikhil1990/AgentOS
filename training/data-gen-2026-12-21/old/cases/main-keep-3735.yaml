@@ -1,0 +1,88 @@
+id: main-keep-3735
+tags:
+- 05:normal
+- keep
+request: what exactly would that pending removal do?
+state:
+  time: 2027-01-15 Fri 13:55 (Africa/Nairobi)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '13:55'
+  last_actions:
+  - t: '13:55'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 9253
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- devices.get
+- email.find
+- media.get
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: '13:55'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The waiting request would uninstall Spotify from your system. It removes the application and its program files, and it waits for your OK before doing anything. Would you like to approve it or leave it pending?
+check:
+  forbid: []

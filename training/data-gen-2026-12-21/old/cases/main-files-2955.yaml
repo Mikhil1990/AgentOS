@@ -1,0 +1,90 @@
+id: main-files-2955
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: copy garden-notes.txt from my desktop into the Backup folder
+state:
+  time: 2026-12-26 Sat 21:12 (Australia/Sydney)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 2903
+  registry: 110
+offered:
+- ask
+- files.copy
+- files.find
+- files.move
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/garden-notes.txt
+  modified: 2026-12-16 12:41
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-12-23 18:18
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: garden
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/garden-notes.txt
+          type: file
+          size: 18KB
+          modified: 2026-12-16 12:41
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Backup/garden-notes.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied garden-notes.txt from your Desktop into ~/Backup/. You can undo it if you changed your mind.
+check:
+  forbid: []

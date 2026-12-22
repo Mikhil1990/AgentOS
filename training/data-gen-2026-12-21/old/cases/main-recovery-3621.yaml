@@ -1,0 +1,105 @@
+id: main-recovery-3621
+tags:
+- 05:normal
+- recovery
+request: email the meeting minutes to Marta
+state:
+  time: 2026-12-18 Fri 16:20 (Europe/Warsaw)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2026-12-18 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8811
+  registry: 110
+  right:
+  - contacts.find
+  - email.create
+  - media.set
+  - windows.find
+offered:
+- ask
+- contacts.find
+- email.create
+- email.find
+- files.create
+- media.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.create
+        args: &id001
+          to: Marta
+          subject: Meeting minutes
+          body: Hi Marta, attaching the meeting minutes from this morning. Best, Hana
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: No address found for 'Marta'; try contacts.find
+    - call:
+        action: contacts.find
+        args: &id002
+          query: Marta
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: c3
+          name: Marta Nowak
+          email: marta.nowak@example.com
+          phone: +48 601 234 567
+    - call:
+        action: email.create
+        args: &id003
+          to: marta.nowak@example.com
+          subject: Meeting minutes
+          body: Hi Marta, attaching the meeting minutes from this morning. Best, Hana
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: created draft m5
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I created a draft email to Marta Nowak with the meeting minutes. It is not sent yet; review it in Mail and send it when ready.
+check:
+  forbid: []

@@ -1,0 +1,83 @@
+id: main-files-3625
+tags:
+- 05:normal
+- files
+request: zip up the invoice-0412 folder in my Documents
+state:
+  time: 2027-01-17 Sun 22:05 (Australia/Sydney)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412/
+    modified: 2027-01-05 10:21
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3513
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.delete
+- files.find
+- files.get
+- files.open
+- files.read
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/invoice-0412/
+  modified: 2027-01-01 14:05
+  type: folder
+- path: ~/Documents/invoice-0412/notes.txt
+  modified: 2027-01-12 14:48
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/invoice-0412.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/invoice-0412.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the folder invoice-0412 is packed into ~/Documents/invoice-0412.zip.
+check:
+  forbid: []

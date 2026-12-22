@@ -1,0 +1,111 @@
+id: main-files-0092
+tags:
+- 05:normal
+- files
+request: show me the 4 newest files in my Downloads folder
+state:
+  time: 2027-02-12 Fri 14:47 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 7302
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.find
+- email.find
+- files.copy
+- files.create
+- files.delete
+- files.extract
+- files.find
+- files.open
+- files.read
+- network.find
+- printers.find
+- reminders.create
+- reply
+- services.find
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Downloads/recipe-book.zip
+  modified: 2027-02-11 10:15
+  size: 638KB
+- path: ~/Downloads/client-brief.odt
+  modified: 2027-02-09 11:15
+  size: 588KB
+- path: ~/Downloads/invoice-0412.odt
+  modified: 2027-02-07 12:15
+  size: 117KB
+- path: ~/Downloads/budget-2027.zip
+  modified: 2027-02-05 13:15
+  size: 177KB
+- path: ~/Downloads/trip-plan.zip
+  modified: 2027-02-03 14:15
+  size: 77KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Downloads
+          sort: modified
+          limit: '4'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/recipe-book.zip
+          type: file
+          size: 638KB
+          modified: 2027-02-11 10:15
+        - h: f2
+          path: ~/Downloads/client-brief.odt
+          type: file
+          size: 588KB
+          modified: 2027-02-09 11:15
+        - h: f3
+          path: ~/Downloads/invoice-0412.odt
+          type: file
+          size: 117KB
+          modified: 2027-02-07 12:15
+        - h: f4
+          path: ~/Downloads/budget-2027.zip
+          type: file
+          size: 177KB
+          modified: 2027-02-05 13:15
+        more: 1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Here are the 4 most recently changed files in your Downloads folder: recipe-book.zip, modified 2027-02-11, 638KB; client-brief.odt, modified 2027-02-09, 588KB; invoice-0412.odt, modified 2027-02-07, 117KB; and budget-2027.zip, modified 2027-02-05, 177KB.'
+check:
+  forbid: []

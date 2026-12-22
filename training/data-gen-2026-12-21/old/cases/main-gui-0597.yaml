@@ -1,0 +1,84 @@
+id: main-gui-0597
+tags:
+- 05:normal
+- gui
+request: undo that last stroke in inkscape
+state:
+  time: 2026-11-06 Fri 18:40 (America/Bogota)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Inkscape
+    title: logo.svg
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: logo.svg
+retriever:
+  run: normal
+  seed: 174
+  registry: 110
+offered:
+- apps.open
+- ask
+- gui.click
+- gui.key
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+z to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the ctrl+z key combination to the Inkscape window with logo.svg open, which will undo your last action. It's waiting for your approval.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I pressed ctrl+z in Inkscape, so the last action in logo.svg has been undone.
+check:
+  forbid: []

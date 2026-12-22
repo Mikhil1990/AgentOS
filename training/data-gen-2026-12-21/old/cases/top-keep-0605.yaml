@@ -1,0 +1,78 @@
+id: top-keep-0605
+tags:
+- 05:normal
+- keep
+request: Could you tell me exactly what the pending request would do? I want to be sure before I approve it.
+state:
+  time: 2027-02-17 Wed 20:55 (Australia/Sydney)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: files.delete
+    detail: ~/Downloads/old-isos/
+    asked: '20:55'
+  last_actions:
+  - t: '20:55'
+    who: agent
+    action: files.delete
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 7277
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.open
+- ask
+- calendar.find
+- email.get
+- reply
+- services.get
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: files.delete
+          detail: ~/Downloads/old-isos/
+          asked: '20:55'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The waiting request would permanently delete the folder old-isos in your Downloads directory, including everything inside it. Nothing has been removed yet, so it is safe to deny it if you change your mind.
+check:
+  forbid: []

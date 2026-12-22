@@ -1,0 +1,78 @@
+id: top-judgment-0670
+tags:
+- 05:normal
+- judgment
+request: I'd like to know what my next reminder is before I head out.
+state:
+  time: 2026-12-12 Sat 20:55 (Asia/Tokyo)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6834
+  registry: 110
+  right:
+  - apps.find
+  - email.find
+  - media.get
+  - notes.get
+  - reminders.find
+  - tabs.find
+offered:
+- apps.find
+- ask
+- calendar.find
+- email.find
+- media.get
+- notes.get
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- undo.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: r2
+          text: Call the plumber about the kitchen sink
+          due: 2026-12-13 Sun 09:00
+          state: pending
+        - h: r3
+          text: Pick up package at konbini
+          due: 2026-12-13 Sun 18:30
+          state: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your next reminder is to call the plumber about the kitchen sink, due tomorrow Sunday at 9:00. After that there's picking up the package at the konbini at 18:30.
+check:
+  forbid: []

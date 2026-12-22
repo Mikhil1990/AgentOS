@@ -1,0 +1,93 @@
+id: top-keep-0742
+tags:
+- 05:normal
+- keep
+request: Could you tell me who logged the most hours in thesis-draft.ods?
+state:
+  time: 2027-02-07 Sun 21:05 (America/Toronto)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Calc
+    title: thesis-draft.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.ods
+    modified: 2027-02-07 21:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: thesis-draft.ods
+retriever:
+  run: normal
+  seed: 4575
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- email.find
+- email.get
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Priyanka
+          B: 15
+        - row: 3
+          A: Noor
+          B: 8
+        - row: 4
+          A: Sam
+          B: 4
+        - row: 5
+          A: Mei
+          B: 10
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I checked the hours sheet in thesis-draft.ods. Priyanka logged the most with 15 hours, ahead of Mei with 10, Noor with 8, and Sam with 4.
+check:
+  forbid: []

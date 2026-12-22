@@ -1,0 +1,94 @@
+id: main-suggest-0672
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger, everything is too small to read
+state:
+  time: 2027-01-23 Sat 12:31 (Europe/Warsaw)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-01-23 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 413
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.set
+  - web.open
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.set
+- docs.write
+- email.create
+- email.find
+- email.send
+- files.find
+- files.open
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text bigger
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to change screen text size. You can do it yourself in Settings, Display, where you already are, under Large Text or scaling.
+check:
+  forbid: []

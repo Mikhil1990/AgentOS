@@ -1,0 +1,99 @@
+id: main-files-1252
+tags:
+- 05:normal
+- files
+request: what are the 2 newest files on my desktop
+state:
+  time: 2026-11-10 Tue 09:20 (Asia/Tokyo)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 9978
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- calendar.find
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- files.move
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- web.open
+intent: answer
+status: unverified
+fixture:
+- path: ~/Desktop/lease-renewal.png
+  modified: 2026-11-09 10:15
+  size: 546KB
+- path: ~/Desktop/invoice-0412.zip
+  modified: 2026-11-07 11:15
+  size: 776KB
+- path: ~/Desktop/client-brief.png
+  modified: 2026-11-05 12:15
+  size: 884KB
+- path: ~/Desktop/thesis-draft.png
+  modified: 2026-11-03 13:15
+  size: 128KB
+- path: ~/Desktop/garden-notes.odt
+  modified: 2026-11-01 14:15
+  size: 547KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Desktop
+          sort: modified
+          limit: '2'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/lease-renewal.png
+          type: file
+          size: 546KB
+          modified: 2026-11-09 10:15
+        - h: f2
+          path: ~/Desktop/invoice-0412.zip
+          type: file
+          size: 776KB
+          modified: 2026-11-07 11:15
+        more: 3
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The two most recently changed files on your Desktop are lease-renewal.png, changed yesterday at 10:15, and invoice-0412.zip, changed November 7 at 11:15.
+check:
+  forbid: []

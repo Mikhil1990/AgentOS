@@ -1,0 +1,90 @@
+id: main-keep-4438
+tags:
+- 05:normal
+- keep
+request: flip the open photo upside down
+state:
+  time: 2026-12-21 Mon 14:47 (America/Toronto)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Image Viewer
+    title: IMG_8397.jpg
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Pictures/IMG_8397.jpg
+    modified: 2026-12-21 14:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Image Viewer
+    title: IMG_8397.jpg
+retriever:
+  run: normal
+  seed: 790
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.get
+- docs.edit
+- email.find
+- files.edit
+- files.find
+- files.open
+- gui.key
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: f1
+          rotate: '180'
+      backend: sim
+      result:
+        ok: true
+        changed: rotated f1 by 180 degrees
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I rotated IMG_8397.jpg by 180 degrees so it's upside down now. Let me know if you want it back.
+check:
+  forbid: []

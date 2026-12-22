@@ -1,0 +1,95 @@
+id: top-judgment-0700
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you turn on dark mode please, my eyes hurt in this bright light
+state:
+  time: 2026-11-07 Sat 13:40 (America/Chicago)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2026-11-07 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9160
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - media.get
+  - settings.set
+offered:
+- approval.get
+- ask
+- calendar.delete
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- files.find
+- files.open
+- media.get
+- reminders.create
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: dark_mode
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: dark mode enabled
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, dark mode is on. It can be switched back anytime if you change your mind.
+check:
+  forbid: []

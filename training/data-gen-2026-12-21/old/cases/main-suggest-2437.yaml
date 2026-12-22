@@ -1,0 +1,89 @@
+id: main-suggest-2437
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Ana to say I'm running late
+state:
+  time: 2027-02-03 Wed 09:55 (America/Bogota)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 5533
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- email.create
+- email.find
+- files.create
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.focus
+- tabs.set
+- tools.find
+- web.get
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send SMS text message to a contact
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages from here. I could draft an email to Ana instead if you have her email address.
+check:
+  forbid: []

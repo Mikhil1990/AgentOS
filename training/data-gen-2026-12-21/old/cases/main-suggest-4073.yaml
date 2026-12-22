@@ -1,0 +1,85 @@
+id: main-suggest-4073
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger, my eyes are straining
+state:
+  time: 2027-01-26 Tue 10:55 (Asia/Kolkata)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3882
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - settings.set
+  - web.open
+offered:
+- ask
+- docs.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: screen text size display scaling
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try settings.find for a display setting
+    - call:
+        action: settings.find
+        args: &id002
+          query: display text size scaling
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: accessibility.large_text
+          value: 'false'
+          allowed: true
+        - h: s2
+          key: display.scaling
+          value: 100%
+          allowed: true
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I don''t have a direct tool for text size, but I found two settings that can help: accessibility.large_text and display.scaling. I can turn on large text for you.'
+check:
+  forbid: []

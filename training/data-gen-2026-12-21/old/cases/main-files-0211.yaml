@@ -1,0 +1,90 @@
+id: main-files-0211
+tags:
+- 05:normal
+- files
+request: delete my thesis draft from documents
+state:
+  time: 2027-01-13 Wed 19:31 (America/Toronto)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.txt
+    modified: 2027-01-12 17:16
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3697
+  registry: 110
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- email.find
+- files.create
+- files.delete
+- files.edit
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+status: unverified
+fixture:
+- path: ~/Documents/thesis-draft.txt
+  modified: 2027-01-12 17:16
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can move thesis-draft.txt in your Documents folder to the trash. It's not gone for good, you can undo or restore it from the trash. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was deleted. thesis-draft.txt is still in your Documents folder, untouched.
+check:
+  forbid: []

@@ -1,0 +1,93 @@
+id: main-keep-2632
+tags:
+- 05:normal
+- keep
+request: send the draft to lucas now
+state:
+  time: 2026-12-08 Tue 07:05 (Europe/Lisbon)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+  last_actions:
+  - t: 07:05
+    who: agent
+    action: email.create
+    args:
+      to: lucas@mailbox.example
+    result: ok, m1
+retriever:
+  run: normal
+  seed: 7527
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- email.get
+- email.send
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.send
+        args:
+          message: m1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: email.send
+        approval: p1
+        ok: true
+        changed: sent m1 to lucas@mailbox.example
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'm ready to send the draft to Lucas at lucas@mailbox.example. This can't be undone, so I'll wait for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the draft was sent to Lucas at lucas@mailbox.example.
+check:
+  forbid: []

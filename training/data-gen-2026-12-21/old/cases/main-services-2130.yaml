@@ -1,0 +1,87 @@
+id: main-services-2130
+tags:
+- 05:normal
+- power
+request: put the computer to sleep
+state:
+  time: 2027-01-16 Sat 08:40 (America/Chicago)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3901
+  registry: 110
+offered:
+- ask
+- docs.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: suspend
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: suspend started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll suspend the computer so it goes into a low-power sleep state. Your open windows, including the letter you have in Writer, will be restored when you wake it up. Just say the word and I'll go ahead.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the computer is suspending now. It will wake up right where you left it when you press a key or open the lid.
+check:
+  forbid: []

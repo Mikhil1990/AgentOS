@@ -1,0 +1,62 @@
+id: main-office-1768
+tags:
+- 05:normal
+- docs
+request: make a new doc for my garden notes today, with today's date as the title
+state:
+  time: 2026-12-24 Thu 07:40 (Australia/Sydney)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6941
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.set
+- docs.write
+- print.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/garden-notes-2026-12-24.odt
+          text: Garden Notes - 2026-12-24
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/garden-notes-2026-12-24.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a new document at ~/Documents/garden-notes-2026-12-24.odt with the title line Garden Notes - 2026-12-24.
+check:
+  forbid: []

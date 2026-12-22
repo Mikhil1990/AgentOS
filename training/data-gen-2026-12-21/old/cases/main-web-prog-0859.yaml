@@ -1,0 +1,91 @@
+id: main-web-prog-0859
+tags:
+- 05:normal
+- web_prog
+request: pin the hacker news tab
+state:
+  time: 2026-11-17 Tue 19:00 (America/Toronto)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 60
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- power.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Hacker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Hacker News
+          url: https://news.ycombinator.com/
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: pin
+      backend: sim
+      result:
+        ok: true
+        changed: pinned b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Hacker News tab is pinned in Firefox.
+check:
+  forbid: []

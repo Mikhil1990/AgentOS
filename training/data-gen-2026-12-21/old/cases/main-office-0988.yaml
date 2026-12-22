@@ -1,0 +1,86 @@
+id: main-office-0988
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my garden notes sheet and put the total under the last row
+state:
+  time: 2026-11-19 Thu 21:55 (Africa/Nairobi)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Calc
+    title: garden-notes.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.ods
+    modified: 2026-11-19 21:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: garden-notes.ods
+retriever:
+  run: normal
+  seed: 4884
+  registry: 110
+offered:
+- ask
+- files.open
+- reply
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Books 1
+          B: 388
+        - row: 3
+          A: Food 2
+          B: 346
+        - row: 4
+          A: Gym 3
+          B: 364
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 1098
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a sum formula in cell B5 under the last row, and it shows a total of 1098 for the Cost column.
+check:
+  forbid: []

@@ -1,0 +1,76 @@
+id: main-keep-0324
+tags:
+- 05:normal
+- windows
+request: maximize the terminal window
+state:
+  time: 2027-02-16 Tue 14:31 (America/Bogota)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 442
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- files.find
+- media.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+- windows.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.set
+        args:
+          window: w3
+          state: maximized
+      backend: sim
+      result:
+        ok: true
+        changed: set w3 to maximized
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Terminal window is now maximized.
+check:
+  forbid: []

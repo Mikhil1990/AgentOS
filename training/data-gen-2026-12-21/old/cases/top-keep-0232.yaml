@@ -1,0 +1,87 @@
+id: top-keep-0232
+tags:
+- 05:normal
+- keep
+request: I'm going through the Python docs right now, can you give me the link I saved as a bookmark?
+state:
+  time: 2027-01-08 Fri 15:40 (Africa/Nairobi)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 999
+  registry: 110
+offered:
+- approval.find
+- ask
+- bookmarks.create
+- bookmarks.find
+- calendar.find
+- devices.find
+- disks.find
+- email.find
+- files.find
+- logs.find
+- notes.find
+- reminders.create
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          folder: Reading
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I found it. Your Python bookmark is the pathlib docs, saved in the Reading folder: https://docs.python.org/3/library/pathlib.html'
+check:
+  forbid: []

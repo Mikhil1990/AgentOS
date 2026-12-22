@@ -1,0 +1,78 @@
+id: top-keep-0686
+tags:
+- 05:normal
+- keep
+request: link for my Train bookmark
+state:
+  time: 2026-12-25 Fri 16:40 (Europe/Lisbon)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 8225
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- calendar.find
+- devices.find
+- files.find
+- network.find
+- reminders.create
+- reply
+- services.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- undo.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Train times
+          url: https://rail.example.org/timetable
+          folder: Toolbar
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your bookmark is called Train times and the link is https://rail.example.org/timetable. It's saved in the toolbar folder.
+check:
+  forbid: []

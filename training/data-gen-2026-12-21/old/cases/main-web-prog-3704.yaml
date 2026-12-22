@@ -1,0 +1,89 @@
+id: main-web-prog-3704
+tags:
+- 05:normal
+- web_prog
+request: what does the weather lisbon tab say
+state:
+  time: 2026-11-16 Mon 12:00 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 9004
+  registry: 110
+offered:
+- ask
+- files.find
+- reminders.find
+- reply
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.get
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: 'Lisbon today: 17°C, light rain after 15:00, wind 20 km/h. Tomorrow: 19°C, sunny.'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The Weather Lisbon tab says it''s 17°C in Lisbon today with light rain expected after 15:00 and wind at 20 km/h. Tomorrow looks better: 19°C and sunny.'
+check:
+  forbid: []

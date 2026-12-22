@@ -1,0 +1,103 @@
+id: main-files-2444
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: delete garden-notes.docx from my downloads folder please
+state:
+  time: 2026-12-28 Mon 15:47 (America/Toronto)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 8414
+  registry: 110
+offered:
+- approval.find
+- apps.find
+- ask
+- calendar.find
+- files.delete
+- files.extract
+- files.find
+- files.get
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/garden-notes.docx
+  modified: 2026-12-22 09:17
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: garden
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/garden-notes.docx
+          type: file
+          size: 18KB
+          modified: 2026-12-22 09:17
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/garden-notes.docx to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found garden-notes.docx in your Downloads folder, last modified December 22. I'll move it to the trash, which you can undo. It waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, garden-notes.docx is now in the trash. You can undo this if you change your mind.
+check:
+  forbid: []

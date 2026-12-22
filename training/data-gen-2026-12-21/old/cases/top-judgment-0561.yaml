@@ -1,0 +1,79 @@
+id: top-judgment-0561
+tags:
+- 05:normal
+- judgment
+request: quick check - what's my brightness set to
+state:
+  time: 2026-11-26 Thu 13:31 (Europe/Warsaw)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-11-26 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 5479
+  registry: 110
+  right:
+  - calendar.find
+  - settings.get
+  - windows.find
+offered:
+- apps.open
+- ask
+- calendar.delete
+- calendar.find
+- contacts.get
+- files.find
+- files.open
+- notes.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+- windows.move
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: brightness
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - key: brightness
+          value: 72%
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Screen brightness is set to 72%.
+check:
+  forbid: []

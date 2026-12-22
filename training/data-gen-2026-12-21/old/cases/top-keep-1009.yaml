@@ -1,0 +1,81 @@
+id: top-keep-1009
+tags:
+- 05:normal
+- keep
+request: play my music before I head out tonight
+state:
+  time: 2027-02-01 Mon 14:00 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Spotify
+    title: Spotify Premium
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Spotify Premium
+retriever:
+  run: normal
+  seed: 8465
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- docs.set
+- media.get
+- media.set
+- notes.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args:
+          state: play
+      backend: sim
+      result:
+        ok: true
+        changed: media play
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Music is playing now in Spotify. Enjoy, and let me know if you want to pause or skip a track.
+check:
+  forbid: []

@@ -1,0 +1,73 @@
+id: main-suggest-0004
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I just closed in firefox
+state:
+  time: 2027-01-15 Fri 14:55 (Asia/Tokyo)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2027-01-15 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 231
+  registry: 110
+  right:
+  - settings.find
+  - settings.set
+  - web.open
+offered:
+- ask
+- files.open
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab browser history
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for reopening closed tabs. You can press Ctrl+Shift+T in the Firefox window yourself, and I can focus that window for you if you like.
+check:
+  forbid: []

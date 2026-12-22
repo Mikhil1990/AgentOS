@@ -1,0 +1,87 @@
+id: main-services-3668
+tags:
+- 05:normal
+- network
+request: please connect me to the library wifi
+state:
+  time: 2026-11-19 Thu 13:40 (Europe/Lisbon)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1942
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- context.find
+- email.find
+- network.find
+- network.open
+- processes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- undo.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: CityLibrary_Free
+          signal: 87%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to CityLibrary_Free
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're connected to the library wifi now. The network showed up as CityLibrary_Free, so I used that one.
+check:
+  forbid: []

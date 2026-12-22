@@ -1,0 +1,89 @@
+id: main-office-2268
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row of my workshop agenda sheet
+state:
+  time: 2026-11-04 Wed 11:40 (Australia/Sydney)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Calc
+    title: workshop-agenda.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.ods
+    modified: 2026-11-04 11:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: workshop-agenda.ods
+retriever:
+  run: normal
+  seed: 741
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.get
+- files.find
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Phone 1
+          B: 64
+        - row: 3
+          A: Travel 2
+          B: 391
+        - row: 4
+          A: Power 3
+          B: 250
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 705
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a SUM formula in cell B5, right under the last row, and it shows a total of 705 for the Cost column. The file is saved in your Documents folder and the change can be undone if needed.
+check:
+  forbid: []

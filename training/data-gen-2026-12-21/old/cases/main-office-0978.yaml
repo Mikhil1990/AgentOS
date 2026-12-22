@@ -1,0 +1,102 @@
+id: main-office-0978
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my cv sheet and put the total under the last row
+state:
+  time: 2027-01-03 Sun 10:05 (Europe/Lisbon)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Calc
+    title: cv-2026.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.ods
+    modified: 2027-01-03 10:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: cv-2026.ods
+retriever:
+  run: normal
+  seed: 2779
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.set
+- email.find
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Gym 1
+          B: 330
+        - row: 3
+          A: Food 2
+          B: 274
+        - row: 4
+          A: Power 3
+          B: 182
+        - row: 5
+          A: Food 4
+          B: 80
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 866
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a sum formula in cell B6 of cv-2026.ods, right under the last row, and it shows a total of 866.
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-web-1184
+tags:
+- 05:normal
+- web
+request: open the python 3.12 docs on data classes for me
+state:
+  time: 2027-01-25 Mon 14:40 (America/Toronto)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Weather Lisbon
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1701
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - tabs.focus
+  - web.download
+  - web.find
+offered:
+- approval.find
+- ask
+- bookmarks.create
+- bookmarks.find
+- email.find
+- reply
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tools.find
+- web.download
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.python.org/3.12/library/dataclasses.html
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened Python 3.12 dataclasses docs in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened the Python 3.12 dataclasses documentation in Firefox.
+check:
+  forbid: []

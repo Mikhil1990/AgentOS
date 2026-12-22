@@ -1,0 +1,63 @@
+id: main-exact-2938
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 12:30 to water the plants
+state:
+  time: 2027-01-15 Fri 07:12 (Asia/Kolkata)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 5754
+  registry: 110
+offered:
+- ask
+- files.find
+- files.open
+- notifications.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: water the plants
+          due: 2027-01-16 12:30
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to water the plants for tomorrow, January 16, at 12:30.
+check:
+  forbid: []

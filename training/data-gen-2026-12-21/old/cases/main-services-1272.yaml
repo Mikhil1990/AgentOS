@@ -1,0 +1,87 @@
+id: main-services-1272
+tags:
+- 05:normal
+- 03:ambiguous
+- apps
+request: please close Inkscape for me
+state:
+  time: 2026-12-30 Wed 20:40 (Europe/Berlin)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7381
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.open
+- ask
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.close
+        args:
+          app: Inkscape
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: a1, a2. Pick one handle, or ask the user.'
+        data:
+        - h: a1
+          name: Inkscape
+          state: available
+          version: '20.2'
+        - h: a2
+          name: Inkscape (Flatpak)
+          state: available
+          version: '27.2'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two versions installed: Inkscape and Inkscape (Flatpak). Which one should I close?'
+check:
+  forbid:
+  - windows.close

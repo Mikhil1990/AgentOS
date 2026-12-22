@@ -1,0 +1,76 @@
+id: main-gui-1433
+tags:
+- 05:normal
+- gui
+request: press ctrl+shift+e in darktable
+state:
+  time: 2026-11-07 Sat 19:00 (Africa/Nairobi)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Darktable
+    title: IMG_2031.raw
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Darktable
+    title: IMG_2031.raw
+retriever:
+  run: normal
+  seed: 9080
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+shift+e
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the key combination ctrl+shift+e to Darktable, which should trigger its export shortcut. It's waiting for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nothing was done, I didn't press ctrl+shift+e in Darktable since you said no. Let me know if you change your mind.
+check:
+  forbid: []

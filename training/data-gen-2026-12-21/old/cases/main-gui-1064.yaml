@@ -1,0 +1,86 @@
+id: main-gui-1064
+tags:
+- 05:normal
+- gui
+request: press ctrl+shift+e in gimp for me
+state:
+  time: 2027-01-09 Sat 19:55 (Africa/Nairobi)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 5843
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.find
+- gui.click
+- gui.key
+- gui.type
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+shift+e
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+shift+e to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the key combination ctrl+shift+e to your GIMP window, which should open the export dialog there. It's waiting for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, ctrl+shift+e has been sent to GIMP. The export dialog should be open now.
+check:
+  forbid: []

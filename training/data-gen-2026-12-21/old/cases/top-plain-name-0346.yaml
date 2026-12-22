@@ -1,0 +1,88 @@
+id: top-plain-name-0346
+tags:
+- 05:normal
+- network
+request: I can't get online, the guest wifi isn't connecting on its own. Please connect me to the guest wifi.
+state:
+  time: 2026-12-10 Thu 22:40 (Africa/Nairobi)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3317
+  registry: 110
+offered:
+- approval.find
+- apps.find
+- apps.open
+- ask
+- devices.open
+- email.find
+- files.find
+- network.find
+- network.open
+- notifications.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Office-Guest
+          signal: 40%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to Office-Guest
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're now connected to Office-Guest. That was the guest wifi in range, so you should be back online.
+check:
+  forbid: []

@@ -1,0 +1,79 @@
+id: main-gui-0630
+tags:
+- 05:normal
+- gui
+request: save my work in gimp with ctrl+s
+state:
+  time: 2026-12-11 Fri 15:55 (Europe/Lisbon)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 845
+  registry: 110
+offered:
+- ask
+- email.find
+- gui.click
+- gui.key
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+s
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+s to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the ctrl+s key combination to the GIMP window so your photo-edit.xcf file gets saved. It will only go through once you give the OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I pressed ctrl+s in GIMP and your photo-edit.xcf file should be saved now.
+check:
+  forbid: []

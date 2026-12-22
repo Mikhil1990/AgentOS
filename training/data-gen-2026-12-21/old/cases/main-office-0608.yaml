@@ -1,0 +1,74 @@
+id: main-office-0608
+tags:
+- 05:normal
+- slides
+request: add a slide called Timeline at the end of my meeting minutes
+state:
+  time: 2026-12-22 Tue 13:47 (America/Bogota)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Impress
+    title: meeting-minutes.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odp
+    modified: 2026-12-22 13:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: meeting-minutes.odp
+retriever:
+  run: normal
+  seed: 928
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- email.find
+- files.create
+- files.open
+- notes.create
+- print.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Timeline
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled Timeline at the end of meeting-minutes.odp. You can undo it if you want.
+check:
+  forbid: []

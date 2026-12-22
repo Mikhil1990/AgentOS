@@ -1,0 +1,74 @@
+id: main-suggest-1535
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: text my friend Sam real quick
+state:
+  time: 2027-01-16 Sat 22:20 (Europe/Berlin)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1364
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.find
+- reply
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.download
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this query
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send texts, but I can draft an email to Sam in Thunderbird instead. Want me to write one?
+check:
+  forbid: []

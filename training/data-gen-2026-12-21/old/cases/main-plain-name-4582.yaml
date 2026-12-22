@@ -1,0 +1,93 @@
+id: main-plain-name-4582
+tags:
+- 05:normal
+- devices
+request: please disconnect my webcam
+state:
+  time: 2026-12-04 Fri 22:40 (America/Toronto)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8608
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- notes.find
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: webcam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech C920
+          kind: camera
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Logitech C920
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've disconnected your webcam. It was the Logitech C920, and it's no longer connected.
+check:
+  forbid: []

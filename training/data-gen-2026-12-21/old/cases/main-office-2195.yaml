@@ -1,0 +1,66 @@
+id: main-office-2195
+tags:
+- 05:normal
+- docs
+request: in my lease renewal document, change the word draft to final please
+state:
+  time: 2026-12-14 Mon 20:47 (Australia/Sydney)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-12-14 20:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 364
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.set
+- email.find
+- files.find
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: draft
+          replace: final
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the one occurrence of draft with final in lease-renewal.odt. You can undo it if needed.
+check:
+  forbid: []

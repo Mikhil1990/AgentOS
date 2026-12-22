@@ -1,0 +1,4 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "printers.find", "arguments": "{\"query\":\"office\"}"}, "id": "XnIEP4AwDeufPZLKbOxllEF1a3AtfIP4"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "print.create", "arguments": "{\"copies\":\"3\",\"file\":\"f1\",\"printer\":\"q1\"}"}, "id": "TMaKG7ZOaxfpMAFwB41rRemNxzptISm4"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I'll print 3 copies of boarding-pass.pdf on the Office-HP printer. This needs your approval first.\"}"}, "id": "g970Zi4g0KW8Jsrvw9T1vWtjLkLDNfEJ"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"Done \u2014 3 copies of boarding-pass.pdf were sent to the Office-HP printer.\"}"}, "id": "HfsWuu4gv8ufTbo5XeRkaJvHITZl9gvg"}]}

@@ -1,0 +1,92 @@
+id: main-gui-0086
+tags:
+- 05:normal
+- gui
+request: type Episode 4 intro in the file name box of the gimp export dialog
+state:
+  time: 2026-12-03 Thu 17:20 (Asia/Kolkata)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: GIMP
+    title: Export Image
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: Export Image
+retriever:
+  run: normal
+  seed: 1169
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- gui.key
+- gui.type
+- reply
+- screen.get
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: File name
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: Episode 4 intro
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll type "Episode 4 intro" into the File name field of the GIMP export dialog. It waits for your OK before anything is typed.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, "Episode 4 intro" is now in the File name field.
+check:
+  forbid: []

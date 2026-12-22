@@ -1,0 +1,63 @@
+id: main-exact-2659
+tags:
+- 05:normal
+- settings
+request: set my screen brightness to 80
+state:
+  time: 2026-11-17 Tue 09:05 (Europe/Berlin)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9857
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.set
+- files.find
+- files.open
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '80'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 80
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now set to 80.
+check:
+  forbid: []

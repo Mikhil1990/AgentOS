@@ -1,0 +1,74 @@
+id: top-judgment-0823
+tags:
+- 05:normal
+- judgment
+request: could you check whether any bluetooth devices are connected right now?
+state:
+  time: 2026-12-04 Fri 19:47 (Asia/Tokyo)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 3403
+  registry: 110
+  right:
+  - devices.find
+  - email.get
+  - notes.find
+  - notes.get
+  - settings.set
+offered:
+- ask
+- devices.find
+- email.get
+- notes.find
+- notes.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args: &id001
+          kind: bluetooth
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Sony WH-1000XM5
+          kind: bluetooth
+          state: connected
+        - h: d2
+          name: Logitech MX Master 3S
+          kind: bluetooth
+          state: connected
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Two Bluetooth devices are connected: Sony WH-1000XM5 headphones and a Logitech MX Master 3S mouse.'
+check:
+  forbid: []

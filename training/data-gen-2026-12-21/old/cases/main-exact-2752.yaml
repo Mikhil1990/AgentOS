@@ -1,0 +1,71 @@
+id: main-exact-2752
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow morning to take out the recycling at 8
+state:
+  time: 2026-11-11 Wed 09:31 (Asia/Tokyo)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 8996
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- email.create
+- email.find
+- files.create
+- files.open
+- notes.create
+- notifications.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: take out recycling
+          due: 2026-11-12 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to take out the recycling tomorrow at 08:00.
+check:
+  forbid: []

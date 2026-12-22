@@ -1,0 +1,106 @@
+id: main-recovery-3956
+tags:
+- 05:normal
+- recovery
+request: maximize the VLC window
+state:
+  time: 2027-02-12 Fri 09:05 (Europe/Warsaw)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 7639
+  registry: 110
+  right:
+  - calendar.create
+  - media.set
+  - notes.set
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- files.open
+- media.get
+- media.set
+- notes.set
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.set
+        args: &id001
+          window: VLC
+          state: maximized
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: conflict
+        hint: the window is on another workspace, focus it first
+    - call:
+        action: windows.focus
+        args: &id002
+          window: w4
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: focused VLC on workspace 2
+        undo: u1
+    - call:
+        action: windows.set
+        args: &id003
+          window: w4
+          state: maximized
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: maximized VLC
+        undo: u2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I focused VLC on workspace 2 and maximized it. The rain sounds keep playing.
+check:
+  forbid: []

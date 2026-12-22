@@ -1,0 +1,74 @@
+id: main-files-3873
+tags:
+- 05:normal
+- files
+request: make a file called recipe-book.txt in my Documents folder with the text "Wifi password is on the fridge."
+state:
+  time: 2026-11-19 Thu 20:05 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4152
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- files.copy
+- files.create
+- files.find
+- files.open
+- files.read
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-11-18 15:41
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/recipe-book.txt
+          content: Wifi password is on the fridge.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/recipe-book.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created recipe-book.txt in your Documents folder with the text "Wifi password is on the fridge."
+check:
+  forbid: []

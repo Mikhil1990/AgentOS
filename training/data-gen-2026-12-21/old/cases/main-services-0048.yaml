@@ -1,0 +1,68 @@
+id: main-services-0048
+tags:
+- 05:normal
+- reminders
+request: what reminders are still open?
+state:
+  time: 2027-02-04 Thu 21:55 (Europe/Lisbon)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2832
+  registry: 110
+offered:
+- ask
+- files.find
+- files.open
+- reminders.close
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: renew passport
+          due: 2027-02-04 18:00
+          state: open
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You have one open reminder: renew the passport, which was due today at 18:00. Want me to mark it as done?'
+check:
+  forbid: []

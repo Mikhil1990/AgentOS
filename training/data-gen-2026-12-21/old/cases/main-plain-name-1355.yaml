@@ -1,0 +1,77 @@
+id: main-plain-name-1355
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: start postgres for me
+state:
+  time: 2027-02-19 Fri 17:47 (Europe/Warsaw)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1196
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.open
+- files.open
+- reply
+- services.close
+- services.get
+- services.open
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.open
+        args:
+          service: postgres
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: s1, s2. Pick one handle, or ask the user.'
+        data:
+        - h: s1
+          name: postgresql.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: postgresql-relay.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two matches for postgres: postgresql.service and postgresql-relay.service. Which one should I start?'
+check:
+  forbid: []

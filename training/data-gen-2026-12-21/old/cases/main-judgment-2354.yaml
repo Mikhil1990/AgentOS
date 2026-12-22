@@ -1,0 +1,84 @@
+id: main-judgment-2354
+tags:
+- 05:normal
+- judgment
+request: what's playing in vlc right now
+state:
+  time: 2026-12-08 Tue 11:00 (America/Toronto)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-12-08 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7512
+  registry: 110
+  right:
+  - email.get
+  - media.get
+  - settings.set
+  - windows.find
+offered:
+- apps.open
+- ask
+- email.get
+- files.find
+- media.get
+- media.set
+- reply
+- services.get
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 03:41 / 45:00
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3, about 3 minutes 41 seconds into a 45 minute track.
+check:
+  forbid: []

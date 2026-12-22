@@ -1,0 +1,71 @@
+id: main-files-2810
+tags:
+- 05:normal
+- files
+request: make a file tax-summary.txt in my Documents folder with the text Bring the HDMI cable.
+state:
+  time: 2026-11-20 Fri 14:20 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4017
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.write
+- files.edit
+- files.find
+- files.get
+- files.move
+- files.open
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-11-20 08:52
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/tax-summary.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/tax-summary.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, tax-summary.txt is in your Documents folder with the text "Bring the HDMI cable."
+check:
+  forbid: []

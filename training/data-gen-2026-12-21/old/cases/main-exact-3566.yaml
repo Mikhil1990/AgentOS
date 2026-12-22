@@ -1,0 +1,73 @@
+id: main-exact-3566
+tags:
+- 05:normal
+- calendar
+request: add yoga to my calendar tomorrow at 4:15 pm
+state:
+  time: 2027-02-07 Sun 19:05 (Europe/Berlin)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 11
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.create
+- email.find
+- files.open
+- notifications.create
+- print.create
+- reply
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Yoga
+          start: 2027-02-08 16:15
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Yoga" on 2027-02-08 16:15
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a Yoga event to your calendar for tomorrow, Monday February 8, at 16:15.
+check:
+  forbid: []

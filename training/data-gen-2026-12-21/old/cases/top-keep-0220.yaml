@@ -1,0 +1,74 @@
+id: top-keep-0220
+tags:
+- 05:normal
+- keep
+request: need a screenshot of my whole screen asap
+state:
+  time: 2027-02-14 Sun 11:31 (Australia/Sydney)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 2956
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- email.find
+- files.create
+- notes.create
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2027-02-14-1131.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The full screen is saved as ~/Pictures/Screenshots/Screenshot-2027-02-14-1131.png.
+check:
+  forbid: []

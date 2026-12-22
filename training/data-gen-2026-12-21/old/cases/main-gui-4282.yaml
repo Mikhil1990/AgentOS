@@ -1,0 +1,75 @@
+id: main-gui-4282
+tags:
+- 05:normal
+- gui
+request: undo that last edit in audacity
+state:
+  time: 2026-11-03 Tue 15:47 (Australia/Sydney)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 8401
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- gui.click
+- gui.key
+- gui.type
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+z to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can send ctrl+z to the Audacity window with podcast-ep3.aup3 open, which should undo your last action there. This waits for your OK before it goes through.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, ctrl+z was sent to Audacity so your last edit should be undone.
+check:
+  forbid: []

@@ -1,0 +1,61 @@
+id: main-exact-4506
+tags:
+- 05:normal
+- settings
+request: turn off night light
+state:
+  time: 2026-12-01 Tue 18:40 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 8175
+  registry: 110
+offered:
+- ask
+- email.find
+- reminders.create
+- reply
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: night_light
+          value: 'off'
+      backend: sim
+      result:
+        ok: true
+        changed: set night_light to off
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Night light is now off. The warmer color filter is disabled, so your screen is back to its normal colors.
+check:
+  forbid: []

@@ -1,0 +1,89 @@
+id: top-services-0355
+tags:
+- 05:normal
+- 03:ambiguous
+- network
+request: Could you connect me to the cafe wifi? I need it to check my emails.
+state:
+  time: 2026-12-22 Tue 08:47 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4238
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.open
+- disks.open
+- files.open
+- network.find
+- network.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Cafe_Luna
+          signal: 47%
+          secure: 'yes'
+          state: available
+        - h: n2
+          name: Cafe_Luna-EXT
+          signal: 73%
+          secure: 'yes'
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two networks: Cafe_Luna and Cafe_Luna-EXT. Which one should I connect to?'
+check:
+  forbid: []

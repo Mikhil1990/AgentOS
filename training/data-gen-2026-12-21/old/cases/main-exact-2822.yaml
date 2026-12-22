@@ -1,0 +1,69 @@
+id: main-exact-2822
+tags:
+- 05:normal
+- calendar
+request: add a dentist appointment to my calendar tomorrow at 2pm
+state:
+  time: 2026-12-22 Tue 19:31 (America/Toronto)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1159
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2026-12-23 14:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2026-12-23 14:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added an event called Dentist tomorrow, December 23, at 14:00. You can undo it if the time needs to change.
+check:
+  forbid: []

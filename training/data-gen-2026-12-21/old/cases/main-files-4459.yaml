@@ -1,0 +1,70 @@
+id: main-files-4459
+tags:
+- 05:normal
+- files
+request: make a new folder in Downloads called client-brief
+state:
+  time: 2027-01-16 Sat 07:12 (Europe/Berlin)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 2178
+  registry: 110
+offered:
+- ask
+- files.copy
+- files.create
+- files.find
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Downloads/client-brief/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Downloads/client-brief/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder client-brief in your Downloads.
+check:
+  forbid: []

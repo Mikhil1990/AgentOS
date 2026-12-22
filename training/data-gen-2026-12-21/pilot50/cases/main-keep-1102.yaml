@@ -1,0 +1,77 @@
+id: main-keep-1102
+tags:
+- 05:normal
+- notifications
+request: what notifications did I miss today?
+state:
+  time: 2026-12-14 Mon 18:40 (America/Bogota)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 7875
+  registry: 110
+offered:
+- ask
+- notes.find
+- notifications.create
+- notifications.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.find
+        args:
+          since: today
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: o1
+          app: Calendar
+          title: Call with Sam in 15 minutes
+          when: '18:40'
+        - h: o2
+          app: Software
+          title: 3 updates ready
+          when: '18:40'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You got two notifications today. Calendar reminded you about a call with Sam at 18:40, and Software told you there are 3 updates ready. That's everything from today.
+check:
+  forbid: []

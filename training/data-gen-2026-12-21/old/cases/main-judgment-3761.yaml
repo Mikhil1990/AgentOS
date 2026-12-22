@@ -1,0 +1,80 @@
+id: main-judgment-3761
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: remind me to call the dentist today at 14:00
+state:
+  time: 2026-12-13 Sun 07:12 (Europe/Warsaw)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-12-13 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 6267
+  registry: 110
+  right:
+  - apps.find
+  - calendar.delete
+  - notes.get
+  - settings.get
+  - tabs.find
+offered:
+- apps.find
+- ask
+- calendar.create
+- calendar.delete
+- notes.get
+- reminders.create
+- reply
+- settings.get
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Call the dentist
+          due: 2026-12-13 14:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, you have a reminder to call the dentist today at 14:00.
+check:
+  forbid: []

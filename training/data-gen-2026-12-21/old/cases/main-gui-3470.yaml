@@ -1,0 +1,99 @@
+id: main-gui-3470
+tags:
+- 05:normal
+- gui
+request: type holiday-banner into the title field in audacity
+state:
+  time: 2026-12-18 Fri 09:40 (Australia/Sydney)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Audacity
+    title: Label Track
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: Label Track
+retriever:
+  run: normal
+  seed: 6422
+  registry: 110
+offered:
+- approval.get
+- ask
+- calendar.find
+- files.get
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- web.get
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Title
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: holiday-banner
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll type holiday-banner into the Title field of the Audacity dialog. I'll wait for your OK before doing it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, holiday-banner is now in the Title field.
+check:
+  forbid: []

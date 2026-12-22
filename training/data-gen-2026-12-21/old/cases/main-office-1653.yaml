@@ -1,0 +1,83 @@
+id: main-office-1653
+tags:
+- 05:normal
+- slides
+request: add a slide called Open questions at the end of my invoice presentation
+state:
+  time: 2026-11-05 Thu 13:20 (Australia/Sydney)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Impress
+    title: invoice-0412.odp
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odp
+    modified: 2026-11-05 13:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: invoice-0412.odp
+retriever:
+  run: normal
+  seed: 1640
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- files.open
+- notifications.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Open questions
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Open questions as slide 4 at the end of invoice-0412.odp. You can undo it if you change your mind.
+check:
+  forbid: []

@@ -1,0 +1,82 @@
+id: main-keep-0825
+tags:
+- 05:normal
+- windows
+request: minimize vlc please
+state:
+  time: 2027-02-11 Thu 12:05 (America/Bogota)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 6806
+  registry: 110
+offered:
+- ask
+- calendar.find
+- media.set
+- notes.set
+- power.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+- windows.find
+- windows.get
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.set
+        args:
+          window: w4
+          state: minimized
+      backend: sim
+      result:
+        ok: true
+        changed: set w4 to minimized
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the VLC window playing rain-sounds.mp3 is now minimized.
+check:
+  forbid: []

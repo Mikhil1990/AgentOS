@@ -1,0 +1,91 @@
+id: main-plain-name-2507
+tags:
+- 05:normal
+- disks
+request: can you open my backup drive for me
+state:
+  time: 2026-11-07 Sat 13:05 (Australia/Sydney)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5232
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.open
+- printers.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: WD Passport 2TB
+          size: 2TB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted WD Passport 2TB at /run/media/leila/WD
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your WD Passport 2TB is now mounted at /run/media/leila/WD, so the backup drive is ready to use.
+check:
+  forbid: []

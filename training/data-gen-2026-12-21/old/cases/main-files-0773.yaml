@@ -1,0 +1,100 @@
+id: main-files-0773
+tags:
+- 05:normal
+- files
+request: when is my dentist appointment in invoice-0412.txt on my desktop?
+state:
+  time: 2026-12-14 Mon 09:47 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/invoice-0412.txt
+    modified: 2026-11-28 13:40
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 4117
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.open
+- email.find
+- files.create
+- files.edit
+- files.find
+- files.get
+- files.open
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Desktop/invoice-0412.txt
+  modified: 2026-11-28 13:40
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2026-12-17 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2026-12-17 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The file has a dentist appointment on Thursday, December 17, 2026 at 10:30. It also contains a shopping list with eggs, oat milk and coffee beans.
+check:
+  forbid: []

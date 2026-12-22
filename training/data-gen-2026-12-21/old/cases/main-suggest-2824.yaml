@@ -1,0 +1,74 @@
+id: main-suggest-2824
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you bring back the tab I just closed?
+state:
+  time: 2027-01-07 Thu 11:12 (Australia/Sydney)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-01-07 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 326
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.set
+offered:
+- apps.open
+- ask
+- docs.edit
+- docs.set
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed browser tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that reopens closed tabs. In Firefox you can press Ctrl+Shift+T or use History > Recently Closed Tabs to bring it back.
+check:
+  forbid: []

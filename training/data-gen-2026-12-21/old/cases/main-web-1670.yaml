@@ -1,0 +1,85 @@
+id: main-web-1670
+tags:
+- 05:normal
+- web
+request: open the GNOME terminal manual page in my browser
+state:
+  time: 2027-01-10 Sun 19:00 (Europe/Warsaw)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-01-10 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 6602
+  registry: 110
+  right:
+  - bookmarks.create
+  - web.find
+  - web.open
+offered:
+- apps.find
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- email.find
+- notes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://help.gnome.org/users/gnome-terminal/stable/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened the GNOME Terminal manual in Firefox on workspace 1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened the GNOME Terminal manual in Firefox on workspace 1. You can switch there to read it.
+check:
+  forbid: []

@@ -1,0 +1,75 @@
+id: main-judgment-0977
+tags:
+- 05:normal
+- judgment
+request: turn it down a bit please
+state:
+  time: 2027-01-11 Mon 15:05 (America/Chicago)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 9147
+  registry: 110
+  right:
+  - apps.find
+  - devices.find
+  - media.get
+  - settings.set
+  - windows.close
+offered:
+- apps.find
+- ask
+- devices.find
+- media.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args: &id001
+          kind: display
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Built-in display
+          kind: display
+          state: 'on'
+        - h: d2
+          name: HDMI monitor
+          kind: display
+          state: 'on'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There are two displays. Which one should I dim?
+        options: Built-in display|HDMI monitor
+check:
+  forbid: []

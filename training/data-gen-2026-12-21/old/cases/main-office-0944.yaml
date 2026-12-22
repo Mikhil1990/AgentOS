@@ -1,0 +1,106 @@
+id: main-office-0944
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my packing list and put the total under the last row
+state:
+  time: 2027-01-01 Fri 20:47 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Calc
+    title: packing-list.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.ods
+    modified: 2027-01-01 20:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: packing-list.ods
+retriever:
+  run: normal
+  seed: 5701
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.set
+- context.get
+- email.find
+- email.get
+- files.open
+- notes.set
+- power.set
+- reply
+- screen.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Food 1
+          B: 71
+        - row: 3
+          A: Books 2
+          B: 77
+        - row: 4
+          A: Travel 3
+          B: 217
+        - row: 5
+          A: Power 4
+          B: 228
+        - row: 6
+          A: Food 5
+          B: 399
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B7
+          value: =SUM(B2:B6)
+      backend: sim
+      result:
+        ok: true
+        changed: set B7 in f1; it shows 992
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum formula in cell B7 of your packing list, right under the last row, and it shows a total cost of 992.
+check:
+  forbid: []

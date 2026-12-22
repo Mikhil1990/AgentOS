@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "docs.create", "arguments": "{\"path\":\"~/Documents/meeting-notes.odt\",\"text\":\"2026-12-19\"}"}, "id": "XfNgKweO18Dc9ZfYUEnhq5EShjuIb4Zj"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"Done. I created ~/Documents/meeting-notes.odt with today's date, 2026-12-19, at the top.\"}"}, "id": "ObMsXBG24cWapuRgqt0NAADNejc7r12J"}]}

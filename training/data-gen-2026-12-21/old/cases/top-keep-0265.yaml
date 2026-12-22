@@ -1,0 +1,87 @@
+id: top-keep-0265
+tags:
+- 05:normal
+- keep
+request: Could you tell me what you changed today? I want to double-check before my morning call.
+state:
+  time: 2027-01-19 Tue 07:31 (Australia/Sydney)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: 07:31
+    who: agent
+    action: settings.set
+    args:
+      key: brightness
+      value: '100'
+    result: ok, undo=u2
+  - t: 07:31
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 4724
+  registry: 110
+offered:
+- apps.find
+- ask
+- calendar.find
+- disks.find
+- files.open
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- undo.apply
+- undo.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.find
+        args:
+          since: today
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: u2
+          action: settings.set
+          target: brightness
+          when: 07:31
+          author: agent
+        - h: u1
+          action: settings.set
+          target: dark_mode
+          when: 07:31
+          author: agent
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Today I made two changes at 07:31. I turned dark mode on and set the brightness to 100. Both can be undone if you want.
+check:
+  forbid: []

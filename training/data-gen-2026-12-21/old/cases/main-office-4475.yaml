@@ -1,0 +1,68 @@
+id: main-office-4475
+tags:
+- 05:normal
+- docs
+request: make me a new document for today's trip plan, start it with a title line that has today's date
+state:
+  time: 2026-12-30 Wed 16:12 (America/Toronto)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1923
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.create
+- email.find
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/trip-plan-2026-12-30.odt
+          text: Trip Plan - 2026-12-30
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/trip-plan-2026-12-30.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created a new document at ~/Documents/trip-plan-2026-12-30.odt with the title line Trip Plan - 2026-12-30. You can open it in Documents to add the rest of your plan.
+check:
+  forbid: []

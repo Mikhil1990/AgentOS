@@ -1,0 +1,63 @@
+id: top-keep-0167
+tags:
+- 05:normal
+- keep
+request: Could you check if I have a note about car?
+state:
+  time: 2027-01-25 Mon 07:00 (Asia/Tokyo)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 3982
+  registry: 110
+offered:
+- ask
+- disks.find
+- notes.create
+- notes.find
+- notes.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Car
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Car
+          modified: '2027-01-25'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, you have one note titled Car. It was last modified today, January 25, 2027.
+check:
+  forbid: []

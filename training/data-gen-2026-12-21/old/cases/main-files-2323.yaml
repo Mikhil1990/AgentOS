@@ -1,0 +1,85 @@
+id: main-files-2323
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: hey, can you unpack budget-2027.zip from my Downloads folder?
+state:
+  time: 2027-02-16 Tue 18:31 (Europe/Berlin)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 1660
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.extract
+- files.find
+- files.read
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/budget-2027.zip
+  modified: 2027-02-16 14:53
+  type: archive
+  members:
+  - budget-2027/part-1.txt
+  - budget-2027/part-2.txt
+  - budget-2027/part-3.txt
+  - budget-2027/part-4.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: budget
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/budget-2027.zip
+          type: file
+          size: 862B
+          modified: 2027-02-16 14:53
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 4 files to ~/Downloads/budget-2027/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I extracted the archive budget-2027.zip into ~/Downloads/budget-2027/. It contained 4 files, and you can undo it if needed.
+check:
+  forbid: []

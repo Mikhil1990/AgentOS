@@ -1,0 +1,85 @@
+id: main-web-2571
+tags:
+- 05:normal
+- web
+request: open the systemd timer docs for me
+state:
+  time: 2027-01-12 Tue 22:40 (Asia/Kolkata)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 7714
+  registry: 110
+  right:
+  - bookmarks.create
+  - web.find
+  - web.get
+  - web.open
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- calendar.find
+- devices.find
+- email.find
+- files.create
+- files.find
+- reply
+- screen.get
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://www.freedesktop.org/software/systemd/man/systemd.timer.html
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened systemd.timer.html in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The systemd.timer documentation is open in Firefox.
+check:
+  forbid: []

@@ -1,0 +1,83 @@
+id: main-plain-name-1541
+tags:
+- 05:normal
+- disks
+request: please open my SD card
+state:
+  time: 2027-02-12 Fri 11:12 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9280
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Lexar SD 128GB at /run/media/leila/LEXAR
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your SD card is mounted, Leila. It showed up as Lexar SD 128GB and is now available at /run/media/leila/LEXAR.
+check:
+  forbid: []

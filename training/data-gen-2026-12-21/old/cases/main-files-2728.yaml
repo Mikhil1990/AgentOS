@@ -1,0 +1,89 @@
+id: main-files-2728
+tags:
+- 05:normal
+- files
+request: zip up my q1-report folder from Documents please
+state:
+  time: 2027-01-06 Wed 17:40 (America/Chicago)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report/
+    modified: 2026-12-31 12:29
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7098
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.delete
+- files.extract
+- files.find
+- files.get
+- files.move
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/q1-report/
+  modified: 2026-12-18 18:51
+  type: folder
+- path: ~/Documents/q1-report/notes.txt
+  modified: 2027-01-04 09:22
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/q1-report.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/q1-report.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the folder q1-report is packed into ~/Documents/q1-report.zip. You can undo it if you change your mind.
+check:
+  forbid: []

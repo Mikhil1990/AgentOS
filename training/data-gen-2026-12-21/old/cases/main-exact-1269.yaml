@@ -1,0 +1,63 @@
+id: main-exact-1269
+tags:
+- 05:normal
+- calendar
+request: please add a dentist appointment to my calendar next tuesday at 4:15pm
+state:
+  time: 2027-02-12 Fri 22:00 (Australia/Sydney)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2045
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- files.open
+- reminders.create
+- reply
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2027-02-16 16:15
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2027-02-16 16:15
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've added Dentist to your calendar for Tuesday, February 16 at 4:15 pm.
+check:
+  forbid: []

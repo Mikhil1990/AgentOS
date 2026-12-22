@@ -1,0 +1,121 @@
+id: top-plain-name-0790
+tags:
+- 05:normal
+- 03:no_match
+- services
+request: Could you start nginx for me? I need it running so my local site works.
+state:
+  time: 2026-12-26 Sat 17:31 (America/Bogota)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1785
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.find
+- devices.open
+- email.find
+- files.open
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- web.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.open
+        args:
+          service: nginx
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for service. Try services.find with fewer words, or ask the user.
+    - call:
+        action: services.find
+        args:
+          query: nginx
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: nginx.service
+          state: stopped
+          enabled: 'yes'
+    - call:
+        action: services.open
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started nginx.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the nginx service, which is stopped right now. I will start it so your local site works again, and I am waiting for your OK before doing that.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, nginx is now running. Your local site should be reachable again.
+check:
+  forbid: []

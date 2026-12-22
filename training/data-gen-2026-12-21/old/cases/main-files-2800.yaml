@@ -1,0 +1,90 @@
+id: main-files-2800
+tags:
+- 05:normal
+- files
+request: move lease-renewal.docx from my downloads into the Documents Archive folder
+state:
+  time: 2026-11-07 Sat 17:20 (Europe/Berlin)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/lease-renewal.docx
+    modified: 2026-10-21 08:59
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9836
+  registry: 110
+offered:
+- ask
+- email.find
+- files.find
+- files.move
+- files.open
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/lease-renewal.docx
+  modified: 2026-10-21 08:59
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-11-03 19:06
+  type: folder
+- path: ~/Documents/Archive/lease-renewal.docx
+  modified: 2026-10-19 13:41
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Documents/Archive/lease-renewal.docx already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There's already a file called lease-renewal.docx in Documents/Archive. I can replace it with the one from Downloads, or keep both by saving yours under a new name like lease-renewal (1).docx. Which would you like?
+check:
+  forbid: []

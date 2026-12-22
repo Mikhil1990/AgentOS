@@ -1,0 +1,80 @@
+id: main-exact-0382
+tags:
+- 05:normal
+- settings
+request: set the volume to 10
+state:
+  time: 2027-02-07 Sun 15:47 (Australia/Sydney)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7884
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.set
+- email.find
+- files.find
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: volume
+          value: '10'
+      backend: sim
+      result:
+        ok: true
+        changed: set volume to 10
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is now set to 10.
+check:
+  forbid: []

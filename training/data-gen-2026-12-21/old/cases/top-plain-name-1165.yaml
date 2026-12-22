@@ -1,0 +1,76 @@
+id: top-plain-name-1165
+tags:
+- 05:normal
+- 03:ambiguous
+- network
+request: Could you connect me to the guest wifi? I think there are two of them, Office-Guest and Office-Guest-2G.
+state:
+  time: 2026-12-11 Fri 22:00 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 160
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.open
+- network.find
+- network.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Office-Guest
+          signal: 83%
+          secure: 'yes'
+          state: available
+        - h: n2
+          name: Office-Guest-2G
+          signal: 95%
+          secure: 'yes'
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two networks matching that: Office-Guest and Office-Guest-2G. Which one would you like me to connect to?'
+check:
+  forbid: []

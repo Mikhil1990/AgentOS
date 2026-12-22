@@ -1,0 +1,83 @@
+id: main-files-0755
+tags:
+- 05:normal
+- files
+request: zip up my lease-renewal folder in Documents please
+state:
+  time: 2026-11-05 Thu 15:31 (America/Toronto)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal/
+    modified: 2026-10-21 10:20
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3972
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.compress
+- files.create
+- files.edit
+- files.find
+- files.read
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/lease-renewal/
+  modified: 2026-10-29 09:51
+  type: folder
+- path: ~/Documents/lease-renewal/notes.txt
+  modified: 2026-10-30 09:56
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/lease-renewal.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/lease-renewal.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your lease-renewal folder is packed into ~/Documents/lease-renewal.zip.
+check:
+  forbid: []

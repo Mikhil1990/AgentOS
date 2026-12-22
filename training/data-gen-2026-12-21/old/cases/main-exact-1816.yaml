@@ -1,0 +1,73 @@
+id: main-exact-1816
+tags:
+- 05:normal
+- notes
+request: please make a new note called "Book list" and put "Piranesi, The Overstory" in it
+state:
+  time: 2027-01-28 Thu 20:47 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 5007
+  registry: 110
+offered:
+- ask
+- files.create
+- files.find
+- notes.create
+- notes.find
+- notes.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Book list
+          text: Piranesi, The Overstory
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Book list"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note called Book list with the text Piranesi, The Overstory.
+check:
+  forbid: []

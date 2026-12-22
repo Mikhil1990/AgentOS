@@ -1,0 +1,101 @@
+id: main-services-2353
+tags:
+- 05:normal
+- print
+request: print 2 copies of my thesis draft
+state:
+  time: 2026-12-25 Fri 07:20 (Asia/Kolkata)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.pdf
+    modified: 2026-12-25 07:20
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5212
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- docs.create
+- email.create
+- email.find
+- notes.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: print.create
+        args:
+          file: f1
+          copies: '2'
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: print.create
+        approval: p1
+        ok: true
+        changed: sent f1 to HP-OfficeJet, 2 copies
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send thesis-draft.pdf from your Documents folder to the printer, 2 copies. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, both copies of thesis-draft.pdf are printing on the HP OfficeJet.
+check:
+  forbid: []

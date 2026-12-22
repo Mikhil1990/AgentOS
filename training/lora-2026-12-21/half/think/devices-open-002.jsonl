@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "devices.open", "arguments": "{\"device\":\"headphones\"}"}, "id": "INnykpQsE5v3TZvDOpC31VaBVSKPhSVb"}]}

@@ -1,0 +1,82 @@
+id: main-files-0676
+tags:
+- 05:normal
+- files
+request: rename the budget file to budget-2027-final.odt
+state:
+  time: 2027-01-26 Tue 18:20 (Europe/Warsaw)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2027-01-11 10:45
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6726
+  registry: 110
+offered:
+- ask
+- files.delete
+- files.edit
+- files.find
+- files.move
+- files.open
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/budget-2027.odt
+  modified: 2027-01-11 10:45
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2027-01-17 13:44
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/budget-2027-final.odt
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/budget-2027-final.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the file is now called budget-2027-final.odt in your Documents folder.
+check:
+  forbid: []

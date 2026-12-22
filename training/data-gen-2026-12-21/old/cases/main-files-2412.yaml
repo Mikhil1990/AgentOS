@@ -1,0 +1,78 @@
+id: main-files-2412
+tags:
+- 05:normal
+- files
+request: make a text file in Documents called lease-renewal.txt that says Wifi password is on the fridge.
+state:
+  time: 2027-01-06 Wed 21:47 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 12
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- email.find
+- files.copy
+- files.find
+- files.open
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-12-29 12:36
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/lease-renewal.txt
+          content: Wifi password is on the fridge.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/lease-renewal.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created lease-renewal.txt in your Documents folder with the text "Wifi password is on the fridge."
+check:
+  forbid: []

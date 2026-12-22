@@ -1,0 +1,71 @@
+id: main-suggest-3604
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you send a text message to my sister from here
+state:
+  time: 2027-01-25 Mon 18:12 (America/Toronto)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2027-01-25 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 799
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - tabs.set
+offered:
+- apps.open
+- apps.remove
+- ask
+- email.create
+- files.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send text messages, so I can't do that here. I can draft an email to her instead if you'd like.
+check:
+  forbid: []

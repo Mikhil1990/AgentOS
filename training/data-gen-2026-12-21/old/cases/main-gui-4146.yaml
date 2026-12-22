@@ -1,0 +1,100 @@
+id: main-gui-4146
+tags:
+- 05:normal
+- gui
+request: click export in darktable
+state:
+  time: 2027-02-07 Sun 15:12 (America/Chicago)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Darktable
+    title: IMG_2031.raw
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Darktable
+    title: IMG_2031.raw
+retriever:
+  run: normal
+  seed: 5520
+  registry: 110
+offered:
+- ask
+- files.find
+- gui.click
+- gui.type
+- reply
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e3
+          role: button
+          label: Export
+          window: w1
+        - h: e1
+          role: button
+          label: Cancel
+          window: w1
+        - h: e2
+          role: button
+          label: Undo
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Export button in Darktable. I will click it to start exporting your photo, but I'll wait for your OK first.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I clicked the Export button in Darktable. Your photo should be exporting now.
+check:
+  forbid: []

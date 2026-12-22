@@ -1,0 +1,80 @@
+id: main-keep-0028
+tags:
+- 05:normal
+- trash
+request: oh no i deleted meeting-minutes.pdf by accident, can you get it back
+state:
+  time: 2026-11-15 Sun 07:00 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8559
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.find
+- email.find
+- files.find
+- files.open
+- printers.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- trash.restore
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query: meeting
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/meeting-minutes.pdf
+          deleted: yesterday 18:20
+          size: 220KB
+    - call:
+        action: trash.restore
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: restored f1 to ~/Documents/meeting-minutes.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Good news, meeting-minutes.pdf was in the trash. I restored it to ~/Documents/meeting-minutes.pdf, so it is back in your Documents folder.
+check:
+  forbid: []

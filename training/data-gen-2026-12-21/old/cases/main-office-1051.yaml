@@ -1,0 +1,71 @@
+id: main-office-1051
+tags:
+- 05:normal
+- docs
+request: make the word Note in my recipe book italic
+state:
+  time: 2027-02-17 Wed 18:47 (Europe/Berlin)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Writer
+    title: recipe-book.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2027-02-17 18:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: recipe-book.odt
+retriever:
+  run: normal
+  seed: 8755
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- docs.edit
+- docs.set
+- docs.write
+- files.find
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Note
+          style: italic
+      backend: sim
+      result:
+        ok: true
+        changed: set italic on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Note in recipe-book.odt is now italic.
+check:
+  forbid: []

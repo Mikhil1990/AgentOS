@@ -1,0 +1,73 @@
+id: top-keep-0611
+tags:
+- 05:normal
+- keep
+request: Could you switch to the Weather Lisbon tab? I want to check if it's going to rain tomorrow.
+state:
+  time: 2026-12-08 Tue 18:20 (America/Bogota)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 6412
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I switched to the Weather Lisbon tab in Firefox and brought the window to the front.
+check:
+  forbid: []

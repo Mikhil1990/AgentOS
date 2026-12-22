@@ -1,0 +1,77 @@
+id: top-judgment-0974
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: I'm watching a movie and the screen is too bright, turn the brightness down to 30%
+state:
+  time: 2026-12-09 Wed 22:12 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2026-12-09 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 0
+  registry: 110
+  right:
+  - notes.find
+  - notes.get
+  - settings.set
+  - windows.close
+offered:
+- apps.open
+- ask
+- email.find
+- files.find
+- media.set
+- notes.find
+- notes.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.close
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: brightness
+          value: '30'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: set brightness to 30%
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Brightness is now at 30%. I can undo it if you want the old level back.
+check:
+  forbid: []

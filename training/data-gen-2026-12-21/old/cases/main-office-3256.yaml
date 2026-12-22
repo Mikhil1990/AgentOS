@@ -1,0 +1,70 @@
+id: main-office-3256
+tags:
+- 05:normal
+- docs
+request: change draft to final in the workshop agenda
+state:
+  time: 2026-12-03 Thu 13:55 (America/Bogota)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Writer
+    title: workshop-agenda.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-12-03 13:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: workshop-agenda.odt
+retriever:
+  run: normal
+  seed: 2355
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.edit
+- files.find
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: draft
+          replace: final
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced draft with final in workshop-agenda.odt. It was one match, and you can undo it if needed.
+check:
+  forbid: []

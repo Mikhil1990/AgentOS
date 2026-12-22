@@ -1,0 +1,90 @@
+id: main-web-4312
+tags:
+- 05:normal
+- web
+request: open the dnf man page docs in my browser
+state:
+  time: 2026-12-14 Mon 10:00 (Africa/Nairobi)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-12-14 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 251
+  registry: 110
+  right:
+  - tabs.find
+  - tabs.focus
+  - web.find
+  - web.get
+offered:
+- ask
+- calendar.find
+- email.find
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.find
+- web.get
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.get
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        text: 'DNF — Fedora Quick Docs. DNF is the package manager for Fedora. It can install, remove and update packages: dnf install, dnf remove, dnf upgrade.'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I pulled up the Fedora DNF quick docs. You already have a Fedora Docs page about DNF open in Firefox on workspace 1 if you'd rather read there.
+check:
+  forbid: []

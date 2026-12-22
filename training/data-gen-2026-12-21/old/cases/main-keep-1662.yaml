@@ -1,0 +1,85 @@
+id: main-keep-1662
+tags:
+- 05:normal
+- windows
+request: put my budget spreadsheet in fullscreen
+state:
+  time: 2027-02-08 Mon 08:31 (Europe/Lisbon)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w4
+    app: Calc
+    title: budget.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 2247
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.set
+- email.find
+- notes.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.close
+- windows.find
+- windows.focus
+- windows.get
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.set
+        args:
+          window: w4
+          state: fullscreen
+      backend: sim
+      result:
+        ok: true
+        changed: set w4 to fullscreen
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Calc window with budget.ods is now fullscreen.
+check:
+  forbid: []

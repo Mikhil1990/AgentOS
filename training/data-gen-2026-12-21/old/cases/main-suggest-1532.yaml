@@ -1,0 +1,75 @@
+id: main-suggest-1532
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the screen text bigger for me
+state:
+  time: 2026-12-17 Thu 19:05 (America/Toronto)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2026-12-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 9565
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - settings.set
+  - web.open
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- email.create
+- files.open
+- notes.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.download
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that changes screen text size. You can open Settings and adjust the text scaling under Displays yourself.
+check:
+  forbid: []

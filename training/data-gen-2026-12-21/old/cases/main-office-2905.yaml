@@ -1,0 +1,80 @@
+id: main-office-2905
+tags:
+- 05:normal
+- slides
+request: add a slide called Open questions at the end of my cv presentation
+state:
+  time: 2027-01-21 Thu 09:31 (Europe/Warsaw)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Impress
+    title: cv-2026.odp
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odp
+    modified: 2027-01-21 09:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: cv-2026.odp
+retriever:
+  run: normal
+  seed: 9743
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- email.create
+- email.find
+- files.create
+- files.find
+- files.open
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Open questions
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Open questions at the end of cv-2026.odp. It's slide 4, and you can undo it if needed.
+check:
+  forbid: []

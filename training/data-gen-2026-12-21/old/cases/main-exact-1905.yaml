@@ -1,0 +1,66 @@
+id: main-exact-1905
+tags:
+- 05:normal
+- settings
+request: turn the brightness all the way up please
+state:
+  time: 2027-01-20 Wed 19:00 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 3826
+  registry: 110
+offered:
+- ask
+- files.find
+- files.open
+- reply
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '100'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 100
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, brightness is now at 100. If it's too bright you can say the word and I'll dial it back a bit.
+check:
+  forbid: []

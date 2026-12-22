@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "reasoning_content": "The user wants a reminder at 6 to call mom. I'll create it now.", "tool_calls": [{"type": "function", "function": {"name": "reminders.create", "arguments": "{\"text\":\"call mom\",\"time\":\"18:00\"}"}, "id": "bavvet6IB4oF9ZojDc0BgN66rtlxHEkJ"}]}

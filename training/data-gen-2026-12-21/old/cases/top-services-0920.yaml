@@ -1,0 +1,68 @@
+id: top-services-0920
+tags:
+- 05:normal
+- reminders
+request: could you check what reminders are still open for me?
+state:
+  time: 2026-12-01 Tue 19:47 (America/Toronto)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1124
+  registry: 110
+offered:
+- ask
+- notifications.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: renew passport
+          due: 2026-12-01 18:00
+          state: open
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You have one open reminder: renew passport, which was due today at 18:00. It''s now overdue.'
+check:
+  forbid: []

@@ -1,0 +1,81 @@
+id: main-services-1081
+tags:
+- 05:normal
+- logs
+request: why did nginx have problems today? check the error log
+state:
+  time: 2027-02-12 Fri 09:20 (Asia/Kolkata)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9568
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- devices.find
+- disks.find
+- email.find
+- files.find
+- logs.find
+- notes.find
+- reply
+- services.find
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: nginx
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: 09:20
+          level: error
+          service: nginx
+          message: 'failed to start: permission denied'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I checked the nginx error log for today. There is one error, from 09:20: nginx failed to start with permission denied. So it looks like something tried to start it without the needed permissions. Want me to dig into what tried to start it?'
+check:
+  forbid: []

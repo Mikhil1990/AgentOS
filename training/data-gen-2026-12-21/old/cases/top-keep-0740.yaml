@@ -1,0 +1,78 @@
+id: top-keep-0740
+tags:
+- 05:normal
+- keep
+request: Could you take a screenshot of my whole screen? I want to show a friend what the Rust book page looks like.
+state:
+  time: 2026-11-22 Sun 21:55 (America/Bogota)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 8091
+  registry: 110
+offered:
+- ask
+- docs.create
+- email.create
+- files.create
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2026-11-22-2155.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I saved a full screenshot to ~/Pictures/Screenshots/Screenshot-2026-11-22-2155.png.
+check:
+  forbid: []

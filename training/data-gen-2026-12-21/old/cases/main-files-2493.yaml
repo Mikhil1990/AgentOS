@@ -1,0 +1,95 @@
+id: main-files-2493
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: zip the invoice-0412 folder on my desktop
+state:
+  time: 2026-12-16 Wed 16:55 (Australia/Sydney)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 5292
+  registry: 110
+offered:
+- ask
+- context.find
+- email.find
+- files.compress
+- files.copy
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/invoice-0412/
+  modified: 2026-12-05 12:38
+  type: folder
+- path: ~/Desktop/invoice-0412/notes.txt
+  modified: 2026-12-15 13:21
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: invoice
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/invoice-0412/
+          type: folder
+          size: 6B
+          modified: 2026-12-05 12:38
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/invoice-0412.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/invoice-0412.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I packed the folder invoice-0412 from your Desktop into invoice-0412.zip, also on your Desktop.
+check:
+  forbid: []

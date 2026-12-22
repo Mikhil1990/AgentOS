@@ -1,0 +1,86 @@
+id: main-suggest-0782
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text on my screen bigger, everything is too small
+state:
+  time: 2026-11-21 Sat 11:31 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 5906
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.find
+  - web.open
+offered:
+- ask
+- calendar.find
+- docs.export
+- docs.set
+- email.create
+- email.find
+- email.send
+- files.find
+- notes.set
+- reminders.create
+- reply
+- screen.create
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text bigger font size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that changes the screen text size directly. I can look in system settings for a text or accessibility size option if you'd like.
+check:
+  forbid: []

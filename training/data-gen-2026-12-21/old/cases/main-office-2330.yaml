@@ -1,0 +1,93 @@
+id: main-office-2330
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my client brief spreadsheet and put the total under the last row
+state:
+  time: 2026-11-08 Sun 16:20 (Europe/Warsaw)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Calc
+    title: client-brief.ods
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.ods
+    modified: 2026-11-08 16:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: client-brief.ods
+retriever:
+  run: normal
+  seed: 7251
+  registry: 110
+offered:
+- apps.get
+- ask
+- calendar.find
+- clipboard.get
+- contacts.get
+- email.find
+- files.find
+- files.get
+- notes.get
+- reply
+- screen.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Food 1
+          B: 54
+        - row: 3
+          A: Power 2
+          B: 203
+        - row: 4
+          A: Travel 3
+          B: 304
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 561
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B5 under the last row of the Cost column. The total of Food 1, Power 2 and Travel 3 is 561.
+check:
+  forbid: []

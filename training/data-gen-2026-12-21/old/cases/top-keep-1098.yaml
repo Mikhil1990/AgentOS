@@ -1,0 +1,79 @@
+id: top-keep-1098
+tags:
+- 05:normal
+- keep
+request: I just bumped the brightness all the way up to 100, undo that please
+state:
+  time: 2027-01-12 Tue 07:55 (Australia/Sydney)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: 07:55
+    who: agent
+    action: settings.set
+    args:
+      key: brightness
+      value: '100'
+    result: ok, undo=u2
+  - t: 07:55
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 2080
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.apply
+- undo.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.apply
+        args:
+          undo_id: u2
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness back to 70
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the brightness is back at 70. Nothing else was changed.
+check:
+  forbid: []

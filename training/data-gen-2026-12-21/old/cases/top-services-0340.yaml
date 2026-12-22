@@ -1,0 +1,73 @@
+id: top-services-0340
+tags:
+- 05:normal
+- devices
+request: Could you check if my keyboard is connected? I want to make sure it's paired before my call.
+state:
+  time: 2027-01-17 Sun 14:40 (Asia/Kolkata)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4434
+  registry: 110
+offered:
+- apps.get
+- ask
+- calendar.find
+- clipboard.get
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- files.find
+- files.open
+- notes.get
+- reply
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.get
+        args:
+          device: keyboard
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech MX Keys
+          kind: bluetooth
+          state: connected
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, your Logitech MX Keys is connected. It's paired over Bluetooth and working.
+check:
+  forbid: []

@@ -1,0 +1,90 @@
+id: top-keep-1190
+tags:
+- 05:normal
+- keep
+request: could you tell me how many slides tax-summary.odp has and what they are?
+state:
+  time: 2026-12-21 Mon 10:31 (Africa/Nairobi)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Impress
+    title: tax-summary.odp
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odp
+    modified: 2026-12-21 10:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: tax-summary.odp
+retriever:
+  run: normal
+  seed: 9883
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.get
+- email.find
+- reply
+- screen.get
+- sheets.get
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Welcome
+        - slide: 2
+          title: Thanks
+        - slide: 3
+          title: Timeline
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The presentation tax-summary.odp has 3 slides. Their titles are: Welcome, Thanks and Timeline.'
+check:
+  forbid: []

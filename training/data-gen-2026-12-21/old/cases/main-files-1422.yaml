@@ -1,0 +1,87 @@
+id: main-files-1422
+tags:
+- 05:normal
+- files
+request: move the client brief from my Desktop into the Backup folder
+state:
+  time: 2026-12-09 Wed 13:47 (Europe/Lisbon)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/client-brief.odt
+    modified: 2026-12-05 10:41
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 5949
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.create
+- files.edit
+- files.extract
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/client-brief.odt
+  modified: 2026-12-05 10:41
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-11-25 16:43
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Backup/client-brief.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the client brief is now in your Backup folder at ~/Backup/client-brief.odt. You can undo the move if you need it back on the Desktop.
+check:
+  forbid: []

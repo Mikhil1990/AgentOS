@@ -1,0 +1,85 @@
+id: main-plain-name-1306
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: please close the SD card
+state:
+  time: 2027-01-31 Sun 14:12 (Europe/Warsaw)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4734
+  registry: 110
+offered:
+- apps.close
+- ask
+- calendar.find
+- devices.close
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- processes.close
+- reminders.close
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: available
+        - h: d2
+          name: Lexar Backup
+          size: 128GB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two drives that match: Lexar SD 128GB and Lexar Backup. Which one is the SD card you want to close?'
+check:
+  forbid: []

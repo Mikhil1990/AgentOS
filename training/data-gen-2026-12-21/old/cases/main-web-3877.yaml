@@ -1,0 +1,78 @@
+id: main-web-3877
+tags:
+- 05:normal
+- web
+request: look up the Fedora podman docs for me
+state:
+  time: 2026-12-14 Mon 16:31 (Europe/Berlin)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 5802
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - web.download
+  - web.find
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- email.find
+- files.find
+- network.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.download
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/podman/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab t3 in w1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora Podman quick docs in Firefox. The Rust book tab is still open in workspace 3 if you need it later.
+check:
+  forbid: []

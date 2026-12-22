@@ -1,0 +1,95 @@
+id: main-judgment-3919
+tags:
+- 05:normal
+- judgment
+request: which apps do I have running right now?
+state:
+  time: 2027-01-05 Tue 21:00 (Asia/Tokyo)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 5540
+  registry: 110
+  right:
+  - apps.find
+  - calendar.delete
+  - calendar.find
+  - email.find
+  - media.get
+offered:
+- apps.find
+- apps.remove
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- contacts.find
+- email.find
+- files.delete
+- files.find
+- media.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.find
+        args: &id001
+          state: running
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Writer
+          state: running
+          version: '25.2'
+        - h: a2
+          name: Thunderbird
+          state: running
+          version: '128'
+        - h: a3
+          name: Firefox
+          state: running
+          version: '134'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Three apps are running: Writer with letter.odt, Thunderbird, and Firefox.'
+check:
+  forbid: []

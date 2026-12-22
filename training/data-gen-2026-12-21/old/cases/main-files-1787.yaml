@@ -1,0 +1,72 @@
+id: main-files-1787
+tags:
+- 05:normal
+- files
+request: make a text file called thesis-draft.txt in Documents with the line Wifi password is on the fridge.
+state:
+  time: 2027-01-02 Sat 18:05 (America/Toronto)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1449
+  registry: 110
+offered:
+- ask
+- docs.write
+- files.find
+- files.get
+- files.move
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-12-25 10:13
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/thesis-draft.txt
+          content: Wifi password is on the fridge.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/thesis-draft.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created thesis-draft.txt in your Documents folder with that text in it.
+check:
+  forbid: []

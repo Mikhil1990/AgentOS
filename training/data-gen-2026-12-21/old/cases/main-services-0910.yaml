@@ -1,0 +1,65 @@
+id: main-services-0910
+tags:
+- 05:normal
+- devices
+request: are my headphones connected?
+state:
+  time: 2026-11-20 Fri 22:55 (Europe/Lisbon)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4161
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.close
+- devices.get
+- devices.open
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.get
+        args:
+          device: headphones
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Sony WH-1000XM5
+          kind: bluetooth
+          state: available
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Sony WH-1000XM5 headphones are available, so yes, they're connected and ready to use.
+check:
+  forbid: []

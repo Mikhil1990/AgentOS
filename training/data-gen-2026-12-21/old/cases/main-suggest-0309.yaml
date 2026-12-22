@@ -1,0 +1,79 @@
+id: main-suggest-0309
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: reopen the tab I closed by mistake
+state:
+  time: 2027-01-30 Sat 21:55 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3605
+  registry: 110
+  right:
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- notifications.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab history
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool can reopen a closed tab
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: No tool can reopen a closed tab. In Firefox you can press Ctrl+Shift+T or open the menu, History, Recently closed tabs to get it back.
+check:
+  forbid: []

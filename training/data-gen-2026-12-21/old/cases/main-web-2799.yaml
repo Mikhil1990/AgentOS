@@ -1,0 +1,82 @@
+id: main-web-2799
+tags:
+- 05:normal
+- web
+request: open the GNOME Shell extensions docs page in the browser
+state:
+  time: 2026-11-14 Sat 15:12 (Australia/Sydney)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Weather Lisbon
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7021
+  registry: 110
+  right:
+  - tabs.focus
+  - web.download
+  - web.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.open
+- logs.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- undo.find
+- web.download
+- web.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://gjs.guide/extensions/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened https://gjs.guide/extensions/ in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the GNOME Shell extensions docs in Firefox.
+check:
+  forbid: []

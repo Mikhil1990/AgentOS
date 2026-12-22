@@ -1,0 +1,91 @@
+id: main-plain-name-0252
+tags:
+- 05:normal
+- disks
+request: open my backup drive
+state:
+  time: 2027-01-23 Sat 18:00 (America/Toronto)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5234
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: WD Passport 2TB
+          size: 2TB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted WD Passport 2TB at /run/media/ines/WD
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your backup drive is mounted, the WD Passport 2TB is available at /run/media/ines/WD. You can browse its files now.
+check:
+  forbid: []

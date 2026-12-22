@@ -1,0 +1,81 @@
+id: main-office-3092
+tags:
+- 05:normal
+- docs
+request: make the word Summary in my cv document a heading 1
+state:
+  time: 2027-01-16 Sat 09:31 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Writer
+    title: cv-2026.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-01-16 09:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: cv-2026.odt
+retriever:
+  run: normal
+  seed: 461
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- media.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Summary
+          style: heading1
+      backend: sim
+      result:
+        ok: true
+        changed: set heading1 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Summary in cv-2026.odt is now styled as heading 1. You can undo it if it doesn't look right.
+check:
+  forbid: []

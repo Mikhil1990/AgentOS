@@ -1,0 +1,83 @@
+id: top-services-0780
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: could you connect my headphones please
+state:
+  time: 2027-01-09 Sat 19:20 (Asia/Tokyo)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7974
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.open
+- email.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: headphones
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Sony WH-1000XM5
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Sony Pro
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matches: Sony WH-1000XM5 and Sony Pro. Which one should I connect?'
+check:
+  forbid: []

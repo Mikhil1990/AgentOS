@@ -1,0 +1,78 @@
+id: main-judgment-0384
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: open the file report-final.odt in my Documents folder
+state:
+  time: 2027-02-11 Thu 22:47 (America/Toronto)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 7959
+  registry: 110
+  right:
+  - apps.find
+  - tabs.find
+  - windows.find
+offered:
+- apps.find
+- ask
+- files.open
+- notes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tools.find
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args: &id001
+          file: /home/eli/Documents/report-final.odt
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened report-final.odt in Writer
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened report-final.odt from your Documents folder in Writer.
+check:
+  forbid: []

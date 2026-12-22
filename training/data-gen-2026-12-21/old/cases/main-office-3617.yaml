@@ -1,0 +1,66 @@
+id: main-office-3617
+tags:
+- 05:normal
+- docs
+request: make a new document for today's q1 report, first line should be the title with today's date
+state:
+  time: 2027-01-28 Thu 10:47 (Europe/Berlin)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4413
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- docs.create
+- docs.edit
+- docs.set
+- docs.write
+- files.find
+- print.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/q1-report-2027-01-28.odt
+          text: Q1 Report - 2027-01-28
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/q1-report-2027-01-28.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created ~/Documents/q1-report-2027-01-28.odt with the title line Q1 Report - 2027-01-28.
+check:
+  forbid: []

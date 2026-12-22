@@ -1,0 +1,84 @@
+id: main-judgment-4426
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: switch to my Thunderbird inbox window
+state:
+  time: 2026-12-30 Wed 11:12 (Asia/Tokyo)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-12-30 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1121
+  registry: 110
+  right:
+  - apps.find
+  - devices.find
+  - settings.get
+  - windows.find
+offered:
+- apps.find
+- apps.install
+- ask
+- calendar.find
+- devices.find
+- devices.get
+- devices.open
+- files.open
+- printers.find
+- reply
+- settings.get
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- web.get
+- web.open
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.focus
+        args: &id001
+          window: w2
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: focused Thunderbird window 'Inbox'
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Brought your Thunderbird inbox window to the front. You can undo this if you want.
+check:
+  forbid: []

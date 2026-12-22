@@ -1,0 +1,84 @@
+id: main-files-2388
+tags:
+- 05:normal
+- files
+request: copy my trip plan to the backup folder
+state:
+  time: 2026-11-19 Thu 16:05 (America/Bogota)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.docx
+    modified: 2026-11-14 12:18
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 519
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.copy
+- files.extract
+- files.find
+- files.get
+- files.open
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/trip-plan.docx
+  modified: 2026-11-14 12:18
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-11-18 19:47
+  type: folder
+- path: ~/Backup/trip-plan.docx
+  modified: 2026-11-16 15:39
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Backup/trip-plan.docx already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There is already a file called trip-plan.docx in your Backup folder. Do you want me to replace it with the newer copy, or keep both under a new name like trip-plan (copy).docx?
+check:
+  forbid: []

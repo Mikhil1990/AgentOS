@@ -1,0 +1,96 @@
+id: main-judgment-1785
+tags:
+- 05:normal
+- judgment
+request: make the screen easier on my eyes at night
+state:
+  time: 2026-12-13 Sun 21:40 (Europe/Berlin)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 3416
+  registry: 110
+  right:
+  - calendar.find
+  - reminders.find
+  - settings.get
+  - tabs.find
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- clipboard.get
+- contacts.get
+- files.open
+- logs.find
+- reminders.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: display night
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: brightness
+          value: 80%
+        - h: s2
+          key: night_light
+          value: 'off'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I can either lower the brightness or turn on night light, which gives the screen a warm tint. Which would you like?
+        options: lower brightness|turn on night light
+check:
+  forbid: []

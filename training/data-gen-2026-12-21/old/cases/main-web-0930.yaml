@@ -1,0 +1,80 @@
+id: main-web-0930
+tags:
+- 05:normal
+- web
+request: open the MDN page about CSS grid for me
+state:
+  time: 2027-01-02 Sat 12:20 (Africa/Nairobi)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 6191
+  registry: 110
+  right:
+  - tabs.find
+  - tabs.focus
+  - web.find
+  - web.get
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened CSS grid layout docs in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the MDN CSS Grid Layout docs in Firefox.
+check:
+  forbid: []

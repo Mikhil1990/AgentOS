@@ -1,0 +1,71 @@
+id: main-exact-2581
+tags:
+- 05:normal
+- settings
+request: set the brightness to 60 please
+state:
+  time: 2027-01-23 Sat 21:20 (America/Toronto)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9427
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.set
+- files.find
+- media.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '60'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 60
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now at 60.
+check:
+  forbid: []

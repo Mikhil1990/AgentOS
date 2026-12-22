@@ -1,0 +1,65 @@
+id: top-services-1019
+tags:
+- 05:normal
+- calendar
+request: could you tell me when my piano lesson is?
+state:
+  time: 2027-01-19 Tue 09:12 (Europe/Berlin)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6150
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- disks.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Piano
+          since: '2027-01-19'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Piano lesson
+          start: 2027-01-22 10:00
+          end: 2027-01-22 11:00
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your piano lesson is on Friday, January 22 from 10:00 to 11:00.
+check:
+  forbid: []

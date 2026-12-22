@@ -1,0 +1,80 @@
+id: top-keep-0824
+tags:
+- 05:normal
+- keep
+request: who logged the mist hours in budget-2027.ods?
+state:
+  time: 2026-12-11 Fri 10:20 (Europe/Lisbon)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Calc
+    title: budget-2027.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.ods
+    modified: 2026-12-11 10:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: budget-2027.ods
+retriever:
+  run: normal
+  seed: 8767
+  registry: 110
+offered:
+- ask
+- contacts.get
+- files.open
+- reply
+- screen.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Jonas
+          B: 5
+        - row: 3
+          A: Chen
+          B: 36
+        - row: 4
+          A: Lucas
+          B: 21
+        - row: 5
+          A: Noor
+          B: 23
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Chen logged the most hours in budget-2027.ods, with 36 hours. Noor is next with 23, then Lucas with 21, Jonas with 5.
+check:
+  forbid: []

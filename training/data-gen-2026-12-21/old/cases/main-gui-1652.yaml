@@ -1,0 +1,91 @@
+id: main-gui-1652
+tags:
+- 05:normal
+- gui
+request: press f11 in gimp
+state:
+  time: 2026-11-28 Sat 15:31 (Europe/Warsaw)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 1661
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: f11
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent f11 to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the F11 key to GIMP so it toggles the fullscreen view of your photo-edit.xcf window. I'll wait for your OK before pressing it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, F11 was sent to GIMP and your photo-edit.xcf window should now be in fullscreen. Let me know if you want to toggle it back.
+check:
+  forbid: []

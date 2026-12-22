@@ -1,0 +1,97 @@
+id: top-keep-0531
+tags:
+- 05:normal
+- keep
+request: could you check who logged the most hours in trip-plan.ods?
+state:
+  time: 2027-01-08 Fri 07:40 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Calc
+    title: trip-plan.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.ods
+    modified: 2027-01-08 07:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: trip-plan.ods
+retriever:
+  run: normal
+  seed: 2613
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- email.find
+- files.open
+- notes.get
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Mei
+          B: 21
+        - row: 3
+          A: Elena
+          B: 13
+        - row: 4
+          A: Olga
+          B: 9
+        - row: 5
+          A: Chen
+          B: 26
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Chen logged the most hours in trip-plan.ods with 26. Mei follows with 21, Elena has 13 and Olga 9.
+check:
+  forbid: []

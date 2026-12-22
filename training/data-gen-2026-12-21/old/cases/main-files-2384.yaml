@@ -1,0 +1,89 @@
+id: main-files-2384
+tags:
+- 05:normal
+- files
+request: copy the recipe book to the old folder on my desktop
+state:
+  time: 2027-01-11 Mon 13:40 (Australia/Sydney)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.docx
+    modified: 2027-01-08 11:22
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7417
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.extract
+- files.find
+- files.get
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/recipe-book.docx
+  modified: 2027-01-08 11:22
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-12-30 14:11
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Desktop/old/recipe-book.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied recipe-book.docx into ~/Desktop/old/. The original is still in Documents.
+check:
+  forbid: []

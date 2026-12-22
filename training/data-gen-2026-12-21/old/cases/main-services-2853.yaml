@@ -1,0 +1,80 @@
+id: main-services-2853
+tags:
+- 05:normal
+- power
+request: put the computer to sleep
+state:
+  time: 2026-11-05 Thu 07:05 (Europe/Warsaw)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1459
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- email.find
+- media.set
+- notes.set
+- power.set
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: suspend
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: suspend started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll suspend the computer so it goes into a low-power sleep state. Your open windows will be restored when you wake it. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Suspend has started. The computer is now asleep; press a key or the power button to wake it.
+check:
+  forbid: []

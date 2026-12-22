@@ -1,0 +1,101 @@
+id: main-office-2059
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my garden notes and put the total under the last row
+state:
+  time: 2027-01-24 Sun 10:55 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Calc
+    title: garden-notes.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.ods
+    modified: 2027-01-24 10:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: garden-notes.ods
+retriever:
+  run: normal
+  seed: 3022
+  registry: 110
+offered:
+- apps.get
+- ask
+- clipboard.get
+- email.get
+- files.find
+- notes.get
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Gym 1
+          B: 399
+        - row: 3
+          A: Rent 2
+          B: 120
+        - row: 4
+          A: Gym 3
+          B: 53
+        - row: 5
+          A: Rent 4
+          B: 112
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 684
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I put a sum formula in cell B6 under the last row and it shows a total of 684 for the Cost column.
+check:
+  forbid: []

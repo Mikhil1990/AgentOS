@@ -1,0 +1,108 @@
+id: main-office-0510
+tags:
+- 05:normal
+- sheets
+request: add up the Cost column in my thesis draft and put the total under the last row
+state:
+  time: 2026-12-25 Fri 15:05 (Europe/Berlin)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Calc
+    title: thesis-draft.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.ods
+    modified: 2026-12-25 15:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: thesis-draft.ods
+retriever:
+  run: normal
+  seed: 4528
+  registry: 110
+offered:
+- approval.get
+- apps.open
+- ask
+- calendar.find
+- clipboard.set
+- files.find
+- notes.get
+- notes.set
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Travel 1
+          B: 318
+        - row: 3
+          A: Power 2
+          B: 161
+        - row: 4
+          A: Phone 3
+          B: 399
+        - row: 5
+          A: Phone 4
+          B: 83
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 961
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum of the Cost column in B6 of thesis-draft.ods, right under the last row, and it shows 961.
+check:
+  forbid: []

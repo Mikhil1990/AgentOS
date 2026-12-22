@@ -1,0 +1,86 @@
+id: main-suggest-0089
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text on my screen bigger
+state:
+  time: 2027-02-13 Sat 15:00 (Africa/Nairobi)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2027-02-13 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6470
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - tabs.set
+  - web.open
+offered:
+- ask
+- disks.open
+- docs.export
+- docs.set
+- email.find
+- notes.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try a display setting instead
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't change text size directly, but the Display settings you have open may have a scaling option. Try looking there, or I can check the system settings for anything related to display scaling.
+check:
+  forbid: []

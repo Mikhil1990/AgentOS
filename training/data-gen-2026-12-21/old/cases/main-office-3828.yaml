@@ -1,0 +1,90 @@
+id: main-office-3828
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my thesis draft sheet and put the total under the last row
+state:
+  time: 2026-12-27 Sun 07:00 (Asia/Tokyo)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Calc
+    title: thesis-draft.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.ods
+    modified: 2026-12-27 07:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: thesis-draft.ods
+retriever:
+  run: normal
+  seed: 3568
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- reminders.create
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Rent 1
+          B: 296
+        - row: 3
+          A: Food 2
+          B: 56
+        - row: 4
+          A: Food 3
+          B: 88
+        - row: 5
+          A: Books 4
+          B: 345
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 785
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum in cell B6 of thesis-draft.ods, right under the last row, and it shows 785 for the Cost column.
+check:
+  forbid: []

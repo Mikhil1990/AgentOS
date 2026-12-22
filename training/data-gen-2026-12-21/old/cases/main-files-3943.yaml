@@ -1,0 +1,76 @@
+id: main-files-3943
+tags:
+- 05:normal
+- files
+request: make a text file in Documents called budget-2027.txt with just 'Bring the HDMI cable.' in it
+state:
+  time: 2026-11-14 Sat 08:47 (Asia/Tokyo)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4688
+  registry: 110
+offered:
+- ask
+- docs.write
+- email.find
+- files.find
+- files.write
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-11-08 12:50
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/budget-2027.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/budget-2027.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created budget-2027.txt in your Documents folder with the text "Bring the HDMI cable." in it.
+check:
+  forbid: []

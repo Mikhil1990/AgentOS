@@ -1,0 +1,84 @@
+id: top-keep-0927
+tags:
+- 05:normal
+- keep
+request: can you tell me what you are waiting for right now?
+state:
+  time: 2026-12-23 Wed 08:40 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: 08:40
+  last_actions:
+  - t: 08:40
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 3021
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- ask
+- context.find
+- devices.find
+- email.find
+- files.find
+- files.open
+- logs.find
+- notifications.find
+- processes.find
+- reminders.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.find
+        args:
+          status: pending
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: 08:40
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'There is one request waiting for your approval: removing the Spotify app, asked at 08:40. Nothing has been removed yet. Would you like to approve it or keep the app?'
+check:
+  forbid: []

@@ -1,0 +1,88 @@
+id: main-services-2464
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: close my Jabra earbuds please
+state:
+  time: 2026-12-09 Wed 09:12 (Asia/Tokyo)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2785
+  registry: 110
+offered:
+- apps.close
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: earbuds
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Jabra Elite 4
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Jabra Mini
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two Jabra devices: Jabra Elite 4 and Jabra Mini. Which one are your Jabra earbuds?'
+check:
+  forbid: []

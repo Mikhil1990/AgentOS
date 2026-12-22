@@ -1,0 +1,79 @@
+id: top-keep-0909
+tags:
+- 05:normal
+- keep
+request: before the call tonight I want to read up on dnf, switch me to that Fedora docs tab please
+state:
+  time: 2027-01-27 Wed 19:31 (America/Chicago)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 9754
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- notes.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Fedora
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Fedora Docs - DNF
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I switched Firefox to the Fedora Docs - DNF tab, so it's ready for you before the call tonight.
+check:
+  forbid: []

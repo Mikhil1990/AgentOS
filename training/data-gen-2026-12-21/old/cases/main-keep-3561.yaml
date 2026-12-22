@@ -1,0 +1,95 @@
+id: main-keep-3561
+tags:
+- 05:normal
+- keep
+request: what does the waiting request actually do?
+state:
+  time: 2027-01-19 Tue 14:20 (America/Chicago)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '14:20'
+  last_actions:
+  - t: '14:20'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 1463
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- ask
+- calendar.find
+- clipboard.get
+- contacts.get
+- context.get
+- devices.get
+- email.find
+- files.get
+- files.open
+- reply
+- screen.get
+- sheets.get
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: '14:20'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The pending request would remove the Spotify app from this computer. It hasn't run yet — I'm waiting for your approval before doing anything. Would you like me to go ahead or leave it?
+check:
+  forbid: []

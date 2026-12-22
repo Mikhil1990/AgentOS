@@ -1,0 +1,65 @@
+id: top-judgment-0570
+tags:
+- 05:normal
+- judgment
+request: quiet it down
+state:
+  time: 2027-01-19 Tue 07:55 (Europe/Berlin)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4522
+  registry: 110
+  right:
+  - email.find
+  - notes.get
+  - settings.get
+offered:
+- ask
+- calendar.find
+- devices.get
+- email.create
+- email.find
+- email.send
+- files.open
+- network.find
+- notes.find
+- notes.get
+- reminders.create
+- reply
+- services.get
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: What should I quiet down?
+        options: system volume|notifications
+check:
+  forbid: []

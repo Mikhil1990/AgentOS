@@ -1,0 +1,102 @@
+id: main-keep-3079
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in the budget sheet?
+state:
+  time: 2027-02-15 Mon 18:00 (Australia/Sydney)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Calc
+    title: budget-2027.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.ods
+    modified: 2027-02-15 18:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: budget-2027.ods
+retriever:
+  run: normal
+  seed: 6474
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.get
+- email.find
+- files.get
+- files.open
+- reminders.create
+- reply
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Kenji
+          B: 21
+        - row: 3
+          A: Fatima
+          B: 10
+        - row: 4
+          A: Sam
+          B: 32
+        - row: 5
+          A: Jonas
+          B: 26
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Sam logged the most hours in budget-2027.ods with 32 hours. Jonas is next with 26, then Kenji with 21.
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-exact-3312
+tags:
+- 05:normal
+- settings
+request: turn off night light
+state:
+  time: 2026-12-14 Mon 19:00 (Australia/Sydney)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 2593
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- docs.set
+- email.find
+- media.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: night_light
+          value: 'off'
+      backend: sim
+      result:
+        ok: true
+        changed: set night_light to off
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, night light is now off.
+check:
+  forbid: []

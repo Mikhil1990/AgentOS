@@ -1,0 +1,72 @@
+id: main-exact-3316
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 8 to call mei
+state:
+  time: 2026-12-25 Fri 15:31 (Asia/Kolkata)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 509
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- email.create
+- files.open
+- notes.create
+- notifications.create
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Mei
+          due: 2026-12-26 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow, December 26 at 8:00, to call Mei.
+check:
+  forbid: []

@@ -1,0 +1,111 @@
+id: main-files-0743
+tags:
+- 05:normal
+- files
+request: what are the 4 most recently changed files in my Documents folder?
+state:
+  time: 2027-01-24 Sun 11:47 (America/Chicago)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6383
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.find
+- email.find
+- files.compress
+- files.edit
+- files.find
+- files.open
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/lease-renewal.pdf
+  modified: 2027-01-23 10:15
+  size: 705KB
+- path: ~/Documents/cv-2026.png
+  modified: 2027-01-21 11:15
+  size: 636KB
+- path: ~/Documents/garden-notes.odt
+  modified: 2027-01-19 12:15
+  size: 853KB
+- path: ~/Documents/trip-plan.zip
+  modified: 2027-01-17 13:15
+  size: 156KB
+- path: ~/Documents/thesis-draft.png
+  modified: 2027-01-15 14:15
+  size: 809KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Documents
+          sort: modified
+          limit: '4'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/lease-renewal.pdf
+          type: file
+          size: 705KB
+          modified: 2027-01-23 10:15
+        - h: f2
+          path: ~/Documents/cv-2026.png
+          type: file
+          size: 636KB
+          modified: 2027-01-21 11:15
+        - h: f3
+          path: ~/Documents/garden-notes.odt
+          type: file
+          size: 853KB
+          modified: 2027-01-19 12:15
+        - h: f4
+          path: ~/Documents/trip-plan.zip
+          type: file
+          size: 156KB
+          modified: 2027-01-17 13:15
+        more: 1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Here are the 4 most recently changed files in Documents: lease-renewal.pdf (January 23), cv-2026.png (January 21), garden-notes.odt (January 19), and trip-plan.zip (January 17).'
+check:
+  forbid: []

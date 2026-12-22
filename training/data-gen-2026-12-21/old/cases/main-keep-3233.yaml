@@ -1,0 +1,81 @@
+id: main-keep-3233
+tags:
+- 05:normal
+- keep
+request: what exactly is that thing waiting for my approval supposed to do?
+state:
+  time: 2026-12-19 Sat 14:47 (Europe/Warsaw)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: files.delete
+    detail: ~/Downloads/old-isos/
+    asked: '14:47'
+  last_actions:
+  - t: '14:47'
+    who: agent
+    action: files.delete
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 70
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.get
+- apps.open
+- ask
+- devices.get
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: files.delete
+          detail: ~/Downloads/old-isos/
+          asked: '14:47'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The waiting request would delete the folder old-isos in your Downloads directory. It's still pending, so nothing has been removed yet and it waits for your OK.
+check:
+  forbid: []

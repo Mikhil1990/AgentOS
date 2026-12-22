@@ -1,0 +1,84 @@
+id: main-gui-0397
+tags:
+- 05:normal
+- gui
+request: press ctrl+z in inkscape, i want to undo that last change
+state:
+  time: 2026-11-19 Thu 18:00 (America/Bogota)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Inkscape
+    title: logo.svg
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: logo.svg
+retriever:
+  run: normal
+  seed: 808
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+z to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can send ctrl+z to Inkscape to undo your last change in logo.svg. It needs your OK before I press it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I pressed ctrl+z in Inkscape and the last change in logo.svg should be undone.
+check:
+  forbid: []

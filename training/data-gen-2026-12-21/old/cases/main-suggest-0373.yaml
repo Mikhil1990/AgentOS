@@ -1,0 +1,78 @@
+id: main-suggest-0373
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make all the text on my screen bigger
+state:
+  time: 2026-12-21 Mon 14:55 (America/Bogota)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2070
+  registry: 110
+  right:
+  - settings.find
+  - settings.set
+  - tabs.find
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- files.open
+- power.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.set
+- tools.find
+- web.download
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size font scaling
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for changing text size. You can open the Display panel in Settings, which is already open on workspace 1, and raise the interface scaling there.
+check:
+  forbid: []

@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "files.read", "arguments": "{\"file\":\"f1\"}"}, "id": "8ms22wzjOfYYqoEJKhe4oaAqIAwckeuC"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I checked config.toml and it currently has port = 8080, not 3000. I can change it to 4000 if you want.\"}"}, "id": "pyLgSTeUGQiXE8XJHIzCX4gfFvvXwdFD"}]}

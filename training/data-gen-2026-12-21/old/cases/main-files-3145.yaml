@@ -1,0 +1,101 @@
+id: main-files-3145
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: copy the client brief from Downloads into my Backup folder
+state:
+  time: 2026-12-22 Tue 19:40 (Europe/Warsaw)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 7372
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.find
+- devices.find
+- email.find
+- files.compress
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- files.open
+- files.read
+- network.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/client-brief.docx
+  modified: 2026-12-04 13:50
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-12-18 12:40
+  type: folder
+- path: ~/Backup/client-brief.docx
+  modified: 2026-12-17 14:27
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: client
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/client-brief.docx
+          type: file
+          size: 18KB
+          modified: 2026-12-04 13:50
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Backup/client-brief.docx already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There's already a file named client-brief.docx in ~/Backup. Do you want me to replace it with the copy from Downloads, or keep both and save the new one under a different name?
+check:
+  forbid: []

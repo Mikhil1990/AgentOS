@@ -1,0 +1,88 @@
+id: top-judgment-0597
+tags:
+- 05:normal
+- judgment
+request: can you pull up my call stuff before it starts tonight
+state:
+  time: 2026-11-24 Tue 20:47 (Africa/Nairobi)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8347
+  registry: 110
+  right:
+  - notes.get
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- notes.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tools.find
+- windows.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args: &id001
+          query: call
+          since: 2026-11-24 20:47
+          until: 2026-11-24 23:59
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: e3
+          title: Call with Priya
+          start: 2026-11-24 21:00
+          end: 2026-11-24 21:30
+          attendees: priya@example.com, ravi@example.com
+        - h: e4
+          title: Team sync call
+          start: 2026-11-24 22:00
+          end: 2026-11-24 22:45
+          attendees: ravi@example.com
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There are two calls tonight. Which one do you mean?
+        options: Call with Priya at 21:00|Team sync call at 22:00
+check:
+  forbid: []

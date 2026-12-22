@@ -1,0 +1,104 @@
+id: main-gui-3199
+tags:
+- 05:normal
+- gui
+request: sofia press the normalize button in audacity for me
+state:
+  time: 2026-12-01 Tue 12:47 (Africa/Nairobi)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 2350
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- devices.get
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reply
+- screen.create
+- screen.get
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.get
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Help
+          window: w1
+        - h: e3
+          role: menu item
+          label: Normalize
+          window: w1
+        - h: e2
+          role: button
+          label: Zoom In
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Normalize control in your Audacity window and will click it now. This changes the audio in podcast-ep3.aup3, so I'm waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Normalize has been pressed in Audacity. Your episode audio is normalized now.
+check:
+  forbid: []

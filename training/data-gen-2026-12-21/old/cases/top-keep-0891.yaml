@@ -1,0 +1,72 @@
+id: top-keep-0891
+tags:
+- 05:normal
+- keep
+request: weather bookmark link
+state:
+  time: 2027-01-22 Fri 13:12 (Asia/Kolkata)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 4304
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- disks.find
+- email.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- trash.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          folder: Reading
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Your Weather bookmark is Weather Lisbon: https://weather.example.com/lisbon'
+check:
+  forbid: []

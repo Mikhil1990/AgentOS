@@ -1,0 +1,74 @@
+id: main-office-4212
+tags:
+- 05:normal
+- slides
+request: add a slide at the end of the recipe book called open questions
+state:
+  time: 2026-11-27 Fri 10:31 (Africa/Nairobi)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Impress
+    title: recipe-book.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odp
+    modified: 2026-11-27 10:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: recipe-book.odp
+retriever:
+  run: normal
+  seed: 1940
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- files.find
+- notes.create
+- print.create
+- reminders.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Open questions
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled "Open questions" as slide 4 at the end of recipe-book.odp. You can undo it if it's not what you wanted.
+check:
+  forbid: []

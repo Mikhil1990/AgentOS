@@ -1,0 +1,77 @@
+id: main-suggest-0993
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Sam that I'm running late?
+state:
+  time: 2027-02-05 Fri 10:31 (America/Toronto)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2027-02-05 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1667
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.find
+  - settings.set
+  - tabs.set
+offered:
+- apps.install
+- apps.open
+- ask
+- disks.find
+- docs.set
+- files.find
+- reply
+- services.open
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages. If you use a messaging app, you could open it yourself and send the message from there.
+check:
+  forbid: []

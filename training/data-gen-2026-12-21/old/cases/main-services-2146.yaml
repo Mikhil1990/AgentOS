@@ -1,0 +1,76 @@
+id: main-services-2146
+tags:
+- 05:normal
+- apps
+request: which version of gimp do i have installed?
+state:
+  time: 2027-01-11 Mon 07:31 (Europe/Berlin)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5797
+  registry: 110
+offered:
+- apps.close
+- apps.get
+- apps.open
+- ask
+- files.find
+- media.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.get
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: GIMP
+          state: installed
+          version: '106.8'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have GIMP version 106.8 installed.
+check:
+  forbid: []

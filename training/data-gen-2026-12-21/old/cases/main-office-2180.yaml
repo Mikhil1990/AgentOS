@@ -1,0 +1,103 @@
+id: main-office-2180
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my tax summary and put the total under the last row
+state:
+  time: 2026-12-25 Fri 22:20 (America/Chicago)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Calc
+    title: tax-summary.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.ods
+    modified: 2026-12-25 22:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: tax-summary.ods
+retriever:
+  run: normal
+  seed: 3600
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- media.get
+- power.set
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Food 1
+          B: 295
+        - row: 3
+          A: Travel 2
+          B: 316
+        - row: 4
+          A: Phone 3
+          B: 67
+        - row: 5
+          A: Power 4
+          B: 340
+        - row: 6
+          A: Power 5
+          B: 315
+        - row: 7
+          A: Rent 6
+          B: 212
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B8
+          value: =SUM(B2:B7)
+      backend: sim
+      result:
+        ok: true
+        changed: set B8 in f1; it shows 1545
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B8 of tax-summary.ods, right under the last row. The total of the Cost column is 1545.
+check:
+  forbid: []

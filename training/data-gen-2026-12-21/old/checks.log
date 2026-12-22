@@ -1,0 +1,280 @@
+REJECT main-plain-name-0064
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0128
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0132
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0144
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0206
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0246
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0294
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0308
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0484
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0511
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0568
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0579
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0647
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0650
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0761
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0775
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0788
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-0959
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-1065
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-1140
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-1306
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-1490
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-1627
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-1735
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-1943
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-2090
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-2532
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-2653
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-2660
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-2697
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-2876
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-3173
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-3755
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-3839
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-3872
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-3890
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-3947
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-4179
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-4188
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-4250
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-4274
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-plain-name-4344
+  - near-duplicate: pattern `please open my c a | disks.find` seen 4 times
+REJECT main-plain-name-4539
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-services-0130
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-services-0488
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-services-1110
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-services-2464
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-services-3327
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT main-services-3966
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0015
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0115
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0117
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0121
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0142
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0262
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0356
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0361
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0375
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0403
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0528
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0537
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0562
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0589
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0646
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0712
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0718
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0791
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0815
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0841
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0856
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0859
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0914
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0941
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0991
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-0999
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-1020
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-1045
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-1053
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-1067
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-1106
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-1165
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-plain-name-1172
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0355
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0360
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0471
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0688
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0744
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0780
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0852
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0936
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-0959
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-1060
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+REJECT top-services-1125
+  - replay: scores [-TACS]
+  - replay: miss: intent: first non-read call is Some(Ask), case wants [Act]
+2945 of 3038 cases pass `all`
+wrote /home/mikhil-shetty/Desktop/Files/AgentOS/training/data-gen-2026-12-21/old/checks.json

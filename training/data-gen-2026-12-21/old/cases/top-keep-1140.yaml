@@ -1,0 +1,83 @@
+id: top-keep-1140
+tags:
+- 05:normal
+- keep
+request: Could you add olive oil to my Gift list note? We just ran out and I don't want to forget it.
+state:
+  time: 2027-02-12 Fri 07:12 (Asia/Kolkata)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 4436
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- email.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reply
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Gift list
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Gift list
+          modified: '2027-02-12'
+    - call:
+        action: notes.set
+        args:
+          note: t1
+          text: olive oil
+          mode: append
+      backend: sim
+      result:
+        ok: true
+        changed: added text to t1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've added olive oil to your Gift list note. It was updated today, so it's the current one.
+check:
+  forbid: []

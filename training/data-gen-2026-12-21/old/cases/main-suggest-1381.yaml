@@ -1,0 +1,80 @@
+id: main-suggest-1381
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text bigger everywhere on my screen for reading
+state:
+  time: 2027-02-11 Thu 12:55 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3412
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - tabs.find
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- docs.set
+- email.create
+- files.open
+- reply
+- services.open
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size accessibility
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this query
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that changes the screen text size. You can open Settings and adjust the accessibility or display options there to enlarge text system-wide.
+check:
+  forbid: []

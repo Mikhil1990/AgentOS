@@ -1,0 +1,92 @@
+id: main-services-4448
+tags:
+- 05:normal
+- processes
+request: is the sync-photos script still running?
+state:
+  time: 2026-11-26 Thu 11:55 (Africa/Nairobi)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4734
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.find
+- email.find
+- logs.find
+- processes.close
+- processes.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/scripts/sync-photos.py
+  content: "import time\nwhile True:\n    time.sleep(1)\n"
+- type: process
+  command: python3 /home/mikhil/scripts/sync-photos.py
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: processes.find
+        args:
+          query: sync-photos
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: r1
+          name: python3 sync-photos.py
+          user: mikhil
+          cpu: 3%
+          memory: 9.8MB
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, it's still running. The process is python3 sync-photos.py, currently using about 3% CPU and 9.8 MB of memory.
+check:
+  forbid: []

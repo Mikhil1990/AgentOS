@@ -1,0 +1,76 @@
+id: main-files-2322
+tags:
+- 05:normal
+- files
+request: zip the budget-2027 folder in my Documents into budget-2027.zip
+state:
+  time: 2026-11-09 Mon 20:12 (America/Bogota)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027/
+    modified: 2026-11-04 14:47
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4478
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.compress
+- files.find
+- files.get
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/budget-2027/
+  modified: 2026-10-31 16:25
+  type: folder
+- path: ~/Documents/budget-2027/notes.txt
+  modified: 2026-11-07 13:43
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/budget-2027.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/budget-2027.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, omar. The folder budget-2027 is packed into ~/Documents/budget-2027.zip. You can undo this if you change your mind.
+check:
+  forbid: []

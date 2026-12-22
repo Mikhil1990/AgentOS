@@ -1,0 +1,73 @@
+id: main-web-0687
+tags:
+- 05:normal
+- web
+request: look up the fedora 41 release notes for me
+state:
+  time: 2026-11-04 Wed 15:00 (Asia/Tokyo)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1930
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.download
+  - web.find
+offered:
+- ask
+- bookmarks.create
+- printers.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.focus
+- tools.find
+- web.download
+- web.find
+- web.get
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.get
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/fedora/f41/release-notes/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        text: Fedora Linux 41 Release Notes. Welcome to the release notes for Fedora Linux 41. This release ships with kernel 6.11, GNOME 47, and drops Python 3.7 support. Upgrade notes, known issues and hardware requirements are covered in the following sections.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I pulled up the Fedora 41 release notes. Highlights include kernel 6.11, GNOME 47, and dropped support for Python 3.7. The page also covers upgrade notes, known issues, and hardware requirements.
+check:
+  forbid: []

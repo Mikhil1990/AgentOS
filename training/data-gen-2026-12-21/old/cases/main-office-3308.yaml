@@ -1,0 +1,68 @@
+id: main-office-3308
+tags:
+- 05:normal
+- slides
+request: add a thank you slide at the end of tax-summary.odp
+state:
+  time: 2026-12-26 Sat 13:40 (Europe/Lisbon)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Impress
+    title: tax-summary.odp
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odp
+    modified: 2026-12-26 13:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: tax-summary.odp
+retriever:
+  run: normal
+  seed: 3399
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- email.find
+- files.create
+- notifications.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Thank you
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled "Thank you" at the end of tax-summary.odp. It's now slide 4 in the presentation.
+check:
+  forbid: []

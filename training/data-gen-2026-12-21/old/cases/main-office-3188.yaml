@@ -1,0 +1,77 @@
+id: main-office-3188
+tags:
+- 05:normal
+- docs
+request: in my meeting minutes change every 2025 to 2026
+state:
+  time: 2027-01-13 Wed 12:55 (Australia/Sydney)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Writer
+    title: meeting-minutes.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2027-01-13 12:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: meeting-minutes.odt
+retriever:
+  run: normal
+  seed: 4262
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.set
+- docs.write
+- files.open
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the one occurrence of 2025 with 2026 in meeting-minutes.odt. You can undo it if needed.
+check:
+  forbid: []

@@ -1,0 +1,86 @@
+id: main-files-1317
+tags:
+- 05:normal
+- files
+request: change the port in invoice-0412.md from 5432 to 5433
+state:
+  time: 2026-12-09 Wed 08:47 (America/Bogota)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.md
+    modified: 2026-12-04 09:21
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 541
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- email.find
+- files.delete
+- files.edit
+- files.open
+- files.write
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/invoice-0412.md
+  modified: 2026-12-04 09:21
+  content: 'name = "invoice-0412"
+
+    port = 5432
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 5432
+          replace: port = 5433
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the port in invoice-0412.md from 5432 to 5433. You can undo it if needed.
+check:
+  forbid: []

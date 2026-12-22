@@ -1,0 +1,80 @@
+id: main-exact-4112
+tags:
+- 05:normal
+- calendar
+request: add a Yoga class to my calendar tomorrow at 4:15 pm
+state:
+  time: 2027-02-03 Wed 15:20 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 7692
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.create
+- email.find
+- files.create
+- files.find
+- files.open
+- notes.create
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Yoga
+          start: 2027-02-04 16:15
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Yoga" on 2027-02-04 16:15
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added Yoga to your calendar for tomorrow, Thursday February 4, at 4:15 pm. You can undo it if that's not right.
+check:
+  forbid: []

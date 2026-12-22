@@ -1,0 +1,78 @@
+id: main-office-3095
+tags:
+- 05:normal
+- slides
+request: add a slide called Timeline at the end of my garden notes presentation
+state:
+  time: 2027-01-15 Fri 07:31 (America/Toronto)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Impress
+    title: garden-notes.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odp
+    modified: 2027-01-15 07:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: garden-notes.odp
+retriever:
+  run: normal
+  seed: 4928
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- docs.create
+- email.find
+- files.create
+- files.open
+- notes.create
+- notifications.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Timeline
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Timeline as the last slide of garden-notes.odp in your Documents folder. It's open in Impress if you want to review it.
+check:
+  forbid: []

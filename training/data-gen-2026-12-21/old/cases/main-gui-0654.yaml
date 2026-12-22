@@ -1,0 +1,96 @@
+id: main-gui-0654
+tags:
+- 05:normal
+- gui
+request: press normalize in audacity
+state:
+  time: 2026-11-14 Sat 13:31 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 2739
+  registry: 110
+offered:
+- apps.get
+- ask
+- files.find
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Zoom In
+          window: w1
+        - h: e2
+          role: button
+          label: Cancel
+          window: w1
+        - h: e3
+          role: menu item
+          label: Normalize
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Normalize option in the podcast-ep3.aup3 window. I'd click it now, but I'll wait for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, I didn't press Normalize. Nothing was clicked in Audacity.
+check:
+  forbid: []

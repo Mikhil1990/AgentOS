@@ -1,0 +1,87 @@
+id: main-files-4377
+tags:
+- 05:normal
+- files
+request: change the port in garden-notes.toml on my desktop to 5000, it's currently 3000
+state:
+  time: 2026-11-06 Fri 13:47 (Asia/Tokyo)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/garden-notes.toml
+    modified: 2026-10-30 08:05
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 2589
+  registry: 110
+offered:
+- ask
+- files.create
+- files.edit
+- files.get
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/garden-notes.toml
+  modified: 2026-10-30 08:05
+  content: 'name = "garden-notes"
+
+    port = 3000
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 3000
+          replace: port = 5000
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. In garden-notes.toml on your Desktop, port = 3000 is now port = 5000. The change can be undone if needed.
+check:
+  forbid: []

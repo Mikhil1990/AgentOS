@@ -1,0 +1,89 @@
+id: main-suggest-3156
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you order me a pizza
+state:
+  time: 2026-12-21 Mon 10:05 (Europe/Berlin)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7961
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - settings.set
+  - tabs.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.send
+- notes.create
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: order food delivery
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for ordering food. I could open a delivery website like the pizzeria's order page in your browser, if you give me the address.
+check:
+  forbid: []

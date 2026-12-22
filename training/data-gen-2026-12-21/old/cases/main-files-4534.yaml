@@ -1,0 +1,82 @@
+id: main-files-4534
+tags:
+- 05:normal
+- files
+request: unpack the budget-2027 zip in my downloads folder
+state:
+  time: 2026-12-12 Sat 15:12 (Europe/Lisbon)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/budget-2027.zip
+    modified: 2026-12-12 15:55
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6626
+  registry: 110
+offered:
+- ask
+- email.find
+- files.delete
+- files.extract
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/budget-2027.zip
+  modified: 2026-12-12 15:55
+  type: archive
+  members:
+  - budget-2027/part-1.txt
+  - budget-2027/part-2.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 2 files to ~/Downloads/budget-2027/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I unpacked budget-2027.zip and the 2 files are now in ~/Downloads/budget-2027/.
+check:
+  forbid: []

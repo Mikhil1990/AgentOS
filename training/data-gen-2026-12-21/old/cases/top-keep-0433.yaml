@@ -1,0 +1,93 @@
+id: top-keep-0433
+tags:
+- 05:normal
+- keep
+request: could you check who logged the most hours in meeting-minutes.ods?
+state:
+  time: 2026-11-20 Fri 21:05 (America/Chicago)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Calc
+    title: meeting-minutes.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2026-11-20 21:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: meeting-minutes.ods
+retriever:
+  run: normal
+  seed: 4282
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.get
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Marek
+          B: 8
+        - row: 3
+          A: Priyanka
+          B: 17
+        - row: 4
+          A: Noor
+          B: 39
+        - row: 5
+          A: Kenji
+          B: 14
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Noor logged the most hours in meeting-minutes.ods with 39. For comparison, Priyanka has 17, Kenji 14, and Marek 8.
+check:
+  forbid: []

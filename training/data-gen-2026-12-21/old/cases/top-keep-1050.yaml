@@ -1,0 +1,78 @@
+id: top-keep-1050
+tags:
+- 05:normal
+- keep
+request: can you tell me exactly what the waiting request would do?
+state:
+  time: 2026-11-02 Mon 14:40 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: services.open
+    detail: docker
+    asked: '14:40'
+  last_actions:
+  - t: '14:40'
+    who: agent
+    action: services.open
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 3301
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.get
+- ask
+- email.find
+- notes.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: services.open
+          detail: docker
+          asked: '14:40'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The pending request is asking to open the docker service. It would start Docker on your system, nothing else. It has been waiting since 14:40 and will only run if you approve it.
+check:
+  forbid: []

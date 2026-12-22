@@ -1,0 +1,84 @@
+id: main-suggest-1086
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend that I'll be late tomorrow
+state:
+  time: 2026-11-28 Sat 20:47 (Europe/Lisbon)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 1704
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - tabs.find
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- docs.set
+- email.create
+- email.find
+- email.get
+- files.find
+- files.open
+- notifications.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send SMS or text messages. I could draft an email to them instead if you like.
+check:
+  forbid: []

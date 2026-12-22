@@ -1,0 +1,78 @@
+id: main-judgment-3781
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: remind me tomorrow morning at 9 to water the plants
+state:
+  time: 2026-11-07 Sat 21:00 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 7358
+  registry: 110
+  right:
+  - devices.find
+  - notes.find
+  - notes.get
+offered:
+- ask
+- bookmarks.find
+- devices.close
+- devices.find
+- devices.get
+- notes.find
+- notes.get
+- notes.set
+- notifications.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: water the plants
+          due: 2026-11-08 09:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: created reminder r3
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I set a reminder to water the plants tomorrow, November 8, at 9:00.
+check:
+  forbid: []

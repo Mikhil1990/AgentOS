@@ -1,0 +1,103 @@
+id: main-recovery-0566
+tags:
+- 05:normal
+- recovery
+request: remind me to call the dentist tomorrow morning at 9
+state:
+  time: 2026-11-11 Wed 19:40 (Europe/Lisbon)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 5479
+  registry: 110
+  right:
+  - calendar.create
+  - calendar.find
+  - reminders.close
+  - windows.find
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.find
+- devices.close
+- files.find
+- files.open
+- notes.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- services.find
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Call the dentist
+          due: tomorrow 9:00
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: due must be a date like 2026-11-12 09:00
+    - call:
+        action: reminders.create
+        args: &id002
+          text: Call the dentist
+          due: 2026-11-12 09:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, you have a reminder to call the dentist tomorrow, November 12, at 9:00.
+check:
+  forbid: []

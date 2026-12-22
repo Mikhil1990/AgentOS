@@ -1,0 +1,77 @@
+id: main-keep-1495
+tags:
+- 05:normal
+- keep
+request: how many slides does my meeting-minutes.odp have and what are they?
+state:
+  time: 2027-02-08 Mon 11:31 (America/Bogota)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Impress
+    title: meeting-minutes.odp
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odp
+    modified: 2027-02-08 11:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: meeting-minutes.odp
+retriever:
+  run: normal
+  seed: 2587
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.get
+- media.get
+- reply
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Timeline
+        - slide: 2
+          title: Thanks
+        - slide: 3
+          title: Numbers
+        - slide: 4
+          title: Questions
+        - slide: 5
+          title: Welcome
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your presentation has 5 slides. Their titles are Welcome, Timeline, Numbers, Questions, and Thanks.
+check:
+  forbid: []

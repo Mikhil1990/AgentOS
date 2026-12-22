@@ -1,0 +1,68 @@
+id: main-exact-2473
+tags:
+- 05:normal
+- settings
+request: turn the screen brightness all the way up
+state:
+  time: 2026-12-15 Tue 19:55 (America/Chicago)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 6126
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.set
+- files.find
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '100'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 100
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the brightness is now set to 100, the maximum level.
+check:
+  forbid: []

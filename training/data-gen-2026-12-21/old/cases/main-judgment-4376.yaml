@@ -1,0 +1,76 @@
+id: main-judgment-4376
+tags:
+- 05:normal
+- judgment
+request: what's my screen brightness set to right now?
+state:
+  time: 2026-11-04 Wed 08:40 (America/Chicago)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 4692
+  registry: 110
+  right:
+  - email.find
+  - notes.find
+  - settings.set
+offered:
+- ask
+- disks.find
+- email.find
+- files.find
+- files.open
+- notes.find
+- notes.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: brightness
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: brightness
+          value: 72%
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your screen brightness is set to 72%.
+check:
+  forbid: []

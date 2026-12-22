@@ -1,0 +1,101 @@
+id: main-office-0021
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row of my packing list
+state:
+  time: 2026-11-19 Thu 09:47 (Europe/Lisbon)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Calc
+    title: packing-list.ods
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.ods
+    modified: 2026-11-19 09:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: packing-list.ods
+retriever:
+  run: normal
+  seed: 5219
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.get
+- context.get
+- files.open
+- reply
+- screen.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- windows.focus
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Rent 1
+          B: 187
+        - row: 3
+          A: Books 2
+          B: 216
+        - row: 4
+          A: Phone 3
+          B: 217
+        - row: 5
+          A: Gym 4
+          B: 94
+        - row: 6
+          A: Travel 5
+          B: 72
+        - row: 7
+          A: Gym 6
+          B: 296
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B8
+          value: =SUM(B2:B7)
+      backend: sim
+      result:
+        ok: true
+        changed: set B8 in f1; it shows 1082
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B8, right under the last row, and it shows 1082 as the total of the Cost column. The change can be undone if you want.
+check:
+  forbid: []

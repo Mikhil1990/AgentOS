@@ -1,0 +1,92 @@
+id: main-judgment-2137
+tags:
+- 05:normal
+- judgment
+request: which wifi network am I connected to right now?
+state:
+  time: 2027-02-07 Sun 20:40 (Australia/Sydney)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 5854
+  registry: 110
+  right:
+  - apps.find
+  - notes.find
+  - notes.get
+  - settings.set
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- files.find
+- network.find
+- notes.find
+- notes.get
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: good
+          secure: 'yes'
+          state: connected
+        - h: n2
+          name: Cafe_Guest
+          signal: weak
+          secure: 'yes'
+          state: available
+        - h: n3
+          name: TP-LINK_2244
+          signal: fair
+          secure: 'no'
+          state: available
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You are connected to HomeNet-5G with a good signal. Two other networks are in range: Cafe_Guest and TP-LINK_2244.'
+check:
+  forbid: []

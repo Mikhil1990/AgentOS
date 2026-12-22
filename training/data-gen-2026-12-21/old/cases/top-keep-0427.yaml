@@ -1,0 +1,64 @@
+id: top-keep-0427
+tags:
+- 05:normal
+- keep
+request: send me the link of my Train bookmark
+state:
+  time: 2026-11-19 Thu 16:47 (America/Toronto)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 7004
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- email.find
+- notifications.find
+- printers.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Train times
+          url: https://rail.example.org/timetable
+          folder: Work
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Found it, your Train bookmark is the one called Train times: https://rail.example.org/timetable'
+check:
+  forbid: []

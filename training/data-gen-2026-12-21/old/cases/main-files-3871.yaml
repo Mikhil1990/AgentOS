@@ -1,0 +1,86 @@
+id: main-files-3871
+tags:
+- 05:normal
+- files
+request: copy the budget sheet to the old folder on my desktop
+state:
+  time: 2026-12-05 Sat 11:20 (Europe/Berlin)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2026-11-30 17:42
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4212
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.copy
+- files.create
+- files.delete
+- files.extract
+- files.find
+- files.open
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/budget-2027.odt
+  modified: 2026-11-30 17:42
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-11-20 09:39
+  type: folder
+- path: ~/Desktop/old/budget-2027.odt
+  modified: 2026-11-22 09:02
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Desktop/old/budget-2027.odt already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There is already a file called budget-2027.odt in ~/Desktop/old/. Should I replace it, or keep both by saving the copy under a new name?
+check:
+  forbid: []

@@ -1,0 +1,89 @@
+id: main-plain-name-0199
+tags:
+- 05:normal
+- services
+request: stop docker
+state:
+  time: 2026-11-26 Thu 08:20 (Asia/Tokyo)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2804
+  registry: 110
+offered:
+- ask
+- disks.close
+- email.find
+- files.open
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: docker
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.close
+        approval: p1
+        ok: true
+        changed: stopped docker.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll stop the docker service now. It will wait for your OK before anything runs.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, docker is stopped. You can undo this if you want it running again.
+check:
+  forbid: []

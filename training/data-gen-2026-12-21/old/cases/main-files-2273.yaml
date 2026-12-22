@@ -1,0 +1,80 @@
+id: main-files-2273
+tags:
+- 05:normal
+- files
+request: make a folder on my desktop called tax-summary
+state:
+  time: 2026-11-13 Fri 09:47 (Asia/Tokyo)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 4254
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- files.create
+- files.edit
+- files.extract
+- files.find
+- files.get
+- files.move
+- files.open
+- files.write
+- notifications.create
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Desktop/tax-summary/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Desktop/tax-summary/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the folder tax-summary is now on your Desktop.
+check:
+  forbid: []

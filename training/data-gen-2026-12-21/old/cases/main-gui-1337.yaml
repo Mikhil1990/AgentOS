@@ -1,0 +1,76 @@
+id: main-gui-1337
+tags:
+- 05:normal
+- gui
+request: press ctrl+s in darktable for me
+state:
+  time: 2027-01-19 Tue 07:00 (Europe/Lisbon)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Darktable
+    title: IMG_2031.raw
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Darktable
+    title: IMG_2031.raw
+retriever:
+  run: normal
+  seed: 2702
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+s
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+s to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the key combination ctrl+s to Darktable so your edit to IMG_2031.raw gets saved. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, ctrl+s was sent to Darktable.
+check:
+  forbid: []

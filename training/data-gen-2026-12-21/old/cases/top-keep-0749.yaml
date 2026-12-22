@@ -1,0 +1,91 @@
+id: top-keep-0749
+tags:
+- 05:normal
+- keep
+request: what exatly would the waiting request do if i say yes
+state:
+  time: 2027-01-29 Fri 14:40 (Europe/Lisbon)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: services.open
+    detail: docker
+    asked: '14:40'
+  last_actions:
+  - t: '14:40'
+    who: agent
+    action: services.open
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 1593
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.get
+- ask
+- devices.get
+- email.get
+- notes.get
+- reminders.create
+- reply
+- screen.get
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: services.open
+          detail: docker
+          asked: '14:40'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The waiting request would start the docker service. It has been waiting for your OK since 14:40. Tell me if you want to go ahead.
+check:
+  forbid: []

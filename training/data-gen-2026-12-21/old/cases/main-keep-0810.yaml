@@ -1,0 +1,91 @@
+id: main-keep-0810
+tags:
+- 05:normal
+- keep
+request: what's Marek's phone number?
+state:
+  time: 2027-01-03 Sun 20:47 (Europe/Warsaw)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3757
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- contacts.get
+- network.find
+- notes.find
+- reminders.create
+- reply
+- services.find
+- services.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: contacts.find
+        args:
+          query: Marek
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Marek Ito
+          email: marek@studio.example
+          phone: +61 420 3470
+    - call:
+        action: contacts.get
+        args:
+          contact: k1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Marek
+          email: marek@studio.example
+          phone: +61 420 3470
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Marek's number is +61 420 3470.
+check:
+  forbid: []

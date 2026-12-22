@@ -1,0 +1,72 @@
+id: main-suggest-0945
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: oops, I closed a browser tab by mistake, can you bring it back?
+state:
+  time: 2026-12-06 Sun 18:31 (Europe/Lisbon)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 3439
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- docs.create
+- docs.set
+- email.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't reopen closed tabs, but if the browser is still running you can press Ctrl+Shift+T in its window to restore the last closed tab.
+check:
+  forbid: []

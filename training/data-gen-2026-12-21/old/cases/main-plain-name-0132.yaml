@@ -1,0 +1,82 @@
+id: main-plain-name-0132
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: connect my JBL speaker
+state:
+  time: 2026-12-09 Wed 21:31 (Africa/Nairobi)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3551
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- files.open
+- reminders.create
+- reply
+- services.open
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: JBL Flip 6
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: JBL II
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two devices matched: JBL Flip 6 and JBL II. Which one should I connect?'
+check:
+  forbid: []

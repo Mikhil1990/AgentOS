@@ -1,0 +1,81 @@
+id: main-office-4349
+tags:
+- 05:normal
+- slides
+request: add a slide called Results at the end of my tax summary presentation
+state:
+  time: 2026-11-04 Wed 07:20 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Impress
+    title: tax-summary.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odp
+    modified: 2026-11-04 07:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: tax-summary.odp
+retriever:
+  run: normal
+  seed: 4072
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- docs.create
+- files.open
+- notes.create
+- notifications.create
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Results
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Results as slide 4 at the end of tax-summary.odp. You can undo it if needed.
+check:
+  forbid: []

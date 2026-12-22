@@ -1,0 +1,81 @@
+id: main-exact-3491
+tags:
+- 05:normal
+- calendar
+request: add car service to my calendar friday at 10:30
+state:
+  time: 2027-01-16 Sat 18:47 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 2316
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- files.create
+- files.find
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Car service
+          start: 2027-01-22 10:30
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Car service" on 2027-01-22 10:30
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added Car service to your calendar for Friday, January 22 at 10:30. You can undo it if that time changes.
+check:
+  forbid: []

@@ -1,0 +1,89 @@
+id: main-files-0939
+tags:
+- 05:normal
+- files
+request: move client-brief.docx into the Archive folder in Documents
+state:
+  time: 2026-12-17 Thu 07:05 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.docx
+    modified: 2026-12-12 18:50
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6745
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.copy
+- files.find
+- files.get
+- files.move
+- files.open
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/client-brief.docx
+  modified: 2026-12-12 18:50
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-12-04 11:04
+  type: folder
+- path: ~/Documents/Archive/client-brief.docx
+  modified: 2026-12-08 11:59
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Documents/Archive/client-brief.docx already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There's already a file called client-brief.docx in the Archive folder. Should I replace it with your newer version, or keep both by renaming the incoming one to something like client-brief (1).docx?
+check:
+  forbid: []

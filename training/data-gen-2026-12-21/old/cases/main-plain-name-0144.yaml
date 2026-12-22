@@ -1,0 +1,83 @@
+id: main-plain-name-0144
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: disconnect my jabra earbuds
+state:
+  time: 2027-01-02 Sat 19:20 (America/Chicago)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1349
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- disks.close
+- files.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: earbuds
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Jabra Elite 4
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Jabra II
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matching devices: Jabra Elite 4 and Jabra II. Which one should I disconnect?'
+check:
+  forbid: []

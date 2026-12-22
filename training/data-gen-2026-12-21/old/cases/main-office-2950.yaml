@@ -1,0 +1,75 @@
+id: main-office-2950
+tags:
+- 05:normal
+- slides
+request: add a thank you slide at the end of my budget presentation
+state:
+  time: 2027-02-08 Mon 17:20 (America/Toronto)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Impress
+    title: budget-2027.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odp
+    modified: 2027-02-08 17:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: budget-2027.odp
+retriever:
+  run: normal
+  seed: 786
+  registry: 110
+offered:
+- ask
+- docs.create
+- files.find
+- notes.create
+- notifications.create
+- print.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Thank you
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled Thank you as slide 4 at the end of budget-2027.odp.
+check:
+  forbid: []

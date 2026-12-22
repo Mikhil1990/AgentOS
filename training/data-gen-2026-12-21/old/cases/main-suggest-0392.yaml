@@ -1,0 +1,68 @@
+id: main-suggest-0392
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Ajay that I'll be late today
+state:
+  time: 2026-12-09 Wed 11:00 (Asia/Kolkata)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 7453
+  registry: 110
+  right:
+  - docs.set
+  - settings.set
+  - web.open
+offered:
+- ask
+- docs.edit
+- docs.set
+- files.find
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message to contact
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send text messages, so I can't message Ajay for you. You could text him from your phone, or I can add a note reminding you to let him know.
+check:
+  forbid: []

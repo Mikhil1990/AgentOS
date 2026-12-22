@@ -1,0 +1,76 @@
+id: main-judgment-2657
+tags:
+- 05:normal
+- judgment
+request: what's my volume set to right now?
+state:
+  time: 2026-11-10 Tue 15:00 (America/Bogota)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2026-11-10 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 273
+  registry: 110
+  right:
+  - settings.get
+  - settings.set
+  - windows.close
+offered:
+- apps.open
+- ask
+- contacts.get
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: volume
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: volume
+          value: '45'
+        - h: s2
+          key: mute
+          value: 'false'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your volume is set to 45 and sound is not muted.
+check:
+  forbid: []

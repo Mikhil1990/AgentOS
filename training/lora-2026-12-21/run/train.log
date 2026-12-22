@@ -1,0 +1,874 @@
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+W1221 14:57:49.278000 155 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1221 14:57:49.552000 155 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unsloth: xformers does not load with torch 2.14.1+cu130, using PyTorch attention (UNSLOTH_ENABLE_LOGGING=1 for the fix).
+🦥 Unsloth Zoo will now patch everything to make training faster!
+==((====))==  Unsloth 2026.12.13: Fast Inkling2_Loop patching. Transformers: 5.24.0.
+   \\   /|    NVIDIA A40. Num GPUs = 1. Max memory: 44.424 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.14.1+cu130. CUDA: 8.6. CUDA Toolkit: 13.0. Triton: 3.8.0
+\        /    Bfloat16 = TRUE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+Loading weights:   0%|          | 0/693 [00:00<?, ?it/s]Loading weights:   2%|▏         | 16/693 [00:00<00:36, 18.61it/s]Loading weights:   3%|▎         | 18/693 [00:01<01:16,  8.88it/s]Loading weights:   6%|▌         | 40/693 [00:02<00:36, 18.01it/s]Loading weights:   9%|▉         | 62/693 [00:04<00:40, 15.48it/s]Loading weights:  12%|█▏        | 84/693 [00:04<00:29, 20.98it/s]Loading weights:  15%|█▌        | 106/693 [00:05<00:27, 20.99it/s]Loading weights:  19%|█▉        | 130/693 [00:05<00:17, 31.34it/s]Loading weights:  20%|██        | 139/693 [00:07<00:29, 18.57it/s]Loading weights:  22%|██▏       | 154/693 [00:07<00:27, 19.35it/s]Loading weights:  24%|██▎       | 164/693 [00:16<02:00,  4.39it/s]Loading weights:  62%|██████▏   | 431/693 [00:16<00:06, 39.26it/s]Loading weights:  74%|███████▍  | 515/693 [00:18<00:04, 43.03it/s]Loading weights:  83%|████████▎ | 576/693 [00:19<00:02, 46.03it/s]Loading weights:  89%|████████▉ | 620/693 [00:22<00:02, 34.00it/s]Loading weights:  94%|█████████▍| 652/693 [00:23<00:01, 33.80it/s]Loading weights:  97%|█████████▋| 675/693 [00:25<00:00, 26.11it/s]Loading weights: 100%|█████████▉| 692/693 [00:27<00:00, 18.40it/s]Loading weights: 100%|██████████| 693/693 [00:27<00:00, 24.87it/s]
+Unsloth: /workspace/work/gguf has no tokenizer files, so the tokenizer is read from Inkling-2-Mini-UD-Q4_K_M.gguf.
+Unsloth: Inkling 2 language attention uses FlexAttention (relative bias + sinks fused).
+trainable params: 58,294,272 || all params: 16,512,963,744 || trainable%: 0.3530
+attention modules 120 first ('base_model.model.model.layers.0.self_attn.q_proj.linear', 16, 1.0, (16, 2304))
+expert modules 48 first ('base_model.model.model.layers.0.mlp.experts', 2, 8.0, (256, 1152))
+train samples 7134 val samples 100
+`causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+base val loss 0.9629212741553783
+Unsloth: Will smartly offload gradients to save VRAM!
+Autotune Choices Stats:
+{"num_choices": 9, "num_triton_choices": 9, "best_kernel": "triton_flex_attention_backward_6", "best_kernel_desc": "BLOCKS_ARE_CONTIGUOUS=False, BLOCK_M1=32, BLOCK_M2=32, BLOCK_N1=32, BLOCK_N2=32, FLOAT32_PRECISION=\"'ieee'\", FORCE_USE_FLEX_ATTENTION=True, GQA_SHARED_HEADS=3, HAS_FULL_BLOCKS=True, IS_DIVISIBLE=False, OUTPUT_LOGSUMEXP=True, OUTPUT_MAX=False, PRESCALE_QK=False, QK_HEAD_DIM=128, QK_HEAD_DIM_ROUNDED=128, ROWS_GUARANTEED_SAFE=False, SAFE_HEAD_DIM=True, SM_SCALE=0.08838834764831845, SPARSE_KV_BLOCK_SIZE=128, SPARSE_Q_BLOCK_SIZE=128, USE_TMA=False, V_HEAD_DIM=128, V_HEAD_DIM_ROUNDED=128, WRITE_DQ=True, num_stages=2, num_warps=4", "best_time": 12.861632347106934, "best_triton_pos": 0}
+Autotune Choices Stats:
+{"num_choices": 9, "num_triton_choices": 9, "best_kernel": "triton_flex_attention_backward_16", "best_kernel_desc": "BLOCKS_ARE_CONTIGUOUS=False, BLOCK_M1=32, BLOCK_M2=32, BLOCK_N1=32, BLOCK_N2=32, FLOAT32_PRECISION=\"'ieee'\", FORCE_USE_FLEX_ATTENTION=True, GQA_SHARED_HEADS=3, HAS_FULL_BLOCKS=True, IS_DIVISIBLE=False, OUTPUT_LOGSUMEXP=True, OUTPUT_MAX=False, PRESCALE_QK=False, QK_HEAD_DIM=128, QK_HEAD_DIM_ROUNDED=128, ROWS_GUARANTEED_SAFE=False, SAFE_HEAD_DIM=True, SM_SCALE=0.08838834764831845, SPARSE_KV_BLOCK_SIZE=128, SPARSE_Q_BLOCK_SIZE=128, USE_TMA=False, V_HEAD_DIM=128, V_HEAD_DIM_ROUNDED=128, WRITE_DQ=True, num_stages=2, num_warps=4", "best_time": 10.583744049072266, "best_triton_pos": 0}
+Unsloth: gradient checkpointing keeps 2 of 24 decoder layers' activations instead of recomputing them, using 3.58 GB of a 8.62 GB budget taken from free VRAM (est. 7.2 GB held with looped layers counted per call; fits free VRAM); shorter batches keep more. Cap it with UNSLOTH_GC_KEEP_MAX_GB = N (GB, or N% of the card), or recompute every layer with UNSLOTH_GC_KEEP_LAYERS = 0.
+Unsloth: Double buffering enabled (parallel H2D + compute) for backward pass.
+step 1/445 loss 0.9727 tok/s 270 elapsed 2.2m peak 37.9GiB
+step 2/445 loss 1.0207 tok/s 344 elapsed 3.4m peak 38.4GiB
+step 3/445 loss 0.9463 tok/s 378 elapsed 4.6m peak 38.5GiB
+step 4/445 loss 0.9101 tok/s 398 elapsed 5.8m peak 38.5GiB
+step 5/445 loss 0.9070 tok/s 412 elapsed 7.0m peak 38.6GiB
+step 6/445 loss 0.7547 tok/s 422 elapsed 8.2m peak 38.8GiB
+step 7/445 loss 0.6847 tok/s 429 elapsed 9.5m peak 38.8GiB
+step 8/445 loss 0.5890 tok/s 435 elapsed 10.7m peak 38.8GiB
+step 9/445 loss 0.5249 tok/s 438 elapsed 11.9m peak 38.8GiB
+step 10/445 loss 0.4563 tok/s 443 elapsed 13.1m peak 38.8GiB
+step 11/445 loss 0.4641 tok/s 445 elapsed 14.2m peak 38.8GiB
+step 12/445 loss 0.4818 tok/s 448 elapsed 15.4m peak 38.8GiB
+step 13/445 loss 0.4409 tok/s 449 elapsed 16.6m peak 38.8GiB
+step 14/445 loss 0.4203 tok/s 451 elapsed 17.8m peak 38.8GiB
+step 15/445 loss 0.4808 tok/s 453 elapsed 19.1m peak 38.8GiB
+step 16/445 loss 0.5168 tok/s 454 elapsed 20.2m peak 38.8GiB
+step 17/445 loss 0.4736 tok/s 455 elapsed 21.4m peak 38.8GiB
+step 18/445 loss 0.4661 tok/s 456 elapsed 22.7m peak 38.8GiB
+step 19/445 loss 0.5016 tok/s 457 elapsed 23.9m peak 38.8GiB
+step 20/445 loss 0.5666 tok/s 459 elapsed 25.1m peak 38.8GiB
+step 21/445 loss 0.4115 tok/s 459 elapsed 26.3m peak 38.8GiB
+step 22/445 loss 0.4094 tok/s 460 elapsed 27.5m peak 38.8GiB
+step 23/445 loss 0.4432 tok/s 460 elapsed 28.7m peak 38.8GiB
+step 24/445 loss 0.3546 tok/s 461 elapsed 29.8m peak 38.8GiB
+step 25/445 loss 0.4349 tok/s 462 elapsed 31.1m peak 38.8GiB
+step 26/445 loss 0.3486 tok/s 462 elapsed 32.2m peak 38.8GiB
+step 27/445 loss 0.3978 tok/s 463 elapsed 33.4m peak 38.8GiB
+step 28/445 loss 0.4356 tok/s 463 elapsed 34.6m peak 38.8GiB
+step 29/445 loss 0.3536 tok/s 464 elapsed 35.8m peak 38.8GiB
+step 30/445 loss 0.3109 tok/s 464 elapsed 36.9m peak 38.8GiB
+step 31/445 loss 0.4555 tok/s 465 elapsed 38.1m peak 38.8GiB
+step 32/445 loss 0.4265 tok/s 465 elapsed 39.3m peak 38.8GiB
+step 33/445 loss 0.2991 tok/s 465 elapsed 40.5m peak 38.8GiB
+step 34/445 loss 0.3791 tok/s 465 elapsed 41.7m peak 38.8GiB
+step 35/445 loss 0.3859 tok/s 466 elapsed 42.9m peak 38.8GiB
+step 36/445 loss 0.3172 tok/s 466 elapsed 44.1m peak 38.8GiB
+step 37/445 loss 0.4220 tok/s 467 elapsed 45.4m peak 38.8GiB
+step 38/445 loss 0.3372 tok/s 467 elapsed 46.6m peak 38.8GiB
+step 39/445 loss 0.3745 tok/s 467 elapsed 47.8m peak 38.8GiB
+step 40/445 loss 0.2885 tok/s 467 elapsed 48.9m peak 38.8GiB
+step 41/445 loss 0.3789 tok/s 468 elapsed 50.2m peak 38.8GiB
+step 42/445 loss 0.4235 tok/s 468 elapsed 51.4m peak 38.8GiB
+step 43/445 loss 0.4324 tok/s 468 elapsed 52.6m peak 38.8GiB
+step 44/445 loss 0.2980 tok/s 468 elapsed 53.8m peak 38.8GiB
+/workspace/work/venv/lib/python3.12/site-packages/peft/utils/save_and_load.py:364: UserWarning: Could not find a config file in /workspace/work/gguf - will assume that the vocabulary was not modified.
+  warnings.warn(
+step 44 val loss 0.3700
+step 45/445 loss 0.4483 tok/s 445 elapsed 57.8m peak 38.8GiB
+step 46/445 loss 0.4460 tok/s 446 elapsed 59.0m peak 38.8GiB
+step 47/445 loss 0.3454 tok/s 447 elapsed 60.2m peak 38.8GiB
+step 48/445 loss 0.3925 tok/s 447 elapsed 61.5m peak 38.8GiB
+step 49/445 loss 0.2934 tok/s 448 elapsed 62.7m peak 38.8GiB
+step 50/445 loss 0.4873 tok/s 449 elapsed 64.0m peak 38.8GiB
+step 51/445 loss 0.3358 tok/s 450 elapsed 65.3m peak 38.8GiB
+step 52/445 loss 0.3429 tok/s 450 elapsed 66.6m peak 38.8GiB
+step 53/445 loss 0.3366 tok/s 450 elapsed 67.7m peak 38.8GiB
+step 54/445 loss 0.3952 tok/s 451 elapsed 68.9m peak 38.8GiB
+step 55/445 loss 0.3286 tok/s 451 elapsed 70.1m peak 38.8GiB
+step 56/445 loss 0.4613 tok/s 452 elapsed 71.4m peak 38.8GiB
+step 57/445 loss 0.3011 tok/s 452 elapsed 72.6m peak 38.8GiB
+step 58/445 loss 0.3698 tok/s 452 elapsed 73.7m peak 38.8GiB
+step 59/445 loss 0.3442 tok/s 453 elapsed 74.9m peak 38.8GiB
+step 60/445 loss 0.3022 tok/s 453 elapsed 76.1m peak 38.8GiB
+step 61/445 loss 0.3128 tok/s 453 elapsed 77.3m peak 38.8GiB
+step 62/445 loss 0.3556 tok/s 454 elapsed 78.6m peak 38.8GiB
+step 63/445 loss 0.3965 tok/s 454 elapsed 79.8m peak 38.8GiB
+step 64/445 loss 0.2797 tok/s 454 elapsed 81.0m peak 38.8GiB
+step 65/445 loss 0.3055 tok/s 455 elapsed 82.1m peak 38.8GiB
+step 66/445 loss 0.3917 tok/s 455 elapsed 83.4m peak 38.8GiB
+step 67/445 loss 0.3038 tok/s 455 elapsed 84.5m peak 38.8GiB
+step 68/445 loss 0.4062 tok/s 456 elapsed 85.7m peak 38.8GiB
+step 69/445 loss 0.2778 tok/s 456 elapsed 86.9m peak 38.8GiB
+step 70/445 loss 0.3905 tok/s 456 elapsed 88.2m peak 38.8GiB
+step 71/445 loss 0.3387 tok/s 457 elapsed 89.4m peak 38.8GiB
+step 72/445 loss 0.3300 tok/s 457 elapsed 90.7m peak 38.8GiB
+step 73/445 loss 0.3330 tok/s 457 elapsed 91.9m peak 38.8GiB
+step 74/445 loss 0.3333 tok/s 458 elapsed 93.1m peak 38.8GiB
+step 75/445 loss 0.3054 tok/s 458 elapsed 94.2m peak 38.8GiB
+step 76/445 loss 0.3045 tok/s 458 elapsed 95.4m peak 38.8GiB
+step 77/445 loss 0.3624 tok/s 458 elapsed 96.6m peak 38.8GiB
+step 78/445 loss 0.3453 tok/s 458 elapsed 97.7m peak 38.8GiB
+step 79/445 loss 0.3533 tok/s 458 elapsed 99.0m peak 38.8GiB
+step 80/445 loss 0.2955 tok/s 459 elapsed 100.2m peak 38.8GiB
+step 81/445 loss 0.2625 tok/s 459 elapsed 101.4m peak 38.8GiB
+step 82/445 loss 0.3287 tok/s 459 elapsed 102.6m peak 38.8GiB
+step 83/445 loss 0.3467 tok/s 459 elapsed 103.8m peak 38.8GiB
+step 84/445 loss 0.3765 tok/s 460 elapsed 105.1m peak 38.8GiB
+step 85/445 loss 0.2888 tok/s 460 elapsed 106.3m peak 38.8GiB
+step 86/445 loss 0.3172 tok/s 460 elapsed 107.5m peak 38.8GiB
+step 87/445 loss 0.2797 tok/s 460 elapsed 108.7m peak 38.8GiB
+step 88/445 loss 0.3532 tok/s 460 elapsed 110.0m peak 38.8GiB
+step 88 val loss 0.3242
+step 89/445 loss 0.3093 tok/s 449 elapsed 114.0m peak 38.8GiB
+step 90/445 loss 0.2974 tok/s 449 elapsed 115.2m peak 38.8GiB
+step 91/445 loss 0.3319 tok/s 450 elapsed 116.4m peak 38.8GiB
+step 92/445 loss 0.3345 tok/s 450 elapsed 117.7m peak 38.8GiB
+step 93/445 loss 0.3175 tok/s 450 elapsed 118.9m peak 38.8GiB
+step 94/445 loss 0.2851 tok/s 450 elapsed 120.0m peak 38.8GiB
+step 95/445 loss 0.3430 tok/s 451 elapsed 121.2m peak 38.8GiB
+step 96/445 loss 0.2844 tok/s 451 elapsed 122.5m peak 38.8GiB
+step 97/445 loss 0.3147 tok/s 451 elapsed 123.7m peak 38.8GiB
+step 98/445 loss 0.2590 tok/s 452 elapsed 124.9m peak 38.8GiB
+step 99/445 loss 0.2956 tok/s 452 elapsed 126.2m peak 38.8GiB
+step 100/445 loss 0.2579 tok/s 452 elapsed 127.4m peak 38.8GiB
+step 101/445 loss 0.3692 tok/s 452 elapsed 128.6m peak 38.8GiB
+step 102/445 loss 0.3463 tok/s 453 elapsed 129.8m peak 38.8GiB
+step 103/445 loss 0.3570 tok/s 453 elapsed 131.1m peak 38.8GiB
+step 104/445 loss 0.2895 tok/s 453 elapsed 132.2m peak 38.8GiB
+step 105/445 loss 0.2398 tok/s 453 elapsed 133.4m peak 38.8GiB
+step 106/445 loss 0.3222 tok/s 453 elapsed 134.7m peak 38.8GiB
+step 107/445 loss 0.2482 tok/s 454 elapsed 135.9m peak 38.8GiB
+step 108/445 loss 0.3030 tok/s 454 elapsed 137.1m peak 38.8GiB
+step 109/445 loss 0.4106 tok/s 454 elapsed 138.3m peak 38.8GiB
+step 110/445 loss 0.2670 tok/s 454 elapsed 139.6m peak 38.8GiB
+step 111/445 loss 0.2450 tok/s 455 elapsed 140.8m peak 38.8GiB
+step 112/445 loss 0.2938 tok/s 455 elapsed 142.0m peak 38.8GiB
+step 113/445 loss 0.3570 tok/s 455 elapsed 143.3m peak 38.8GiB
+step 114/445 loss 0.2504 tok/s 455 elapsed 144.5m peak 38.8GiB
+step 115/445 loss 0.3387 tok/s 455 elapsed 145.8m peak 38.8GiB
+step 116/445 loss 0.2889 tok/s 455 elapsed 147.0m peak 38.8GiB
+step 117/445 loss 0.3126 tok/s 455 elapsed 148.3m peak 38.8GiB
+step 118/445 loss 0.3063 tok/s 455 elapsed 149.5m peak 38.8GiB
+step 119/445 loss 0.2513 tok/s 455 elapsed 150.8m peak 38.8GiB
+step 120/445 loss 0.2789 tok/s 455 elapsed 152.1m peak 38.8GiB
+step 121/445 loss 0.3613 tok/s 455 elapsed 153.3m peak 38.8GiB
+step 122/445 loss 0.2868 tok/s 455 elapsed 154.6m peak 38.8GiB
+step 123/445 loss 0.3098 tok/s 455 elapsed 155.9m peak 38.8GiB
+step 124/445 loss 0.2722 tok/s 455 elapsed 157.1m peak 38.8GiB
+step 125/445 loss 0.2711 tok/s 455 elapsed 158.3m peak 38.8GiB
+step 126/445 loss 0.2958 tok/s 455 elapsed 159.5m peak 38.8GiB
+step 127/445 loss 0.3033 tok/s 455 elapsed 160.7m peak 38.8GiB
+step 128/445 loss 0.2335 tok/s 456 elapsed 162.0m peak 38.8GiB
+step 129/445 loss 0.2812 tok/s 456 elapsed 163.2m peak 38.8GiB
+step 130/445 loss 0.2779 tok/s 456 elapsed 164.4m peak 38.8GiB
+step 131/445 loss 0.3260 tok/s 456 elapsed 165.7m peak 38.8GiB
+step 132/445 loss 0.4418 tok/s 456 elapsed 166.9m peak 38.8GiB
+step 132 val loss 0.3129
+step 133/445 loss 0.2812 tok/s 449 elapsed 171.0m peak 38.8GiB
+step 134/445 loss 0.2767 tok/s 449 elapsed 172.3m peak 38.8GiB
+step 135/445 loss 0.2705 tok/s 450 elapsed 173.5m peak 38.8GiB
+step 136/445 loss 0.2587 tok/s 450 elapsed 174.7m peak 38.8GiB
+step 137/445 loss 0.3195 tok/s 450 elapsed 176.0m peak 38.8GiB
+step 138/445 loss 0.2698 tok/s 450 elapsed 177.0m peak 38.8GiB
+step 139/445 loss 0.3343 tok/s 450 elapsed 178.3m peak 38.8GiB
+step 140/445 loss 0.2526 tok/s 450 elapsed 179.6m peak 38.8GiB
+step 141/445 loss 0.2777 tok/s 451 elapsed 180.8m peak 38.8GiB
+step 142/445 loss 0.2860 tok/s 451 elapsed 182.0m peak 38.8GiB
+step 143/445 loss 0.2669 tok/s 451 elapsed 183.3m peak 38.8GiB
+step 144/445 loss 0.2897 tok/s 451 elapsed 184.5m peak 38.8GiB
+step 145/445 loss 0.3063 tok/s 451 elapsed 185.8m peak 38.8GiB
+step 146/445 loss 0.2761 tok/s 452 elapsed 187.0m peak 38.8GiB
+step 147/445 loss 0.2638 tok/s 452 elapsed 188.1m peak 38.8GiB
+step 148/445 loss 0.2807 tok/s 452 elapsed 189.3m peak 38.8GiB
+step 149/445 loss 0.3180 tok/s 452 elapsed 190.5m peak 38.8GiB
+step 150/445 loss 0.2878 tok/s 452 elapsed 191.7m peak 38.8GiB
+step 151/445 loss 0.2917 tok/s 452 elapsed 193.0m peak 38.8GiB
+step 152/445 loss 0.2963 tok/s 452 elapsed 194.2m peak 38.8GiB
+step 153/445 loss 0.3148 tok/s 452 elapsed 195.4m peak 38.8GiB
+step 154/445 loss 0.2367 tok/s 453 elapsed 196.6m peak 38.8GiB
+step 155/445 loss 0.2305 tok/s 453 elapsed 197.7m peak 38.8GiB
+step 156/445 loss 0.3048 tok/s 453 elapsed 199.0m peak 38.8GiB
+step 157/445 loss 0.2590 tok/s 453 elapsed 200.2m peak 38.8GiB
+step 158/445 loss 0.2825 tok/s 453 elapsed 201.5m peak 38.8GiB
+step 159/445 loss 0.2641 tok/s 453 elapsed 202.7m peak 38.8GiB
+step 160/445 loss 0.3096 tok/s 453 elapsed 204.0m peak 38.8GiB
+step 161/445 loss 0.3211 tok/s 454 elapsed 205.2m peak 38.8GiB
+step 162/445 loss 0.3126 tok/s 454 elapsed 206.5m peak 38.8GiB
+step 163/445 loss 0.2489 tok/s 454 elapsed 207.7m peak 38.8GiB
+step 164/445 loss 0.3459 tok/s 454 elapsed 209.0m peak 38.8GiB
+step 165/445 loss 0.3412 tok/s 454 elapsed 210.2m peak 38.8GiB
+step 166/445 loss 0.3224 tok/s 454 elapsed 211.5m peak 38.8GiB
+step 167/445 loss 0.3002 tok/s 454 elapsed 212.7m peak 38.8GiB
+step 168/445 loss 0.2393 tok/s 454 elapsed 213.8m peak 38.8GiB
+step 169/445 loss 0.2235 tok/s 455 elapsed 215.1m peak 38.8GiB
+step 170/445 loss 0.3200 tok/s 455 elapsed 216.4m peak 38.8GiB
+step 171/445 loss 0.3265 tok/s 455 elapsed 217.6m peak 38.8GiB
+step 172/445 loss 0.2953 tok/s 455 elapsed 218.8m peak 38.8GiB
+step 173/445 loss 0.2863 tok/s 455 elapsed 220.0m peak 38.8GiB
+step 174/445 loss 0.2093 tok/s 455 elapsed 221.2m peak 38.8GiB
+step 175/445 loss 0.2867 tok/s 455 elapsed 222.4m peak 38.8GiB
+step 176/445 loss 0.2321 tok/s 455 elapsed 223.6m peak 38.8GiB
+step 176 val loss 0.3080
+step 177/445 loss 0.2482 tok/s 450 elapsed 227.6m peak 38.8GiB
+step 178/445 loss 0.2962 tok/s 450 elapsed 228.9m peak 38.8GiB
+step 179/445 loss 0.2971 tok/s 450 elapsed 230.2m peak 38.8GiB
+step 180/445 loss 0.2566 tok/s 450 elapsed 231.4m peak 38.8GiB
+step 181/445 loss 0.2826 tok/s 450 elapsed 232.6m peak 38.8GiB
+step 182/445 loss 0.2723 tok/s 450 elapsed 233.8m peak 38.8GiB
+step 183/445 loss 0.2655 tok/s 451 elapsed 235.0m peak 38.8GiB
+step 184/445 loss 0.3129 tok/s 451 elapsed 236.3m peak 38.8GiB
+step 185/445 loss 0.2893 tok/s 451 elapsed 237.5m peak 38.8GiB
+step 186/445 loss 0.2899 tok/s 451 elapsed 238.7m peak 38.8GiB
+step 187/445 loss 0.3609 tok/s 451 elapsed 239.9m peak 38.8GiB
+step 188/445 loss 0.3133 tok/s 451 elapsed 241.1m peak 38.8GiB
+step 189/445 loss 0.3049 tok/s 451 elapsed 242.2m peak 38.8GiB
+step 190/445 loss 0.3244 tok/s 451 elapsed 243.4m peak 38.8GiB
+step 191/445 loss 0.3070 tok/s 451 elapsed 244.6m peak 38.8GiB
+step 192/445 loss 0.3060 tok/s 451 elapsed 245.8m peak 38.8GiB
+step 193/445 loss 0.3184 tok/s 452 elapsed 247.0m peak 38.8GiB
+step 194/445 loss 0.2806 tok/s 452 elapsed 248.2m peak 38.8GiB
+step 195/445 loss 0.3419 tok/s 452 elapsed 249.4m peak 38.8GiB
+step 196/445 loss 0.3115 tok/s 452 elapsed 250.6m peak 38.8GiB
+step 197/445 loss 0.2918 tok/s 452 elapsed 251.7m peak 38.8GiB
+step 198/445 loss 0.2686 tok/s 452 elapsed 252.9m peak 38.8GiB
+step 199/445 loss 0.2693 tok/s 452 elapsed 254.1m peak 38.8GiB
+step 200/445 loss 0.2605 tok/s 452 elapsed 255.4m peak 38.8GiB
+step 201/445 loss 0.3105 tok/s 452 elapsed 256.6m peak 38.8GiB
+step 202/445 loss 0.3257 tok/s 452 elapsed 257.8m peak 38.8GiB
+step 203/445 loss 0.3416 tok/s 453 elapsed 259.1m peak 38.8GiB
+step 204/445 loss 0.3097 tok/s 453 elapsed 260.3m peak 38.8GiB
+step 205/445 loss 0.3148 tok/s 453 elapsed 261.5m peak 38.8GiB
+step 206/445 loss 0.2735 tok/s 453 elapsed 262.7m peak 38.8GiB
+step 207/445 loss 0.2524 tok/s 453 elapsed 263.9m peak 38.8GiB
+step 208/445 loss 0.2332 tok/s 453 elapsed 265.2m peak 38.8GiB
+step 209/445 loss 0.2781 tok/s 453 elapsed 266.4m peak 38.8GiB
+step 210/445 loss 0.3163 tok/s 453 elapsed 267.6m peak 38.8GiB
+step 211/445 loss 0.3130 tok/s 453 elapsed 268.9m peak 38.8GiB
+step 212/445 loss 0.2310 tok/s 454 elapsed 270.1m peak 38.8GiB
+step 213/445 loss 0.2796 tok/s 454 elapsed 271.3m peak 38.8GiB
+step 214/445 loss 0.2551 tok/s 454 elapsed 272.6m peak 38.8GiB
+step 215/445 loss 0.2555 tok/s 454 elapsed 273.8m peak 38.8GiB
+step 216/445 loss 0.2350 tok/s 454 elapsed 275.1m peak 38.8GiB
+step 217/445 loss 0.2680 tok/s 454 elapsed 276.3m peak 38.8GiB
+step 218/445 loss 0.3210 tok/s 454 elapsed 277.5m peak 38.8GiB
+step 219/445 loss 0.2704 tok/s 454 elapsed 278.8m peak 38.8GiB
+step 220/445 loss 0.3308 tok/s 454 elapsed 280.0m peak 38.8GiB
+step 220 val loss 0.2977
+step 221/445 loss 0.3281 tok/s 450 elapsed 284.0m peak 38.8GiB
+step 222/445 loss 0.2838 tok/s 450 elapsed 285.2m peak 38.8GiB
+step 223/445 loss 0.2185 tok/s 450 elapsed 286.4m peak 38.8GiB
+step 224/445 loss 0.2480 tok/s 450 elapsed 287.6m peak 38.8GiB
+step 225/445 loss 0.3332 tok/s 450 elapsed 288.9m peak 38.8GiB
+step 226/445 loss 0.2188 tok/s 450 elapsed 290.2m peak 38.8GiB
+step 227/445 loss 0.3240 tok/s 450 elapsed 291.4m peak 38.8GiB
+step 228/445 loss 0.2966 tok/s 451 elapsed 292.5m peak 38.8GiB
+step 229/445 loss 0.2612 tok/s 451 elapsed 293.7m peak 38.8GiB
+step 230/445 loss 0.3167 tok/s 451 elapsed 294.8m peak 38.8GiB
+step 231/445 loss 0.2928 tok/s 451 elapsed 296.0m peak 38.8GiB
+step 232/445 loss 0.2705 tok/s 451 elapsed 297.2m peak 38.8GiB
+step 233/445 loss 0.2617 tok/s 451 elapsed 298.4m peak 38.8GiB
+step 234/445 loss 0.3538 tok/s 451 elapsed 299.6m peak 38.8GiB
+step 235/445 loss 0.3298 tok/s 451 elapsed 300.8m peak 38.8GiB
+step 236/445 loss 0.2779 tok/s 451 elapsed 302.1m peak 38.8GiB
+step 237/445 loss 0.3321 tok/s 451 elapsed 303.3m peak 38.8GiB
+step 238/445 loss 0.3212 tok/s 451 elapsed 304.5m peak 38.8GiB
+step 239/445 loss 0.2674 tok/s 451 elapsed 305.7m peak 38.8GiB
+step 240/445 loss 0.2646 tok/s 451 elapsed 306.9m peak 38.8GiB
+step 241/445 loss 0.3530 tok/s 451 elapsed 308.2m peak 38.8GiB
+step 242/445 loss 0.3468 tok/s 451 elapsed 309.4m peak 38.8GiB
+step 243/445 loss 0.2782 tok/s 451 elapsed 310.5m peak 38.8GiB
+step 244/445 loss 0.2869 tok/s 452 elapsed 311.7m peak 38.8GiB
+step 245/445 loss 0.3073 tok/s 452 elapsed 312.9m peak 38.8GiB
+step 246/445 loss 0.2976 tok/s 452 elapsed 314.2m peak 38.8GiB
+step 247/445 loss 0.3023 tok/s 452 elapsed 315.4m peak 38.8GiB
+step 248/445 loss 0.2807 tok/s 452 elapsed 316.6m peak 38.8GiB
+step 249/445 loss 0.2571 tok/s 452 elapsed 317.8m peak 38.8GiB
+step 250/445 loss 0.2511 tok/s 452 elapsed 319.1m peak 38.8GiB
+step 251/445 loss 0.3178 tok/s 452 elapsed 320.3m peak 38.8GiB
+step 252/445 loss 0.2613 tok/s 452 elapsed 321.5m peak 38.8GiB
+step 253/445 loss 0.3014 tok/s 452 elapsed 322.6m peak 38.8GiB
+step 254/445 loss 0.2910 tok/s 452 elapsed 323.9m peak 38.8GiB
+step 255/445 loss 0.3382 tok/s 452 elapsed 325.1m peak 38.8GiB
+step 256/445 loss 0.3182 tok/s 452 elapsed 326.4m peak 38.8GiB
+step 257/445 loss 0.2657 tok/s 453 elapsed 327.7m peak 38.8GiB
+step 258/445 loss 0.2575 tok/s 453 elapsed 328.9m peak 38.8GiB
+step 259/445 loss 0.2576 tok/s 453 elapsed 330.1m peak 38.8GiB
+step 260/445 loss 0.1859 tok/s 453 elapsed 331.3m peak 38.8GiB
+step 261/445 loss 0.3057 tok/s 453 elapsed 332.5m peak 38.8GiB
+step 262/445 loss 0.2113 tok/s 453 elapsed 333.7m peak 38.8GiB
+step 263/445 loss 0.2965 tok/s 453 elapsed 334.9m peak 38.8GiB
+step 264/445 loss 0.2955 tok/s 453 elapsed 336.1m peak 38.8GiB
+step 264 val loss 0.2914
+step 265/445 loss 0.2586 tok/s 449 elapsed 340.1m peak 38.8GiB
+step 266/445 loss 0.2385 tok/s 449 elapsed 341.2m peak 38.8GiB
+step 267/445 loss 0.2952 tok/s 449 elapsed 342.4m peak 38.8GiB
+step 268/445 loss 0.2896 tok/s 449 elapsed 343.7m peak 38.8GiB
+step 269/445 loss 0.2540 tok/s 450 elapsed 345.0m peak 38.8GiB
+step 270/445 loss 0.3271 tok/s 450 elapsed 346.2m peak 38.8GiB
+step 271/445 loss 0.3312 tok/s 450 elapsed 347.4m peak 38.8GiB
+step 272/445 loss 0.2682 tok/s 450 elapsed 348.6m peak 38.8GiB
+step 273/445 loss 0.3377 tok/s 450 elapsed 349.9m peak 38.8GiB
+step 274/445 loss 0.2394 tok/s 450 elapsed 351.1m peak 38.8GiB
+step 275/445 loss 0.2351 tok/s 450 elapsed 352.4m peak 38.8GiB
+step 276/445 loss 0.3143 tok/s 450 elapsed 353.6m peak 38.8GiB
+step 277/445 loss 0.2313 tok/s 450 elapsed 354.8m peak 38.8GiB
+step 278/445 loss 0.2950 tok/s 450 elapsed 356.0m peak 38.8GiB
+step 279/445 loss 0.3143 tok/s 450 elapsed 357.4m peak 38.8GiB
+step 280/445 loss 0.3292 tok/s 451 elapsed 358.6m peak 38.8GiB
+step 281/445 loss 0.2747 tok/s 451 elapsed 359.9m peak 38.8GiB
+step 282/445 loss 0.2141 tok/s 451 elapsed 361.2m peak 38.8GiB
+step 283/445 loss 0.2704 tok/s 451 elapsed 362.4m peak 38.8GiB
+step 284/445 loss 0.2394 tok/s 451 elapsed 363.6m peak 38.8GiB
+step 285/445 loss 0.2757 tok/s 451 elapsed 364.8m peak 38.8GiB
+step 286/445 loss 0.3097 tok/s 451 elapsed 366.0m peak 38.8GiB
+step 287/445 loss 0.2924 tok/s 451 elapsed 367.3m peak 38.8GiB
+step 288/445 loss 0.1983 tok/s 451 elapsed 368.4m peak 38.8GiB
+step 289/445 loss 0.2784 tok/s 451 elapsed 369.6m peak 38.8GiB
+step 290/445 loss 0.3005 tok/s 451 elapsed 370.9m peak 38.8GiB
+step 291/445 loss 0.3145 tok/s 451 elapsed 372.1m peak 38.8GiB
+step 292/445 loss 0.2458 tok/s 452 elapsed 373.3m peak 38.8GiB
+step 293/445 loss 0.2629 tok/s 452 elapsed 374.6m peak 38.8GiB
+step 294/445 loss 0.3422 tok/s 452 elapsed 375.8m peak 38.8GiB
+step 295/445 loss 0.2422 tok/s 452 elapsed 377.0m peak 38.8GiB
+step 296/445 loss 0.2603 tok/s 452 elapsed 378.3m peak 38.8GiB
+step 297/445 loss 0.3428 tok/s 452 elapsed 379.5m peak 38.8GiB
+step 298/445 loss 0.2773 tok/s 452 elapsed 380.7m peak 38.8GiB
+step 299/445 loss 0.2829 tok/s 452 elapsed 381.9m peak 38.8GiB
+step 300/445 loss 0.3124 tok/s 452 elapsed 383.1m peak 38.8GiB
+step 301/445 loss 0.1691 tok/s 452 elapsed 384.3m peak 38.8GiB
+step 302/445 loss 0.3033 tok/s 452 elapsed 385.5m peak 38.8GiB
+step 303/445 loss 0.1834 tok/s 452 elapsed 386.7m peak 38.8GiB
+step 304/445 loss 0.2328 tok/s 452 elapsed 387.8m peak 38.8GiB
+step 305/445 loss 0.1878 tok/s 452 elapsed 389.1m peak 38.8GiB
+step 306/445 loss 0.2048 tok/s 452 elapsed 390.3m peak 38.8GiB
+step 307/445 loss 0.3321 tok/s 453 elapsed 391.6m peak 38.8GiB
+step 308/445 loss 0.2559 tok/s 453 elapsed 392.8m peak 38.8GiB
+step 308 val loss 0.2849
+step 309/445 loss 0.2552 tok/s 449 elapsed 396.8m peak 38.8GiB
+step 310/445 loss 0.2213 tok/s 450 elapsed 398.0m peak 38.8GiB
+step 311/445 loss 0.2239 tok/s 450 elapsed 399.2m peak 38.8GiB
+step 312/445 loss 0.3223 tok/s 450 elapsed 400.4m peak 38.8GiB
+step 313/445 loss 0.2708 tok/s 450 elapsed 401.6m peak 38.8GiB
+step 314/445 loss 0.2615 tok/s 450 elapsed 402.9m peak 38.8GiB
+step 315/445 loss 0.1885 tok/s 450 elapsed 404.1m peak 38.8GiB
+step 316/445 loss 0.3636 tok/s 450 elapsed 405.3m peak 38.8GiB
+step 317/445 loss 0.2745 tok/s 450 elapsed 406.5m peak 38.8GiB
+step 318/445 loss 0.3093 tok/s 450 elapsed 407.6m peak 38.8GiB
+step 319/445 loss 0.2801 tok/s 450 elapsed 408.8m peak 38.8GiB
+step 320/445 loss 0.3689 tok/s 450 elapsed 410.0m peak 38.8GiB
+step 321/445 loss 0.3157 tok/s 450 elapsed 411.2m peak 38.8GiB
+step 322/445 loss 0.2432 tok/s 450 elapsed 412.5m peak 38.8GiB
+step 323/445 loss 0.3771 tok/s 450 elapsed 413.7m peak 38.8GiB
+step 324/445 loss 0.2774 tok/s 450 elapsed 414.9m peak 38.8GiB
+step 325/445 loss 0.2691 tok/s 451 elapsed 416.1m peak 38.8GiB
+step 326/445 loss 0.3253 tok/s 451 elapsed 417.4m peak 38.8GiB
+step 327/445 loss 0.2814 tok/s 451 elapsed 418.6m peak 38.8GiB
+step 328/445 loss 0.2406 tok/s 451 elapsed 419.7m peak 38.8GiB
+step 329/445 loss 0.2677 tok/s 451 elapsed 421.0m peak 38.8GiB
+step 330/445 loss 0.2684 tok/s 451 elapsed 422.3m peak 38.8GiB
+step 331/445 loss 0.2652 tok/s 451 elapsed 423.5m peak 38.8GiB
+step 332/445 loss 0.3263 tok/s 451 elapsed 424.7m peak 38.8GiB
+step 333/445 loss 0.2405 tok/s 451 elapsed 425.9m peak 38.8GiB
+step 334/445 loss 0.2666 tok/s 451 elapsed 427.1m peak 38.8GiB
+step 335/445 loss 0.2614 tok/s 451 elapsed 428.3m peak 38.8GiB
+step 336/445 loss 0.2392 tok/s 451 elapsed 429.6m peak 38.8GiB
+step 337/445 loss 0.3313 tok/s 451 elapsed 430.8m peak 38.8GiB
+step 338/445 loss 0.2144 tok/s 451 elapsed 432.0m peak 38.8GiB
+step 339/445 loss 0.2829 tok/s 452 elapsed 433.2m peak 38.8GiB
+step 340/445 loss 0.2367 tok/s 452 elapsed 434.4m peak 38.8GiB
+step 341/445 loss 0.3067 tok/s 452 elapsed 435.7m peak 38.8GiB
+step 342/445 loss 0.2909 tok/s 452 elapsed 436.9m peak 38.8GiB
+step 343/445 loss 0.2166 tok/s 452 elapsed 438.1m peak 38.8GiB
+step 344/445 loss 0.2807 tok/s 452 elapsed 439.3m peak 38.8GiB
+step 345/445 loss 0.2926 tok/s 452 elapsed 440.5m peak 38.8GiB
+step 346/445 loss 0.2345 tok/s 452 elapsed 441.8m peak 38.8GiB
+step 347/445 loss 0.2603 tok/s 452 elapsed 443.0m peak 38.8GiB
+step 348/445 loss 0.2444 tok/s 452 elapsed 444.2m peak 38.8GiB
+step 349/445 loss 0.2577 tok/s 452 elapsed 445.5m peak 38.8GiB
+step 350/445 loss 0.2574 tok/s 452 elapsed 446.6m peak 38.8GiB
+step 351/445 loss 0.2178 tok/s 452 elapsed 447.8m peak 38.8GiB
+step 352/445 loss 0.2956 tok/s 452 elapsed 449.0m peak 38.8GiB
+step 352 val loss 0.2834
+step 353/445 loss 0.2145 tok/s 450 elapsed 453.1m peak 38.8GiB
+step 354/445 loss 0.2951 tok/s 450 elapsed 454.3m peak 38.8GiB
+step 355/445 loss 0.2371 tok/s 450 elapsed 455.6m peak 38.8GiB
+step 356/445 loss 0.2479 tok/s 450 elapsed 456.8m peak 38.8GiB
+step 357/445 loss 0.2316 tok/s 450 elapsed 458.0m peak 38.8GiB
+step 358/445 loss 0.2715 tok/s 450 elapsed 459.2m peak 38.8GiB
+step 359/445 loss 0.2254 tok/s 450 elapsed 460.4m peak 38.8GiB
+step 360/445 loss 0.2434 tok/s 450 elapsed 461.5m peak 38.8GiB
+step 361/445 loss 0.2732 tok/s 450 elapsed 462.8m peak 38.8GiB
+step 362/445 loss 0.2511 tok/s 450 elapsed 464.0m peak 38.8GiB
+step 363/445 loss 0.3382 tok/s 450 elapsed 465.2m peak 38.8GiB
+step 364/445 loss 0.2769 tok/s 450 elapsed 466.5m peak 38.8GiB
+step 365/445 loss 0.3170 tok/s 450 elapsed 467.7m peak 38.8GiB
+step 366/445 loss 0.2089 tok/s 450 elapsed 469.0m peak 38.8GiB
+step 367/445 loss 0.2573 tok/s 451 elapsed 470.3m peak 38.8GiB
+step 368/445 loss 0.2407 tok/s 451 elapsed 471.4m peak 38.8GiB
+step 369/445 loss 0.2236 tok/s 451 elapsed 472.6m peak 38.8GiB
+step 370/445 loss 0.2847 tok/s 451 elapsed 473.8m peak 38.8GiB
+step 371/445 loss 0.2909 tok/s 451 elapsed 475.0m peak 38.8GiB
+step 372/445 loss 0.2940 tok/s 451 elapsed 476.2m peak 38.8GiB
+step 373/445 loss 0.2915 tok/s 451 elapsed 477.4m peak 38.8GiB
+step 374/445 loss 0.2157 tok/s 451 elapsed 478.6m peak 38.8GiB
+step 375/445 loss 0.2343 tok/s 451 elapsed 479.9m peak 38.8GiB
+step 376/445 loss 0.2943 tok/s 451 elapsed 481.2m peak 38.8GiB
+step 377/445 loss 0.3174 tok/s 451 elapsed 482.4m peak 38.8GiB
+step 378/445 loss 0.2651 tok/s 451 elapsed 483.7m peak 38.8GiB
+step 379/445 loss 0.2174 tok/s 451 elapsed 484.9m peak 38.8GiB
+step 380/445 loss 0.2500 tok/s 451 elapsed 486.1m peak 38.8GiB
+step 381/445 loss 0.2752 tok/s 451 elapsed 487.3m peak 38.8GiB
+step 382/445 loss 0.3154 tok/s 451 elapsed 488.5m peak 38.8GiB
+step 383/445 loss 0.3388 tok/s 451 elapsed 489.8m peak 38.8GiB
+step 384/445 loss 0.2866 tok/s 452 elapsed 491.1m peak 38.8GiB
+step 385/445 loss 0.2547 tok/s 452 elapsed 492.3m peak 38.8GiB
+step 386/445 loss 0.2711 tok/s 452 elapsed 493.5m peak 38.8GiB
+step 387/445 loss 0.2356 tok/s 452 elapsed 494.9m peak 38.8GiB
+step 388/445 loss 0.2659 tok/s 452 elapsed 496.1m peak 38.8GiB
+step 389/445 loss 0.2176 tok/s 452 elapsed 497.2m peak 38.8GiB
+step 390/445 loss 0.2489 tok/s 452 elapsed 498.4m peak 38.8GiB
+step 391/445 loss 0.2536 tok/s 452 elapsed 499.6m peak 38.8GiB
+step 392/445 loss 0.2430 tok/s 452 elapsed 500.8m peak 38.8GiB
+step 393/445 loss 0.3037 tok/s 452 elapsed 502.1m peak 38.8GiB
+step 394/445 loss 0.2241 tok/s 452 elapsed 503.3m peak 38.8GiB
+step 395/445 loss 0.3063 tok/s 452 elapsed 504.5m peak 38.8GiB
+step 396/445 loss 0.3387 tok/s 452 elapsed 505.7m peak 38.8GiB
+step 396 val loss 0.2821
+step 397/445 loss 0.2737 tok/s 450 elapsed 509.7m peak 38.8GiB
+step 398/445 loss 0.2709 tok/s 450 elapsed 511.0m peak 38.8GiB
+step 399/445 loss 0.2461 tok/s 450 elapsed 512.2m peak 38.8GiB
+step 400/445 loss 0.2501 tok/s 450 elapsed 513.4m peak 38.8GiB
+step 401/445 loss 0.2855 tok/s 450 elapsed 514.6m peak 38.8GiB
+step 402/445 loss 0.2389 tok/s 450 elapsed 515.8m peak 38.8GiB
+step 403/445 loss 0.3124 tok/s 450 elapsed 517.0m peak 38.8GiB
+step 404/445 loss 0.3013 tok/s 450 elapsed 518.2m peak 38.8GiB
+step 405/445 loss 0.2802 tok/s 450 elapsed 519.5m peak 38.8GiB
+step 406/445 loss 0.2470 tok/s 450 elapsed 520.7m peak 38.8GiB
+step 407/445 loss 0.1985 tok/s 450 elapsed 521.9m peak 38.8GiB
+step 408/445 loss 0.2829 tok/s 450 elapsed 523.1m peak 38.8GiB
+step 409/445 loss 0.2679 tok/s 450 elapsed 524.3m peak 38.8GiB
+step 410/445 loss 0.2299 tok/s 450 elapsed 525.5m peak 38.8GiB
+step 411/445 loss 0.2306 tok/s 451 elapsed 526.7m peak 38.8GiB
+step 412/445 loss 0.2567 tok/s 451 elapsed 527.9m peak 38.8GiB
+step 413/445 loss 0.3693 tok/s 451 elapsed 529.2m peak 38.8GiB
+step 414/445 loss 0.2297 tok/s 451 elapsed 530.3m peak 38.8GiB
+step 415/445 loss 0.2643 tok/s 451 elapsed 531.5m peak 38.8GiB
+step 416/445 loss 0.3115 tok/s 451 elapsed 532.7m peak 38.8GiB
+step 417/445 loss 0.2293 tok/s 451 elapsed 533.9m peak 38.8GiB
+step 418/445 loss 0.2454 tok/s 451 elapsed 535.0m peak 38.8GiB
+step 419/445 loss 0.2256 tok/s 451 elapsed 536.3m peak 38.8GiB
+step 420/445 loss 0.2713 tok/s 451 elapsed 537.5m peak 38.8GiB
+step 421/445 loss 0.2584 tok/s 451 elapsed 538.6m peak 38.8GiB
+step 422/445 loss 0.2878 tok/s 451 elapsed 539.8m peak 38.8GiB
+step 423/445 loss 0.2545 tok/s 451 elapsed 541.1m peak 38.8GiB
+step 424/445 loss 0.2688 tok/s 451 elapsed 542.2m peak 38.8GiB
+step 425/445 loss 0.2908 tok/s 451 elapsed 543.5m peak 38.8GiB
+step 426/445 loss 0.2384 tok/s 451 elapsed 544.7m peak 38.8GiB
+step 427/445 loss 0.2386 tok/s 451 elapsed 546.0m peak 38.8GiB
+step 428/445 loss 0.2945 tok/s 451 elapsed 547.2m peak 38.8GiB
+step 429/445 loss 0.2235 tok/s 451 elapsed 548.4m peak 38.8GiB
+step 430/445 loss 0.2917 tok/s 451 elapsed 549.7m peak 38.8GiB
+step 431/445 loss 0.2578 tok/s 451 elapsed 550.8m peak 38.8GiB
+step 432/445 loss 0.3304 tok/s 451 elapsed 552.0m peak 38.8GiB
+step 433/445 loss 0.2655 tok/s 451 elapsed 553.3m peak 38.8GiB
+step 434/445 loss 0.2443 tok/s 451 elapsed 554.4m peak 38.8GiB
+step 435/445 loss 0.2228 tok/s 452 elapsed 555.6m peak 38.8GiB
+step 436/445 loss 0.2826 tok/s 452 elapsed 556.8m peak 38.8GiB
+step 437/445 loss 0.2321 tok/s 452 elapsed 558.0m peak 38.8GiB
+step 438/445 loss 0.2858 tok/s 452 elapsed 559.2m peak 38.8GiB
+step 439/445 loss 0.2817 tok/s 452 elapsed 560.4m peak 38.8GiB
+step 440/445 loss 0.2723 tok/s 452 elapsed 561.6m peak 38.8GiB
+step 440 val loss 0.2794
+step 441/445 loss 0.3614 tok/s 450 elapsed 565.6m peak 38.8GiB
+step 442/445 loss 0.2785 tok/s 450 elapsed 566.8m peak 38.8GiB
+step 443/445 loss 0.2412 tok/s 450 elapsed 568.1m peak 38.8GiB
+step 444/445 loss 0.2793 tok/s 450 elapsed 569.3m peak 38.8GiB
+step 445/445 loss 0.3260 tok/s 450 elapsed 570.5m peak 38.8GiB
+val loss 0.27993237841874363
+Unsloth: Saving tokenizer...Unsloth: Restored added_tokens_decoder metadata in /workspace/work/lora2/out/gguf/tokenizer_config.json.
+ Done.
+Unsloth: Saving model... Done.
+Unsloth: Using the unslothai/llama.cpp b13171-mix-036ab38 source.
+Unsloth: Converting LoRA adapter at '/workspace/work/lora2/out/gguf' to GGUF -> '/workspace/work/lora2/out/gguf/gguf-lora-f16.gguf'
+/workspace/work/venv/lib/python3.12/site-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+INFO:lora-to-gguf:Loading base model: unsloth-lora-gguf-base-bpnsj32r
+INFO:lora-to-gguf:Using model architecture: Inkling2LoopForCausalLM
+INFO:gguf.gguf_writer:gguf: This GGUF file is for Little Endian only
+WARNING:hf-to-gguf:Inkling2: converting the text backbone only; vision and MTP tensors are skipped
+INFO:lora-to-gguf:Exporting model...
+INFO:hf-to-gguf:blk.0.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.0.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.0.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.0.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.0.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.0.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.0.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.0.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.0.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.0.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.0.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.0.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.0.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.0.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.1.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.1.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.1.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.1.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.1.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.1.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.1.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.1.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.1.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.1.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.1.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.1.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.1.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.1.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.10.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.10.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.10.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.10.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.10.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.10.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.10.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.10.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.10.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.10.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.10.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.10.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.10.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.10.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.11.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.11.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.11.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.11.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.11.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.11.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.11.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.11.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.11.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.11.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.11.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.11.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.11.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.11.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.12.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.12.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.12.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.12.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.12.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.12.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.12.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.12.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.12.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.12.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.12.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.12.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.12.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.12.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.13.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.13.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.13.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.13.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.13.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.13.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.13.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.13.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.13.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.13.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.13.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.13.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.13.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.13.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.14.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.14.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.14.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.14.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.14.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.14.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.14.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.14.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.14.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.14.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.14.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.14.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.14.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.14.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.15.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.15.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.15.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.15.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.15.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.15.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.15.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.15.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.15.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.15.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.15.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.15.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.15.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.15.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.16.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.16.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.16.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.16.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.16.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.16.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.16.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.16.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.16.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.16.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.16.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.16.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.16.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.16.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.17.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.17.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.17.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.17.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.17.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.17.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.17.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.17.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.17.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.17.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.17.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.17.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.17.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.17.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.18.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.18.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.18.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.18.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.18.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.18.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.18.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.18.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.18.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.18.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.18.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.18.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.18.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.18.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.19.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.19.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.19.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.19.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.19.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.19.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.19.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.19.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.19.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.19.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.19.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.19.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.19.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.19.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.2.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.2.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.2.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.2.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.2.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.2.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.2.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.2.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.2.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.2.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.2.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.2.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.2.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.2.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.20.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.20.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.20.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.20.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.20.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.20.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.20.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.20.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.20.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.20.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.20.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.20.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.20.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.20.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.21.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.21.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.21.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.21.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.21.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.21.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.21.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.21.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.21.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.21.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.21.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.21.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.21.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.21.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.22.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.22.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.22.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.22.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.22.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.22.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.22.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.22.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.22.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.22.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.22.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.22.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.22.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.22.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.23.attn_gate.weight.lora_a,     torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.23.attn_gate.weight.lora_b,     torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.23.attn_k.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.23.attn_k.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.23.attn_output.weight.lora_a,   torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.23.attn_output.weight.lora_b,   torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.23.attn_q.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.23.attn_q.weight.lora_b,        torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.23.attn_v.weight.lora_a,        torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.23.attn_v.weight.lora_b,        torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.23.ffn_down_exps.weight.lora_a, torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.23.ffn_down_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.23.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.23.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.3.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.3.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.3.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.3.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.3.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.3.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.3.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.3.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.3.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.3.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.3.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.3.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.3.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.3.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.4.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.4.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.4.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.4.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.4.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.4.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.4.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.4.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.4.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.4.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.4.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.4.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.4.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.4.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.5.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.5.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.5.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.5.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.5.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.5.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.5.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.5.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.5.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.5.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.5.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.5.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.5.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.5.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.6.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.6.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.6.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.6.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.6.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.6.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.6.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.6.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.6.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.6.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.6.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.6.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.6.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.6.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.7.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.7.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.7.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.7.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.7.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.7.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.7.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.7.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.7.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.7.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.7.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.7.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.7.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.7.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.8.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.8.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.8.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.8.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.8.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.8.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.8.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.8.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.8.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.8.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.8.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.8.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.8.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.8.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.9.attn_gate.weight.lora_a,      torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.9.attn_gate.weight.lora_b,      torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.9.attn_k.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.9.attn_k.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.9.attn_output.weight.lora_a,    torch.float32 --> F16, shape = {3072, 16}
+INFO:hf-to-gguf:blk.9.attn_output.weight.lora_b,    torch.float32 --> F16, shape = {16, 2304}
+INFO:hf-to-gguf:blk.9.attn_q.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.9.attn_q.weight.lora_b,         torch.float32 --> F16, shape = {16, 3072}
+INFO:hf-to-gguf:blk.9.attn_v.weight.lora_a,         torch.float32 --> F16, shape = {2304, 16}
+INFO:hf-to-gguf:blk.9.attn_v.weight.lora_b,         torch.float32 --> F16, shape = {16, 1024}
+INFO:hf-to-gguf:blk.9.ffn_down_exps.weight.lora_a,  torch.float32 --> F16, shape = {1152, 2, 128}
+INFO:hf-to-gguf:blk.9.ffn_down_exps.weight.lora_b,  torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:blk.9.ffn_gate_up_exps.weight.lora_a, torch.float32 --> F16, shape = {2304, 2, 128}
+INFO:hf-to-gguf:blk.9.ffn_gate_up_exps.weight.lora_b, torch.float32 --> F16, shape = {2, 2304, 128}
+INFO:hf-to-gguf:Set meta model
+INFO:hf-to-gguf:Set model parameters
+INFO:hf-to-gguf:Set model quantization version
+INFO:hf-to-gguf:Set model tokenizer
+INFO:gguf.gguf_writer:Writing the following files:
+INFO:gguf.gguf_writer:/workspace/work/lora2/out/gguf/gguf-lora-f16.gguf.tmp: n_tensors = 336, total_size = 116.6M
+
+Writing:   0%|          | 0.00/117M [00:00<?, ?byte/s]
+Writing:   4%|▍         | 4.86M/117M [00:00<00:02, 42.2Mbyte/s]
+Writing:   8%|▊         | 9.72M/117M [00:00<00:02, 41.3Mbyte/s]
+Writing:  12%|█▎        | 14.6M/117M [00:00<00:02, 39.7Mbyte/s]
+Writing:  17%|█▋        | 19.4M/117M [00:00<00:02, 40.9Mbyte/s]
+Writing:  21%|██        | 24.3M/117M [00:00<00:02, 37.3Mbyte/s]
+Writing:  25%|██▌       | 29.1M/117M [00:00<00:02, 40.2Mbyte/s]
+Writing:  29%|██▉       | 34.0M/117M [00:00<00:01, 42.0Mbyte/s]
+Writing:  33%|███▎      | 39.0M/117M [00:00<00:01, 43.9Mbyte/s]
+Writing:  38%|███▊      | 43.7M/117M [00:01<00:01, 41.8Mbyte/s]
+Writing:  42%|████▏     | 48.6M/117M [00:01<00:01, 40.7Mbyte/s]
+Writing:  46%|████▌     | 53.4M/117M [00:01<00:01, 42.2Mbyte/s]
+Writing:  50%|█████     | 58.3M/117M [00:01<00:01, 41.1Mbyte/s]
+Writing:  54%|█████▍    | 63.2M/117M [00:01<00:01, 41.2Mbyte/s]
+Writing:  58%|█████▊    | 68.0M/117M [00:01<00:01, 41.3Mbyte/s]
+Writing:  63%|██████▎   | 73.1M/117M [00:01<00:00, 43.8Mbyte/s]
+Writing:  67%|██████▋   | 78.0M/117M [00:01<00:00, 45.0Mbyte/s]
+Writing:  71%|███████   | 82.6M/117M [00:01<00:00, 42.0Mbyte/s]
+Writing:  75%|███████▌  | 87.4M/117M [00:02<00:00, 42.9Mbyte/s]
+Writing:  81%|████████▏ | 94.8M/117M [00:02<00:00, 50.4Mbyte/s]
+Writing:  88%|████████▊ | 102M/117M [00:02<00:00, 54.2Mbyte/s] 
+Writing:  92%|█████████▏| 107M/117M [00:02<00:00, 50.9Mbyte/s]
+Writing:  97%|█████████▋| 113M/117M [00:02<00:00, 50.7Mbyte/s]
+Writing: 100%|██████████| 117M/117M [00:02<00:00, 44.6Mbyte/s]
+INFO:lora-to-gguf:Model successfully exported to /workspace/work/lora2/out/gguf/gguf-lora-f16.gguf.tmp
+Unsloth: this LoRA was trained on the packed weights of Inkling-2-Mini-UD-Q4_K_M.gguf (recorded in the LoRA GGUF as adapter.unsloth.base_gguf). llama.cpp applies it to any GGUF of the same model, other quantizations included, but it reproduces training exactly only on Inkling-2-Mini-UD-Q4_K_M.gguf: the LoRA also learned that file's rounding, so on another quantization expect small differences, and larger ones when either file is below 4 bits.
+Unsloth: Done. Saved LoRA GGUF to '/workspace/work/lora2/out/gguf/gguf-lora-f16.gguf'
+DONE
+train exit 0 Tue Dec 22 00:37:02 UTC 2026
+Error: unknown command "pod" for "runpodctl"
+Run 'runpodctl --help' for usage.
+Error: unknown command "pod" for "runpodctl"
+Runpod config file not found, please run `runpodctl config` to create it
+pod "f8yyotfgropc3o" stopped

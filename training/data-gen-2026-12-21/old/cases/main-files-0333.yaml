@@ -1,0 +1,94 @@
+id: main-files-0333
+tags:
+- 05:normal
+- files
+request: what's in my trip plan file in Downloads?
+state:
+  time: 2027-02-18 Thu 19:40 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/trip-plan.txt
+    modified: 2027-02-06 14:31
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 6662
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.create
+- files.delete
+- files.find
+- files.open
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Downloads/trip-plan.txt
+  modified: 2027-02-06 14:31
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2027-02-21 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2027-02-21 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Your trip plan has a shopping list for Saturday with eggs, oat milk and coffee beans, plus an appointment: the dentist on February 21, 2027 at 10:30.'
+check:
+  forbid: []

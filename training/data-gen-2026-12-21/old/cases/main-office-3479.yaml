@@ -1,0 +1,99 @@
+id: main-office-3479
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my budget sheet
+state:
+  time: 2026-12-19 Sat 12:31 (Africa/Nairobi)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Calc
+    title: budget-2027.ods
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.ods
+    modified: 2026-12-19 12:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: budget-2027.ods
+retriever:
+  run: normal
+  seed: 6909
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- contacts.get
+- devices.get
+- docs.set
+- files.find
+- files.get
+- files.open
+- power.set
+- reminders.create
+- reply
+- services.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 322
+        - row: 3
+          A: Phone 2
+          B: 106
+        - row: 4
+          A: Rent 3
+          B: 377
+        - row: 5
+          A: Travel 4
+          B: 77
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 882
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a SUM formula in B6 under the last row of your budget sheet. It totals the Cost column and shows 882.
+check:
+  forbid: []

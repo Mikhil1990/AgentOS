@@ -1,0 +1,77 @@
+id: top-judgment-0530
+tags:
+- 05:normal
+- judgment
+request: dim the screen
+state:
+  time: 2026-12-21 Mon 21:00 (Africa/Nairobi)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 5871
+  registry: 110
+  right:
+  - apps.find
+  - email.get
+  - reminders.find
+  - settings.get
+  - settings.set
+  - windows.find
+offered:
+- apps.find
+- ask
+- email.get
+- reminders.find
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: brightness
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: brightness
+          value: '90'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Brightness is at 90. Should I lower the brightness setting or turn on dark mode?
+        options: lower brightness|dark mode
+check:
+  forbid: []

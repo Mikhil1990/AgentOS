@@ -1,0 +1,96 @@
+id: main-files-1858
+tags:
+- 05:normal
+- files
+request: which 2 files in my Documents were changed most recently?
+state:
+  time: 2026-11-26 Thu 10:12 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1427
+  registry: 110
+offered:
+- ask
+- context.find
+- files.extract
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/q1-report.zip
+  modified: 2026-11-25 10:15
+  size: 119KB
+- path: ~/Documents/garden-notes.png
+  modified: 2026-11-23 11:15
+  size: 820KB
+- path: ~/Documents/lease-renewal.odt
+  modified: 2026-11-21 12:15
+  size: 439KB
+- path: ~/Documents/packing-list.pdf
+  modified: 2026-11-19 13:15
+  size: 513KB
+- path: ~/Documents/client-brief.png
+  modified: 2026-11-17 14:15
+  size: 310KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Documents
+          sort: modified
+          limit: '2'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/q1-report.zip
+          type: file
+          size: 119KB
+          modified: 2026-11-25 10:15
+        - h: f2
+          path: ~/Documents/garden-notes.png
+          type: file
+          size: 820KB
+          modified: 2026-11-23 11:15
+        more: 3
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The two most recently changed files in your Documents folder are q1-report.zip, modified yesterday at 10:15, and garden-notes.png, modified on November 23 at 11:15.
+check:
+  forbid: []

@@ -1,0 +1,83 @@
+id: main-web-1523
+tags:
+- 05:normal
+- web
+request: open the Fedora docs on SELinux for me
+state:
+  time: 2027-02-17 Wed 16:40 (Australia/Sydney)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2027-02-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 4684
+  registry: 110
+  right:
+  - tabs.focus
+  - web.download
+  - web.open
+offered:
+- ask
+- calendar.find
+- devices.open
+- files.find
+- files.open
+- network.open
+- reminders.create
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.download
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened SELinux docs in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in Firefox. It's on workspace 2 next to your letter.
+check:
+  forbid: []

@@ -1,0 +1,93 @@
+id: main-recovery-0987
+tags:
+- 05:normal
+- recovery
+request: pause the rain sounds playing in VLC
+state:
+  time: 2027-01-23 Sat 09:47 (Africa/Nairobi)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2027-01-23 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 4709
+  registry: 110
+  right:
+  - bookmarks.create
+  - media.set
+  - reminders.close
+offered:
+- ask
+- bookmarks.create
+- email.find
+- media.set
+- reminders.close
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args: &id001
+          state: pause
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: VLC has no pause control; use stop
+    - call:
+        action: media.set
+        args: &id002
+          state: stop
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: stopped rain-sounds.mp3 in VLC
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Stopped the rain sounds in VLC. Pause was not available, so I used stop instead. I can undo this if you want it playing again.
+check:
+  forbid: []

@@ -1,0 +1,83 @@
+id: top-keep-1127
+tags:
+- 05:normal
+- keep
+request: Something seems stuck, nothing is happening since I asked for Docker. What are you waiting for?
+state:
+  time: 2027-02-05 Fri 11:05 (America/Toronto)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: services.open
+    detail: docker
+    asked: '11:05'
+  last_actions:
+  - t: '11:05'
+    who: agent
+    action: services.open
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 1445
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.open
+- ask
+- calendar.find
+- disks.find
+- files.open
+- printers.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.find
+        args:
+          status: pending
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: services.open
+          detail: docker
+          asked: '11:05'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'm waiting for your approval to start the Docker service. I asked at 11:05 and the request is still pending, so nothing runs until you say yes.
+check:
+  forbid: []

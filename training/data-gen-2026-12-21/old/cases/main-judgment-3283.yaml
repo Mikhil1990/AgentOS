@@ -1,0 +1,81 @@
+id: main-judgment-3283
+tags:
+- 05:normal
+- judgment
+request: can you stop that?
+state:
+  time: 2026-12-01 Tue 15:47 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 7926
+  registry: 110
+  right:
+  - apps.find
+  - devices.find
+  - media.get
+  - reminders.find
+  - windows.close
+offered:
+- apps.find
+- ask
+- devices.find
+- media.get
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 00:12:31
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Stop the playback in VLC, or close the VLC window entirely?
+        options: pause|close window
+check:
+  forbid: []

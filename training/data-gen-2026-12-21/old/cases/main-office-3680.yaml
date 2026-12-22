@@ -1,0 +1,65 @@
+id: main-office-3680
+tags:
+- 05:normal
+- docs
+request: make me a new packing list doc for today, with today's date as the title line
+state:
+  time: 2027-01-02 Sat 21:12 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 60
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.write
+- print.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/packing-list-2027-01-02.odt
+          text: Packing List - 2027-01-02
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/packing-list-2027-01-02.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created ~/Documents/packing-list-2027-01-02.odt with the title line Packing List - 2027-01-02. You can start adding your items.
+check:
+  forbid: []

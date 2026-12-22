@@ -1,0 +1,72 @@
+id: main-office-3820
+tags:
+- 05:normal
+- slides
+request: add a slide that says "Thank you" at the end of my thesis presentation
+state:
+  time: 2027-01-13 Wed 16:40 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Impress
+    title: thesis-draft.odp
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odp
+    modified: 2027-01-13 16:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: thesis-draft.odp
+retriever:
+  run: normal
+  seed: 106
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.find
+- docs.create
+- email.create
+- files.create
+- files.find
+- notes.create
+- notifications.create
+- reminders.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Thank you
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled "Thank you" at the end of thesis-draft.odp. It's now slide 4, and you can undo it if needed.
+check:
+  forbid: []

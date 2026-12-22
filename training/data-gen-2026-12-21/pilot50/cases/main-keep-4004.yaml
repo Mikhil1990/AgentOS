@@ -1,0 +1,81 @@
+id: main-keep-4004
+tags:
+- 05:normal
+- keep
+request: what's this song that's on right now
+state:
+  time: 2027-01-11 Mon 16:05 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Spotify
+    title: Midnight City - M83
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Midnight City - M83
+retriever:
+  run: normal
+  seed: 1906
+  registry: 110
+offered:
+- approval.get
+- ask
+- contacts.get
+- media.get
+- media.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Midnight City
+          artist: M83
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's Midnight City by M83, playing on Spotify right now.
+check:
+  forbid: []

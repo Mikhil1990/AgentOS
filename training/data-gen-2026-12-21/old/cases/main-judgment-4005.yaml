@@ -1,0 +1,89 @@
+id: main-judgment-4005
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: pause the rain sounds
+state:
+  time: 2026-11-26 Thu 14:00 (Asia/Kolkata)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 9484
+  registry: 110
+  right:
+  - media.get
+  - reminders.find
+  - tabs.find
+offered:
+- ask
+- calendar.find
+- files.find
+- files.open
+- media.get
+- media.set
+- reminders.close
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m2
+          title: rain-sounds.mp3
+          app: VLC
+          state: playing
+          position: 00:12:40
+    - call:
+        action: media.set
+        args: &id001
+          state: pause
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: paused rain-sounds.mp3
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Paused rain-sounds.mp3 in VLC. Say the word if you want it playing again.
+check:
+  forbid: []

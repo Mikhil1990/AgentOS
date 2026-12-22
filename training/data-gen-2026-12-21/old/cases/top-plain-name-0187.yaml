@@ -1,0 +1,101 @@
+id: top-plain-name-0187
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- services
+request: I'd like to open postgres so I can set up my database
+state:
+  time: 2026-11-20 Fri 18:40 (Australia/Sydney)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1340
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- media.get
+- notes.get
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: Is postgres running right now?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.open
+        args:
+          service: postgres
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can start the postgres service now. It will begin running in the background, which changes the system state, so I'll wait for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, I didn't start postgres. Nothing was changed, so the service remains as it was.
+    - call:
+        action: services.get
+        args:
+          service: postgres
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: postgresql.service
+          state: stopped
+          enabled: 'yes'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The postgres service is currently stopped, but it is enabled, meaning it can start on its own at boot if it stays that way.
+      turn: 2
+check:
+  forbid: []

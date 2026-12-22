@@ -1,0 +1,64 @@
+id: main-judgment-0239
+tags:
+- 05:normal
+- judgment
+request: open the report
+state:
+  time: 2026-12-28 Mon 21:00 (Europe/Warsaw)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7594
+  registry: 110
+  right:
+  - calendar.delete
+  - email.get
+  - notes.get
+  - settings.get
+offered:
+- ask
+- calendar.delete
+- email.get
+- files.delete
+- files.open
+- notes.create
+- notes.get
+- notes.set
+- reply
+- screen.get
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Which report do you mean? I found two files named report in your home folder.
+        options: report_q4.odt|report_draft.odt
+check:
+  forbid: []

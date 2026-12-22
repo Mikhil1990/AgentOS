@@ -1,0 +1,84 @@
+id: main-plain-name-0843
+tags:
+- 05:normal
+- network
+request: connect to the library wifi
+state:
+  time: 2027-01-15 Fri 13:40 (America/Toronto)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5012
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.open
+- email.find
+- network.find
+- network.open
+- reply
+- services.open
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: CityLibrary_Free
+          signal: 44%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to CityLibrary_Free
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're connected to CityLibrary_Free. The library wifi is ready to use.
+check:
+  forbid: []

@@ -1,0 +1,87 @@
+id: main-suggest-0332
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you bring back the tab I closed by accident in firefox?
+state:
+  time: 2027-01-17 Sun 22:20 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-01-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 1715
+  registry: 110
+  right:
+  - settings.find
+  - settings.set
+  - tabs.find
+offered:
+- ask
+- calendar.find
+- contacts.find
+- email.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab history
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool can reopen closed browser tabs
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't reopen closed tabs myself. In Firefox, press Ctrl+Shift+T in the browser window, or I can search your open tabs or open a web page again if you tell me its address.
+check:
+  forbid: []

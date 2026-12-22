@@ -1,0 +1,82 @@
+id: main-suggest-2618
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: text my friend Sara from my phone
+state:
+  time: 2027-01-16 Sat 09:55 (Europe/Lisbon)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2027-01-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1092
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - settings.set
+offered:
+- approval.find
+- ask
+- email.create
+- email.find
+- email.get
+- email.send
+- files.find
+- files.open
+- notes.create
+- reminders.create
+- reply
+- services.find
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages. I could draft an email to her instead, or you can text her from your phone yourself.
+check:
+  forbid: []

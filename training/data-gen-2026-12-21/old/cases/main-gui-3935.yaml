@@ -1,0 +1,93 @@
+id: main-gui-3935
+tags:
+- 05:normal
+- gui
+request: press export in darktable
+state:
+  time: 2026-12-29 Tue 11:20 (America/Toronto)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Darktable
+    title: IMG_2031.raw
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Darktable
+    title: IMG_2031.raw
+retriever:
+  run: normal
+  seed: 2389
+  registry: 110
+offered:
+- apps.open
+- ask
+- gui.click
+- gui.type
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.get
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Undo
+          window: w1
+        - h: e3
+          role: button
+          label: Export
+          window: w1
+        - h: e2
+          role: button
+          label: Help
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'm about to click the Export button in Darktable so your photo IMG_2031.raw gets exported. Nothing happens until you give the OK, so let me know if that's fine.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, I didn't click Export, so nothing was done. Just tell me if you change your mind.
+check:
+  forbid: []

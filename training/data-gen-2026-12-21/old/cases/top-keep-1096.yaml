@@ -1,0 +1,76 @@
+id: top-keep-1096
+tags:
+- 05:normal
+- keep
+request: I'd like to know if Priyanka wrote this week.
+state:
+  time: 2027-01-10 Sun 15:20 (Asia/Kolkata)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 9348
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.find
+- email.create
+- email.find
+- email.get
+- email.send
+- files.open
+- notes.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args:
+          query: Priyanka
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: priyanka@mailbox.example
+          subject: Contract draft
+          date: '2027-01-10'
+          unread: 'yes'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, she did. There's one unread message from Priyanka from today, January 10, with the subject Contract draft. Want me to open it?
+check:
+  forbid: []

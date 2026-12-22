@@ -1,0 +1,72 @@
+id: main-exact-1650
+tags:
+- 05:normal
+- settings
+request: switch to dark mode please
+state:
+  time: 2027-02-19 Fri 10:20 (Asia/Tokyo)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 5802
+  registry: 110
+offered:
+- ask
+- files.find
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: dark_mode
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set dark_mode to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, dark mode is now on. Your system menus and windows will use the darker colors right away.
+check:
+  forbid: []

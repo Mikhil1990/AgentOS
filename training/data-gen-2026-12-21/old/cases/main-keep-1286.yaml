@@ -1,0 +1,71 @@
+id: main-keep-1286
+tags:
+- 05:normal
+- keep
+request: take a screenshot of my whole screen
+state:
+  time: 2027-02-13 Sat 12:40 (Asia/Kolkata)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 3101
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- email.create
+- files.create
+- files.open
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- slides.create
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2027-02-13-1240.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I saved a full-screen screenshot to ~/Pictures/Screenshots/Screenshot-2027-02-13-1240.png.
+check:
+  forbid: []

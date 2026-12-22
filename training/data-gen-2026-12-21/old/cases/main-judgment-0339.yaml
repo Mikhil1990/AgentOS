@@ -1,0 +1,80 @@
+id: main-judgment-0339
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: move the Thunderbird window to workspace 2
+state:
+  time: 2027-01-08 Fri 17:47 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 30
+  registry: 110
+  right:
+  - media.get
+  - notes.get
+  - windows.close
+offered:
+- ask
+- files.find
+- files.get
+- media.get
+- notes.find
+- notes.get
+- notes.set
+- processes.close
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- web.open
+- windows.close
+- windows.get
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args: &id001
+          window: w1
+          workspace: '2'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: moved Thunderbird window to workspace 2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Moved the Thunderbird Inbox window to workspace 2. You can undo this if you want it back on workspace 3.
+check:
+  forbid: []

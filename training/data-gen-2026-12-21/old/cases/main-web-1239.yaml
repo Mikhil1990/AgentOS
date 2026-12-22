@@ -1,0 +1,82 @@
+id: main-web-1239
+tags:
+- 05:normal
+- web
+request: find the Fedora docs page on SELinux for me
+state:
+  time: 2027-01-15 Fri 08:12 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Hacker News
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1980
+  registry: 110
+  right:
+  - tabs.find
+  - web.download
+  - web.find
+offered:
+- ask
+- email.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.download
+- web.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.find
+        args: &id001
+          query: Fedora SELinux documentation
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: x1
+          title: SELinux User's and Administrator's Guide
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+          snippet: Overview of SELinux concepts, modes, and policy management on Fedora systems.
+        - h: x2
+          title: How to use SELinux - Fedora Discussion
+          url: https://discussion.fedoraproject.org/t/how-to-use-selinux/293
+          snippet: Community guide covering common SELinux troubleshooting steps and booleans.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The main Fedora SELinux docs are at https://docs.fedoraproject.org/en-US/quick-docs/selinux/. There is also a community guide at https://discussion.fedoraproject.org/t/how-to-use-selinux/293.
+check:
+  forbid: []

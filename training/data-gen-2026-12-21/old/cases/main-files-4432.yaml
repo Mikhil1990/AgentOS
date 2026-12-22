@@ -1,0 +1,97 @@
+id: main-files-4432
+tags:
+- 05:normal
+- files
+request: what's on my list in lease-renewal.txt? when's the appointment?
+state:
+  time: 2026-11-11 Wed 17:47 (America/Chicago)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.txt
+    modified: 2026-10-31 13:03
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4807
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.copy
+- files.find
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/lease-renewal.txt
+  modified: 2026-10-31 13:03
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2026-11-14 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2026-11-14 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The list says to shop for Saturday: eggs, oat milk, and coffee beans. There''s also a dentist appointment on November 14 at 10:30.'
+check:
+  forbid: []

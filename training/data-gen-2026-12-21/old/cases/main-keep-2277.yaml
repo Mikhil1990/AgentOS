@@ -1,0 +1,87 @@
+id: main-keep-2277
+tags:
+- 05:normal
+- keep
+request: how many slides does meeting-minutes.odp have and what are they about
+state:
+  time: 2027-02-09 Tue 07:55 (Europe/Lisbon)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Impress
+    title: meeting-minutes.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odp
+    modified: 2027-02-09 07:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: meeting-minutes.odp
+retriever:
+  run: normal
+  seed: 7821
+  registry: 110
+offered:
+- ask
+- files.open
+- reminders.create
+- reply
+- services.get
+- settings.get
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Agenda
+        - slide: 2
+          title: Timeline
+        - slide: 3
+          title: Thanks
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'meeting-minutes.odp has 3 slides. Their titles are: Agenda, Timeline, and Thanks.'
+check:
+  forbid: []

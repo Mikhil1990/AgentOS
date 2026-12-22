@@ -1,0 +1,80 @@
+id: main-files-3577
+tags:
+- 05:normal
+- files
+request: copy workshop-agenda.ods from my Downloads into the old folder on my Desktop
+state:
+  time: 2026-12-28 Mon 09:20 (Australia/Sydney)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/workshop-agenda.ods
+    modified: 2026-12-09 19:16
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 8879
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/workshop-agenda.ods
+  modified: 2026-12-09 19:16
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-12-20 11:59
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Desktop/old/workshop-agenda.ods
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, workshop-agenda.ods is now copied to ~/Desktop/old/. The original in Downloads is untouched.
+check:
+  forbid: []

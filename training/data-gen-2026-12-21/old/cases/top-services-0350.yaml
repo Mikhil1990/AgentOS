@@ -1,0 +1,82 @@
+id: top-services-0350
+tags:
+- 05:normal
+- processes
+request: My web scrape hasn't produced any new files today. Is the scraper script still running?
+state:
+  time: 2027-01-05 Tue 15:20 (Europe/Berlin)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7481
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.find
+- printers.find
+- processes.close
+- processes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+status: unverified
+fixture:
+- path: ~/scripts/scraper.py
+  content: "import time\nwhile True:\n    time.sleep(1)\n"
+- type: process
+  command: python3 /home/mikhil/scripts/scraper.py
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: processes.find
+        args:
+          query: scraper
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: r1
+          name: python3 scraper.py
+          user: mikhil
+          cpu: 3%
+          memory: 9.5MB
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, it's still running. The process python3 scraper.py is active under user mikhil, using 3% CPU and 9.5 MB of memory.
+check:
+  forbid: []

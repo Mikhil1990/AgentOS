@@ -1,0 +1,88 @@
+id: main-keep-2542
+tags:
+- 05:normal
+- trash
+request: i deleted cv-2026.pdf by accident, can you get it back?
+state:
+  time: 2026-11-17 Tue 14:55 (Europe/Berlin)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1985
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- context.find
+- email.find
+- files.find
+- files.open
+- processes.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- trash.find
+- trash.restore
+- web.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query: cv
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/cv-2026.pdf
+          deleted: yesterday 18:20
+          size: 220KB
+    - call:
+        action: trash.restore
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: restored f1 to ~/Documents/cv-2026.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Good news, I found cv-2026.pdf in the trash and restored it to your Documents folder. It's back at ~/Documents/cv-2026.pdf, exactly where it was before.
+check:
+  forbid: []

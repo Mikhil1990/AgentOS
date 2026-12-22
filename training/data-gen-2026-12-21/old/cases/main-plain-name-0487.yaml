@@ -1,0 +1,71 @@
+id: main-plain-name-0487
+tags:
+- 05:normal
+- apps
+request: close Krita please
+state:
+  time: 2027-01-31 Sun 22:31 (America/Chicago)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5434
+  registry: 110
+offered:
+- apps.close
+- apps.get
+- apps.install
+- ask
+- email.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.close
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: true
+        changed: closed Krita
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Krita is now closed and all its windows are gone.
+check:
+  forbid:
+  - windows.close

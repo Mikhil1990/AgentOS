@@ -1,0 +1,71 @@
+id: main-keep-2840
+tags:
+- 05:normal
+- notifications
+request: show me a notification that says tea right now
+state:
+  time: 2026-12-16 Wed 21:47 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2271
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- docs.create
+- files.create
+- notifications.create
+- notifications.find
+- print.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.create
+        args:
+          title: Tea
+          text: The washer is done
+      backend: sim
+      result:
+        ok: true
+        changed: showed a notification
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, a notification titled Tea is on your screen now.
+check:
+  forbid: []

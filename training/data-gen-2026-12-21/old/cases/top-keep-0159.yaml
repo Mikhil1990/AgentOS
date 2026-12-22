@@ -1,0 +1,88 @@
+id: top-keep-0159
+tags:
+- 05:normal
+- keep
+request: Could you tell me what's in my Groceries note? I want to check before heading to the store.
+state:
+  time: 2027-02-15 Mon 13:31 (America/Bogota)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 9606
+  registry: 110
+offered:
+- apps.find
+- ask
+- calendar.find
+- files.find
+- network.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- printers.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Groceries
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Groceries
+          modified: '2027-02-15'
+    - call:
+        action: notes.get
+        args:
+          note: t1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Groceries
+          modified: '2027-02-15'
+        text: rice, lemons, yoghurt
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Your Groceries note, last modified today, has three items: rice, lemons and yoghurt.'
+check:
+  forbid: []

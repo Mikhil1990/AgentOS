@@ -1,0 +1,94 @@
+id: main-judgment-4541
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: remind me to submit the expense report tomorrow at 9am
+state:
+  time: 2027-02-02 Tue 17:47 (America/Chicago)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-02-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 2774
+  registry: 110
+  right:
+  - media.get
+  - notes.find
+  - reminders.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.get
+- files.find
+- files.open
+- media.get
+- media.set
+- notes.create
+- notes.find
+- notes.get
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.get
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Submit the expense report
+          due: 2027-02-03 09:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I set a reminder to submit the expense report for tomorrow, February 3, at 9:00 AM.
+check:
+  forbid: []

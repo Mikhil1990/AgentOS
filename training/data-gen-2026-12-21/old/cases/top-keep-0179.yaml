@@ -1,0 +1,72 @@
+id: top-keep-0179
+tags:
+- 05:normal
+- keep
+request: Chen needs a reply about the weekend plans but I keep forgetting to write it. Could you draft an email to Chen saying thanks, Saturday works for me? Just a draft, don't send it.
+state:
+  time: 2026-11-07 Sat 09:20 (America/Toronto)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 7466
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- email.get
+- email.send
+- files.create
+- files.find
+- notifications.create
+- print.create
+- reply
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.create
+        args:
+          to: chen@mailbox.example
+          subject: Saturday
+          body: Thanks, Saturday works for me.
+      backend: sim
+      result:
+        ok: true
+        changed: created draft m1 to chen@mailbox.example
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, a draft to Chen at chen@mailbox.example with the subject Saturday and the body "Thanks, Saturday works for me." is saved in your drafts. Nothing was sent.
+check:
+  forbid: []

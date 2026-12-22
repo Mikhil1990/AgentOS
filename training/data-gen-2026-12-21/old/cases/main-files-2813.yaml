@@ -1,0 +1,83 @@
+id: main-files-2813
+tags:
+- 05:normal
+- files
+request: move invoice-0412.txt from my desktop into the backup folder
+state:
+  time: 2027-02-02 Tue 19:12 (Asia/Kolkata)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/invoice-0412.txt
+    modified: 2027-01-20 09:00
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 9074
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.create
+- files.delete
+- files.move
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/invoice-0412.txt
+  modified: 2027-01-20 09:00
+  size: 18KB
+- path: ~/Backup/
+  modified: 2027-01-22 17:13
+  type: folder
+- path: ~/Backup/invoice-0412.txt
+  modified: 2027-01-21 12:43
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Backup/invoice-0412.txt already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I can't move it as is, because a file named invoice-0412.txt already exists in ~/Backup. Do you want me to replace that one, or keep both by renaming the moved copy, for example invoice-0412 (1).txt?
+check:
+  forbid: []

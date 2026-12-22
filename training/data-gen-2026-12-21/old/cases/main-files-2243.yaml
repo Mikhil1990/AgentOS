@@ -1,0 +1,80 @@
+id: main-files-2243
+tags:
+- 05:normal
+- files
+request: rename workshop-agenda.ods to workshop-agenda-final.ods
+state:
+  time: 2027-01-18 Mon 19:31 (Europe/Lisbon)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.ods
+    modified: 2027-01-05 17:00
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6544
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.edit
+- files.move
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/workshop-agenda.ods
+  modified: 2027-01-05 17:00
+  size: 18KB
+- path: ~/Backup/
+  modified: 2027-01-12 16:24
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/workshop-agenda-final.ods
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/workshop-agenda-final.ods
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the file is now called workshop-agenda-final.ods in your Documents folder.
+check:
+  forbid: []

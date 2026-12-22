@@ -1,0 +1,76 @@
+id: top-services-0858
+tags:
+- 05:normal
+- calendar
+request: I can't make my Piano lesson on Monday. Please cancel that event for me.
+state:
+  time: 2027-02-06 Sat 12:20 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5314
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- files.open
+- logs.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Piano
+          since: '2027-02-06'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Piano lesson
+          start: 2027-02-08 10:00
+          end: 2027-02-08 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I deleted the Piano lesson scheduled for February 8 from 10:00 to 11:00. You can undo this if it was a mistake.
+check:
+  forbid: []

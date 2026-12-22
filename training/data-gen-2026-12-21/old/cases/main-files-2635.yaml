@@ -1,0 +1,77 @@
+id: main-files-2635
+tags:
+- 05:normal
+- files
+request: make a new folder on my desktop called packing-list
+state:
+  time: 2027-01-08 Fri 12:55 (Europe/Warsaw)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 1041
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.create
+- files.edit
+- files.extract
+- files.find
+- files.open
+- files.write
+- notes.create
+- notifications.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Desktop/packing-list/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Desktop/packing-list/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder packing-list on your Desktop.
+check:
+  forbid: []
