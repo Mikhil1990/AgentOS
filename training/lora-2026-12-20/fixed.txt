@@ -1,0 +1,12 @@
+training/tests/v2/docs-create-001.yaml
+training/tests/v2/page-type-001.yaml
+training/tests/v1/apps-close-001.yaml
+training/tests/v1/disks-open-002.yaml
+training/tests/v1/files-get-004.yaml
+training/tests/v1/pending-go-003.yaml
+training/tests/v1/shell-017.yaml
+training/tests/v0/apps-install-002.yaml
+training/tests/v0/disks-close-001.yaml
+training/tests/v0/files-find-003.yaml
+training/tests/v0/processes-close-003.yaml
+training/tests/v0/shell-009.yaml

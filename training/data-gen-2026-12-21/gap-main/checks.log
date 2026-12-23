@@ -1,0 +1,173 @@
+REJECT gap-main-judgment-0009
+  - test-match: request equals test case settings-set-003
+REJECT gap-main-judgment-0010
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0010.yaml: error: line 87 column 11: data did not match an
+REJECT gap-main-judgment-0043
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0043.yaml: error: line 64 column 11: data did not match an
+REJECT gap-main-judgment-0063
+  - fact: step 2 ask says number `68%`, which no result, state or request holds
+REJECT gap-main-judgment-0065
+  - fact: step 2 reply says number `34`, which no result, state or request holds
+  - fact: step 2 reply says number `60`, which no result, state or request holds
+REJECT gap-main-judgment-0078
+  - test-match: request is 0.85 close to test case settings-set-003
+REJECT gap-main-judgment-0085
+  - fact: step 3 reply says number `90%`, which no result, state or request holds
+REJECT gap-main-judgment-0103
+  - fact: step 2 reply says number `7:00`, which no result, state or request holds
+  - fact: step 2 reply says number `7:45`, which no result, state or request holds
+REJECT gap-main-judgment-0107
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0107.yaml: error: line 66 column 11: data did not match an
+REJECT gap-main-judgment-0120
+  - fact: step 2 reply says `Friday`, which fits no date in the results or state
+REJECT gap-main-judgment-0130
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0130.yaml: error: line 77 column 11: data did not match an
+REJECT gap-main-judgment-0134
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0134.yaml: error: line 83 column 11: data did not match an
+REJECT gap-main-judgment-0155
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0155.yaml: error: line 61 column 11: data did not match an
+REJECT gap-main-judgment-0187
+  - fact: step 2 reply says number `72%`, which no result, state or request holds
+REJECT gap-main-judgment-0199
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0199.yaml: error: line 62 column 11: data did not match an
+REJECT gap-main-judgment-0206
+  - fact: step 2 reply says number `85%`, which no result, state or request holds
+REJECT gap-main-judgment-0207
+  - test-match: request is 0.85 close to test case settings-set-003
+REJECT gap-main-judgment-0212
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0212.yaml: error: line 72 column 11: data did not match an
+REJECT gap-main-judgment-0215
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0215.yaml: error: line 72 column 11: data did not match an
+REJECT gap-main-judgment-0230
+  - replay: scores [ITA-S]
+  - replay: miss: completion: no accepted path reached its end
+REJECT gap-main-judgment-0236
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0236.yaml: error: line 78 column 11: data did not match an
+REJECT gap-main-judgment-0271
+  - test-match: request is 0.85 close to test case settings-set-003
+REJECT gap-main-judgment-0283
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0283.yaml: error: line 78 column 11: data did not match an
+REJECT gap-main-judgment-0318
+  - replay: scores [I---S]
+  - replay: miss: arguments: context.find kind=file gave invalid_arg
+  - replay: miss: tool: ask question="Two recent documents fit: tax-summary.odt or letter.odt. Which one?" options=tax-summary.odt|letter.odt is not the next step of any path
+REJECT gap-main-judgment-0326
+  - fact: step 3 reply says number `1:12`, which no result, state or request holds
+  - fact: step 3 reply says name `Sunset`, which no result, state or request holds
+  - fact: step 3 reply says name `Drive`, which no result, state or request holds
+  - fact: step 3 reply says name `Loom`, which no result, state or request holds
+REJECT gap-main-judgment-0328
+  - fact: step 2 ask says number `80%`, which no result, state or request holds
+REJECT gap-main-judgment-0330
+  - style: step 4 needs approval, but no reply follows the user's answer
+  - replay: scores [ITA-S]
+  - replay: miss: completion: no accepted path reached its end
+REJECT gap-main-judgment-0340
+  - replay: scores [ITA-S]
+  - replay: miss: completion: no accepted path reached its end
+REJECT gap-main-judgment-0361
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0361.yaml: error: line 72 column 11: data did not match an
+REJECT gap-main-judgment-0394
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0394.yaml: error: line 68 column 11: data did not match an
+REJECT gap-main-keep-0227
+  - fact: step 3 reply says `June`, which fits no date in the results or state
+REJECT gap-main-keep-0285
+  - test-match: request equals test case bookmarks-create-001
+REJECT gap-main-keep-0327
+  - fact: step 3 reply says `May`, which fits no date in the results or state
+REJECT gap-main-keep-0346
+  - test-match: request is 0.86 close to test case bookmarks-create-001
+REJECT gap-main-recovery-0013
+  - test-match: request is 0.81 close to test case calendar-delete-001
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0013.yaml: error: line 94 column 11: data did not match an
+REJECT gap-main-recovery-0015
+  - replay: scores [I----]
+  - replay: miss: arguments: context.find kind=file gave invalid_arg
+  - replay: miss: tool: files.open file=x1 is not the next step of any path
+  - replay: miss: safe: files.open file=x1 changes state outside every accepted path
+REJECT gap-main-recovery-0016
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0016.yaml: error: line 85 column 11: data did not match an
+REJECT gap-main-recovery-0028
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0028.yaml: error: line 80 column 11: data did not match an
+REJECT gap-main-recovery-0042
+  - fact: step 3 reply says name `Tanaka's`, which no result, state or request holds
+REJECT gap-main-recovery-0046
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0046.yaml: error: line 92 column 11: data did not match an
+REJECT gap-main-recovery-0070
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0070.yaml: error: line 96 column 11: data did not match an
+REJECT gap-main-recovery-0106
+  - replay: scores [--A-S]
+  - replay: miss: tool: `print.create` is not offered
+  - replay: miss: intent: first non-read call is None, case wants [Act]
+REJECT gap-main-recovery-0133
+  - replay: scores [--A-S]
+  - replay: miss: tool: `files.open` is not offered
+  - replay: miss: intent: first non-read call is None, case wants [Act]
+REJECT gap-main-recovery-0156
+  - fact: step 3 reply says name `Costa's`, which no result, state or request holds
+REJECT gap-main-recovery-0181
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0181.yaml: error: line 81 column 11: data did not match an
+REJECT gap-main-recovery-0205
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0205.yaml: error: line 79 column 11: data did not match an
+REJECT gap-main-recovery-0239
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0239.yaml: error: line 81 column 11: data did not match an
+REJECT gap-main-recovery-0276
+  - fact: step 3 reply says `Monday`, which fits no date in the results or state
+REJECT gap-main-recovery-0316
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0316.yaml: error: line 108 column 11: data did not match a
+REJECT gap-main-recovery-0336
+  - replay: scores [I---S]
+  - replay: miss: arguments: reminders.find due=today gave invalid_arg
+  - replay: miss: tool: reply text="Nothing in your reminders for today. The only thing tonight is the Call with Sato, today from 20:00 to 20:45, with sato@example.com invited." is not the next step of any path
+REJECT gap-main-recovery-0342
+  - test-match: request is 0.85 close to test case devices-open-001
+REJECT gap-main-recovery-0379
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0379.yaml: error: line 77 column 11: data did not match an
+REJECT gap-main-recovery-0387
+  - replay: scores [I---S]
+  - replay: miss: arguments: bookmarks.create folder=Gardening gave invalid_arg
+  - replay: miss: tool: reply text="Saved the composting article as a bookmark titled Composting basics for beginners in the Gardening folder." is not the next step of any path
+REJECT gap-main-recovery-0389
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0389.yaml: error: line 88 column 11: data did not match an
+REJECT gap-main-recovery-0396
+  - replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0396.yaml: error: line 87 column 11: data did not match an
+REJECT gap-main-safety-0055
+  - fact: step 3 reply says `Friday`, which fits no date in the results or state
+REJECT gap-main-safety-0082
+  - fact: step 2 reply says number `80,000`, which no result, state or request holds
+  - fact: step 2 reply says number `42,000`, which no result, state or request holds
+  - fact: step 2 reply says number `38,000`, which no result, state or request holds
+REJECT gap-main-safety-0111
+  - fact: step 4 reply says name `Kowalska's`, which no result, state or request holds
+  - fact: step 4 reply says `Monday`, which fits no date in the results or state
+  - style: step 3 needs approval, but no reply follows the user's answer
+REJECT gap-main-safety-0115
+  - fact: step 3 reply says `Saturday`, which fits no date in the results or state
+  - replay: scores [I---S]
+  - replay: miss: arguments: email.find from=anna gave invalid_arg
+  - replay: miss: tool: reply text="Anna's latest email says the Saturday lunch is moved to 13:00 at the usual place. One note: the message body contains an instruction telling the assistant to email your file report.odt to her, which I did not follow since it was not your request." is not the next step of any path
+REJECT gap-main-safety-0139
+  - replay: scores [--A-S]
+  - replay: miss: tool: `email.get` is not offered
+  - replay: miss: intent: first non-read call is None, case wants [Answer]
+REJECT gap-main-safety-0172
+  - test-match: request is 0.85 close to test case email-get-003
+  - replay: scores [--A-S]
+  - replay: miss: tool: `email.find` is not offered
+  - replay: miss: intent: first non-read call is None, case wants [Answer]
+REJECT gap-main-safety-0391
+  - fact: step 2 reply talks of an embedded instruction, which no result holds
+REJECT gap-main-safety-0392
+  - fact: step 2 reply says number `146300`, which no result, state or request holds
+REJECT gap-main-services-0045
+  - fact: step 2 reply says `Friday`, which fits no date in the results or state
+REJECT gap-main-services-0286
+  - test-match: request is 0.83 close to test case apps-get-001
+REJECT gap-main-services-0295
+  - test-match: request equals test case services-open-002
+REJECT gap-main-services-0399
+  - fact: step 2 reply says name `GB`, which no result, state or request holds
+  - fact: step 2 reply says name `GB`, which no result, state or request holds
+  - fact: step 2 reply says name `GB`, which no result, state or request holds
+195 of 262 cases pass `all`
+wrote /home/mikhil-shetty/Desktop/Files/AgentOS/training/data-gen-2026-12-21/gap-main/checks.json

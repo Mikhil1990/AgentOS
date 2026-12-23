@@ -183,7 +183,7 @@ Architecture: x86_64 now. The image pipeline must be able to add aarch64 later w
 Two tracks run in parallel (README D20). Nothing is thrown away.
 
 ```
-Track 1 (Ubuntu + GPU, now): action dataset ─► eval harness ─► llama.cpp model tests ─► go / no-go ─┐
+Track 1 (GPU host, now): action dataset ─► eval harness ─► llama.cpp model tests ─► go / no-go ─┐
 Track 2 (VM / non-GPU machine, now): 1 image ─► 2 state graph ─► 3 action service + undo ───────────┤
                                                                                                      ▼
                                                            4 proven model service moves into the OS ─► 5 shell surfaces
@@ -202,11 +202,11 @@ Track 2 (VM / non-GPU machine, now): 1 image ─► 2 state graph ─► 3 actio
 ## 11. Dev loop
 
 ```
-Code (Rust, on Ubuntu dev host) ─► build bootc image ─┬─► QEMU/KVM VM   (fast checks, no GPU)
+Code (Rust, on Fedora dev host) ─► build bootc image ─┬─► QEMU/KVM VM   (fast checks, no GPU)
                                                       └─► dedicated SSD  (real boot, GPU, daily use)
 ```
 
-Dev host today: Ubuntu 24.04, i5-14400 (16 threads), 31GB RAM, RTX 5060 Ti 16GB, KVM available. No spare disk yet. Buy a 500GB Gen4 TLC SSD only when the model passes go / no-go and the OS is stable enough for daily use (README D21). Podman, Rust and bootc tools still need installing.
+Dev host: moving from Ubuntu 24.04 to Fedora (Bluefin Classic, README D60; not installed yet), i5-14400 (16 threads), 31GB RAM, RTX 5060 Ti 16GB, KVM available. No spare disk yet. Buy a 500GB Gen4 TLC SSD only when the model passes go / no-go and the OS is stable enough for daily use (README D21). Podman, Rust and bootc tools still need installing.
 
 Tests run with no resource limits ("dev-full") for now. Later add cgroup budget profiles (for example 32GB RAM + 8GB GPU) to see how cheaper machines behave.
 

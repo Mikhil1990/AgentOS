@@ -44,14 +44,14 @@ def look_first(c, steps, domain, arg, plain):
     """Return the kind of rewrite done. Edits steps in place."""
     action, first = steps[0]["call"]["action"], steps[0].get("result") or {}
     find, pre = gen.NAMED[domain][1], gen.NAMED[domain][3]
-    word = plain.split()[0] if domain == "services" else plain.split()[-1]
+    look = gen.find_args(domain, plain, DESCRIBED[domain][plain][1])
     if first.get("error") == "not_found":  # old path: guess, fail, find, act -> find, act
         assert steps[1]["call"]["action"] == find
         del steps[0]
         c["tags"] = [t for t in c["tags"] if t != "03:no_match"]
         kind = "guess removed"
     elif first.get("error") == "ambiguous":  # old path: guess, two rows, ask -> find (two rows), ask
-        steps[0] = {"call": {"action": find, "args": {"query": word}}, "backend": "sim", "result": {"ok": True, "data": first["data"]}}
+        steps[0] = {"call": {"action": find, "args": look}, "backend": "sim", "result": {"ok": True, "data": first["data"]}}
         kind = "find then ask"
     else:
         full, extra = DESCRIBED[domain][plain]
@@ -63,7 +63,7 @@ def look_first(c, steps, domain, arg, plain):
         for s in steps:
             if s["call"]["args"].get(arg) == plain:
                 s["call"]["args"][arg] = h
-        steps.insert(0, {"call": {"action": find, "args": {"query": word}}, "backend": "sim", "result": {"ok": True, "data": [row]}})
+        steps.insert(0, {"call": {"action": find, "args": look}, "backend": "sim", "result": {"ok": True, "data": [row]}})
         kind = "find inserted"
     if find not in c["offered"]:
         c["offered"] = sorted(c["offered"] + [find])

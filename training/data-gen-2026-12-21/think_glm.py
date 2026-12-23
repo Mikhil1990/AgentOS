@@ -7,6 +7,9 @@ sys.path.insert(0, "training/data-gen-2026-12-19")
 import gen
 
 D = "training/data-gen-2026-12-21"
+import os
+SRC = os.environ.get("SRC")  # a new run folder; unset = the old cases
+O = f"{D}/{SRC}" if SRC else D
 SYS = ("You write the private thought an assistant has right before it makes one tool call on a desktop. "
        "You get the conversation so far and the call it makes next. Write 1 to 3 short sentences (about 20 words) in first person, "
        "plain words, that reason from the request, STATE and results so far to that call. "
@@ -42,14 +45,14 @@ def thought(r, i, raw):
 def main():
     a = sys.argv[1:]
     gen.CAP[0] = float(a[a.index("--cap") + 1]) if "--cap" in a else 1.5
-    rows = [json.loads(x) for x in open(f"{D}/old/kept.jsonl")]
+    rows = [json.loads(x) for x in open(f"{D}/{SRC or 'old'}/kept.jsonl")]
     if "--limit" in a:
         rows = rows[: int(a[a.index("--limit") + 1])]
     try:
-        done = {json.loads(x)["id"] for x in open(f"{D}/think-glm.jsonl")}
+        done = {json.loads(x)["id"] for x in open(f"{O}/think-glm.jsonl")}
     except FileNotFoundError:
         done = set()
-    out, raw, bad = open(f"{D}/think-glm.jsonl", "a"), open(f"{D}/think-glm-raw.jsonl", "a"), open(f"{D}/think-glm-failed.log", "a")
+    out, raw, bad = open(f"{O}/think-glm.jsonl", "a"), open(f"{O}/think-glm-raw.jsonl", "a"), open(f"{O}/think-glm-failed.log", "a")
 
     def one(r):
         try:

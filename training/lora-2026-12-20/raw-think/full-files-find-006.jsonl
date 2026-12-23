@@ -1,0 +1,3 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "files.find", "arguments": "{\"folder\":\"~/Pictures\",\"query\":\"photos\",\"type\":\"image\"}"}, "id": "vP7Lao6LMyVaiNAdnHZ0RP8vkoifwHO9"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "files.find", "arguments": "{\"folder\":\"~/Pictures\",\"query\":\"image\",\"type\":\"image\"}"}, "id": "SS0yxrzpB14PBa3pPvbQMRxXqt3ExH5h"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I looked through your Pictures folder and found no image files there. The folder is empty of photos.\"}"}, "id": "YhROl55AItgdPvqeWeSJmFYFa3QF5D3J"}]}

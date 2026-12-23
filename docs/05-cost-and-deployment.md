@@ -71,4 +71,4 @@ Send as little as possible to expensive models.
 
 ## 5. Hardware in hand
 
-Dev machine: Intel i5-14400, RTX 5060 Ti 16GB, 32GB RAM, Ubuntu 24.04 (dev host only; the product runs on its own Fedora bootc image, see [03-system-architecture.md](03-system-architecture.md) section 11). Good for local inference tests, data generation and smaller fine-tunes. The final full fine-tune of an 8B MoE likely needs CPU offloading (slow) or a rented large GPU — see [04-local-model-strategy.md](04-local-model-strategy.md).
+Dev machine: Intel i5-14400, RTX 5060 Ti 16GB, 32GB RAM, Ubuntu 24.04, moving to Fedora (README D60) (dev host only; the product runs on its own Fedora bootc image, see [03-system-architecture.md](03-system-architecture.md) section 11). Good for local inference tests, data generation and smaller fine-tunes. The final full fine-tune of an 8B MoE likely needs CPU offloading (slow) or a rented large GPU — see [04-local-model-strategy.md](04-local-model-strategy.md).
