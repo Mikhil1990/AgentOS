@@ -1,0 +1,144 @@
+//! Runs one command of a helper program (agent-browser, Himalaya, Calendula): never through a
+//! shell, with a limit for time, memory and output.
+
+use std::io::{Read, Write};
+use std::os::unix::process::CommandExt;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::channel;
+use std::time::{Duration, Instant};
+
+use serde_json::Value;
+
+use crate::config::{tilde, xdg};
+
+const MAX_MEMORY: u64 = 1_500_000_000;
+const MAX_OUT: u64 = 20_000_000;
+/// A slow mail server, or a large mailbox.
+const HELPER_LIMIT: Duration = Duration::from_secs(60);
+
+#[derive(Debug)]
+pub enum Broken {
+    Late,
+    Cancelled,
+    TooMuch,
+    Failed(String),
+}
+
+/// Its exit code and what it wrote. `input` goes to its standard input.
+pub fn run(cmd: &mut Command, input: &[u8], limit: Duration, cancel: &AtomicBool) -> Result<(i32, Vec<u8>), Broken> {
+    let say = |e: std::io::Error| Broken::Failed(e.to_string());
+    cmd.stdin(if input.is_empty() { Stdio::null() } else { Stdio::piped() }).stdout(Stdio::piped()).stderr(Stdio::null());
+    // SAFETY: setrlimit is async-signal-safe and gets a valid struct.
+    unsafe {
+        cmd.pre_exec(|| {
+            let l = libc::rlimit { rlim_cur: MAX_MEMORY, rlim_max: MAX_MEMORY };
+            if libc::setrlimit(libc::RLIMIT_DATA, &l) == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) }
+        });
+    }
+    let mut child = cmd.spawn().map_err(say)?;
+    if let Some(mut s) = child.stdin.take() {
+        let b = input.to_vec();
+        std::thread::spawn(move || {
+            let _ = s.write_all(&b);
+        });
+    }
+    let (out, got) = channel();
+    if let Some(s) = child.stdout.take() {
+        std::thread::spawn(move || {
+            let mut b = Vec::new();
+            let r = s.take(MAX_OUT).read_to_end(&mut b);
+            let _ = out.send(r.map(|_| b));
+        });
+    }
+    let t = Instant::now();
+    let mut text = None;
+    let end = loop {
+        if text.is_none() {
+            text = got.recv_timeout(Duration::from_millis(50)).ok();
+        }
+        // All was written; the program ends by itself right after.
+        if text.is_some() {
+            match child.try_wait() {
+                Ok(Some(s)) => break Ok(s.code().unwrap_or(-1)),
+                Ok(None) if t.elapsed() <= limit => std::thread::sleep(Duration::from_millis(2)),
+                Ok(None) => {}
+                Err(e) => break Err(say(e)),
+            }
+        }
+        if cancel.load(Ordering::Relaxed) {
+            break Err(Broken::Cancelled);
+        }
+        if t.elapsed() > limit {
+            break Err(Broken::Late);
+        }
+    };
+    let _ = child.kill();
+    let _ = child.wait();
+    let code = end?;
+    let text = text.ok_or(Broken::Late)?.map_err(say)?;
+    if text.len() as u64 >= MAX_OUT { Err(Broken::TooMuch) } else { Ok((code, text)) }
+}
+
+/// Himalaya or Calendula: the program and its settings file, which names the account.
+#[derive(Clone)]
+pub struct Helper {
+    pub program: PathBuf,
+    pub config: PathBuf,
+}
+
+/// Why a helper did not do it: its own code and words, for the record.
+#[derive(Debug)]
+pub enum Trouble {
+    Said { code: String, text: String },
+    Broken(Broken),
+}
+
+impl Helper {
+    /// `None` = the settings do not name the program.
+    pub fn new(program: Option<&String>, config: Option<&String>, usual: &str) -> Option<Result<Helper, String>> {
+        let h = Helper { program: tilde(program?), config: config.map_or_else(|| xdg("XDG_CONFIG_HOME", ".config").join(usual), |c| tilde(c)) };
+        let gone = [&h.program, &h.config].into_iter().find(|p| !p.is_file()).map(|p| format!("{} is missing", p.display()));
+        Some(gone.map_or(Ok(h), Err))
+    }
+
+    fn command(&self, args: &[&str]) -> Command {
+        let mut c = Command::new(&self.program);
+        c.arg("-c").arg(&self.config).args(args).env_clear().env("PATH", "/usr/bin").env("LC_ALL", "C.UTF-8");
+        // The last two are for a password that lies in the keyring.
+        for k in ["HOME", "TZ", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"] {
+            if let Some(v) = std::env::var_os(k) {
+                c.env(k, v);
+            }
+        }
+        c
+    }
+
+    /// The JSON answer. Exit code 3 = a part of it failed; `errors` in the answer says what.
+    pub fn json(&self, args: &[&str], input: &[u8], cancel: &AtomicBool) -> Result<Value, Trouble> {
+        let mut all = vec!["--json"];
+        all.extend(args);
+        let (code, text) = run(&mut self.command(&all), input, HELPER_LIMIT, cancel).map_err(Trouble::Broken)?;
+        let v: Value = serde_json::from_slice(&text).map_err(|e| Trouble::Broken(Broken::Failed(format!("no readable answer: {e}"))))?;
+        if [0, 3].contains(&code) {
+            return Ok(v);
+        }
+        let s = |k: &str| v[k].as_str().unwrap_or("").to_string();
+        let more: String = v["sources"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|x| format!(": {x}")).collect();
+        Err(Trouble::Said { code: s("code"), text: s("error") + &more })
+    }
+
+    /// The bytes it writes.
+    pub fn bytes(&self, args: &[&str], input: &[u8], cancel: &AtomicBool) -> Result<Vec<u8>, Trouble> {
+        match run(&mut self.command(args), input, HELPER_LIMIT, cancel).map_err(Trouble::Broken)? {
+            (0, b) => Ok(b),
+            (c, _) => Err(Trouble::Said { code: String::new(), text: format!("it ended with code {c}") }),
+        }
+    }
+}
+
+/// Says whether a mail or an event is still the same.
+pub fn digest(b: &[u8]) -> String {
+    format!("{}:{:x}", b.len(), b.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, x| (h ^ *x as u64).wrapping_mul(0x100_0000_01b3)))
+}

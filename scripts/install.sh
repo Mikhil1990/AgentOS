@@ -16,11 +16,11 @@ slots() { gsettings get $KEYS custom-keybindings | sed "s/^@as //"; }
 
 if [ "$1" = --remove ]; then
   systemctl --user stop agentos-agentd 2>/dev/null || true
-  rm -f "$UNIT" "$BUS" "$MENU" "$BIN/agentos" "$BIN/agentos-agentd" "$BIN/agentos-question"
+  rm -f "$UNIT" "$BUS" "$MENU" "$BIN/agentos" "$BIN/agentos-agentd" "$BIN/agentos-question" ~/.local/share/agentos/{agent-browser,himalaya,calendula}
   gsettings set $KEYS custom-keybindings "$(slots | sed "s#, '$SLOT'##; s#'$SLOT', ##; s#'$SLOT'##")"
   gsettings reset-recursively $KEYS.custom-keybinding:$SLOT
   systemctl --user daemon-reload
-  echo "Removed. Settings (~/.config/agentos) and history (~/.local/share/agentos) are still there. The converters are in ~/.local/share/agentos/converters (1.9 GB)."
+  echo "Removed. Settings (~/.config/agentos) and history (~/.local/share/agentos) are still there. The converters are in ~/.local/share/agentos/converters (1.9 GB). The browser profile with its logins is in ~/.local/share/agentos/browser."
   exit
 fi
 
@@ -29,6 +29,10 @@ cargo build --release -p agentd
 scripts/build-window.sh
 # Reads and exports office files and PDF; 1.9 GB, made once.
 [ -e ~/.local/share/agentos/converters ] || scripts/build-converters.sh
+# Runs the Firefox window of the assistant; 26 MB. It is off until the settings name it (`browser`).
+[ -e ~/.local/share/agentos/agent-browser ] || scripts/get-agent-browser.sh
+# Email and calendar; 41 MB. Off until the settings name them (`email`, `calendar`).
+[ -e ~/.local/share/agentos/himalaya ] && [ -e ~/.local/share/agentos/calendula ] || scripts/get-pim-tools.sh
 mkdir -p "$BIN" "$(dirname "$UNIT")" "$(dirname "$BUS")" "$(dirname "$MENU")"
 install -m755 target/release/agentos-agentd target/fedora/release/agentos target/fedora/release/agentos-question "$BIN/"
 [ -e ~/.config/agentos/config.yaml ] || install -Dm600 crates/agentd/config.example.yaml ~/.config/agentos/config.yaml
@@ -45,6 +49,9 @@ ExecStart=%h/.local/bin/agentos-agentd
 Restart=on-failure
 RestartSec=2
 NoNewPrivileges=yes
+# The service closes its Firefox itself; that needs the helper programs to be there still.
+KillMode=mixed
+TimeoutStopSec=20
 EOF
 cat > "$BUS" <<EOF
 [D-BUS Service]

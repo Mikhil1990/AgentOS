@@ -5,6 +5,10 @@ mod actions;
 mod agent;
 mod approval;
 mod aside;
+mod browser;
+mod calendar;
+#[cfg(test)]
+mod browser_tests;
 mod changes;
 mod clock;
 mod config;
@@ -13,17 +17,22 @@ mod docs;
 mod edits;
 mod formula;
 mod guard;
+mod html;
 mod llama;
 mod locks;
+mod mail;
 mod queue;
 mod record;
 mod shape;
 mod sheets;
+mod tool;
 mod xml;
 #[cfg(test)]
 mod convert_tests;
 #[cfg(test)]
 mod edit_tests;
+#[cfg(test)]
+mod pim_tests;
 #[cfg(test)]
 mod tests;
 
@@ -293,6 +302,32 @@ fn run() -> Result<(), String> {
             record.event(None, "converters off", &e)?;
         }
     }
+    match browser::Browser::new(&cfg) {
+        Some(Ok(b)) => {
+            let b = Arc::new(Mutex::new(b));
+            close_at_the_end(b.clone())?;
+            acts.browser = Some(b);
+        }
+        Some(Err(e)) => {
+            eprintln!("Browser: {e}. Web pages cannot be opened.");
+            record.event(None, "browser off", &e)?;
+        }
+        None => {}
+    }
+    let mail = match tool::Helper::new(cfg.email.as_ref(), cfg.email_settings.as_ref(), "himalaya.toml") {
+        Some(Ok(_)) if !cfg.record_mail => Some(Err("mail text would be kept in the history; agree with `record_mail: true` in the settings".to_string())),
+        m => m,
+    };
+    for (name, h, place) in [("Email", mail, &mut acts.mail), ("Calendar", tool::Helper::new(cfg.calendar.as_ref(), cfg.calendar_settings.as_ref(), "calendula.toml"), &mut acts.calendar)] {
+        match h {
+            Some(Ok(h)) => *place = Some(h),
+            Some(Err(e)) => {
+                eprintln!("{name}: {e}. It is off.");
+                record.event(None, "helper off", &format!("{name}: {e}"))?;
+            }
+            None => {}
+        }
+    }
     let list = |v: &[std::path::PathBuf]| v.iter().map(|p| acts.shown(p, true)).collect::<Vec<_>>();
     let shown_folders = (list(&acts.guard.roots), list(&acts.guard.change_roots));
     let record = Arc::new(Mutex::new(record));
@@ -370,6 +405,40 @@ fn run() -> Result<(), String> {
         }
     }
     Err("the agent thread stopped".into())
+}
+
+/// When systemd stops the service, Firefox closes first as its own menu does it. Must be called before
+/// other threads start: they take over that the signals wait for this one.
+fn close_at_the_end(b: browser::Shared) -> Result<(), String> {
+    // SAFETY: the set is made by sigemptyset before it is used, and lives as long as the calls.
+    let set = unsafe {
+        let mut s = std::mem::zeroed();
+        libc::sigemptyset(&mut s);
+        libc::sigaddset(&mut s, libc::SIGTERM);
+        libc::sigaddset(&mut s, libc::SIGINT);
+        if libc::pthread_sigmask(libc::SIG_BLOCK, &s, std::ptr::null_mut()) != 0 {
+            return Err("the stop signal cannot be handled".into());
+        }
+        s
+    };
+    std::thread::spawn(move || {
+        let mut n = 0;
+        // SAFETY: both point to valid values of this thread.
+        unsafe { libc::sigwait(&set, &mut n) };
+        // Something may be loading. After a moment the window just ends with us.
+        let t = std::time::Instant::now();
+        while t.elapsed() < Duration::from_secs(3) {
+            match b.try_lock() {
+                Ok(mut b) => {
+                    b.stop();
+                    break;
+                }
+                Err(_) => std::thread::sleep(Duration::from_millis(50)),
+            }
+        }
+        std::process::exit(0);
+    });
+    Ok(())
 }
 
 fn note(steps: &mut Steps, e: &Event) {

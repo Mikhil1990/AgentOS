@@ -21,6 +21,8 @@ use crate::record::Record;
 
 /// The model wrote a new text from an old reading of the file.
 pub const STALE: &str = "not run: the file changed after it was read";
+/// The user said yes, and something may be different now all the same.
+pub const FAILED: &str = "ask: yes, but it failed";
 const LOOK: Duration = Duration::from_millis(50);
 
 /// What the agent thread and the change threads share.
@@ -325,6 +327,33 @@ impl Hub {
             Ok(Some(true)) => {}
         }
         self.rec().change_runs(row)?;
+        if matches!(plan.op, Op::Web(_) | Op::Mail(_) | Op::Cal(_)) {
+            // Has it changed since the question? An address to open cannot.
+            let (mut d, undo) = match (self.plan(w), &plan.op) {
+                (Ok(now), op) if now == plan => {
+                    let mut a = w.actions.twin()?;
+                    match op {
+                        Op::Mail(m) => a.mail_do(m, &plan.changed),
+                        Op::Cal(c) => a.calendar_do(c, &plan),
+                        Op::Web(x) => (a.web(x, &plan.changed), None),
+                        _ => (failed("this is a file"), None),
+                    }
+                }
+                (Err(d), _) if d.policy.starts_with("blocked") => (d, None),
+                (_, Op::Web(_)) => (plain(err("not_found", Some("The page changed while the question was open, so nothing was done. Read it again with tabs.get."))), None),
+                _ => (plain(err("conflict", Some("Something changed while the question was open, or the server cannot be reached now. Nothing was done. Look again, or tell the user."))), None),
+            };
+            // The history is for the user: what was clicked, not its handle.
+            let (state, text) = if d.shown.ok { ("done", format!("{}: {}", plan.title, plan.target)) } else { ("failed", d.shown.hint.clone().unwrap_or_default()) };
+            self.rec().change_end(row, state, &text, undo.as_ref().map(Undo::to_text).as_deref())?;
+            if d.shown.ok
+                && let Some(u) = plan.op.ends()
+            {
+                self.rec().no_undo(&u)?;
+            }
+            d.shown.undo = undo.map(|_| format!("u{row}"));
+            return Ok(Done { policy: if d.shown.ok { "ask: yes" } else { FAILED }, ..d });
+        }
         // The yes was for what the question showed. Is it still the same?
         // What this request changes itself is not news to it. What another one changed before is.
         let mine: Vec<PathBuf> = guard(&w.reads).iter().filter(|(p, v)| plan.places().iter().any(|x| p.starts_with(x)) && **v == version(p)).map(|(p, _)| p.clone()).collect();
@@ -339,7 +368,7 @@ impl Hub {
         match r {
             Err(e) => {
                 self.rec().change_end(row, "failed", &e, None)?;
-                Ok(Done { policy: "ask: yes, but it failed", ..failed(&e) })
+                Ok(Done { policy: FAILED, ..failed(&e) })
             }
             Ok(undo) => {
                 let saved = match &plan.op {

@@ -174,6 +174,22 @@ fn system_and_processes() {
 }
 
 #[test]
+fn a_sent_draft_cannot_be_undone() {
+    use crate::changes::{Op, Undo};
+    let h = home();
+    let r = crate::record::Record::open(&h.0.join("data/history.db")).unwrap();
+    let q = r.request(r.setup("s").unwrap(), "x", None, "me").unwrap();
+    let mut made = Vec::new();
+    for id in ["1", "12"] {
+        let c = r.change(q, None, "email.create", "{}", "t", "?").unwrap();
+        r.change_end(c, "done", "x", Some(&Undo::Draft { id: id.into(), digest: "d".into(), subject: "s".into() }.to_text())).unwrap();
+        made.push(c);
+    }
+    r.no_undo(&Op::Mail(crate::mail::Mail::Send { id: "1".into(), raw: vec![] }).ends().unwrap()).unwrap();
+    assert!(r.undo_of(made[0]).unwrap().is_none() && r.undo_of(made[1]).unwrap().is_some());
+}
+
+#[test]
 fn record_keeps_everything_and_is_private() {
     use agentos_core::stream::Turn;
     use std::os::unix::fs::PermissionsExt;

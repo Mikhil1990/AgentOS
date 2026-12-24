@@ -12,10 +12,10 @@ use agentos_core::render::{self, Format, SYSTEM_TEXT_NATIVE, json_str};
 use agentos_core::server::native_messages;
 use agentos_core::stream::{self, StreamError, Turn};
 use agentos_core::types::{AgentAction, Data, LastAction, OrNone, Ordered, Outcome, RecentFile, Scalar, State, User};
-use agentos_core::vocab::Vocab;
+use agentos_core::vocab::{Arg, Vocab};
 
-use crate::actions::{Actions, Done, arg, err, is_change, offered, plain};
-use crate::aside::{Hub, News, Reads, STALE, Work, guard, version};
+use crate::actions::{Actions, Done, Has, arg, err, is_change, offered, plain, web_address};
+use crate::aside::{FAILED, Hub, News, Reads, STALE, Work, guard, version};
 use crate::changes::Undo;
 use crate::clock::{self, Clock};
 use crate::config::Config;
@@ -52,6 +52,8 @@ const SHOWN_LAST: usize = 5;
 const THINKING_EVERY: Duration = Duration::from_millis(150);
 /// Added to the system text when the settings allow no changes (D67). Without it the model may ask "should
 /// I do it?" first, or offer to do it.
+/// Web pages, mail or the calendar can be changed, but files cannot.
+const NO_FILES: &str = "You cannot change files: you cannot delete, move, rename, create or edit them, or change settings or programs. When the user asks for such a change, your next call is reply: say that you cannot do it.";
 const READ_ONLY: &str = "You cannot change anything yet: you cannot delete, move, trash, rename, create or edit files, or change settings or programs. When the user asks for a change, your next call is reply: say that you cannot do it. Do not ask which one or whether to do it, and do not offer to make the change in another way.";
 
 /// What the window is told.
@@ -125,6 +127,8 @@ struct Running {
     /// Of the time limit. Waiting does not count.
     left: Duration,
     reads: Reads,
+    /// Something was read, so text of strangers may stand in the conversation.
+    read: bool,
     change: Option<Change>,
 }
 
@@ -164,7 +168,7 @@ impl From<String> for Stop {
 impl Agent {
     pub fn new(cfg: Config, actions: Actions, hub: Arc<Hub>) -> Result<Agent, String> {
         let vocab = vocab()?;
-        let offered = offered(!actions.guard.change_roots.is_empty(), actions.office.is_some());
+        let offered = offered(Has { changes: !actions.guard.change_roots.is_empty(), office: actions.office.is_some(), browser: actions.browser.is_some(), mail: actions.mail.is_some(), calendar: actions.calendar.is_some() });
         let tools = offered.iter().map(|n| render::tool_schema(n, &vocab).ok_or(format!("`{n}` is not in the vocabulary"))).collect::<Result<_, _>>()?;
         let llama = Llama::new(cfg.port);
         Ok(Agent { cfg, vocab, offered, tools, actions, hub, cleaned: None, clock: Clock::new()?, llama, open: Vec::new(), aside: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
@@ -393,7 +397,9 @@ impl Agent {
             None => vec![Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{text}") }],
         };
         let left = Duration::from_secs(self.cfg.max_seconds);
-        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), change: None })
+        // What the question before it was about is not looked up again.
+        let read = job.continues.is_some();
+        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), read, change: None })
     }
 
     /// The change of a request that stepped aside is over: tell the model, and go on.
@@ -418,9 +424,10 @@ impl Agent {
         let change = is_change(&call.action);
         let (out, full, policy) = (d.shown, d.full, d.policy);
         r.denied |= change && out.error.as_deref() == Some("denied");
+        r.read |= out.ok;
         // After a change, what was read before may be different, and a change that could not even be
         // asked for may be possible now. One that the user was asked about never comes back.
-        if change && (out.ok || policy == STALE) {
+        if change && (out.ok || policy == STALE || policy == FAILED) {
             r.made.retain(|m| m.3);
         }
         if policy != STALE {
@@ -441,6 +448,7 @@ impl Agent {
     fn change(&mut self, mut r: Running, call: parse::Call, call_id: i64, tokens: i64) -> Result<Option<Running>, Stop> {
         let (out, news) = channel();
         let id = r.job.id;
+        self.actions.cancel = r.job.cancel.clone();
         let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions: self.actions.twin()?, reads: r.reads.clone() };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
@@ -523,7 +531,9 @@ impl Agent {
                 return Ok(Flow::End(End { kind: call.action, text: say }));
             }
             // A reading call whose result was taken out may be made again. A change never.
-            let change = is_change(&call.action);
+            // An address that the user wrote is opened without a question.
+            let free = call.action == "web.open" && web_address(&call.args).is_ok_and(|a| a.asked_for(&r.job.text, r.read));
+            let change = is_change(&call.action) && !free;
             let same = r.made.iter().filter(|(a, b, at, _)| *a == call.action && *b == call.args && (change || !is_cleared(&r.conv[*at]))).count();
             if same == 2 {
                 self.rec().call_end(call_id, "stopped: repeated call", "", "")?;
@@ -534,6 +544,9 @@ impl Agent {
             let not_run = |policy, out| Done { policy, ..plain(out) };
             let done = if r.denied && change {
                 not_run("not run: the user said no before", err("denied", Some("auto")))
+            } else if call.action == "undo.apply" && !was_shown(&r.conv, arg(&call.args, "undo_id").unwrap_or("")) {
+                // A guessed number is often a real one, of another change.
+                not_run("not run: a guessed undo number", err("not_found", Some("You did not look yet which changes there are. Call undo.find, then use the handle of the right one.")))
             } else if same == 1 {
                 not_run("not run: repeated call", err("failed", Some("You already made this call. Use its result above and answer the user.")))
             } else if change {
@@ -552,6 +565,7 @@ impl Agent {
             } else {
                 // As it is before the reading: a change during it counts as later.
                 let file = if call.action == "files.read" { self.actions.guard.check(&self.actions.resolve(arg(&call.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
+                self.actions.cancel = cancel.clone();
                 let d = self.actions.run(&call.action, &call.args);
                 if let Some((v, p)) = file.filter(|_| d.shown.ok) {
                     guard(&r.reads).insert(p, v);
@@ -589,7 +603,11 @@ impl Agent {
     /// One model turn. The exact body is recorded before it is sent.
     fn turn(&mut self, id: i64, n: u32, conv: &[Msg], cancel: &AtomicBool, until: Instant) -> Result<(i64, Turn), Stop> {
         let mut messages = native_messages(conv, &[]).0;
-        messages[0] = format!("{{\"role\":\"system\",\"content\":{}}}", json_str(&if self.actions.guard.change_roots.is_empty() { format!("{SYSTEM_TEXT_NATIVE}\n{READ_ONLY}") } else { SYSTEM_TEXT_NATIVE.to_string() }));
+        messages[0] = format!("{{\"role\":\"system\",\"content\":{}}}", json_str(&match (self.actions.guard.change_roots.is_empty(), self.offered.iter().any(|a| is_change(a))) {
+            (true, false) => format!("{SYSTEM_TEXT_NATIVE}\n{READ_ONLY}"),
+            (true, true) => format!("{SYSTEM_TEXT_NATIVE}\n{NO_FILES}"),
+            _ => SYSTEM_TEXT_NATIVE.to_string(),
+        }));
         let body = format!(
             "{{\"messages\":[{}],\"tools\":[{}],\"parallel_tool_calls\":false,\"temperature\":0,\"seed\":{SEED},\"max_tokens\":{MAX_TOKENS},\"cache_prompt\":true,\"stream\":true}}",
             messages.join(","),
@@ -681,6 +699,19 @@ pub fn vocab() -> Result<Vocab, String> {
     if let Some(a) = v.actions.get_mut("docs.write") {
         a.about = a.about.replace(" Changes state;", " The text is Markdown: a title starts with #. Changes state;");
     }
+    // In the app only: a long page or mail is read in parts, as a file is with files.read.
+    for name in ["tabs.get", "email.get"] {
+        if let Some(a) = v.actions.get_mut(name) {
+            a.args.extend(["match", "start"].map(|n| Arg { name: n.into(), optional: true, closed: None }));
+        }
+    }
+    if let Some(a) = v.actions.get_mut("email.find") {
+        a.args.push(Arg { name: "unread".into(), optional: true, closed: Some(vec!["yes".into()]) });
+    }
+    // Without this the model guesses the form of a time.
+    if let Some(a) = v.actions.get_mut("calendar.create") {
+        a.about = "Add a calendar event. Times are YYYY-MM-DD HH:MM, or YYYY-MM-DD for a whole day. Changes state; undo available.".into();
+    }
     Ok(v)
 }
 
@@ -700,6 +731,12 @@ fn cut_reply(turn: &Turn) -> Option<String> {
         None => turn.content.clone(),
     };
     Some(text.trim().to_string()).filter(|t| !t.is_empty())
+}
+
+/// Has a result named this handle to the model?
+fn was_shown(conv: &[Msg], handle: &str) -> bool {
+    let h = format!("\"{}\"", handle.trim());
+    conv.iter().any(|m| m.role == Role::Os && m.text.contains(&h))
 }
 
 fn is_cleared(m: &Msg) -> bool {
@@ -729,6 +766,20 @@ fn describe(action: &str, args: &[(String, String)]) -> String {
         "system.get" => "System",
         "processes.find" => "Running programs",
         "tools.find" => "Look for a tool",
+        "tabs.find" => "Look for an open web page",
+        "tabs.get" => "Read a web page",
+        "tabs.focus" => "Show a web page",
+        "tabs.close" => "Close a web page",
+        "page.click" => "Click in a web page",
+        "page.type" => "Type into a web page",
+        "web.open" => "Open a web page",
+        "email.find" => "Look for mail",
+        "email.get" => "Read a mail",
+        "email.create" => "Write an email draft",
+        "email.send" => "Send a mail",
+        "calendar.find" => "Look into the calendar",
+        "calendar.create" => "Add an event",
+        "calendar.delete" => "Delete an event",
         "files.create" => "Create",
         "docs.create" => "Create a document",
         "docs.export" => "Export a document",
@@ -761,7 +812,7 @@ fn summary(o: &Outcome) -> String {
         (_, _, Some(e)) => format!("Failed: {}", o.hint.as_deref().unwrap_or(e)),
         (Some(Data::Rows(r)), _, _) => {
             // Paths and names; for system facts, which have neither, all values.
-            let line = |r: &Ordered<Scalar>| match r.get("path").or(r.get("name")) {
+            let line = |r: &Ordered<Scalar>| match r.get("path").or(r.get("name")).or(r.get("title")).or(r.get("label")).or(r.get("subject")) {
                 Some(x) => x.to_string(),
                 None => r.0.iter().map(|(k, v)| format!("{k} {v}")).collect::<Vec<_>>().join(", "),
             };
@@ -769,6 +820,9 @@ fn summary(o: &Outcome) -> String {
             let rest = r.len().saturating_sub(SHOWN_ROWS) as i64 + o.more.map_or(0, |m| m as i64);
             if rest > 0 {
                 s += &format!("\nand {rest} more");
+            }
+            if let Some(t) = &o.text {
+                s += &format!("\n{} lines read", t.lines().count());
             }
             s
         }
@@ -788,6 +842,12 @@ mod tests {
         clear_old(&mut c);
         assert_eq!(c.iter().map(|m| m.text.len()).collect::<Vec<_>>(), [KEPT_HEAD + CLEARED.len(), 10, 5000, 5000, 5000]);
         assert!(is_cleared(&c[0]) && !is_cleared(&c[2]));
+    }
+
+    #[test]
+    fn a_guessed_undo_number_is_not_shown() {
+        let conv = [Msg { role: Role::User, text: "undo \"u1\"".into() }, Msg { role: Role::Os, text: "{\"data\":[{\"handle\":\"u12\"}]}".into() }];
+        assert_eq!(["u1", "u12", " u12 ", "u2", ""].map(|h| was_shown(&conv, h)), [false, true, true, false, false]);
     }
 
     #[test]
@@ -822,10 +882,14 @@ mod tests {
     #[test]
     fn offered_tools_exist() {
         let v = vocab().unwrap();
-        assert!(offered(true, true).iter().all(|n| v.actions.contains_key(*n)));
-        assert!(offered(true, true).is_sorted() && offered(false, false).iter().all(|n| offered(true, true).contains(n)));
+        let all = Has { changes: true, office: true, browser: true, mail: true, calendar: true };
+        assert!(offered(all).iter().all(|n| v.actions.contains_key(*n)));
+        assert!(offered(all).is_sorted() && offered(all).len() == 40);
+        // Without the new parts the list is as before.
+        assert_eq!(offered(Has { changes: true, office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "email", "calendar"].contains(&n.split('.').next().unwrap())).count(), 0);
+        assert!(!offered(Has { browser: true, ..Has::default() }).iter().any(|n| n.starts_with("undo") || n.starts_with("files.move")));
         // What the list calls a change is what 01 calls one.
-        for n in offered(true, true) {
+        for n in offered(all).into_iter().filter(|n| *n != "tabs.focus") {
             let k = v.actions[n].kind.as_str();
             assert_eq!(is_change(n), k.starts_with("change") || k == "risky", "{n}: {k}");
         }

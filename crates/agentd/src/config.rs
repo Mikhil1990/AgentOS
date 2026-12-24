@@ -48,6 +48,25 @@ pub struct Config {
     /// Folders a search does not go into.
     #[serde(default)]
     pub skip_folders: Vec<String>,
+    /// The agent-browser program. None = no browser actions.
+    #[serde(default)]
+    pub browser: Option<String>,
+    /// How Firefox is started; `{profile}` is the folder of our own profile.
+    #[serde(default = "firefox")]
+    pub firefox: Vec<String>,
+    /// The Himalaya program (email) and its settings file. None = no email actions.
+    #[serde(default)]
+    pub email: Option<String>,
+    #[serde(default)]
+    pub email_settings: Option<String>,
+    /// Everything is recorded (D63), mail text too. Email stays off until the user agrees here.
+    #[serde(default)]
+    pub record_mail: bool,
+    /// The Calendula program (calendar) and its settings file. None = no calendar actions.
+    #[serde(default)]
+    pub calendar: Option<String>,
+    #[serde(default)]
+    pub calendar_settings: Option<String>,
     #[serde(default = "steps")]
     pub max_steps: u32,
     /// Above this prompt size, old results are taken out of the prompt (not out of the record).
@@ -63,6 +82,10 @@ fn idle() -> u64 {
 }
 fn seconds() -> u64 {
     300
+}
+/// The Flatpak, which may see nothing of ours but the profile. It ends when the service does.
+fn firefox() -> Vec<String> {
+    ["flatpak", "run", "--die-with-parent", "--filesystem={profile}", "org.mozilla.firefox"].map(String::from).to_vec()
 }
 fn steps() -> u32 {
     12

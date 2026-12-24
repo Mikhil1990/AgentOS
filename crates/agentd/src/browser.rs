@@ -1,0 +1,808 @@
+//! The browser: a Firefox of our own beside the user's, run through agent-browser (D75). Firefox has
+//! its own profile, which stays between uses, and starts when the first page is opened. Everything
+//! that comes from a page is text of strangers: it goes into `text` and `data`, never into a hint.
+
+use std::collections::HashMap;
+use std::fs::{self, DirBuilder, File};
+use std::io::{Read, Write};
+use std::net::{Ipv4Addr, Ipv6Addr, TcpStream};
+use std::os::unix::fs::DirBuilderExt;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::channel;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use serde_json::Value;
+
+use crate::config::{Config, tilde, xdg};
+use crate::tool::{Broken, run};
+
+/// One command, and the start of Firefox.
+const LIMIT: Duration = Duration::from_secs(30);
+/// So long the tool itself waits for a page.
+const PAGE_LIMIT_MS: &str = "20000";
+const CLOSE_LIMIT: Duration = Duration::from_secs(4);
+const MAX_ADDRESS: usize = 2000;
+/// Firefox gets this answer from the rule file for this PC and the home network.
+const REFUSED: &str = "PROXY_CONNECTION_REFUSED";
+
+/// Written before each start, so a changed setting does not stay.
+const PREFS: &str = r#"user_pref("network.proxy.type", 2);
+user_pref("network.proxy.autoconfig_url", "file://{profile}/net.pac");
+user_pref("network.proxy.allow_hijacking_localhost", true);
+user_pref("network.proxy.failover_direct", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("toolkit.startup.max_resumed_crashes", -1);
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
+"#;
+
+/// Firefox asks this for every address, also after a redirect and for the parts of a page. A
+/// connection to this PC or the home network is sent to a port where nobody listens.
+const PAC: &str = r#"function FindProxyForURL(url, host) {
+  var stop = "PROXY 127.0.0.1:9", h = host.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (h.indexOf(".") < 0 && h.indexOf(":") < 0) return stop;
+  if (/\.(local|localhost|internal|lan|home\.arpa)$/.test(h)) return stop;
+  var ip = h.indexOf(":") >= 0 ? h : dnsResolve(h);
+  if (!ip) return "DIRECT";
+  if (ip.indexOf(":") >= 0) return /^(::|f[cdef]|64:ff9b:)/i.test(ip) ? stop : "DIRECT";
+  var p = ip.split("."), a = +p[0], b = +p[1];
+  return a == 0 || a == 10 || a == 127 || a >= 224 || (a == 100 && b >= 64 && b < 128) || (a == 169 && b == 254) || (a == 172 && b >= 16 && b < 32) || (a == 192 && b == 168) ? stop : "DIRECT";
+}
+"#;
+
+pub type Shared = Arc<Mutex<Browser>>;
+
+/// Why something in the browser did not work.
+#[derive(Debug, PartialEq)]
+pub enum Fail {
+    /// No such tab, or no browser at all.
+    NoTab,
+    /// The address, or where it led to, is this PC or the home network.
+    Private,
+    Late,
+    Cancelled,
+    /// The page or the element is not the one that the model saw.
+    Changed,
+    /// From the tool or from Firefox; may hold text of a page, so it is only for the record.
+    Tool(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Tab {
+    /// The name in the tool; it changes when the tool connects again.
+    id: String,
+    /// The name in Firefox; it stays as long as the tab.
+    pub target: String,
+    pub title: String,
+    pub url: String,
+    /// The tab the tool works in.
+    pub current: bool,
+}
+
+pub struct Page {
+    pub tab: Tab,
+    /// The number the server answered with, as 404.
+    pub status: Option<u64>,
+}
+
+pub struct Element {
+    /// See `Spot`.
+    pub place: String,
+    pub role: &'static str,
+    pub label: String,
+}
+
+/// An element as the model saw it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Spot {
+    pub target: String,
+    /// Which of the elements with this label, and of how many: `2/3`. The numbers of the tool do
+    /// not last: it forgets them when another tab is read.
+    pub place: String,
+    pub url: String,
+    pub role: String,
+    pub label: String,
+}
+
+impl Spot {
+    /// One line for each part; a label can hold line breaks, so it is last.
+    pub fn key(&self) -> String {
+        [&self.target, &self.place, &self.url, &self.role, &self.label].map(String::as_str).join("\n")
+    }
+    pub fn from_key(k: &str) -> Option<Spot> {
+        let mut p = k.splitn(5, '\n').map(str::to_string);
+        Some(Spot { target: p.next()?, place: p.next()?, url: p.next()?, role: p.next()?, label: p.next()? })
+    }
+}
+
+/// What the element really is, for the question.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Aim {
+    pub title: String,
+    /// What stands on it. The label can say something else.
+    pub text: String,
+    pub leads_to: Option<String>,
+    /// It is in a frame, which can belong to another site.
+    pub framed: bool,
+    /// A list to choose from, not a field to write in.
+    pub list: bool,
+    pub file: bool,
+}
+
+/// What a yes does in a page.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Act {
+    Click,
+    Type { text: String, list: bool, submit: bool },
+}
+
+struct Live {
+    pid: i32,
+    ended: Arc<AtomicBool>,
+    port: u16,
+}
+
+pub struct Browser {
+    program: PathBuf,
+    firefox: Vec<String>,
+    /// Our data folder of the browser, with the profile in it.
+    home: PathBuf,
+    sockets: PathBuf,
+    live: Option<Live>,
+    /// The last known addresses of the tabs, for the window.
+    names: HashMap<String, String>,
+}
+
+impl Browser {
+    /// `None` when the settings have no browser.
+    pub fn new(c: &Config) -> Option<Result<Browser, String>> {
+        let program = tilde(c.browser.as_ref()?);
+        if !program.is_file() {
+            return Some(Err(format!("File not found: {}", program.display())));
+        }
+        let sockets = xdg("XDG_RUNTIME_DIR", ".cache").join("browser");
+        Some(Ok(Browser { program, firefox: c.firefox.clone(), home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new() }))
+    }
+
+    #[cfg(test)]
+    pub fn for_tests(program: PathBuf, firefox: PathBuf, folder: &std::path::Path) -> Browser {
+        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new() }
+    }
+
+    /// As when the user closes the window.
+    #[cfg(test)]
+    pub fn kill_for_tests(&mut self) {
+        let Some(l) = &self.live else { return };
+        // SAFETY: plain integers.
+        unsafe { libc::kill(l.pid, libc::SIGKILL) };
+        while self.running() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    pub fn running(&self) -> bool {
+        self.live.as_ref().is_some_and(|l| !l.ended.load(Ordering::Relaxed))
+    }
+
+    pub fn name_of(&self, target: &str) -> Option<&String> {
+        self.names.get(target)
+    }
+
+    /// Starts Firefox, if its window is not there.
+    fn start(&mut self, cancel: &AtomicBool) -> Result<(), Fail> {
+        if self.running() {
+            return Ok(());
+        }
+        let say = |e: std::io::Error| Fail::Tool(format!("start: {e}"));
+        // The user closed the window: the tool still holds on to the old one.
+        self.stop();
+        let profile = self.home.join("profile");
+        for d in [&profile, &self.sockets] {
+            DirBuilder::new().recursive(true).mode(0o700).create(d).map_err(say)?;
+        }
+        let place = profile.to_string_lossy().into_owned();
+        fs::write(profile.join("user.js"), PREFS.replace("{profile}", &place)).map_err(say)?;
+        fs::write(profile.join("net.pac"), PAC).map_err(say)?;
+        let sign = profile.join("WebDriverBiDiServer.json");
+        let _ = fs::remove_file(&sign);
+        let state = xdg("XDG_STATE_HOME", ".local/state");
+        fs::create_dir_all(&state).map_err(say)?;
+        let log = File::create(state.join("firefox.log")).map_err(say)?;
+        let Some((first, rest)) = self.firefox.split_first() else { return Err(Fail::Tool("the setting `firefox` is empty".into())) };
+        let mut cmd = Command::new(tilde(first));
+        cmd.args(rest.iter().map(|a| a.replace("{profile}", &place)));
+        cmd.args(["--no-remote", "--profile", &place, "--remote-debugging-port", "0", "about:blank"]);
+        cmd.stdin(Stdio::null()).stderr(log.try_clone().map_err(say)?).stdout(log);
+        // `--die-with-parent` means the thread that starts it, so that one stays until the end.
+        let (out, got) = channel();
+        let ended = Arc::new(AtomicBool::new(false));
+        let over = ended.clone();
+        std::thread::spawn(move || {
+            match cmd.spawn() {
+                Ok(mut c) => {
+                    let _ = out.send(Ok(c.id() as i32));
+                    let _ = c.wait();
+                }
+                Err(e) => {
+                    let _ = out.send(Err(e));
+                }
+            }
+            over.store(true, Ordering::Relaxed);
+        });
+        let pid = got.recv().map_err(|e| Fail::Tool(e.to_string()))?.map_err(say)?;
+        self.live = Some(Live { pid, ended, port: 0 });
+        let t = Instant::now();
+        loop {
+            // It may be half written.
+            let port = fs::read_to_string(&sign).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok()).and_then(|v| v["ws_port"].as_u64());
+            if let (Some(p), Some(l)) = (port, &mut self.live) {
+                l.port = p as u16;
+                return Ok(());
+            }
+            let why = match () {
+                () if cancel.load(Ordering::Relaxed) => Fail::Cancelled,
+                () if !self.running() => Fail::Tool("Firefox ended at the start; see firefox.log".into()),
+                () if t.elapsed() > LIMIT => Fail::Late,
+                () => {
+                    std::thread::sleep(Duration::from_millis(50));
+                    continue;
+                }
+            };
+            self.stop();
+            return Err(why);
+        }
+    }
+
+    /// Runs one command of the tool and returns its `data`.
+    fn tool(&self, args: &[&str], limit: Duration, cancel: &AtomicBool) -> Result<Value, Fail> {
+        let port = self.live.as_ref().map_or(0, |l| l.port);
+        let mut cmd = Command::new(&self.program);
+        // Our own HOME, so that no settings of the user for this tool count.
+        cmd.args(args).current_dir(&self.home).env_clear().env("PATH", "/usr/bin").env("HOME", &self.home).env("LC_ALL", "C.UTF-8");
+        cmd.env("AGENT_BROWSER_SOCKET_DIR", &self.sockets).env("AGENT_BROWSER_SESSION", "agentos").env("AGENT_BROWSER_JSON", "true");
+        // With an address it never starts or looks for a browser itself.
+        cmd.env("AGENT_BROWSER_CDP", format!("ws://127.0.0.1:{port}")).env("AGENT_BROWSER_DEFAULT_TIMEOUT", PAGE_LIMIT_MS).env("AGENT_BROWSER_IDLE_TIMEOUT_MS", "0");
+        let text = run(&mut cmd, &[], limit, cancel)
+            .map_err(|e| match e {
+                Broken::Late => Fail::Late,
+                Broken::Cancelled => Fail::Cancelled,
+                Broken::TooMuch => Fail::Tool("the page is too large".into()),
+                Broken::Failed(e) => Fail::Tool(format!("{}: {e}", self.program.display())),
+            })?
+            .1;
+        let mut v: Value = serde_json::from_slice(&text).map_err(|e| Fail::Tool(format!("no readable answer: {e}")))?;
+        if v["success"].as_bool() == Some(true) {
+            return Ok(v["data"].take());
+        }
+        let e = v["error"].as_str().unwrap_or("no reason given").to_string();
+        Err(match e.to_lowercase() {
+            _ if e.contains(REFUSED) => Fail::Private,
+            l if l.contains("timeout") || l.contains("timed out") => Fail::Late,
+            _ => Fail::Tool(e),
+        })
+    }
+
+    fn all_tabs(&mut self, cancel: &AtomicBool) -> Result<Vec<Tab>, Fail> {
+        let v = self.tool(&["tab", "list"], LIMIT, cancel)?;
+        let s = |t: &Value, k: &str| t[k].as_str().unwrap_or("").to_string();
+        let l: Vec<Tab> = v["tabs"].as_array().into_iter().flatten().map(|t| Tab { id: s(t, "tabId"), target: s(t, "targetId"), title: s(t, "title"), url: s(t, "url"), current: t["active"].as_bool() == Some(true) }).collect();
+        self.names = l.iter().map(|t| (t.target.clone(), t.url.clone())).collect();
+        Ok(l)
+    }
+
+    /// The open web pages. Pages of Firefox itself are left out, as the empty one it keeps ready.
+    pub fn tabs(&mut self, cancel: &AtomicBool) -> Result<Vec<Tab>, Fail> {
+        if !self.running() {
+            return Ok(vec![]);
+        }
+        let mut l = self.all_tabs(cancel)?;
+        l.retain(|t| t.url.starts_with("http://") || t.url.starts_with("https://"));
+        Ok(l)
+    }
+
+    /// Opens a page in a new tab and waits until it is there.
+    pub fn open(&mut self, url: &str, cancel: &AtomicBool) -> Result<Page, Fail> {
+        self.start(cancel)?;
+        // The empty tab of a new window is used up first.
+        let empty = self.all_tabs(cancel)?.iter().any(|t| t.current && t.url == "about:blank");
+        self.tool(&["network", "requests", "--clear"], LIMIT, cancel)?;
+        let r = if empty { self.tool(&["open", "--", url], LIMIT, cancel) } else { self.tool(&["tab", "new", "--", url], LIMIT, cancel) };
+        if let Err(e) = r {
+            // A page that is only slow stays; the tab of an error goes.
+            if matches!(e, Fail::Private | Fail::Tool(_)) {
+                let never = AtomicBool::new(false);
+                let _ = if empty { self.tool(&["open", "about:blank"], LIMIT, &never) } else { self.tool(&["tab", "close"], LIMIT, &never) };
+            }
+            return Err(e);
+        }
+        let tab = self.all_tabs(cancel)?.into_iter().find(|t| t.current).ok_or(Fail::NoTab)?;
+        let v = self.tool(&["network", "requests", "--type", "document"], LIMIT, cancel)?;
+        let bare = |u: &str| u.split('#').next().unwrap_or(u).to_string();
+        let status = v["requests"].as_array().into_iter().flatten().rfind(|q| q["url"].as_str().is_some_and(|u| bare(u) == bare(&tab.url))).and_then(|q| q["status"].as_u64());
+        Ok(Page { tab, status })
+    }
+
+    /// Makes a tab the current one; also the one that is seen.
+    pub fn focus(&mut self, target: &str, cancel: &AtomicBool) -> Result<Tab, Fail> {
+        let t = self.tabs(cancel)?.into_iter().find(|t| t.target == target).ok_or(Fail::NoTab)?;
+        self.tool(&["tab", &t.id], LIMIT, cancel)?;
+        Ok(t)
+    }
+
+    /// Does `f` in a tab, and then shows the tab again that the user saw before.
+    fn within<T>(&mut self, target: &str, cancel: &AtomicBool, f: impl FnOnce(&Browser) -> Result<T, Fail>) -> Result<(Tab, T), Fail> {
+        let l = self.tabs(cancel)?;
+        let t = l.iter().find(|t| t.target == target).ok_or(Fail::NoTab)?.clone();
+        let before = l.into_iter().find(|b| b.current && !t.current).filter(|_| {
+            // The user may have gone to another one by hand; then there is no way to tell which.
+            self.tool(&["eval", "document.visibilityState"], LIMIT, cancel).is_ok_and(|v| v["result"] == "visible")
+        });
+        if !t.current {
+            self.tool(&["tab", &t.id], LIMIT, cancel)?;
+        }
+        let r = f(self);
+        if let Some(b) = before {
+            let _ = self.tool(&["tab", &b.id], LIMIT, &AtomicBool::new(false));
+        }
+        Ok((t, r?))
+    }
+
+    /// What a person can read on a page. Not from `read`: that also gives hidden text.
+    pub fn text(&mut self, target: &str, cancel: &AtomicBool) -> Result<(Tab, String), Fail> {
+        let (tab, v) = self.within(target, cancel, |b| b.tool(&["snapshot"], LIMIT, cancel))?;
+        Ok((tab, plain_text(v["snapshot"].as_str().unwrap_or(""))))
+    }
+
+    /// The links, buttons and fields whose label has `find`: how many there are, and `n` of them
+    /// after the first `skip`.
+    pub fn elements(&mut self, target: &str, find: &str, skip: usize, n: usize, cancel: &AtomicBool) -> Result<(Tab, usize, Vec<Element>), Fail> {
+        let (tab, (total, es)) = self.within(target, cancel, |b| {
+            let v = b.tool(&["snapshot", "-i"], LIMIT, cancel)?;
+            let l: Vec<Part> = parts(&v).into_iter().filter(|p| p.label.to_lowercase().contains(find)).collect();
+            let total = l.len();
+            let mut out = Vec::new();
+            for p in l.into_iter().skip(skip).take(n) {
+                out.push(Element { role: b.kind(&p.id, p.role, &p.label, cancel)?, place: p.place, label: p.label });
+            }
+            Ok((total, out))
+        })?;
+        Ok((tab, total, es))
+    }
+
+    /// The finer kind of a field, button or link, from the element itself.
+    fn kind(&self, id: &str, role: &'static str, label: &str, cancel: &AtomicBool) -> Result<&'static str, Fail> {
+        let get = |name: &str| self.attr(id, name, cancel).map(|v| v.map(|v| v.to_lowercase()));
+        if role == "field" {
+            let (kind, auto) = (get("type")?.unwrap_or_default(), get("autocomplete")?.unwrap_or_default());
+            let mut words = vec![label.to_lowercase()];
+            for a in ["name", "id", "placeholder", "aria-label"] {
+                words.extend(get(a)?);
+            }
+            return Ok(secret_field(&kind, &auto, &words).unwrap_or(role));
+        }
+        Ok(match role {
+            "button" if get("type")?.as_deref() == Some("submit") => "submit",
+            "link" if get("download")?.is_some() => "download",
+            r => r,
+        })
+    }
+
+    fn attr(&self, id: &str, name: &str, cancel: &AtomicBool) -> Result<Option<String>, Fail> {
+        Ok(self.tool(&["get", "attr", &format!("@{id}"), name], LIMIT, cancel)?["value"].as_str().map(str::to_string))
+    }
+
+    /// The element that the model saw, in what the tool says of the page now.
+    fn same(&self, v: &Value, s: &Spot, cancel: &AtomicBool) -> Result<Part, Fail> {
+        for p in parts(v) {
+            if p.label == s.label && p.place == s.place && self.kind(&p.id, p.role, &p.label, cancel)? == s.role {
+                return Ok(p);
+            }
+        }
+        Err(Fail::Changed)
+    }
+
+    /// Is the element still the one that the model saw? Then what it really is.
+    pub fn look(&mut self, s: &Spot, cancel: &AtomicBool) -> Result<Aim, Fail> {
+        let (tab, mut aim) = self.within(&s.target, cancel, |b| {
+            let v = b.tool(&["snapshot", "-i"], LIMIT, cancel)?;
+            let p = b.same(&v, s, cancel)?;
+            let text = b.tool(&["get", "text", &format!("@{}", p.id)], LIMIT, cancel)?;
+            Ok(Aim {
+                title: String::new(),
+                text: if s.role == "field" { String::new() } else { text["text"].as_str().unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ") },
+                leads_to: b.attr(&p.id, "href", cancel)?,
+                framed: in_frame(v["snapshot"].as_str().unwrap_or(""), &p.id),
+                list: p.tool_role == "combobox",
+                file: b.attr(&p.id, "type", cancel)?.is_some_and(|t| t.eq_ignore_ascii_case("file")),
+            })
+        })?;
+        if tab.url != s.url {
+            return Err(Fail::Changed);
+        }
+        aim.title = tab.title;
+        Ok(aim)
+    }
+
+    /// Clicks or types, and returns the tab that is in front after it, and whether it is a new one.
+    pub fn act(&mut self, s: &Spot, a: &Act, cancel: &AtomicBool) -> Result<(Tab, bool), Fail> {
+        let l = self.tabs(cancel)?;
+        let before = l.len();
+        let t = l.into_iter().find(|t| t.target == s.target).ok_or(Fail::NoTab)?;
+        if t.url != s.url {
+            return Err(Fail::Changed);
+        }
+        if !t.current {
+            self.tool(&["tab", &t.id], LIMIT, cancel)?;
+        }
+        let at = format!("@{}", self.same(&self.tool(&["snapshot", "-i"], LIMIT, cancel)?, s, cancel)?.id);
+        match a {
+            Act::Click => self.tool(&["click", &at], LIMIT, cancel)?,
+            Act::Type { text, list: true, .. } => self.tool(&["select", &at, "--", text], LIMIT, cancel)?,
+            Act::Type { text, .. } => self.tool(&["fill", &at, "--", text], LIMIT, cancel)?,
+        };
+        if matches!(a, Act::Type { submit: true, .. }) {
+            self.tool(&["press", "Enter"], LIMIT, cancel)?;
+        }
+        // A page that comes because of it needs a moment.
+        self.tool(&["wait", "700"], LIMIT, cancel)?;
+        let l = self.tabs(cancel)?;
+        let more = l.len() > before;
+        l.into_iter().find(|t| t.current).map(|t| (t, more)).ok_or(Fail::NoTab)
+    }
+
+    pub fn tab(&mut self, target: &str, cancel: &AtomicBool) -> Result<Tab, Fail> {
+        self.tabs(cancel)?.into_iter().find(|t| t.target == target).ok_or(Fail::NoTab)
+    }
+
+    pub fn close_tab(&mut self, target: &str, cancel: &AtomicBool) -> Result<(), Fail> {
+        let all = self.all_tabs(cancel)?;
+        let t = all.iter().find(|t| t.target == target).ok_or(Fail::NoTab)?;
+        // The last one cannot be closed without the window, so it becomes empty.
+        if all.iter().filter(|t| t.url != "about:newtab").count() == 1 {
+            self.tool(&["tab", &t.id], LIMIT, cancel)?;
+            return self.tool(&["open", "about:blank"], LIMIT, cancel).map(|_| ());
+        }
+        self.tool(&["tab", "close", &t.id], LIMIT, cancel).map(|_| ())
+    }
+
+    /// Closes Firefox as its own menu does, so that logins and settings are saved.
+    pub fn stop(&mut self) {
+        if self.live.is_none() {
+            return;
+        }
+        let _ = self.tool(&["close"], CLOSE_LIMIT, &AtomicBool::new(false));
+        let Some(l) = self.live.take() else { return };
+        if !l.ended.load(Ordering::Relaxed) {
+            // It takes a moment until Firefox knows that the tool has let go of it.
+            let t = Instant::now();
+            while let Err(e) = say_close(l.port) {
+                if t.elapsed() > CLOSE_LIMIT / 2 {
+                    eprintln!("Firefox could not be asked to close: {e}");
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        }
+        let t = Instant::now();
+        while !l.ended.load(Ordering::Relaxed) {
+            if t.elapsed() > CLOSE_LIMIT {
+                // SAFETY: plain integers. The process has not been waited for, so the number is still its own.
+                unsafe { libc::kill(l.pid, libc::SIGKILL) };
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        self.names.clear();
+    }
+}
+
+impl Drop for Browser {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+/// The tool cannot close a Firefox that it did not start, so this says it in Firefox's own protocol.
+fn say_close(port: u16) -> std::io::Result<()> {
+    let mut s = TcpStream::connect_timeout(&(Ipv4Addr::LOCALHOST, port).into(), Duration::from_secs(1))?;
+    s.set_read_timeout(Some(Duration::from_secs(1)))?;
+    let hello = format!("GET /session HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: YWdlbnRvcy1icm93c2VyIQ==\r\nSec-WebSocket-Version: 13\r\n\r\n");
+    s.write_all(hello.as_bytes())?;
+    let mut answer = [0; 4096];
+    // An answer comes in pieces: the first is often only the head of the frame.
+    let mut hear = |s: &mut TcpStream, until: &str| {
+        let mut said = String::new();
+        while !said.contains(until) {
+            match s.read(&mut answer)? {
+                0 => return Err(std::io::Error::other("no answer")),
+                n => said += &String::from_utf8_lossy(&answer[..n]),
+            }
+        }
+        Ok(said)
+    };
+    hear(&mut s, "\r\n\r\n")?;
+    for (id, m) in [("\"id\":1,", r#"{"id":1,"method":"session.new","params":{"capabilities":{}}}"#), ("\"id\":2,", r#"{"id":2,"method":"browser.close","params":{}}"#)] {
+        // One short text frame. Firefox does not take a mask of zeros.
+        let mask = [7, 11, 13, 17];
+        let mut f = vec![0x81, 0x80 | m.len() as u8];
+        f.extend(mask);
+        f.extend(m.bytes().enumerate().map(|(i, b)| b ^ mask[i % 4]));
+        s.write_all(&f)?;
+        let said = hear(&mut s, id)?;
+        if !said.contains("\"type\":\"success\"") {
+            return Err(std::io::Error::other(said.chars().take(200).collect::<String>()));
+        }
+    }
+    Ok(())
+}
+
+/// Something to click or fill, from the tool's list. Not from its drawing of the page: what the
+/// user typed into a field could pretend to be a button there.
+struct Part {
+    id: String,
+    tool_role: String,
+    role: &'static str,
+    label: String,
+    place: String,
+}
+
+fn parts(v: &Value) -> Vec<Part> {
+    let tree = v["snapshot"].as_str().unwrap_or("");
+    let mut l: Vec<(usize, Part)> = v["refs"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(id, r)| {
+            let tool_role = r["role"].as_str()?.to_string();
+            let p = Part { id: id.clone(), role: role(&tool_role)?, tool_role, label: r["name"].as_str().unwrap_or("").to_string(), place: String::new() };
+            Some((tree.find(&format!("ref={id}]")).unwrap_or(usize::MAX), p))
+        })
+        .collect();
+    l.sort_by(|a, b| (a.0, &a.1.id).cmp(&(b.0, &b.1.id)));
+    let mut l: Vec<Part> = l.into_iter().map(|x| x.1).collect();
+    let mut count: HashMap<(&'static str, String), usize> = HashMap::new();
+    let nth: Vec<usize> = l
+        .iter()
+        .map(|p| {
+            let n = count.entry((p.role, p.label.clone())).or_default();
+            *n += 1;
+            *n
+        })
+        .collect();
+    for (p, n) in l.iter_mut().zip(nth) {
+        p.place = format!("{n}/{}", count[&(p.role, p.label.clone())]);
+    }
+    l
+}
+
+/// The roles of 06; `None` = nothing to click or fill.
+fn role(r: &str) -> Option<&'static str> {
+    Some(match r {
+        "link" => "link",
+        "button" | "menuitem" | "tab" | "generic" => "button",
+        "textbox" | "searchbox" | "combobox" | "spinbutton" | "slider" => "field",
+        "checkbox" | "radio" | "switch" | "menuitemcheckbox" | "menuitemradio" => "checkbox",
+        _ => return None,
+    })
+}
+
+/// A field that only the user may fill in, from the field itself: its type, what it asks the browser to
+/// fill in, and its names.
+fn secret_field(kind: &str, auto: &str, words: &[String]) -> Option<&'static str> {
+    if kind == "password" || auto.contains("password") || auto.contains("one-time-code") {
+        return Some("password");
+    }
+    if auto.contains("cc-") {
+        return Some("card");
+    }
+    let has = |l: &[&str]| words.iter().any(|w| l.iter().any(|x| w.contains(x)));
+    // Short ones only as words of their own: `pin` is also in `shipping`.
+    let is = |l: &[&str]| words.iter().any(|w| w.split(|c: char| !c.is_alphanumeric()).any(|p| l.contains(&p)));
+    if has(&["password", "passwd", "passphrase", "passwort", "kennwort", "mot de passe", "contraseña", "senha", "wachtwoord", "security code", "verification code", "one-time", "secret"]) || is(&["pwd", "pass", "pin", "otp", "totp", "2fa", "mfa", "tan"]) {
+        return Some("password");
+    }
+    if has(&["card number", "cardnumber", "card-number", "card_number", "cardnum", "ccnum", "credit card", "creditcard", "debit card", "kartennummer", "card no", "expiry date", "name on card"]) || is(&["cvc", "cvv", "cvv2", "csc", "iban", "cc"]) {
+        return Some("card");
+    }
+    None
+}
+
+/// Does the element stand below a frame in the tree?
+fn in_frame(tree: &str, id: &str) -> bool {
+    let mark = format!("ref={id}]");
+    let lines: Vec<(usize, &str, &str)> = tree.lines().filter_map(|l| node(l).map(|(d, r, _, _)| (d, r, l))).collect();
+    let Some(i) = lines.iter().position(|l| l.2.contains(&mark)) else { return true };
+    let mut depth = lines[i].0;
+    for (d, r, _) in lines[..i].iter().rev() {
+        if *d < depth {
+            depth = *d;
+            if r.eq_ignore_ascii_case("iframe") {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+// ---------- the text of a page ----------
+
+/// One line of the tool's tree: depth, role, name, and the rest (`[level=2, ref=e1]`, `: value`).
+fn node(line: &str) -> Option<(usize, &str, String, &str)> {
+    let l = line.trim_start_matches(' ');
+    let (depth, l) = ((line.len() - l.len()) / 2, l.strip_prefix("- ")?);
+    let end = l.find([' ', ':']).unwrap_or(l.len());
+    let (role, rest) = (&l[..end], &l[end..]);
+    let Some(q) = rest.strip_prefix(" \"") else { return Some((depth, role, String::new(), rest)) };
+    let mut skip = false;
+    let close = q.char_indices().find(|(_, c)| {
+        let end = !skip && *c == '"';
+        skip = !skip && *c == '\\';
+        end
+    })?;
+    let name = serde_json::from_str(&rest[1..close.0 + 3]).unwrap_or_else(|_| q[..close.0].to_string());
+    Some((depth, role, name, &q[close.0 + 1..]))
+}
+
+/// The tree as text to read. What stands in fields is left out: it may be a card number.
+fn plain_text(tree: &str) -> String {
+    let (mut out, mut line) = (Vec::<String>::new(), String::new());
+    let mut flush = |line: &mut String| {
+        let t = line.split_whitespace().collect::<Vec<_>>().join(" ");
+        if !t.is_empty() {
+            out.push(t);
+        }
+        line.clear();
+    };
+    // Below a node whose name already says it all.
+    let mut under: Option<usize> = None;
+    // The last part of the page that has lines of its own.
+    let mut block: Option<usize> = None;
+    for l in tree.lines() {
+        let Some((depth, role, name, rest)) = node(l) else { continue };
+        if under.is_some_and(|u| depth > u) {
+            continue;
+        }
+        under = None;
+        if block.is_some_and(|b| depth <= b) {
+            flush(&mut line);
+            block = None;
+        }
+        let whole = !name.is_empty() && ["heading", "link", "button", "cell", "columnheader", "rowheader", "gridcell", "option", "image", "tab", "menuitem"].contains(&role);
+        if whole {
+            under = Some(depth);
+        }
+        match role {
+            "StaticText" => line += &name,
+            "ListMarker" => {
+                flush(&mut line);
+                line += &name;
+            }
+            "link" => line += &name,
+            "button" | "tab" | "menuitem" => line += &format!(" [{name}] "),
+            "image" if !name.is_empty() => line += &format!(" [picture: {name}] "),
+            "heading" => {
+                flush(&mut line);
+                let level = rest.split("level=").nth(1).and_then(|n| n.chars().next()?.to_digit(10)).unwrap_or(1);
+                line = format!("{} {name}", "#".repeat(level as usize));
+                flush(&mut line);
+            }
+            "cell" | "columnheader" | "rowheader" | "gridcell" => {
+                if !line.is_empty() {
+                    line += " | ";
+                }
+                line += &name;
+            }
+            "textbox" | "searchbox" | "combobox" | "spinbutton" | "slider" => {
+                line += &format!(" [field: {name}] ");
+                under = Some(depth);
+            }
+            "checkbox" | "radio" | "switch" => line += &format!(" [{} {name}] ", if rest.contains("checked=true") { "x" } else { " " }),
+            "emphasis" | "strong" | "code" | "generic" | "LabelText" | "mark" | "superscript" | "subscript" | "time" | "abbr" => line += &name,
+            // A paragraph, a row, a list item, a part of the page.
+            _ => {
+                block = Some(depth);
+                if role != "paragraph" || !line.ends_with("• ") {
+                    flush(&mut line);
+                }
+                line += &name;
+                if !name.is_empty() {
+                    flush(&mut line);
+                }
+            }
+        }
+    }
+    flush(&mut line);
+    out.join("\n")
+}
+
+// ---------- addresses ----------
+
+/// An address that may be opened.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Address {
+    pub text: String,
+    pub host: String,
+    port: String,
+    rest: String,
+}
+
+/// Only web pages of the internet. The words of the refusal are for the model.
+pub fn address(raw: &str) -> Result<Address, &'static str> {
+    const FORM: &str = "url must be one of: a full web address that starts with https:// or http://.";
+    let raw = raw.trim();
+    if raw.is_empty() || raw.len() > MAX_ADDRESS || raw.starts_with('-') || raw.chars().any(|c| c.is_whitespace() || c.is_control() || "\\\"<>^`{|}".contains(c)) {
+        return Err(FORM);
+    }
+    let lower = raw.to_ascii_lowercase();
+    let (scheme, rest) = match raw.split_once("://") {
+        Some(_) if lower.starts_with("https://") => ("https", &raw[8..]),
+        Some(_) if lower.starts_with("http://") => ("http", &raw[7..]),
+        // `example.com/?to=http://…` has none itself.
+        Some((s, _)) if !s.contains(['/', '?', '#']) || s.contains(':') => return Err(FORM),
+        _ => ("https", raw),
+    };
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let (place, path) = rest.split_at(end);
+    if place.contains('@') {
+        return Err("The address has a name or a password in it, so it is not opened. Tell the user.");
+    }
+    let (host, port) = match place.rfind(':') {
+        Some(i) if !place.ends_with(']') => (&place[..i], &place[i + 1..]),
+        _ => (place, ""),
+    };
+    let host = host.to_lowercase();
+    if host.is_empty() || host.contains('%') || (host.contains(':') && !host.starts_with('[')) || !port.chars().all(|c| c.is_ascii_digit()) || (place.ends_with(':')) {
+        return Err(FORM);
+    }
+    let port = if port == if scheme == "https" { "443" } else { "80" } { "" } else { port };
+    let path = if path.is_empty() { "/" } else { path };
+    let colon = if port.is_empty() { "" } else { ":" };
+    Ok(Address { text: format!("{scheme}://{host}{colon}{port}{}{path}", if path.starts_with('/') { "" } else { "/" }), port: port.into(), rest: path.trim_end_matches('/').to_string(), host })
+}
+
+impl Address {
+    /// This PC or the home network, as far as the address itself tells. A name is not looked up
+    /// here: that alone could carry data out. Firefox checks it again (`PAC`).
+    pub fn private(&self) -> bool {
+        let h = self.host.trim_end_matches('.');
+        if let Some(v6) = h.strip_prefix('[').and_then(|h| h.strip_suffix(']')) {
+            return v6.parse::<Ipv6Addr>().map_or(true, |a| match a.to_ipv4_mapped() {
+                Some(a) => !public4(a),
+                None => a.is_loopback() || a.is_unspecified() || a.segments()[0] >= 0xfc00 || a.segments()[..6] == [0; 6],
+            });
+        }
+        // `127.1`, `2130706433` and `0x7f.1` are numbers for a browser too.
+        let last = h.rsplit('.').next().unwrap_or("");
+        if last.starts_with("0x") || last.chars().all(|c| c.is_ascii_digit()) {
+            return h.parse::<Ipv4Addr>().map_or(true, |a| !public4(a));
+        }
+        !h.contains('.') || [".local", ".localhost", ".internal", ".lan", ".home.arpa"].iter().any(|e| h.ends_with(e))
+    }
+
+    fn site(&self) -> (&str, &str) {
+        (self.host.strip_prefix("www.").unwrap_or(&self.host), &self.port)
+    }
+
+    /// May it be opened without a question? An address can carry data out of this PC. The user wrote
+    /// this one, or its site and nothing was read yet that could have made the rest of it.
+    pub fn asked_for(&self, request: &str, read: bool) -> bool {
+        // Letters that look like others.
+        if !self.host.is_ascii() {
+            return false;
+        }
+        request
+            .split(|c: char| c.is_whitespace() || "\"'<>()[]{}“”‘’«»,;|".contains(c))
+            .filter_map(|w| address(w.trim_end_matches(['.', '!', '?', ':', '*', '_'])).ok())
+            .any(|a| a.site() == self.site() && (!read || a.rest == self.rest))
+    }
+}
+
+fn public4(a: Ipv4Addr) -> bool {
+    let o = a.octets();
+    !(a.is_private() || a.is_loopback() || a.is_link_local() || o[0] == 0 || o[0] >= 224 || (o[0] == 100 && (64..128).contains(&o[1])))
+}

@@ -15,7 +15,10 @@ use std::time::{Duration, Instant, SystemTime};
 
 use agentos_core::format::fmt_size;
 
-use crate::actions::{Actions, Done, arg, err, not_found, plain, refused};
+use crate::actions::{Actions, Done, arg, err, not_found, plain, refused, web_address, HINT_USER_ONLY};
+use crate::browser::{Act, Spot, address};
+use crate::calendar::Cal;
+use crate::mail::Mail;
 use crate::clock;
 use crate::convert::{Doc, MAX_DOC, picture_names};
 use crate::guard::{Refused, holds_private_key};
@@ -59,7 +62,9 @@ impl Plan {
                 Undo::Restore { path, .. } => vec![path.clone()],
                 Undo::Move { orig, now, .. } => vec![orig.clone(), now.clone()],
                 Undo::Trash { orig, trashed, .. } => vec![orig.clone(), trashed.clone()],
+                Undo::Draft { .. } | Undo::EventNew { .. } | Undo::EventGone { .. } => vec![],
             },
+            Op::Web(_) | Op::Mail(_) | Op::Cal(_) => vec![],
         };
         v.extend(self.seen.iter().map(|s| s.0.clone()));
         v.sort();
@@ -79,6 +84,22 @@ pub enum Op {
     Unpack { file: PathBuf, dest: PathBuf, kind: Kind, tops: Vec<String> },
     Trash { path: PathBuf },
     Undo { change: i64, undo: Undo },
+    /// In the browser (`Actions::web`). It touches no file and has no undo.
+    Web(Web),
+    Mail(Mail),
+    Cal(Cal),
+}
+
+impl Op {
+    /// How the undo of the draft or event begins that is gone after this (see `Undo::to_text`).
+    pub fn ends(&self) -> Option<String> {
+        let line = |v: &[&str]| v.iter().map(|s| escape(s) + "\n").collect::<String>();
+        match self {
+            Op::Mail(Mail::Send { id, .. }) => Some(line(&["draft", id])),
+            Op::Cal(Cal::Delete { calendar, id, .. }) => Some(line(&["event-new", calendar, id])),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -87,6 +108,13 @@ pub enum Kind {
     Tar,
     TarGz,
     TarXz,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Web {
+    Open { url: String },
+    Act { spot: Spot, act: Act },
+    Close { target: String },
 }
 
 /// What an undo does. The stamps are of the state right after the change.
@@ -98,6 +126,12 @@ pub enum Undo {
     Restore { path: PathBuf, stamp: String, backup: PathBuf },
     Move { orig: PathBuf, now: PathBuf, stamp: String },
     Trash { orig: PathBuf, trashed: PathBuf, stamp: String },
+    /// A new draft goes to the trash of the mail account.
+    Draft { id: String, digest: String, subject: String },
+    /// A new event is deleted.
+    EventNew { calendar: String, id: String, digest: String, title: String },
+    /// A deleted event comes back.
+    EventGone { calendar: String, contents: String, title: String },
 }
 
 impl Undo {
@@ -109,6 +143,9 @@ impl Undo {
             Undo::Restore { path, stamp, backup } => vec!["restore".into(), p(path), stamp.clone(), p(backup)],
             Undo::Move { orig, now, stamp } => vec!["move".into(), p(orig), p(now), stamp.clone()],
             Undo::Trash { orig, trashed, stamp } => vec!["trash".into(), p(orig), p(trashed), stamp.clone()],
+            Undo::Draft { id, digest, subject } => vec!["draft".into(), id.clone(), digest.clone(), subject.clone()],
+            Undo::EventNew { calendar, id, digest, title } => vec!["event-new".into(), calendar.clone(), id.clone(), digest.clone(), title.clone()],
+            Undo::EventGone { calendar, contents, title } => vec!["event-gone".into(), calendar.clone(), contents.clone(), title.clone()],
         };
         parts.iter().map(|s| escape(s)).collect::<Vec<_>>().join("\n")
     }
@@ -121,6 +158,9 @@ impl Undo {
             "remove" if v.len() >= 3 && v.len() % 2 == 1 => Some(Undo::Remove(v[1..].chunks(2).map(|c| (PathBuf::from(&c[0]), c[1].clone())).collect())),
             "restore" => Some(Undo::Restore { path: p(1)?, stamp: s(2)?, backup: p(3)? }),
             "move" => Some(Undo::Move { orig: p(1)?, now: p(2)?, stamp: s(3)? }),
+            "draft" => Some(Undo::Draft { id: s(1)?, digest: s(2)?, subject: s(3)? }),
+            "event-new" => Some(Undo::EventNew { calendar: s(1)?, id: s(2)?, digest: s(3)?, title: s(4)? }),
+            "event-gone" => Some(Undo::EventGone { calendar: s(1)?, contents: s(2)?, title: s(3)? }),
             "trash" => Some(Undo::Trash { orig: p(1)?, trashed: p(2)?, stamp: s(3)? }),
             _ => None,
         }
@@ -139,6 +179,8 @@ impl Undo {
             Undo::Restore { path, stamp, .. } => same(path, stamp),
             Undo::Move { orig, now, stamp } => !there(orig) && same(now, stamp),
             Undo::Trash { orig, trashed, stamp } => !there(orig) && same(trashed, stamp),
+            // Only the server knows; asking it for each request would take too long.
+            Undo::Draft { .. } | Undo::EventNew { .. } | Undo::EventGone { .. } => true,
         }
     }
 }
@@ -584,6 +626,17 @@ impl Actions {
         let a = |k: &str| arg(args, k).unwrap_or("");
         let plan = |op, title: &str, rows, seen, target: &Path, changed| Plan { op, title: title.into(), rows, texts: vec![], seen, target: self.shown(target, is_dir(target)), changed, note: None };
         match action {
+            "web.open" => {
+                let a = web_address(args)?;
+                let rows = vec![row("Site", visible(&a.host, false)), row("Address", visible(&a.text, false)), row("Why asked", "Your request does not name this address. The address itself can carry data to the site.")];
+                Ok(Plan { op: Op::Web(Web::Open { url: a.text.clone() }), title: "Open a web page".into(), rows, texts: vec![], seen: vec![], target: a.text.clone(), changed: format!("opened {}", a.text), note: None })
+            }
+            "page.click" | "page.type" => self.plan_act(action, args),
+            "tabs.close" => {
+                let t = self.tab_now(args)?;
+                let rows = vec![row("Page", visible(&t.title, false)), row("Address", visible(&t.url, false)), row("Undo", "Not possible. What was typed in the page is gone.")];
+                Ok(Plan { op: Op::Web(Web::Close { target: t.target }), title: "Close a web page".into(), rows, texts: vec![], seen: vec![], target: t.url.clone(), changed: format!("closed {}", a("tab")), note: None })
+            }
             "files.create" => {
                 let folder = a("type") == "folder" || (arg(args, "type").is_none() && arg(args, "content").is_none() && a("path").ends_with('/'));
                 let p = self.place(a("path"), "path")?;
@@ -766,6 +819,8 @@ impl Actions {
                 Ok(r)
             }
             "sheets.set" | "docs.edit" | "docs.write" | "docs.set" => self.plan_office(action, args),
+            "email.create" | "email.send" => self.plan_email(action, args),
+            "calendar.create" | "calendar.delete" => self.plan_calendar(action, args),
             "docs.export" => self.plan_export(a("file"), a("format"), arg(args, "dest")),
             _ => Err(plain(err("unknown_tool", None))),
         }
@@ -892,6 +947,20 @@ impl Actions {
                 let d = is_dir(trashed);
                 ("Undo: take out of the trash", vec![row("Back to", full(orig))], vec![(trashed.clone(), s.clone())], self.shown(orig, d), format!("restored {} from the trash", self.shown(orig, d)))
             }
+            Undo::Draft { id, digest, subject } => {
+                self.same_draft(id, digest)?;
+                ("Undo: remove the draft", vec![row("Draft", visible(subject, false)), row("Goes to", "the trash of your mail account")], vec![], format!("“{subject}”"), format!("moved the draft “{subject}” to the trash"))
+            }
+            Undo::EventNew { calendar, id, digest, title } => {
+                self.same_event(calendar, id, digest)?;
+                ("Undo: remove the event", vec![row("Event", visible(title, false))], vec![], title.clone(), format!("removed the event {title}"))
+            }
+            Undo::EventGone { calendar, contents, title } => {
+                if self.event_is_back(calendar, contents) {
+                    return Err(plain(err("conflict", Some("The event is in the calendar again already. Tell the user."))));
+                }
+                ("Undo: bring back the event", vec![row("Event", visible(title, false))], vec![], title.clone(), format!("brought back the event {title}"))
+            }
         };
         Ok(Plan { op: Op::Undo { change, undo: undo.clone() }, title: title.into(), rows, texts: vec![], seen, target, changed, note: None })
     }
@@ -994,6 +1063,7 @@ impl Actions {
                 sync_folder(path);
                 Ok(Some(Undo::Trash { orig: path.clone(), stamp: mark(&trashed), trashed }))
             }
+            Op::Web(_) | Op::Mail(_) | Op::Cal(_) => Err("this is not a file".into()),
             Op::Undo { undo, .. } => {
                 match undo {
                     Undo::Remove(v) => {
@@ -1019,10 +1089,47 @@ impl Actions {
                             let _ = fs::remove_file(i);
                         }
                     }
+                    Undo::Draft { id, .. } => self.drop_draft(id)?,
+                    Undo::EventNew { calendar, id, .. } => self.drop_event(calendar, id)?,
+                    Undo::EventGone { calendar, contents, .. } => self.bring_back(calendar, contents)?,
                 }
                 Ok(None)
             }
         }
+    }
+
+    /// A click or a typed text. Everything the question shows comes from the page as it is now.
+    fn plan_act(&self, action: &str, args: &[(String, String)]) -> Result<Plan, Done> {
+        let (spot, aim) = self.spot(args)?;
+        let clicks = action == "page.click";
+        if !clicks && ["password", "card"].contains(&spot.role.as_str()) {
+            return Err(Done { policy: "blocked: password or card field", ..plain(err("blocked", Some(HINT_USER_ONLY))) });
+        }
+        if !clicks && spot.role != "field" {
+            return Err(bad("This is not a field to type in. Call tabs.get with what=elements and match, or use page.click."));
+        }
+        let host = address(&spot.url).map(|a| a.host).unwrap_or_default();
+        let what = format!("{} “{}”", spot.role, spot.label);
+        let mut rows = vec![row("Site", visible(&host, false)), row("Page", visible(&format!("{} ({})", aim.title, spot.url), false)), row("Element", visible(&what, false))];
+        if !aim.text.is_empty() && aim.text != spot.label {
+            rows.push(row("It shows", visible(&aim.text.chars().take(300).collect::<String>(), false)));
+        }
+        if let Some(l) = &aim.leads_to {
+            rows.push(row("Leads to", visible(l, false)));
+        }
+        if aim.framed {
+            rows.push(row("Careful", "It is in a frame, a part of the page that can belong to another site."));
+        }
+        let submit = arg(args, "submit") == Some("yes");
+        let text = arg(args, "text").unwrap_or("").to_string();
+        rows.push(row("Undo", if clicks { "Not possible. A click can send a form, buy or delete something." } else if submit { "Not possible. The text and all else in the form is sent to the site." } else { "Not possible. The site can see the text at once. What stands in the field now is replaced." }));
+        let (title, act, texts) = if clicks {
+            ("Click in a web page", Act::Click, vec![])
+        } else {
+            (if submit { "Type into a web page and send it" } else { "Type into a web page" }, Act::Type { text: text.clone(), list: aim.list, submit }, vec![row("Text to type", text)])
+        };
+        let changed = format!("{} {} on {host}", if clicks { "clicked" } else if submit { "typed and sent" } else { "typed into" }, arg(args, "element").unwrap_or("").trim());
+        Ok(Plan { op: Op::Web(Web::Act { spot, act }), title: title.into(), rows, texts, seen: vec![], target: format!("{what} on {host}"), changed, note: None })
     }
 
     /// Puts finished content in the place of a file, after a copy of the old one is safe.

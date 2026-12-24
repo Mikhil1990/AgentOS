@@ -189,6 +189,12 @@ impl Record {
         t.commit().map_err(e)
     }
 
+    /// The thing that an earlier change made is gone for good (a draft was sent, a new event was
+    /// deleted), so its undo is too. `start` is how the text of that undo begins.
+    pub fn no_undo(&self, start: &str) -> R<()> {
+        self.0.execute("update changes set undo=null where state='done' and undone_by is null and substr(undo, 1, length(?1)) = ?1", [start]).map(|_| ()).map_err(e)
+    }
+
     /// The undo of a change that is done and not undone yet.
     pub fn undo_of(&self, id: i64) -> R<Option<String>> {
         use rusqlite::OptionalExtension;
@@ -202,7 +208,7 @@ impl Record {
 
     /// True when the request surely changed no file: no change was made, and none broke off.
     pub fn changed_nothing(&self, request: i64) -> R<bool> {
-        self.0.query_row("select count(*) = 0 from changes where request_id=?1 and state in ('done', 'failed', 'running', 'unknown')", [request], |r| r.get(0)).map_err(e)
+        self.0.query_row("select count(*) = 0 from changes where request_id=?1 and state in ('done', 'failed', 'running', 'unknown') and substr(action, 1, 4) not in ('web.', 'tabs', 'page', 'emai', 'cale')", [request], |r| r.get(0)).map_err(e)
     }
 
     /// The newest changes first, of all programs or of one.

@@ -17,5 +17,27 @@ folders: [~/Documents, ~/Downloads, ~/Desktop, ~/Pictures]
 change_folders: [~/Documents/AgentOS-Test]
 # The programs that open office files and PDF, made by scripts/build-converters.sh.
 # converters: ~/.local/share/agentos/converters
+# Web pages, in a Firefox window of its own beside yours. The program is made by scripts/get-agent-browser.sh.
+# browser: ~/.local/share/agentos/agent-browser
+# firefox: [flatpak, run, --die-with-parent, "--filesystem={profile}", org.mozilla.firefox]
+# Email: the Himalaya program and its settings file, which names one account. The password belongs in the keyring.
+# email: ~/.local/share/agentos/himalaya
+# email_settings: ~/.config/agentos/himalaya.toml
+# All that the assistant reads is kept in the history on this computer, mail too. Email is off without this yes.
+# record_mail: true
+# himalaya.toml, for an account with a password that lies in the keyring (scripts/get-pim-tools.sh gets the program):
+#   [accounts.main]
+#   default = true
+#   email = "me@example.org"
+#   imap.server = "imaps://imap.example.org"
+#   imap.sasl.plain.username = "me@example.org"
+#   imap.sasl.plain.password.command = "secret-tool lookup agentos mail"
+#   smtp.server = "smtps://smtp.example.org"
+#   smtp.sasl.plain.username = "me@example.org"
+#   smtp.sasl.plain.password.command = "secret-tool lookup agentos mail"
+#   message.send.save-copy = "sent"
+# Calendar: the Calendula program and its settings file.
+# calendar: ~/.local/share/agentos/calendula
+# calendar_settings: ~/.config/agentos/calendula.toml
 secret_names: []
 skip_folders: [target, node_modules, __pycache__, venv]

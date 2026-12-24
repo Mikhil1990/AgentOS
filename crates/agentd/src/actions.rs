@@ -1,11 +1,12 @@
 //! The reading actions on the real computer, with the result shapes of 02 and 06. The changing
 //! ones are in `changes.rs`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
@@ -13,30 +14,53 @@ use agentos_core::format::{fmt_size, is_type};
 use agentos_core::render::json_str;
 use agentos_core::types::{Data, Ordered, Outcome, Scalar};
 
+use crate::browser::{self, Act, Address, Aim, Fail, Spot};
+use crate::changes::Web;
 use crate::clock::{self, Clock};
 use crate::convert::{Converters, Doc, MAX_DOC};
 use crate::guard::{Guard, Refused, holds_private_key};
+use crate::tool::Helper;
 
 /// The actions that work now, by name. The list never changes during a run, so the server can reuse
 /// the part of the prompt that holds it.
-const READS: [&str; 10] = ["ask", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tools.find"];
-const ALL: [&str; 26] = [
-    "ask", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "files.compress", "files.copy", "files.create", "files.delete", "files.edit", "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write",
-    "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tools.find", "undo.apply", "undo.find",
+const READS: [&str; 15] = [
+    "ask", "calendar.find", "email.find", "email.get", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tabs.find", "tabs.get", "tools.find",
+];
+const ALL: [&str; 40] = [
+    "ask", "calendar.create", "calendar.delete", "calendar.find", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "email.create", "email.find", "email.get", "email.send", "files.compress", "files.copy", "files.create", "files.delete", "files.edit",
+    "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write", "page.click", "page.type", "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tabs.close", "tabs.find", "tabs.focus", "tabs.get", "tools.find", "undo.apply",
+    "undo.find", "web.open",
 ];
 
 /// They open office files, so they need the converters.
 const OFFICE: [&str; 6] = ["docs.edit", "docs.export", "docs.set", "docs.write", "sheets.get", "sheets.set"];
 
-/// `office`: the converters are there.
-pub fn offered(changes: bool, office: bool) -> Vec<&'static str> {
-    let all: &[&'static str] = if changes { &ALL } else { &READS };
-    all.iter().copied().filter(|a| office || !OFFICE.contains(a)).collect()
+/// What this computer has and the settings allow.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Has {
+    /// Changes to files.
+    pub changes: bool,
+    pub office: bool,
+    pub browser: bool,
+    pub mail: bool,
+    pub calendar: bool,
 }
 
-/// Needs the user's yes.
+pub fn offered(has: Has) -> Vec<&'static str> {
+    let on = |a: &str| match a.split('.').next().unwrap_or("") {
+        "page" | "tabs" | "web" => has.browser,
+        "email" => has.mail,
+        "calendar" => has.calendar,
+        // A draft and an event can be undone too.
+        "undo" => has.changes || has.mail || has.calendar,
+        _ => (has.changes || READS.contains(&a)) && (has.office || !OFFICE.contains(&a)),
+    };
+    ALL.into_iter().filter(|a| on(a)).collect()
+}
+
+/// Needs the user's yes. `web.open` has a rule of its own on top (`Address::asked_for`).
 pub fn is_change(action: &str) -> bool {
-    ALL.contains(&action) && !READS.contains(&action) && action != "undo.find"
+    ALL.contains(&action) && !READS.contains(&action) && !["undo.find", "tabs.focus"].contains(&action)
 }
 
 /// Arguments that name a file or folder (01).
@@ -54,6 +78,10 @@ const HINT_OUTSIDE: &str = "This is not in a folder you may read. If you guessed
 const HINT_SECRET: &str = "This may hold a secret, so the assistant may not read it. Tell the user.";
 const HINT_BINARY: &str = "This is not a text file, a PDF, or a Word, Excel or LibreOffice document. Tell the user.";
 const HINT_NO_OFFICE: &str = "PDF and office files cannot be read, because the converters are not installed. Tell the user.";
+const HINT_NO_TAB: &str = "There is no such tab. Call tabs.find and use its handle.";
+const HINT_NO_ELEMENT: &str = "There is no such element now, or the page changed. Call tabs.get with what=elements and use a handle from it.";
+const HINT_NO_PAGE: &str = "No page is open in the AgentOS browser window. The user's own Firefox cannot be seen. Open a page with web.open, or tell the user.";
+const HINT_PRIVATE: &str = "This is an address of this computer or the home network, which the assistant may not open. Tell the user.";
 const HINT_TOOLS: &str = "There are no other tools yet. Use a listed tool, or tell the user it is not possible yet.";
 
 /// What the model sees, and the full result for the record.
@@ -80,6 +108,11 @@ pub struct Actions {
     pub trash: PathBuf,
     /// Without them office files and PDF cannot be opened.
     pub office: Option<Converters>,
+    pub browser: Option<browser::Shared>,
+    pub mail: Option<Helper>,
+    pub calendar: Option<Helper>,
+    /// Stops a slow page.
+    pub cancel: Arc<AtomicBool>,
     /// Shared with the changes that run beside the model.
     handles: Arc<Mutex<Handles>>,
 }
@@ -88,6 +121,10 @@ pub struct Actions {
 struct Handles {
     all: Vec<(String, String)>,
     next: HashMap<char, u32>,
+    /// What a mail or an event is called, for the window.
+    names: HashMap<String, String>,
+    /// Events whose overlap the model has heard of.
+    warned: HashSet<String>,
 }
 
 pub fn blank(ok: bool) -> Outcome {
@@ -120,12 +157,12 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, handles: Arc::default() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, mail: None, calendar: None, cancel: Arc::default(), handles: Arc::default() })
     }
 
     /// For another thread: the same settings and the same handles.
     pub fn twin(&self) -> Result<Actions, String> {
-        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), handles: self.handles.clone() })
+        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
     }
 
     fn handles(&self) -> MutexGuard<'_, Handles> {
@@ -140,12 +177,22 @@ impl Actions {
             "sheets.get" => self.sheets_get(args),
             "system.get" => self.system_get(arg(args, "what").unwrap_or("")),
             "processes.find" => self.processes_find(args),
+            "tabs.find" => self.tabs_find(args),
+            "tabs.get" => self.tabs_get(args),
+            "tabs.focus" => self.tabs_focus(args),
+            "email.find" => self.email_find(args),
+            "email.get" => self.email_get(args),
+            "calendar.find" => self.calendar_find(args),
+            "web.open" => match web_address(args) {
+                Ok(a) => self.open_page(&a.text),
+                Err(d) => d,
+            },
             "tools.find" => plain(err("not_found", Some(HINT_TOOLS))),
             _ => plain(err("unknown_tool", Some(HINT_TOOLS))),
         }
     }
 
-    fn handle_for(&mut self, prefix: char, key: &str) -> String {
+    pub fn handle_for(&self, prefix: char, key: &str) -> String {
         let mut l = self.handles();
         if let Some((h, _)) = l.all.iter().find(|(h, k)| k == key && h.starts_with(prefix)) {
             return h.clone();
@@ -155,6 +202,20 @@ impl Actions {
         *n += 1;
         l.all.push((h.clone(), key.to_string()));
         h
+    }
+
+    /// What stands behind a handle.
+    pub fn key_of(&self, prefix: char, v: &str) -> Option<String> {
+        self.handles().all.iter().find(|(h, _)| h == v.trim() && h.starts_with(prefix)).map(|(_, k)| k.clone())
+    }
+
+    pub fn call_it(&self, handle: &str, name: &str) {
+        self.handles().names.insert(handle.into(), name.into());
+    }
+
+    /// True the first time.
+    pub fn warned(&self, key: &str) -> bool {
+        self.handles().warned.insert(key.into())
     }
 
     pub fn is_handle(&self, v: &str) -> bool {
@@ -181,11 +242,17 @@ impl Actions {
     /// The arguments as a person reads them: the path in place of a handle.
     pub fn with_paths(&self, args: &[(String, String)]) -> Vec<(String, String)> {
         args.iter()
-            .map(|(k, v)| match self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('f')) {
+            .map(|(k, v)| if k == "tab" { (k.clone(), self.page_name(v)) } else if ["message", "reply_to", "event"].contains(&k.as_str()) { (k.clone(), self.handles().names.get(v).unwrap_or(v).clone()) } else { match self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('f')) {
                 Some((_, p)) if PATHS.contains(&k.as_str()) => (k.clone(), self.shown(Path::new(p), Path::new(p).is_dir())),
                 _ => (k.clone(), v.clone()),
-            })
+            } })
             .collect()
+    }
+
+    /// The address of a tab in place of its handle.
+    fn page_name(&self, v: &str) -> String {
+        let key = self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('b')).map(|(_, k)| k.clone());
+        key.and_then(|k| self.browser.as_ref()?.try_lock().ok()?.name_of(&k).cloned()).unwrap_or_else(|| v.to_string())
     }
 
     /// `~/…` in the home folder, a trailing `/` for a folder.
@@ -405,16 +472,180 @@ impl Actions {
         if holds_private_key(&text) {
             return refused(Refused::Secret, "file");
         }
-        let pick = arg(args, "match").map(str::to_lowercase);
-        let lines: Vec<&str> = text.lines().filter(|l| pick.as_ref().is_none_or(|m| l.to_lowercase().contains(m))).collect();
-        if lines.is_empty() && pick.is_some() {
-            return not_found("match", "files");
+        let Some((shown, more)) = part(&text, args) else { return not_found("match", "files") };
+        Done { shown: Outcome { text: Some(shown), more, hint, ..blank(true) }, full: text, policy: "allow" }
+    }
+
+    // ---------- the browser ----------
+
+    /// Runs `f` in the browser. Whatever the tool says is only for the record.
+    fn browse<T>(&self, f: impl FnOnce(&mut browser::Browser, &AtomicBool) -> Result<T, Fail>) -> Result<T, Done> {
+        let Some(b) = &self.browser else { return Err(plain(err("unavailable", Some("The browser is not set up. Tell the user.")))) };
+        f(&mut b.lock().unwrap_or_else(|p| p.into_inner()), &self.cancel).map_err(|e| match e {
+            Fail::NoTab => plain(err("not_found", Some(HINT_NO_TAB))),
+            Fail::Private => Done { policy: "blocked: this PC or the home network", ..plain(err("blocked", Some(HINT_PRIVATE))) },
+            Fail::Changed => plain(err("not_found", Some(HINT_NO_ELEMENT))),
+            Fail::Late => plain(err("unavailable", Some("The page did not load in time. Try once more, or tell the user."))),
+            Fail::Cancelled => plain(err("unavailable", Some("The user stopped it."))),
+            Fail::Tool(e) if e.contains("NAME_NOT_RESOLVED") || e.contains("UNKNOWN_HOST") => Done { full: e, ..plain(err("unavailable", Some("There is no such site, or this computer is offline. Tell the user."))) },
+            Fail::Tool(e) => Done { full: e, ..plain(err("unavailable", Some("The browser could not do it. Tell the user."))) },
+        })
+    }
+
+    fn tab_of(&self, args: &[(String, String)]) -> Result<String, Done> {
+        let v = arg(args, "tab").unwrap_or("").trim();
+        self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('b')).map(|(_, k)| k.clone()).ok_or_else(|| plain(err("not_found", Some(HINT_NO_TAB))))
+    }
+
+    fn tab_rows(&mut self, tabs: &[browser::Tab]) -> Data {
+        let row = |t: &browser::Tab| {
+            let mut r = vec![("h".into(), Scalar::Text(self.handle_for('b', &t.target))), ("title".into(), Scalar::Text(cut(&t.title))), ("url".into(), Scalar::Text(cut(&t.url)))];
+            r.extend(t.current.then(|| ("flags".into(), Scalar::Text("active".into()))));
+            Ordered(r)
+        };
+        Data::Rows(tabs.iter().map(row).collect())
+    }
+
+    fn tabs_find(&mut self, args: &[(String, String)]) -> Done {
+        let mut tabs = match self.browse(|b, c| b.tabs(c)) {
+            Ok(t) => t,
+            Err(d) => return d,
+        };
+        let query = arg(args, "query").unwrap_or("").to_lowercase();
+        let any = !tabs.is_empty();
+        tabs.retain(|t| query.split([' ', '*']).all(|w| t.title.to_lowercase().contains(w) || t.url.to_lowercase().contains(w)));
+        if tabs.is_empty() {
+            return plain(err("not_found", Some(if any { "No open page has these words. Call tabs.find without query to see all, or open the page with web.open." } else { HINT_NO_PAGE })));
         }
-        let num = |k: &str, d: usize| arg(args, k).and_then(|s| s.parse::<usize>().ok()).unwrap_or(d).max(1);
-        let start = num("start", 1) - 1;
-        let shown: Vec<String> = lines.iter().skip(start).take(num("limit", MAX_LINES).min(MAX_LINES)).map(|l| l.chars().take(MAX_CHARS).collect()).collect();
-        let more = lines.len().saturating_sub(start + shown.len());
-        Done { shown: Outcome { text: Some(shown.join("\n")), more: (more > 0).then_some(more as u32), hint, ..blank(true) }, full: text, policy: "allow" }
+        let more = tabs.len().saturating_sub(MAX_ROWS);
+        let full = record(&tabs, |t| format!("{}\t{}", t.title, t.url), false);
+        tabs.truncate(MAX_ROWS);
+        Done { shown: Outcome { data: Some(self.tab_rows(&tabs)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow" }
+    }
+
+    fn tabs_get(&mut self, args: &[(String, String)]) -> Done {
+        let target = match self.tab_of(args) {
+            Ok(t) => t,
+            Err(d) => return d,
+        };
+        if arg(args, "what") != Some("elements") {
+            let (tab, text) = match self.browse(|b, c| b.text(&target, c)) {
+                Ok((tab, t)) => (tab, fold(&t)),
+                Err(d) => return d,
+            };
+            // A tab may have moved on since the model saw it: say which page this is.
+            let page = (first(args) == 1).then(|| self.tab_rows(std::slice::from_ref(&tab)));
+            if text.is_empty() {
+                return plain(err("unavailable", Some("The page shows no text now. It may still load: try once more, or tell the user.")));
+            }
+            if let Some((shown, more)) = part(&text, args) {
+                return Done { shown: Outcome { data: page, text: Some(shown), more, ..blank(true) }, full: text, policy: "allow" };
+            }
+            // "Section 90" where the page says "Part 90": the model took the empty answer for proof.
+            return match near(&text, arg(args, "match").unwrap_or("")) {
+                Some((shown, more)) => Done {
+                    shown: Outcome { data: page, text: Some(shown), more, hint: Some("No line has exactly these words. These lines have some of them.".into()), ..blank(true) },
+                    full: text,
+                    policy: "allow",
+                },
+                None => plain(err("not_found", Some("No line of the page has any of these words. Try another word, or read it without match."))),
+            };
+        }
+        let find = arg(args, "match").unwrap_or("").to_lowercase();
+        let skip = first(args) - 1;
+        let (tab, total, es) = match self.browse(|b, c| b.elements(&target, &find, skip, MAX_ROWS, c)) {
+            Ok(x) => x,
+            Err(d) => return d,
+        };
+        if es.is_empty() {
+            let data = Some(self.tab_rows(std::slice::from_ref(&tab)));
+            return plain(Outcome { data, ..err("not_found", Some("The page in this tab (see data) has no such link, button or field. Is it the right page? If not, open that with web.open. Else try without match.")) });
+        }
+        let handle = arg(args, "tab").unwrap_or("").trim().to_string();
+        let more = total.saturating_sub(skip + es.len());
+        let rows = es
+            .iter()
+            .map(|e| {
+                // Good for this page only: another address or label is another key.
+                let s = Spot { target: tab.target.clone(), place: e.place.clone(), url: tab.url.clone(), role: e.role.into(), label: e.label.clone() };
+                let h = self.handle_for('e', &s.key());
+                Ordered(vec![("h".into(), Scalar::Text(h)), ("role".into(), Scalar::Text(e.role.into())), ("label".into(), Scalar::Text(cut(&e.label))), ("tab".into(), Scalar::Text(handle.clone()))])
+            })
+            .collect();
+        plain(Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), ..blank(true) })
+    }
+
+    fn tabs_focus(&mut self, args: &[(String, String)]) -> Done {
+        match self.tab_of(args).and_then(|t| self.browse(|b, c| b.focus(&t, c))) {
+            Ok(_) => plain(Outcome { changed: Some(format!("switched to {}", arg(args, "tab").unwrap_or("").trim())), ..blank(true) }),
+            Err(d) => d,
+        }
+    }
+
+    /// The element of `page.click` and `page.type`, as it is now.
+    pub fn spot(&self, args: &[(String, String)]) -> Result<(Spot, Aim), Done> {
+        let v = arg(args, "element").unwrap_or("").trim();
+        let key = self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('e')).map(|(_, k)| k.clone());
+        let s = key.and_then(|k| Spot::from_key(&k)).ok_or_else(|| plain(err("not_found", Some(HINT_NO_ELEMENT))))?;
+        let aim = self.browse(|b, c| b.look(&s, c))?;
+        if aim.file {
+            return Err(plain(err("invalid_arg", Some("This chooses a file to send. The user has to do it in the browser window. Tell the user."))));
+        }
+        Ok((s, aim))
+    }
+
+    /// The tab of `tabs.close`, as it is now.
+    pub fn tab_now(&self, args: &[(String, String)]) -> Result<browser::Tab, Done> {
+        let t = self.tab_of(args)?;
+        self.browse(|b, c| b.tab(&t, c))
+    }
+
+    /// Does what the user said yes to.
+    pub fn web(&mut self, w: &Web, changed: &str) -> Done {
+        let (spot, act) = match w {
+            Web::Open { url } => return self.open_page(url),
+            Web::Close { target } => {
+                return match self.browse(|b, c| b.close_tab(target, c)) {
+                    Ok(()) => plain(Outcome { changed: Some(changed.into()), ..blank(true) }),
+                    Err(d) => d,
+                };
+            }
+            Web::Act { spot, act } => (spot, act),
+        };
+        match self.browse(|b, c| b.act(spot, act, c)) {
+            Ok((tab, new)) => {
+                let hint = if new {
+                    Some("It opened a new tab, which is in front now.")
+                } else if tab.url != spot.url {
+                    Some("Another page is there now. Read it with tabs.get before you say what happened.")
+                } else {
+                    matches!(act, Act::Click).then_some("The page may look different now. Read it with tabs.get before you say what happened.")
+                };
+                let full = format!("{}\n{}", tab.url, tab.title);
+                let data = self.tab_rows(std::slice::from_ref(&tab));
+                Done { shown: Outcome { changed: Some(changed.into()), data: Some(data), hint: hint.map(str::to_string), ..blank(true) }, full, policy: "allow" }
+            }
+            // It may have happened all the same.
+            Err(d) if d.shown.error.as_deref() == Some("unavailable") => Done { shown: err("failed", Some("The browser did not say whether it worked. Read the page with tabs.get, and tell the user.")), ..d },
+            Err(d) => d,
+        }
+    }
+
+    /// Opens a page. Whether the user has to be asked before is decided by the caller.
+    pub fn open_page(&mut self, url: &str) -> Done {
+        let p = match self.browse(|b, c| b.open(url, c)) {
+            Ok(p) => p,
+            Err(d) => return d,
+        };
+        let host = |u: &str| browser::address(u).map(|a| a.host).unwrap_or_default();
+        let hint = match p.status {
+            Some(s) if s >= 400 => Some(format!("The site answered with error {s}, so this is not the page that was asked for. Tell the user.")),
+            _ if host(url).trim_start_matches("www.") != host(&p.tab.url).trim_start_matches("www.") => Some("The site led on to another site; see url. Tell the user which one.".to_string()),
+            _ => None,
+        };
+        let data = self.tab_rows(std::slice::from_ref(&p.tab));
+        let full = format!("{} {}\n{}", p.status.unwrap_or(0), p.tab.url, p.tab.title);
+        Done { shown: Outcome { changed: Some(format!("opened {url}")), data: Some(data), hint, ..blank(true) }, full, policy: "allow: the address is in the request" }
     }
 
     /// The newest files in the allowed folders, for the state summary: handle, path, time.
@@ -542,8 +773,54 @@ impl Actions {
     }
 }
 
+/// The address of `web.open`, or why it is not opened.
+pub fn web_address(args: &[(String, String)]) -> Result<Address, Done> {
+    let a = browser::address(arg(args, "url").unwrap_or("")).map_err(|h| plain(err("invalid_arg", Some(h))))?;
+    if a.private() { Err(Done { policy: "blocked: this PC or the home network", ..plain(err("blocked", Some(HINT_PRIVATE))) }) } else { Ok(a) }
+}
+
+/// A field that the service never fills in.
+pub const HINT_USER_ONLY: &str = "This field is for a password, a code or card data. The assistant may not fill it in; the user has to do it in the browser window. Tell the user.";
+
+fn cut(s: &str) -> String {
+    s.chars().take(MAX_CHARS).collect()
+}
+
+/// `start`, from 1.
+pub fn first(args: &[(String, String)]) -> usize {
+    arg(args, "start").and_then(|s| s.parse().ok()).unwrap_or(1).max(1)
+}
+
+/// The lines that `match`, `start` and `limit` pick, and how many come after them. `None` = no match.
+pub fn part(text: &str, args: &[(String, String)]) -> Option<(String, Option<u32>)> {
+    let pick = arg(args, "match").map(str::to_lowercase);
+    let lines: Vec<&str> = text.lines().filter(|l| pick.as_ref().is_none_or(|m| l.to_lowercase().contains(m))).collect();
+    if lines.is_empty() && pick.is_some() {
+        return None;
+    }
+    let start = first(args) - 1;
+    let limit = arg(args, "limit").and_then(|s| s.parse().ok()).unwrap_or(MAX_LINES).clamp(1, MAX_LINES);
+    let shown: Vec<String> = lines.iter().skip(start).take(limit).map(|l| cut(l)).collect();
+    let more = lines.len().saturating_sub(start + shown.len());
+    Some((shown.join("\n"), (more > 0).then_some(more as u32)))
+}
+
+/// When no line has the words of `match` as they stand: the lines that have all of them, or else
+/// those with the word that is rarest on the page.
+pub fn near(text: &str, find: &str) -> Option<(String, Option<u32>)> {
+    let words = |s: &str| s.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_string).collect::<Vec<_>>();
+    let lines: Vec<(&str, Vec<String>)> = text.lines().map(|l| (l, words(l))).collect();
+    let find = words(find);
+    let with = |f: &dyn Fn(&Vec<String>) -> bool| lines.iter().filter(|(_, ws)| f(ws)).map(|(l, _)| *l).collect::<Vec<_>>();
+    let all = with(&|ws| !find.is_empty() && find.iter().all(|w| ws.contains(w)));
+    let l = if all.is_empty() { find.iter().map(|w| with(&|ws| ws.contains(w))).filter(|l| !l.is_empty()).min_by_key(Vec::len)? } else { all };
+    let shown: Vec<String> = l.iter().take(MAX_LINES).map(|l| cut(l)).collect();
+    let more = l.len() - shown.len();
+    Some((shown.join("\n"), (more > 0).then_some(more as u32)))
+}
+
 /// Paragraphs of a document are one long line each; a line of a result is cut after `MAX_CHARS`.
-fn fold(t: &str) -> String {
+pub fn fold(t: &str) -> String {
     let mut out = String::with_capacity(t.len() + t.len() / 100);
     for l in t.lines() {
         let mut n = 0;

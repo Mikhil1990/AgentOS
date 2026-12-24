@@ -456,6 +456,14 @@ fn action_word(action: &str) -> &str {
         "docs.write" => "Add to a document",
         "docs.set" => "Change the look",
         "sheets.set" => "Change a cell",
+        "web.open" => "Open a web page",
+        "tabs.close" => "Close a web page",
+        "page.click" => "Click in a web page",
+        "page.type" => "Type into a web page",
+        "email.create" => "Write an email draft",
+        "email.send" => "Send a mail",
+        "calendar.create" => "Add an event",
+        "calendar.delete" => "Delete an event",
         a => a,
     }
 }
