@@ -49,6 +49,13 @@ pub enum Message {
     SaveNote(usize),
     Marked(usize, Result<bool, String>),
     Service(Update),
+    /// Opens the window of the waiting question again: first a token for the focus, then the call.
+    ShowQuestion,
+    Token(Option<String>),
+    /// Shows or hides the history.
+    History,
+    Rows(Result<Vec<service::Row>, String>),
+    Undo(i64),
     Opened,
     Tick,
     Nothing,
@@ -65,7 +72,7 @@ struct Entry {
     /// Known when the service has answered `Ask`.
     id: Option<i64>,
     request: String,
-    /// It answers a question, so it makes no sense alone.
+    /// It answers a question or undoes something, so it cannot be sent again.
     answer: bool,
     /// How many requests are before it; `None` = it runs or is over.
     before: Option<u32>,
@@ -107,9 +114,29 @@ pub struct App {
     entries: Vec<Entry>,
     /// Signals that came before the answer to `Ask` said whose they are.
     early: Vec<Update>,
+    /// The question that waits: request, `open` or `closed`, what is asked.
+    asked: Option<(i64, String, String)>,
+    /// Folders that may be read, and that may be changed.
+    folders: (Vec<String>, Vec<String>),
+    /// The history, while it is shown.
+    history: Option<Vec<service::Row>>,
+    history_problem: String,
 }
 
 impl App {
+    fn add(&mut self, id: Option<i64>, request: String, answer: bool) -> usize {
+        self.entries.push(Entry::new(id, request, answer));
+        self.entries.len() - 1
+    }
+
+    /// Reads the history again if it is shown.
+    fn read_history(&self) -> Task<Message> {
+        if self.history.is_none() {
+            return Task::none();
+        }
+        self.call(|a| async move { a.history(100).await }, Message::Rows)
+    }
+
     /// The entry that runs now.
     fn running(&self) -> Option<&Entry> {
         self.entries.iter().find(|e| e.end.is_none() && e.before.is_none())
@@ -168,8 +195,7 @@ impl App {
     fn send(&mut self, request: String) -> Task<Message> {
         let answer = self.question().is_some();
         self.close_question();
-        let i = self.entries.len();
-        self.entries.push(Entry::new(None, request.clone(), answer));
+        let i = self.add(None, request.clone(), answer);
         let ask = self.call(move |a| async move { a.ask(&request).await }, move |r| Message::Asked(i, r));
         // A click on the button took the focus away.
         Task::batch([ask, self.to_end(), text_input::focus(self.input_id.clone())])
@@ -192,15 +218,27 @@ impl App {
             return Task::none();
         }
         match u {
-            Update::Here(a, state, text) => {
+            Update::Here(a, state, text, before) => {
                 self.agent = Some(a);
                 (self.state, self.state_text) = (state, text);
+                self.folders = before.folders;
+                self.asked = (before.question.0 != 0).then_some(before.question);
+                // The requests of a window that was closed go on here.
+                for (id, text, n) in before.requests {
+                    let i = match self.entries.iter().position(|e| e.id == Some(id)) {
+                        Some(i) => i,
+                        None => self.add(Some(id), text, false),
+                    };
+                    self.entries[i].before = (n > 0).then_some(n);
+                    self.entries[i].steps = before.steps.iter().filter(|s| s.0 == id).map(|(_, n, kind, text)| Step { n: *n, kind: kind.clone(), text: text.clone() }).collect();
+                }
                 let load = if self.state == "off" { self.load() } else { Task::none() };
-                Task::batch([load, self.call(|a| async move { a.lost().await }, |r| Message::Lost(r.unwrap_or_default()))])
+                Task::batch([load, self.read_history(), self.to_end(), self.call(|a| async move { a.lost().await }, |r| Message::Lost(r.unwrap_or_default()))])
             }
             Update::Gone(why) => {
                 (self.state, self.state_text) = ("none".into(), why);
                 self.early.clear();
+                self.asked = None;
                 self.close_question();
                 for e in self.entries.iter_mut().filter(|e| e.end.is_none()) {
                     e.finish(LOST, String::new());
@@ -214,8 +252,11 @@ impl App {
             Update::Step(id, n, kind, text) => {
                 let Some(e) = self.entry(id) else { return Task::none() };
                 // Thinking grows; the newest text replaces the older one.
+                let known = e.steps.iter().any(|s| s.n == n && s.kind == kind && s.text == text);
                 match e.steps.iter_mut().find(|s| s.n == n && s.kind == kind && kind == "thinking") {
                     Some(s) => s.text = text,
+                    // A window that opened meanwhile may have read this step already.
+                    None if known => {}
                     None => e.steps.push(Step { n, kind, text }),
                 }
                 self.to_end()
@@ -230,11 +271,15 @@ impl App {
                 }
                 Task::none()
             }
+            Update::Approval(id, state, text) => {
+                self.asked = (state != "answered").then_some((id, state, text));
+                self.read_history()
+            }
             Update::Finished(id, kind, text) => {
                 if let Some(e) = self.entry(id) {
                     e.finish(&kind, text);
                 }
-                self.to_end()
+                Task::batch([self.to_end(), self.read_history()])
             }
         }
     }
@@ -262,6 +307,7 @@ impl App {
         let Some((kind, answer)) = &e.end else {
             let now = match self.state.as_str() {
                 "loading" => "Loading the model",
+                _ if self.asked.as_ref().is_some_and(|a| Some(a.0) == e.id) => "Waiting for your answer in the question window",
                 "waiting" | "failed" | "off" => "Waiting for the model",
                 _ => "Working",
             };
@@ -305,10 +351,50 @@ impl App {
         c.into()
     }
 
+    fn view_history<'a>(&'a self, rows: &'a [service::Row]) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let mut c = widget::column::with_capacity(rows.len() + 2).spacing(s.space_m).push(text::title4("Changes"));
+        if !self.history_problem.is_empty() {
+            c = c.push(text::body(format!("The history cannot be read: {}", self.history_problem)));
+        } else if rows.is_empty() {
+            c = c.push(text::body("No file was changed yet."));
+        }
+        for (id, t, action, target, state, result, can_undo, request) in rows {
+            let words = match state.as_str() {
+                "done" => "Done",
+                "undone" => "Done, then undone",
+                "denied" => "You said no",
+                "stopped" => "Stopped before an answer",
+                "asked" => "Waits for your answer",
+                "running" => "Running",
+                "failed" => "Failed",
+                "not answered" => "Not answered",
+                _ => "Not sure if it was done",
+            };
+            let head = if state == "done" || state == "undone" { result.clone() } else { format!("{}: {target}", action_word(action)) };
+            let mut about = widget::column::with_capacity(3).spacing(s.space_xxxs).width(Length::Fill).push(selectable_text(head)).push(text::caption(format!("{}. {words}.", ago(*t))));
+            if ["failed", "not answered", "unknown"].contains(&state.as_str()) {
+                about = about.push(text::caption(result));
+            }
+            if !request.starts_with("Undo: ") {
+                about = about.push(text::caption(format!("Request: {request}")));
+            }
+            let row = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(about);
+            c = c.push(row.push_maybe(can_undo.then(|| button::standard("Undo").on_press(Message::Undo(*id)))));
+        }
+        c.into()
+    }
+
     fn view_state(&self) -> Element<'_, Message> {
         let s = theme::spacing();
         let row = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center);
         let retry = |label| button::text(label).on_press(Message::Load);
+        if let Some((_, _, what)) = &self.asked {
+            return row
+                .push(text::caption(format!("A question waits for your answer: {what}")).width(Length::Fill))
+                .push(button::suggested("Show question").on_press(Message::ShowQuestion))
+                .into();
+        }
         match self.state.as_str() {
             "ready" if self.question().is_some() => row.push(text::caption("It waits for your answer.")).push(button::text("Ask something else").on_press(Message::NewTopic)),
             "ready" => row.push(text::caption("Ready")),
@@ -324,6 +410,33 @@ impl App {
         }
         .into()
     }
+}
+
+fn action_word(action: &str) -> &str {
+    match action {
+        "files.create" => "Create",
+        "files.write" => "Write",
+        "files.edit" => "Edit",
+        "files.move" => "Move",
+        "files.copy" => "Copy",
+        "files.compress" => "Pack",
+        "files.extract" => "Unpack",
+        "files.delete" => "Move to the trash",
+        "undo.apply" => "Undo",
+        a => a,
+    }
+}
+
+/// How long ago, in words.
+fn ago(t: i64) -> String {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    let (n, unit) = match (now - t).max(0) {
+        0..60 => return "Just now".into(),
+        s @ 60..3600 => (s / 60, "minute"),
+        s @ 3600..86_400 => (s / 3600, "hour"),
+        s => (s / 86_400, "day"),
+    };
+    format!("{n} {unit}{} ago", if n == 1 { "" } else { "s" })
 }
 
 impl cosmic::Application for App {
@@ -352,6 +465,10 @@ impl cosmic::Application for App {
             note_id: Id::unique(),
             entries: Vec::new(),
             early: Vec::new(),
+            asked: None,
+            folders: Default::default(),
+            history: None,
+            history_problem: String::new(),
         };
         app.set_header_title("AgentOS".into());
         let title = match app.core.main_window_id() {
@@ -369,6 +486,10 @@ impl cosmic::Application for App {
             s.push(cosmic::iced::time::every(Duration::from_secs(1)).map(|_| Message::Tick));
         }
         Subscription::batch(s)
+    }
+
+    fn header_end(&self) -> Vec<Element<'_, Message>> {
+        vec![button::text(if self.history.is_some() { "Back" } else { "History" }).on_press_maybe(self.agent.is_some().then_some(Message::History)).into()]
     }
 
     /// Escape stops the running request.
@@ -401,6 +522,7 @@ impl cosmic::Application for App {
                     return Task::none();
                 }
                 self.input.clear();
+                self.history = None;
                 return self.send(request);
             }
             Message::Asked(i, r) => {
@@ -422,15 +544,36 @@ impl cosmic::Application for App {
                 let stop = self.call(move |a| async move { a.cancel(id).await }, |_| Message::Nothing);
                 return Task::batch([stop, text_input::focus(self.input_id.clone())]);
             }
+            Message::ShowQuestion => {
+                use cosmic::iced::platform_specific::shell::wayland::commands::activation::request_token;
+                let Some(w) = self.core.main_window_id() else { return self.update(Message::Token(None)) };
+                return request_token(Some("org.agentos.Question".into()), Some(w)).map(|t| cosmic::Action::App(Message::Token(t)));
+            }
+            Message::Token(t) => return self.call(move |a| async move { a.show_question(&t.unwrap_or_default()).await }, |_| Message::Nothing),
+            Message::History => {
+                self.history = if self.history.is_some() { None } else { Some(Vec::new()) };
+                return self.read_history();
+            }
+            Message::Rows(r) => match r {
+                Ok(rows) if self.history.is_some() => (self.history, self.history_problem) = (Some(rows), String::new()),
+                Ok(_) => {}
+                Err(e) => self.history_problem = e,
+            },
+            Message::Undo(change) => {
+                let what = self.history.iter().flatten().find(|r| r.0 == change).map(|r| r.5.clone()).unwrap_or_default();
+                self.history = None;
+                let i = self.add(None, format!("Undo: {what}"), true);
+                let undo = self.call(move |a| async move { a.undo(change).await }, move |r| Message::Asked(i, r));
+                return Task::batch([undo, self.to_end()]);
+            }
             Message::Opened => return text_input::focus(self.input_id.clone()),
             Message::Load => return self.load(),
             Message::Lost(list) => {
                 for (id, request) in list {
                     // A window that stayed open has it already.
                     if self.entry(id).is_none() {
-                        let mut e = Entry::new(Some(id), request, false);
-                        e.finish(LOST, String::new());
-                        self.entries.push(e);
+                        let i = self.add(Some(id), request, false);
+                        self.entries[i].finish(LOST, String::new());
                     }
                 }
             }
@@ -482,12 +625,18 @@ impl cosmic::Application for App {
     fn view(&self) -> Element<'_, Message> {
         let s = theme::spacing();
         let mut list = widget::column::with_capacity(self.entries.len() + 1).spacing(s.space_l).width(Length::Fill);
-        if self.entries.is_empty() {
+        if let Some(rows) = &self.history {
+            list = list.push(self.view_history(rows));
+        } else if self.entries.is_empty() {
             list = list
                 .push(text::title4("What do you want to know?"))
-                .push(text::body("I can search and read your files in Documents, Downloads, Desktop and Pictures, and look at the system and running programs. I cannot change anything yet."));
+                .push(text::body(format!("I can search and read your files in {}, and look at the system and running programs.", self.folders.0.join(", "))))
+                .push(text::body(match self.folders.1.as_slice() {
+                    [] => "I cannot change files: no folder is allowed for it.".to_string(),
+                    f => format!("I can change files only in {}. I ask you before every change, and you can undo it.", f.join(", ")),
+                }));
         }
-        for (i, e) in self.entries.iter().enumerate() {
+        for (i, e) in self.entries.iter().enumerate().filter(|_| self.history.is_none()) {
             list = list.push(self.view_entry(i, e));
         }
         let list = widget::scrollable(widget::container(widget::container(list).max_width(WIDTH)).padding(s.space_m).center_x(Length::Fill)).id(self.list_id.clone()).height(Length::Fill);

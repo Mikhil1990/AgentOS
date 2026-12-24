@@ -16,7 +16,7 @@ slots() { gsettings get $KEYS custom-keybindings | sed "s/^@as //"; }
 
 if [ "$1" = --remove ]; then
   systemctl --user stop agentos-agentd 2>/dev/null || true
-  rm -f "$UNIT" "$BUS" "$MENU" "$BIN/agentos" "$BIN/agentos-agentd"
+  rm -f "$UNIT" "$BUS" "$MENU" "$BIN/agentos" "$BIN/agentos-agentd" "$BIN/agentos-question"
   gsettings set $KEYS custom-keybindings "$(slots | sed "s#, '$SLOT'##; s#'$SLOT', ##; s#'$SLOT'##")"
   gsettings reset-recursively $KEYS.custom-keybinding:$SLOT
   systemctl --user daemon-reload
@@ -28,7 +28,7 @@ cd "$REPO"
 cargo build --release -p agentd
 scripts/build-window.sh
 mkdir -p "$BIN" "$(dirname "$UNIT")" "$(dirname "$BUS")" "$(dirname "$MENU")"
-install -m755 target/release/agentos-agentd target/fedora/release/agentos "$BIN/"
+install -m755 target/release/agentos-agentd target/fedora/release/agentos target/fedora/release/agentos-question "$BIN/"
 [ -e ~/.config/agentos/config.yaml ] || install -Dm600 crates/agentd/config.example.yaml ~/.config/agentos/config.yaml
 
 # D-Bus starts the service when the window needs it; systemd stops llama-server together with it.

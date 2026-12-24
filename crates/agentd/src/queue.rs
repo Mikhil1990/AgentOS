@@ -21,6 +21,8 @@ pub struct Job {
     pub text: String,
     /// The request whose question this answers.
     pub continues: Option<i64>,
+    /// Not a request to the model: undo this change of the history (D70).
+    pub undo: Option<i64>,
     /// From the window: a person waits for it.
     front: bool,
     round: u64,
@@ -35,6 +37,8 @@ pub struct Queue {
     /// The round now served, and the last round given to each program.
     round: u64,
     last: HashMap<String, u64>,
+    /// The name of the program behind each D-Bus name.
+    programs: HashMap<String, String>,
     /// Requests of the window since another program had a turn.
     row: u32,
     /// The model cannot be loaded, so nothing is started.
@@ -64,16 +68,51 @@ impl Queue {
             self.last.insert(client.to_string(), r);
             r
         };
-        self.waiting.push(Job { id, client: client.to_string(), text: text.to_string(), continues, front, round });
+        self.waiting.push(Job { id, client: client.to_string(), text: text.to_string(), continues, undo: None, front, round });
         self.waiting.sort_by_key(|j| (j.round, j.continues.is_none(), j.id));
+    }
+
+    /// An undo waits its turn like a request.
+    pub fn push_undo(&mut self, id: i64, client: &str, text: &str, change: i64, front: bool) {
+        self.push(id, client, text, None, front);
+        if let Some(j) = self.waiting.iter_mut().find(|j| j.id == id) {
+            j.undo = Some(change);
+        }
+    }
+
+    pub fn seen(&mut self, client: &str, program: &str) {
+        let (waiting, running, open) = (&self.waiting, &self.running, &self.open);
+        self.programs.retain(|c, _| open.contains_key(c) || waiting.iter().chain(running).any(|j| j.client == *c));
+        self.programs.insert(client.to_string(), program.to_string());
+    }
+
+    pub fn program(&self, client: &str) -> &str {
+        self.programs.get(client).map_or("", |p| p)
+    }
+
+    /// The window was closed and opened again: it has a new D-Bus name, and its requests and open
+    /// question are its own again. Returns the unfinished ones: number, text, how many are before.
+    pub fn adopt(&mut self, client: &str, program: &str) -> Vec<(i64, String, u32)> {
+        self.seen(client, program);
+        let old: Vec<String> = self.programs.iter().filter(|(c, p)| *p == program && *c != client).map(|(c, _)| c.clone()).collect();
+        for j in self.waiting.iter_mut().chain(&mut self.running).filter(|j| old.contains(&j.client)) {
+            j.client = client.to_string();
+        }
+        // The newest question, if there are several.
+        if let Some(q) = old.iter().filter_map(|c| self.open.remove(c)).max() {
+            self.open.insert(client.to_string(), q);
+        }
+        let mine = |id| self.running.iter().chain(&self.waiting).find(|j| j.id == id && j.client == client);
+        self.order().into_iter().filter_map(|(id, before)| Some((id, mine(id)?.text.clone(), before))).collect()
     }
 
     /// The next request, now running. A stop meant for the one before does not reach it.
     pub fn next(&mut self, cancel: &AtomicBool) -> Option<Job> {
-        if self.running.is_some() || self.paused {
+        if self.running.is_some() {
             return None;
         }
-        let first = *self.turns().first()?;
+        // An undo needs no model.
+        let first = self.turns().into_iter().find(|i| !self.paused || self.waiting[*i].undo.is_some())?;
         let job = self.waiting.remove(first);
         self.row = if job.front { self.row + 1 } else { 0 };
         self.round = self.round.max(job.round);
@@ -194,6 +233,33 @@ mod tests {
         assert_eq!((j.id, j.continues), (4, Some(1)), "an answer goes first");
         q.done(false);
         assert_eq!(q.next(&c).unwrap().continues, None);
+    }
+
+    #[test]
+    fn a_new_window_takes_over_the_requests_of_the_old_one() {
+        let mut q = Queue::default();
+        let c = AtomicBool::new(false);
+        for (client, program) in [(":1", "agentos"), (":2", "python3")] {
+            q.seen(client, program);
+            q.push(client[1..].parse().unwrap(), client, "x", None, false);
+        }
+        q.next(&c);
+        assert_eq!(q.adopt(":3", "agentos"), [(1, "x".to_string(), 0)]);
+        q.done(true);
+        assert_eq!((q.question(":3"), q.question(":1")), (Some(1), None));
+        q.adopt(":4", "agentos");
+        assert_eq!(q.question(":4"), Some(1), "the open question too");
+    }
+
+    #[test]
+    fn an_undo_runs_without_the_model() {
+        let mut q = Queue::default();
+        q.push(1, "a", "x", None, false);
+        q.push_undo(2, "a", "Undo", 7, false);
+        q.pause();
+        assert_eq!(run(&mut q), [2]);
+        q.go_on();
+        assert_eq!(run(&mut q), [1]);
     }
 
     #[test]

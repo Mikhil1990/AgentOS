@@ -36,6 +36,9 @@ pub struct Config {
     pub max_seconds: u64,
     /// The folders the assistant may read.
     pub folders: Vec<String>,
+    /// The folders where files may be changed, each inside one of `folders`. None = read only.
+    #[serde(default)]
+    pub change_folders: Vec<String>,
     /// More file names to refuse (parts of a name).
     #[serde(default)]
     pub secret_names: Vec<String>,

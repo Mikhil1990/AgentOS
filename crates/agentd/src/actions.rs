@@ -1,4 +1,5 @@
-//! The read-only actions on the real computer, with the result shapes of 02 and 06.
+//! The reading actions on the real computer, with the result shapes of 02 and 06. The changing
+//! ones are in `changes.rs`.
 
 use std::collections::HashMap;
 use std::fs;
@@ -14,9 +15,25 @@ use agentos_core::types::{Data, Ordered, Outcome, Scalar};
 use crate::clock::{self, Clock};
 use crate::guard::{Guard, Refused, holds_private_key};
 
-/// The actions that work now. The list never changes during a run, so the server can reuse the
-/// part of the prompt that holds it.
-pub const OFFERED: [&str; 9] = ["ask", "files.find", "files.get", "files.read", "processes.find", "reply", "suggest", "system.get", "tools.find"];
+/// The actions that work now, by name. The list never changes during a run, so the server can reuse
+/// the part of the prompt that holds it.
+const READS: [&str; 9] = ["ask", "files.find", "files.get", "files.read", "processes.find", "reply", "suggest", "system.get", "tools.find"];
+const ALL: [&str; 19] = [
+    "ask", "files.compress", "files.copy", "files.create", "files.delete", "files.edit", "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write",
+    "processes.find", "reply", "suggest", "system.get", "tools.find", "undo.apply", "undo.find",
+];
+
+pub fn offered(changes: bool) -> &'static [&'static str] {
+    if changes { &ALL } else { &READS }
+}
+
+/// Needs the user's yes.
+pub fn is_change(action: &str) -> bool {
+    ALL.contains(&action) && !READS.contains(&action) && action != "undo.find"
+}
+
+/// Arguments that name a file or folder (01).
+const PATHS: [&str; 5] = ["file", "folder", "path", "source", "dest"];
 
 const MAX_ROWS: usize = 10;
 const MAX_LINES: usize = 50;
@@ -50,7 +67,9 @@ struct Entry {
 pub struct Actions {
     pub guard: Guard,
     skip: Vec<String>,
-    clock: Clock,
+    pub clock: Clock,
+    /// The desktop's trash.
+    pub trash: PathBuf,
     handles: Vec<(String, String)>,
     next: HashMap<char, u32>,
 }
@@ -63,29 +82,29 @@ pub fn err(code: &str, hint: Option<&str>) -> Outcome {
     Outcome { error: Some(code.into()), hint: hint.map(str::to_string), ..blank(false) }
 }
 
-fn arg<'a>(args: &'a [(String, String)], k: &str) -> Option<&'a str> {
+pub fn arg<'a>(args: &'a [(String, String)], k: &str) -> Option<&'a str> {
     args.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str())
 }
 
-fn plain(o: Outcome) -> Done {
+pub fn plain(o: Outcome) -> Done {
     Done { shown: o, full: String::new(), policy: "allow" }
 }
 
-fn refused(r: Refused, what: &str) -> Done {
+pub fn refused(r: Refused, what: &str) -> Done {
     match r {
-        Refused::Outside => Done { policy: "blocked: outside the allowed folders", ..plain(err("blocked", Some(HINT_OUTSIDE))) },
+        Refused::Outside | Refused::NoChange => Done { policy: "blocked: outside the allowed folders", ..plain(err("blocked", Some(HINT_OUTSIDE))) },
         Refused::Secret => Done { policy: "blocked: secret", ..plain(err("blocked", Some(HINT_SECRET))) },
         Refused::NotFound => not_found(what, "files"),
     }
 }
 
-fn not_found(what: &str, domain: &str) -> Done {
+pub fn not_found(what: &str, domain: &str) -> Done {
     plain(err("not_found", Some(&format!("No match for {what}. Try {domain}.find with fewer words, or ask the user."))))
 }
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, handles: Vec::new(), next: HashMap::new() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), handles: Vec::new(), next: HashMap::new() })
     }
 
     pub fn run(&mut self, action: &str, args: &[(String, String)]) -> Done {
@@ -111,7 +130,21 @@ impl Actions {
         h
     }
 
-    fn resolve(&self, v: &str) -> PathBuf {
+    pub fn is_handle(&self, v: &str) -> bool {
+        self.handles.iter().any(|(h, _)| h == v)
+    }
+
+    /// After a move the handles of the file, and of everything in a folder, name the new place.
+    pub fn repoint(&mut self, from: &Path, to: &Path) {
+        for (_, k) in self.handles.iter_mut().filter(|(h, _)| h.starts_with('f')) {
+            if let Ok(rest) = Path::new(k).strip_prefix(from) {
+                let new = if rest.as_os_str().is_empty() { to.to_path_buf() } else { to.join(rest) };
+                *k = new.to_string_lossy().into_owned();
+            }
+        }
+    }
+
+    pub fn resolve(&self, v: &str) -> PathBuf {
         match self.handles.iter().find(|(h, _)| h == v && h.starts_with('f')) {
             Some((_, k)) => PathBuf::from(k),
             None => self.guard.expand(v),
@@ -122,7 +155,7 @@ impl Actions {
     pub fn with_paths(&self, args: &[(String, String)]) -> Vec<(String, String)> {
         args.iter()
             .map(|(k, v)| match self.handles.iter().find(|(h, _)| h == v && h.starts_with('f')) {
-                Some((_, p)) if k == "file" || k == "folder" => (k.clone(), self.shown(Path::new(p), Path::new(p).is_dir())),
+                Some((_, p)) if PATHS.contains(&k.as_str()) => (k.clone(), self.shown(Path::new(p), Path::new(p).is_dir())),
                 _ => (k.clone(), v.clone()),
             })
             .collect()

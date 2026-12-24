@@ -112,6 +112,7 @@ name = "agentd"
 version = "0.1.0"
 dependencies = [
  "agentos-core",
+ "libc",
  "rusqlite",
  "serde",
  "serde-saphyr",
@@ -124,6 +125,14 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde-saphyr",
+]
+
+[[package]]
+name = "agentos-question"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "libcosmic",
 ]
 
 [[package]]

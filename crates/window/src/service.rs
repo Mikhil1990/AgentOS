@@ -14,18 +14,41 @@ pub trait Agent {
     fn status(&self) -> zbus::Result<(String, String)>;
     fn lost(&self) -> zbus::Result<Vec<(i64, String)>>;
     fn rate(&self, request: i64, rating: &str, note: &str) -> zbus::Result<bool>;
+    fn unfinished(&self) -> zbus::Result<Vec<(i64, String, u32)>>;
+    fn steps(&self) -> zbus::Result<Vec<(i64, u32, String, String)>>;
+    fn question(&self) -> zbus::Result<(i64, String, String)>;
+    fn show_question(&self, token: &str) -> zbus::Result<bool>;
+    fn folders(&self) -> zbus::Result<(Vec<String>, Vec<String>)>;
+    fn history(&self, limit: u32) -> zbus::Result<Vec<Row>>;
+    fn undo(&self, change: i64) -> zbus::Result<i64>;
+}
+
+/// A change: number, time, action, what, state, result, can be undone, request.
+pub type Row = (i64, i64, String, String, String, String, bool, String);
+
+/// What the service knows when a window opens.
+#[derive(Clone, Debug, Default)]
+pub struct Before {
+    /// Unfinished requests of an earlier window: number, text, how many are before it.
+    pub requests: Vec<(i64, String, u32)>,
+    pub steps: Vec<(i64, u32, String, String)>,
+    pub question: (i64, String, String),
+    /// Folders that may be read, and that may be changed.
+    pub folders: (Vec<String>, Vec<String>),
 }
 
 #[derive(Clone, Debug)]
 pub enum Update {
     /// The service runs: its proxy, state and text.
-    Here(AgentProxy<'static>, String, String),
+    Here(AgentProxy<'static>, String, String, Before),
     Gone(String),
     State(String, String),
     Step(i64, u32, String, String),
     Finished(i64, String, String),
     /// Request and how many are before it; 0 = it runs now.
     Queued(i64, u32),
+    /// Request, state (`open`, `closed`, `answered`) and what the user is asked.
+    Approval(i64, String, String),
 }
 
 impl Update {
@@ -79,7 +102,8 @@ async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
     let mut items = stream::select(signals, owner);
     let here = async |out: &mut Sender<Update>| -> zbus::Result<()> {
         let (state, text) = agent.status().await?;
-        let _ = out.send(Update::Here(agent.clone(), state, text)).await;
+        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, question: agent.question().await?, folders: agent.folders().await? };
+        let _ = out.send(Update::Here(agent.clone(), state, text, before)).await;
         Ok(())
     };
     here(out).await?;
@@ -96,6 +120,7 @@ async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
                     Some("StateChanged") => body.deserialize().map(|(s, t)| Update::State(s, t))?,
                     Some("Step") => body.deserialize().map(|(id, n, k, t)| Update::Step(id, n, k, t))?,
                     Some("Queued") => body.deserialize().map(|(id, n)| Update::Queued(id, n))?,
+                    Some("Approval") => body.deserialize().map(|(id, s, t)| Update::Approval(id, s, t))?,
                     Some("Finished") => body.deserialize().map(|(id, k, t)| Update::Finished(id, k, t))?,
                     _ => continue,
                 }

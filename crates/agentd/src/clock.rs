@@ -27,6 +27,11 @@ impl Clock {
         self.fmt("%Y-%m-%d %H:%M", t)
     }
 
+    /// `2026-12-13T10:42:07`, for the trash.
+    pub fn trash_date(&self, t: i64) -> String {
+        self.fmt("%Y-%m-%dT%H:%M:%S", t)
+    }
+
     /// `10:42`
     pub fn hm(&self, t: i64) -> String {
         self.fmt("%H:%M", t)

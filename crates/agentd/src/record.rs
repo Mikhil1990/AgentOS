@@ -24,6 +24,10 @@ create table if not exists calls (
   id integer primary key, turn_id integer not null references turns(id), started_ms integer not null, ended_ms integer,
   action text not null, args text not null, args_used text not null, policy text, user_answer text, result_shown text, result_full text);
 create table if not exists events (id integer primary key, request_id integer references requests(id), t_ms integer not null, kind text not null, detail text not null);
+create table if not exists changes (
+  id integer primary key, request_id integer not null references requests(id), call_id integer references calls(id), t_ms integer not null,
+  action text not null, args text not null, target text not null, question text not null,
+  state text not null, answered_ms integer, ended_ms integer, result text, undo text, undone_by integer references changes(id));
 create index if not exists turns_request on turns(request_id);
 create index if not exists calls_turn on calls(turn_id);
 ";
@@ -32,6 +36,21 @@ create index if not exists calls_turn on calls(turn_id);
 pub type Lost = Vec<(i64, String)>;
 
 pub struct Record(Connection, Lost);
+
+/// One row of the history.
+#[derive(Debug, Clone)]
+pub struct Change {
+    pub id: i64,
+    /// Seconds since 1970.
+    pub t: i64,
+    pub action: String,
+    pub target: String,
+    pub state: String,
+    pub result: String,
+    pub can_undo: bool,
+    pub undone: bool,
+    pub request: String,
+}
 
 type R<T> = Result<T, String>;
 
@@ -51,19 +70,22 @@ impl Record {
         c.query_row("pragma journal_mode=wal", [], |_| Ok(())).map_err(e)?;
         c.execute_batch("pragma synchronous=full; pragma foreign_keys=on;").map_err(e)?;
         c.execute_batch(SCHEMA).map_err(e)?;
-        // Columns that a file from before D68 does not have.
-        for col in ["program text", "run_ms integer"] {
+        // Columns that an older file does not have (D68, D70).
+        for col in ["program text", "run_ms integer", "undo integer"] {
             let name = col.split(' ').next().unwrap_or_default();
             if c.query_row("select count(*) from pragma_table_info('requests') where name = ?1", [name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
                 c.execute(&format!("alter table requests add column {col}"), []).map_err(e)?;
             }
         }
-        // Requests that a crash or a stop left open. The answer to a question makes no sense alone.
+        // Requests that a crash or a stop left open. The answer to a question makes no sense alone, and an undo is asked for in the history.
         let lost = c
-            .prepare("select id, request from requests where end_kind is null and continues is null and program = ?1 order by id")
+            .prepare("select id, request from requests where end_kind is null and continues is null and undo is null and program = ?1 order by id")
             .and_then(|mut s| s.query_map([crate::WINDOW], |r| Ok((r.get(0)?, r.get(1)?)))?.collect())
             .map_err(e)?;
         c.execute("update requests set end_kind='interrupted' where end_kind is null", []).map_err(e)?;
+        // Changes too: one that was not answered did not run; one that ran may be done or not.
+        c.execute("update changes set state='not answered', result='The service stopped. Nothing was changed.', ended_ms=?1 where state='asked'", [now_ms()]).map_err(e)?;
+        c.execute("update changes set state='unknown', result='The service stopped during this change. Please check the file.', ended_ms=?1 where state='running'", [now_ms()]).map_err(e)?;
         Ok(Record(c, lost))
     }
 
@@ -82,6 +104,11 @@ impl Record {
     pub fn request(&self, setup: i64, text: &str, continues: Option<i64>, program: &str) -> R<i64> {
         self.0.execute("insert into requests (setup_id, started_ms, request, continues, program) values (?1, ?2, ?3, ?4, ?5)", params![setup, now_ms(), text, continues, program]).map_err(e)?;
         Ok(self.0.last_insert_rowid())
+    }
+
+    /// The request is not for the model: it undoes this change.
+    pub fn undo_request(&self, request: i64, change: i64) -> R<()> {
+        self.0.execute("update requests set undo = ?2 where id = ?1", params![request, change]).map(|_| ()).map_err(e)
     }
 
     /// The request left the queue. The time before it is waiting time.
@@ -127,6 +154,57 @@ impl Record {
     /// Returns false when there is no such finished request.
     pub fn rate(&self, request: i64, rating: &str, note: &str) -> R<bool> {
         self.0.execute("update requests set rating=?2, rating_note=?3, rated_ms=?4 where id=?1 and end_kind is not null", params![request, rating, note, now_ms()]).map(|n| n == 1).map_err(e)
+    }
+
+    // ---------- the history of changes (D70) ----------
+
+    /// Before the user is asked. `call` is empty for an undo from the history.
+    pub fn change(&self, request: i64, call: Option<i64>, action: &str, args: &str, target: &str, question: &str) -> R<i64> {
+        self.0
+            .execute("insert into changes (request_id, call_id, t_ms, action, args, target, question, state) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'asked')", params![request, call, now_ms(), action, args, target, question])
+            .map_err(e)?;
+        Ok(self.0.last_insert_rowid())
+    }
+
+    /// Yes: written before anything runs, so a crash leaves a trace.
+    pub fn change_runs(&self, id: i64) -> R<()> {
+        self.0.execute("update changes set state='running', answered_ms=?2 where id=?1", params![id, now_ms()]).map_err(e)?;
+        self.0.execute("update calls set user_answer='yes' where id=(select call_id from changes where id=?1)", [id]).map(|_| ()).map_err(e)
+    }
+
+    /// `state`: `done`, `failed`, `denied`, `stopped`.
+    pub fn change_end(&self, id: i64, state: &str, result: &str, undo: Option<&str>) -> R<()> {
+        self.0.execute("update changes set state=?2, result=?3, undo=?4, ended_ms=?5, answered_ms=ifnull(answered_ms, ?5) where id=?1", params![id, state, result, undo, now_ms()]).map_err(e)?;
+        if state == "denied" {
+            self.0.execute("update calls set user_answer='no' where id=(select call_id from changes where id=?1)", [id]).map_err(e)?;
+        }
+        Ok(())
+    }
+
+    /// The undo `by` of change `id` is done: both are written together.
+    pub fn undone(&mut self, id: i64, by: i64, result: &str) -> R<()> {
+        let t = self.0.transaction().map_err(e)?;
+        t.execute("update changes set undone_by=?2 where id=?1", params![id, by]).map_err(e)?;
+        t.execute("update changes set state='done', result=?2, ended_ms=?3 where id=?1", params![by, result, now_ms()]).map_err(e)?;
+        t.commit().map_err(e)
+    }
+
+    /// The undo of a change that is done and not undone yet.
+    pub fn undo_of(&self, id: i64) -> R<Option<String>> {
+        use rusqlite::OptionalExtension;
+        self.0.query_row("select undo from changes where id=?1 and state='done' and undone_by is null and undo is not null", [id], |r| r.get(0)).optional().map_err(e)
+    }
+
+    /// The newest changes first.
+    pub fn changes(&self, limit: u32) -> R<Vec<Change>> {
+        let mut q = self
+            .0
+            .prepare("select c.id, c.t_ms, c.action, c.target, c.state, ifnull(c.result, ''), c.undo is not null and c.state='done' and c.undone_by is null, c.undone_by is not null, r.request from changes c join requests r on r.id=c.request_id order by c.id desc limit ?1")
+            .map_err(e)?;
+        let rows = q
+            .query_map([limit], |r| Ok(Change { id: r.get(0)?, t: r.get::<_, i64>(1)? / 1000, action: r.get(2)?, target: r.get(3)?, state: r.get(4)?, result: r.get(5)?, can_undo: r.get(6)?, undone: r.get(7)?, request: r.get(8)? }))
+            .map_err(e)?;
+        rows.collect::<Result<_, _>>().map_err(e)
     }
 
     pub fn event(&self, request: Option<i64>, kind: &str, detail: &str) -> R<()> {

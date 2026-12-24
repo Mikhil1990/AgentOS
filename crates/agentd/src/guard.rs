@@ -1,4 +1,4 @@
-//! Which paths the assistant may read. The real path is resolved first and then checked, so `..`
+//! Which paths the assistant may read and change. The real path is resolved first and then checked, so `..`
 //! and symlinks cannot leave the allowed folders. Secrets are refused on reads too (04).
 
 use std::fs::{File, OpenOptions};
@@ -15,12 +15,16 @@ pub enum Refused {
     /// Hidden, or a name that looks like a key or password file.
     Secret,
     NotFound,
+    /// It may be read, not changed.
+    NoChange,
 }
 
 pub struct Guard {
     pub home: PathBuf,
     /// Real paths of the allowed folders.
     pub roots: Vec<PathBuf>,
+    /// Real paths of the folders where files may be changed; each lies in a readable one.
+    pub change_roots: Vec<PathBuf>,
     /// Extra secret names from the config (parts of a file name, lower case).
     extra: Vec<String>,
 }
@@ -31,7 +35,38 @@ impl Guard {
         let mut roots: Vec<PathBuf> = folders.iter().filter_map(|f| f.canonicalize().ok()).collect();
         roots.sort();
         roots.dedup();
-        Guard { home, roots, extra: extra.iter().map(|s| s.to_lowercase()).collect() }
+        Guard { home, roots, change_roots: Vec::new(), extra: extra.iter().map(|s| s.to_lowercase()).collect() }
+    }
+
+    /// Allows changes in these folders. Fails for one that is missing or that may not be read.
+    pub fn allow_changes(&mut self, folders: &[PathBuf]) -> Result<(), String> {
+        for f in folders {
+            let real = f.canonicalize().map_err(|e| format!("{}: {e}", f.display()))?;
+            if !real.is_dir() || self.rules(&real).is_err() {
+                return Err(format!("{} is not a folder inside `folders`", f.display()));
+            }
+            self.change_roots.push(real);
+        }
+        Ok(())
+    }
+
+    /// The real place of something that is there or will be made: links in the folders above it are
+    /// followed, the last name is not. `change` = it must be in a folder where changes are allowed.
+    pub fn place(&self, p: &Path, change: bool) -> Result<PathBuf, Refused> {
+        let may = |p: &Path| {
+            self.rules(p)?;
+            if change && !self.change_roots.iter().any(|r| p.starts_with(r)) { Err(Refused::NoChange) } else { Ok(()) }
+        };
+        let (Some(name), Some(parent)) = (p.file_name(), p.parent()) else { return Err(Refused::Outside) };
+        let real = match parent.canonicalize() {
+            Ok(d) => d.join(name),
+            Err(_) => return Err(may(&plain(p)).err().unwrap_or(Refused::NotFound)),
+        };
+        // The history keeps paths as text.
+        if real.to_str().is_none() {
+            return Err(Refused::NotFound);
+        }
+        may(&real).map(|_| real)
     }
 
     /// `~`, `~/x`, `x` (relative to home) or `/x` → absolute path, not resolved.

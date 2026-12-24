@@ -3,6 +3,8 @@
 
 mod actions;
 mod agent;
+mod approval;
+mod changes;
 mod clock;
 mod config;
 mod guard;
@@ -12,6 +14,7 @@ mod record;
 #[cfg(test)]
 mod tests;
 
+use std::os::unix::fs::DirBuilderExt;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -21,7 +24,7 @@ use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, fdo, interface};
 
-use agent::{Agent, Event};
+use agent::{Agent, Event, ShowAgain};
 use queue::Queue;
 use record::Record;
 
@@ -44,6 +47,17 @@ struct Service {
     state: Arc<Mutex<(String, String)>>,
     queue: Arc<Mutex<Queue>>,
     cancel: Arc<AtomicBool>,
+    now: Arc<Mutex<Now>>,
+    show_again: Arc<ShowAgain>,
+    /// Folders that may be read, and that may be changed.
+    folders: (Vec<String>, Vec<String>),
+}
+
+/// For a window that opens during a request: its steps so far and the question to the user.
+#[derive(Default)]
+struct Now {
+    steps: Vec<(i64, u32, String, String)>,
+    question: Option<(i64, String, String)>,
 }
 
 fn oops(e: impl ToString) -> fdo::Error {
@@ -93,6 +107,7 @@ impl Service {
         let client = sender(&header)?;
         let program = program(conn, &client).await;
         let mut q = lock(&self.queue);
+        q.seen(&client, &program);
         let front = program == WINDOW;
         if q.full(&client, front) {
             return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
@@ -152,6 +167,67 @@ impl Service {
         Ok(self.state.lock().map_err(oops)?.clone())
     }
 
+    /// The unfinished requests of this program, also those of an earlier window: number, text, how
+    /// many are before it. They belong to the caller from now on.
+    async fn unfinished(&self, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<Vec<(i64, String, u32)>> {
+        let client = sender(&header)?;
+        let program = program(conn, &client).await;
+        Ok(lock(&self.queue).adopt(&client, &program))
+    }
+
+    /// The steps so far of the request that runs, as in the `Step` signal.
+    fn steps(&self) -> fdo::Result<Vec<(i64, u32, String, String)>> {
+        Ok(self.now.lock().map_err(oops)?.steps.clone())
+    }
+
+    /// The question that waits for the user, as in the `Approval` signal; request 0 = none. There
+    /// is no way to answer it here: only the question window can (D70).
+    fn question(&self) -> fdo::Result<(i64, String, String)> {
+        Ok(self.now.lock().map_err(oops)?.question.clone().unwrap_or_default())
+    }
+
+    /// Opens the window of the waiting question again. `token` is for the focus and may be empty.
+    fn show_question(&self, token: &str) -> fdo::Result<bool> {
+        let open = self.now.lock().map_err(oops)?.question.is_some();
+        if open && token.len() < 500 {
+            *self.show_again.0.lock().map_err(oops)? = Some(token.to_string());
+        }
+        Ok(open)
+    }
+
+    /// The folders that may be read, and the ones where files may be changed.
+    fn folders(&self) -> (Vec<String>, Vec<String>) {
+        self.folders.clone()
+    }
+
+    /// The newest changes first: number, time, action, what, state (`done`, `undone`, `denied`,
+    /// `stopped`, `failed`, `asked`, `running`, `not answered`, `unknown`), result, can be undone, request.
+    fn history(&self, limit: u32) -> fdo::Result<Vec<(i64, i64, String, String, String, String, bool, String)>> {
+        let rows = self.record.lock().map_err(oops)?.changes(limit.min(500)).map_err(oops)?;
+        Ok(rows.into_iter().map(|c| (c.id, c.t, c.action, c.target, if c.undone { "undone".into() } else { c.state }, c.result, c.can_undo, c.request)).collect())
+    }
+
+    /// Asks the user whether to undo a change of the history. Returns the number of the request.
+    async fn undo(&self, change: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
+        let client = sender(&header)?;
+        let program = program(conn, &client).await;
+        let mut q = lock(&self.queue);
+        q.seen(&client, &program);
+        let front = program == WINDOW;
+        if q.full(&client, front) {
+            return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
+        }
+        let rec = self.record.lock().map_err(oops)?;
+        let row = rec.changes(u32::MAX).map_err(oops)?.into_iter().find(|c| c.id == change && c.can_undo).ok_or_else(|| oops("This change cannot be undone."))?;
+        let text = format!("Undo: {}", row.result);
+        let id = rec.request(self.setup, &text, None, &program).map_err(oops)?;
+        rec.undo_request(id, change).map_err(oops)?;
+        q.push_undo(id, &client, &text, change, front);
+        tell(&q, &self.events);
+        self.wake.send(Wake::Look).map_err(oops)?;
+        Ok(id)
+    }
+
     /// `rating` is `good`, `wrong` or empty (takes the mark back); `note` says what it should have done.
     fn rate(&self, request: i64, rating: &str, note: &str) -> fdo::Result<bool> {
         if !["good", "wrong", ""].contains(&rating) {
@@ -166,6 +242,9 @@ impl Service {
     async fn step(emitter: &SignalEmitter<'_>, request: i64, n: u32, kind: &str, text: &str) -> zbus::Result<()>;
     #[zbus(signal)]
     async fn finished(emitter: &SignalEmitter<'_>, request: i64, kind: &str, text: &str) -> zbus::Result<()>;
+    /// The question to the user about a change: `open`, `closed` (no window shows it), `answered`.
+    #[zbus(signal)]
+    async fn approval(emitter: &SignalEmitter<'_>, request: i64, state: &str, text: &str) -> zbus::Result<()>;
     /// Sent when the queue changes: how many requests are before this one; 0 = it runs now.
     #[zbus(signal)]
     async fn queued(emitter: &SignalEmitter<'_>, request: i64, before: u32) -> zbus::Result<()>;
@@ -179,28 +258,44 @@ fn main() {
 }
 
 fn run() -> Result<(), String> {
+    approval::lock_process();
     let cfg_path = std::env::args().nth(1).map(Into::into).unwrap_or_else(|| config::xdg("XDG_CONFIG_HOME", ".config").join("config.yaml"));
     let (cfg, cfg_text) = config::load(&cfg_path)?;
-    let record = Record::open(&config::xdg("XDG_DATA_HOME", ".local/share").join("history.db"))?;
+    let data = config::xdg("XDG_DATA_HOME", ".local/share");
+    let record = Record::open(&data.join("history.db"))?;
     let setup = record.setup(&setup_text(&cfg, &cfg_text))?;
     let folders: Vec<_> = cfg.folders.iter().map(|f| config::tilde(f)).collect();
-    let guard = guard::Guard::new(&config::home(), &folders, &cfg.secret_names);
+    let mut guard = guard::Guard::new(&config::home(), &folders, &cfg.secret_names);
     if guard.roots.is_empty() {
         return Err("none of the `folders` in the settings exists".into());
     }
+    let changes: Vec<_> = cfg.change_folders.iter().map(|f| config::tilde(f)).collect();
+    if let Err(e) = guard.allow_changes(&changes) {
+        // Reading still works, so go on without changes.
+        eprintln!("change_folders: {e}. Files cannot be changed.");
+        record.event(None, "changes off", &e)?;
+        guard.change_roots.clear();
+    }
+    let backups = data.join("old-versions");
+    std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&backups).map_err(|e| format!("{}: {e}", backups.display()))?;
+    let question_program = std::env::current_exe().map_err(|e| e.to_string())?.with_file_name("agentos-question");
     let acts = actions::Actions::new(guard, &cfg.skip_folders)?;
+    let list = |v: &[std::path::PathBuf]| v.iter().map(|p| acts.shown(p, true)).collect::<Vec<_>>();
+    let shown_folders = (list(&acts.guard.roots), list(&acts.guard.change_roots));
     let record = Arc::new(Mutex::new(record));
     let (wake, inbox) = channel::<Wake>();
     let (out, events) = channel::<Event>();
     let state = Arc::new(Mutex::new(("off".to_string(), String::new())));
     let queue = Arc::new(Mutex::new(Queue::default()));
     let cancel = Arc::new(AtomicBool::new(false));
+    let now = Arc::new(Mutex::new(Now::default()));
+    let show_again = Arc::new(ShowAgain::default());
 
     let steps = out.clone();
-    let agent = Agent::new(cfg, acts, record.clone(), Box::new(move |e| {
+    let agent = Agent::new(cfg, acts, record.clone(), question_program, backups, show_again.clone(), Box::new(move |e| {
         let _ = steps.send(e);
     }))?;
-    let service = Service { wake, events: out.clone(), record, setup, state: state.clone(), queue: queue.clone(), cancel: cancel.clone() };
+    let service = Service { wake, events: out.clone(), record, setup, state: state.clone(), queue: queue.clone(), cancel: cancel.clone(), now: now.clone(), show_again, folders: shown_folders };
     let conn = zbus::block_on(async { zbus::connection::Builder::session().allow_name_replacements(false).replace_existing_names(false).name("org.agentos.Agent1").serve_at(PATH, service).build().await }).map_err(|e| format!("D-Bus: {e}"))?;
 
     std::thread::spawn(move || {
@@ -214,11 +309,11 @@ fn run() -> Result<(), String> {
                 if job.is_some() {
                     tell(&q, &out);
                 }
-                job
+                job.map(|j| (q.program(&j.client).to_string(), j))
             };
-            if let Some(job) = job {
+            if let Some((program, job)) = job {
                 // Free for the next request before the window hears that this one ended.
-                agent.handle(&job, &cancel, |asked, no_model| {
+                agent.handle(&job, &program, &cancel, |asked, no_model| {
                     let mut q = lock(&queue);
                     q.done(asked);
                     // Else every waiting request would fail for the same reason.
@@ -244,6 +339,9 @@ fn run() -> Result<(), String> {
     // Signals go out in order from this thread.
     let emitter = SignalEmitter::new(&conn, PATH).map_err(|e| e.to_string())?;
     for e in events {
+        if let Ok(mut n) = now.lock() {
+            n.note(&e);
+        }
         let sent = zbus::block_on(async {
             match &e {
                 Event::State(s, t) => {
@@ -253,6 +351,7 @@ fn run() -> Result<(), String> {
                     Service::state_changed(&emitter, s, t).await
                 }
                 Event::Step(id, n, k, t) => Service::step(&emitter, *id, *n, k, t).await,
+                Event::Approval(id, s, t) => Service::approval(&emitter, *id, s, t).await,
                 Event::Queued(id, n) => Service::queued(&emitter, *id, *n).await,
                 Event::Finished(id, k, t) => Service::finished(&emitter, *id, k, t).await,
             }
@@ -262,6 +361,21 @@ fn run() -> Result<(), String> {
         }
     }
     Err("the agent thread stopped".into())
+}
+
+impl Now {
+    fn note(&mut self, e: &Event) {
+        match e {
+            Event::Step(id, n, k, t) => {
+                self.steps.retain(|s| s.0 == *id && !(*k == "thinking" && s.1 == *n && s.2 == *k));
+                self.steps.push((*id, *n, k.to_string(), t.clone()));
+            }
+            Event::Approval(_, "answered", _) => self.question = None,
+            Event::Approval(id, s, t) => self.question = Some((*id, s.to_string(), t.clone())),
+            Event::Finished(id, ..) => self.steps.retain(|s| s.0 != *id),
+            _ => {}
+        }
+    }
 }
 
 /// What produced the answers: program version, model and adapter files, and the settings.

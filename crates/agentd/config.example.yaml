@@ -13,5 +13,7 @@ unload_after_minutes: 15
 # The longest a request may work.
 max_seconds: 300
 folders: [~/Documents, ~/Downloads, ~/Desktop, ~/Pictures]
+# Files may be changed only here; every change asks first. Leave it out for read only.
+change_folders: [~/Documents/AgentOS-Test]
 secret_names: []
 skip_folders: [target, node_modules, __pycache__, venv]
