@@ -47,6 +47,27 @@ pub struct Plan {
     pub note: Option<String>,
 }
 
+impl Plan {
+    /// Everything the change reads, makes, changes or takes away. No other change may touch it meanwhile.
+    pub fn places(&self) -> Vec<PathBuf> {
+        let mut v: Vec<PathBuf> = match &self.op {
+            Op::Folder { path } | Op::Write { path, .. } | Op::Trash { path } => vec![path.clone()],
+            Op::Move { from, to } | Op::Copy { from, to } | Op::Pack { from, to, .. } => vec![from.clone(), to.clone()],
+            Op::Unpack { file, dest, tops, .. } => tops.iter().map(|t| dest.join(t)).chain([file.clone()]).collect(),
+            Op::Undo { undo, .. } => match undo {
+                Undo::Remove(l) => l.iter().map(|x| x.0.clone()).collect(),
+                Undo::Restore { path, .. } => vec![path.clone()],
+                Undo::Move { orig, now, .. } => vec![orig.clone(), now.clone()],
+                Undo::Trash { orig, trashed, .. } => vec![orig.clone(), trashed.clone()],
+            },
+        };
+        v.extend(self.seen.iter().map(|s| s.0.clone()));
+        v.sort();
+        v.dedup();
+        v
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Op {
     Folder { path: PathBuf },
@@ -856,7 +877,7 @@ impl Actions {
 
     /// Does what the user allowed. `Err` = nothing was changed (or it says what was).
     /// `backup` is a free place in our own data folder.
-    pub fn apply(&mut self, plan: &Plan, backup: &Path) -> R<Option<Undo>> {
+    pub fn apply(&self, plan: &Plan, backup: &Path) -> R<Option<Undo>> {
         let taken = |e: std::io::Error| if e.kind() == std::io::ErrorKind::AlreadyExists { "something appeared at that place".to_string() } else { reason(&e) };
         let mark = |p: &Path| stamp(p).map(|(s, _)| s).unwrap_or_default();
         let folder = |p: &Path| p.parent().unwrap_or(Path::new("/")).to_path_buf();

@@ -431,7 +431,7 @@ mod changes {
 
     #[test]
     fn old_versions_go_after_their_time() {
-        let mut t = t();
+        let t = t();
         let db = t.h.0.join("h.db");
         let r = crate::record::Record::open(&db).unwrap();
         let s = r.setup("x").unwrap();
@@ -690,7 +690,7 @@ mod changes {
         fs::write(d.join("dir/big"), vec![b'x'; 1_200_000]).unwrap();
         let mut g = Guard::new(&disk, &[disk.clone()], &[]);
         g.allow_changes(&[d.clone()]).unwrap();
-        let mut a = Actions::new(g, &[]).unwrap();
+        let a = Actions::new(g, &[]).unwrap();
         let big = "y".repeat(3_000_000);
         let old = std::env::temp_dir().join(format!("agentos-full-{}", std::process::id()));
         for (action, v) in [("files.create", vec![("path", "~/T/n"), ("content", big.as_str())]), ("files.write", vec![("file", "~/T/a.txt"), ("content", &big)]), ("files.copy", vec![("source", "~/T/dir"), ("dest", "~/T/dir2")])] {

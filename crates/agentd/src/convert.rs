@@ -306,6 +306,12 @@ impl Converters {
         Ok(m)
     }
 
+    /// For another thread, with a memory of its own for the last export.
+    pub fn twin(&self) -> Converters {
+        Converters { root: self.root.clone(), last: Mutex::new(None) }
+    }
+
+    #[cfg(test)]
     pub fn forget(&self) {
         *self.last.lock().unwrap_or_else(|p| p.into_inner()) = None;
     }

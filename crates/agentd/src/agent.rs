@@ -1,9 +1,9 @@
 //! One request from start to end: state summary, model turns, read actions, answer. Everything goes
 //! into the record as it happens (D63).
 
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::mpsc::{Receiver, channel};
+use std::sync::{Arc, MutexGuard};
 use std::time::{Duration, Instant};
 
 use agentos_core::chat::{Msg, Role};
@@ -15,8 +15,7 @@ use agentos_core::types::{AgentAction, Data, LastAction, OrNone, Ordered, Outcom
 use agentos_core::vocab::Vocab;
 
 use crate::actions::{Actions, Done, arg, err, is_change, offered, plain};
-use crate::approval::{self, Question, Said};
-use crate::changes::{Op, Plan, Undo, failed};
+use crate::aside::{Hub, News, Reads, STALE, Work, guard, version};
 use crate::clock::{self, Clock};
 use crate::config::Config;
 use crate::llama::{self, Llama, LoadError};
@@ -44,6 +43,8 @@ const KEEP_IDLE: Duration = Duration::from_secs(3);
 const LOOK_AGAIN: Duration = Duration::from_secs(2);
 /// Open questions that are kept, of all programs together.
 const MAX_OPEN: usize = 8;
+/// So long a request waits for a change before it steps aside.
+const AT_ONCE: Duration = Duration::from_secs(2);
 const THINKING_EVERY: Duration = Duration::from_millis(150);
 /// Added to the system text when the settings allow no changes (D67). Without it the model may ask "should
 /// I do it?" first, or offer to do it.
@@ -60,24 +61,11 @@ pub enum Event {
     Finished(i64, String, String),
     /// Request and how many are before it; 0 = it runs now.
     Queued(i64, u32),
-    /// Request, where its question to the user stands (`open`, `closed` = no window shows it,
+    /// Request, where its question to the user stands (`locked` = another change to the same file is
+    /// not over, `waiting` = another question is open, `open`, `closed` = no window shows it,
     /// `answered`), and what is asked.
     Approval(i64, &'static str, String),
 }
-
-/// What other threads ask of an open question.
-#[derive(Default)]
-pub struct ShowAgain(pub Mutex<Option<String>>);
-
-/// Who asked for a change.
-struct Asker<'a> {
-    request: i64,
-    call: Option<i64>,
-    text: &'a str,
-    program: &'a str,
-}
-
-pub type Emit = Box<dyn Fn(Event) + Send>;
 
 /// A conversation that waits for the user's answer to `ask`.
 struct Open {
@@ -91,18 +79,15 @@ pub struct Agent {
     offered: Vec<&'static str>,
     tools: Vec<String>,
     actions: Actions,
-    /// The question window, and where old versions of files are kept.
-    question_program: PathBuf,
-    backups: PathBuf,
+    hub: Arc<Hub>,
     /// The last look for old versions to delete.
     cleaned: Option<Instant>,
-    show_again: Arc<ShowAgain>,
     clock: Clock,
-    record: Arc<Mutex<Record>>,
     llama: Llama,
-    emit: Emit,
     /// The oldest first.
     open: Vec<Open>,
+    /// The requests that stepped aside.
+    aside: Vec<Running>,
     last_actions: Vec<LastAction>,
     last_used: Instant,
     loaded: Instant,
@@ -112,12 +97,46 @@ pub struct Agent {
     said: (&'static str, String),
 }
 
-struct End {
-    kind: String,
-    text: String,
+/// A request with all it needs to go on later.
+struct Running {
+    job: Job,
+    program: String,
+    conv: Vec<Msg>,
+    /// Each call with the place of its result in `conv`; true = a change that the user was asked about.
+    made: Vec<(String, Vec<(String, String)>, usize, bool)>,
+    /// The user said no to a change: no other way is tried (D35).
+    denied: bool,
+    /// Unreadable answers of the model in a row.
+    bad: u32,
+    step: u32,
+    /// Of the time limit. Waiting does not count.
+    left: Duration,
+    reads: Reads,
+    change: Option<Change>,
 }
 
-enum Stop {
+/// The change that a request waits for.
+struct Change {
+    call: parse::Call,
+    id: i64,
+    /// Tokens of the turn that made the call.
+    tokens: i64,
+    news: Receiver<News>,
+}
+
+enum Flow {
+    End(End),
+    /// It stepped aside.
+    Aside,
+}
+
+pub struct End {
+    pub kind: String,
+    pub text: String,
+}
+
+#[derive(Clone)]
+pub enum Stop {
     Cancelled,
     /// The time limit of a request.
     Late,
@@ -130,16 +149,20 @@ impl From<String> for Stop {
 }
 
 impl Agent {
-    pub fn new(cfg: Config, actions: Actions, record: Arc<Mutex<Record>>, question_program: PathBuf, backups: PathBuf, show_again: Arc<ShowAgain>, emit: Emit) -> Result<Agent, String> {
+    pub fn new(cfg: Config, actions: Actions, hub: Arc<Hub>) -> Result<Agent, String> {
         let vocab = vocab()?;
         let offered = offered(!actions.guard.change_roots.is_empty(), actions.office.is_some());
         let tools = offered.iter().map(|n| render::tool_schema(n, &vocab).ok_or(format!("`{n}` is not in the vocabulary"))).collect::<Result<_, _>>()?;
         let llama = Llama::new(cfg.port);
-        Ok(Agent { cfg, vocab, offered, tools, actions, question_program, backups, cleaned: None, show_again, clock: Clock::new()?, record, llama, emit, open: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
+        Ok(Agent { cfg, vocab, offered, tools, actions, hub, cleaned: None, clock: Clock::new()?, llama, open: Vec::new(), aside: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
     }
 
     fn rec(&self) -> MutexGuard<'_, Record> {
-        self.record.lock().unwrap_or_else(|p| p.into_inner())
+        guard(&self.hub.record)
+    }
+
+    fn emit(&self, e: Event) {
+        let _ = self.hub.events.send(e);
     }
 
     fn set_state(&mut self, s: &'static str, text: &str) {
@@ -151,7 +174,7 @@ impl Agent {
             self.state = s;
             if self.said != (s, text.to_string()) {
                 self.said = (s, text.to_string());
-                (self.emit)(Event::State(s, text.to_string()));
+                self.emit(Event::State(s, text.to_string()));
             }
         }
     }
@@ -240,7 +263,7 @@ impl Agent {
     pub fn tick(&mut self) {
         if self.cleaned.is_none_or(|c| c.elapsed() > DAY) {
             self.cleaned = Some(Instant::now());
-            let r = self.rec().clean(&self.backups, clock::now_ms() - KEEP_DAYS * 86_400_000);
+            let r = self.rec().clean(&self.hub.backups, clock::now_ms() - KEEP_DAYS * 86_400_000);
             if let Err(e) = r {
                 eprintln!("old versions: {e}");
             }
@@ -264,32 +287,51 @@ impl Agent {
         }
     }
 
-    /// `free` is called just before the window hears of the end: a question is open; the model could
-    /// not be loaded.
-    pub fn handle(&mut self, job: &Job, program: &str, cancel: &AtomicBool, free: impl FnOnce(bool, bool)) {
+    pub fn handle(&mut self, job: Job, program: String) {
         let id = job.id;
-        let r = match job.undo {
-            Some(change) => self.undo(job, program, change, cancel),
-            None => self.request(job, program, cancel),
-        };
-        let (kind, answer, error) = match r {
-            Ok(e) => (e.kind, e.text, None),
-            Err(Stop::Late) => ("stopped".to_string(), format!("I stopped, because this took longer than {} seconds.", self.cfg.max_seconds), None),
-            Err(Stop::Cancelled) => ("cancelled".to_string(), String::new(), None),
-            Err(Stop::Error(e)) => ("error".to_string(), String::new(), Some(e)),
-        };
-        let saved = self.rec().end(id, &kind, &answer, error.as_deref());
-        let shown = match (error, saved) {
-            (Some(e), _) => e,
-            (None, Err(e)) => format!("{answer}\n\n(This request was not recorded: {e})"),
-            (None, Ok(())) => answer,
-        };
+        // Some that stepped aside were stopped there.
+        {
+            let q = guard(&self.hub.queue);
+            self.aside.retain(|r| q.knows(r.job.id));
+        }
+        if let Some(change) = job.undo {
+            let r = self.rec().run(id).and_then(|()| self.actions.twin());
+            return match r {
+                Ok(a) => self.hub.start_undo(&job, change, program, a),
+                Err(e) => self.end(id, Err(Stop::Error(e)), false),
+            };
+        }
+        let r = if job.back { self.go_on(id) } else { self.request(job, program) };
         self.last_used = Instant::now();
+        let r = match r {
+            Ok(Flow::Aside) => return self.rest(),
+            Ok(Flow::End(e)) => Ok(e),
+            Err(e) => Err(e),
+        };
+        self.end(id, r, self.state == "failed");
+    }
+
+    /// The model has nothing to do now.
+    fn rest(&mut self) {
         if self.llama.running() && self.state == "busy" {
             self.set_state("ready", "");
         }
-        free(kind == "ask", job.undo.is_none() && self.state == "failed");
-        (self.emit)(Event::Finished(id, kind, shown));
+    }
+
+    /// `no_model`: it could not be loaded, so the queue makes a pause.
+    fn end(&mut self, id: i64, r: Result<End, Stop>, no_model: bool) {
+        let (kind, shown) = self.hub.save(id, r, self.cfg.max_seconds);
+        self.rest();
+        // Free for the next request before the window hears that this one ended.
+        {
+            let mut q = guard(&self.hub.queue);
+            q.done(kind == "ask");
+            // Else every waiting request would fail for the same reason.
+            if no_model {
+                q.pause();
+            }
+        }
+        self.emit(Event::Finished(id, kind, shown));
     }
 
     fn state_summary(&mut self) -> State {
@@ -309,18 +351,23 @@ impl Agent {
         }
     }
 
-    fn request(&mut self, job: &Job, program: &str, cancel: &AtomicBool) -> Result<End, Stop> {
-        let (id, text) = (job.id, &job.text);
-        self.rec().run(id)?;
-        let state = render::state_block(&self.state_summary());
-        self.rec().input(id, &state, &format!("[{}]", self.tools.join(",")))?;
+    /// Loads the model for a request, if it is not there.
+    fn need_model(&mut self, cancel: &AtomicBool) -> Result<(), Stop> {
         self.load(cancel).map_err(|e| match e {
             LoadError::Failed(e) => Stop::Error(e),
             _ => Stop::Cancelled,
         })?;
         self.set_state("busy", "");
-        let mut until = Instant::now() + Duration::from_secs(self.cfg.max_seconds);
-        let mut conv = match job.continues {
+        Ok(())
+    }
+
+    fn request(&mut self, job: Job, program: String) -> Result<Flow, Stop> {
+        let (id, text) = (job.id, &job.text);
+        self.rec().run(id)?;
+        let state = render::state_block(&self.state_summary());
+        self.rec().input(id, &state, &format!("[{}]", self.tools.join(",")))?;
+        self.need_model(&job.cancel)?;
+        let conv = match job.continues {
             Some(q) => {
                 let Some(i) = self.open.iter().position(|o| o.request == q) else {
                     return Err(Stop::Error("That question is no longer open. Please ask again.".into()));
@@ -331,42 +378,107 @@ impl Agent {
             }
             None => vec![Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{text}") }],
         };
-        // Each call with the place of its result in `conv`; true = a change that the user was asked about.
-        let mut made: Vec<(String, Vec<(String, String)>, usize, bool)> = Vec::new();
-        // The user said no to a change: no other way is tried (D35).
-        let mut denied = false;
-        let mut bad = 0;
-        for n in 1..=self.cfg.max_steps {
-            // The model may have been unloaded while a question was open.
-            if !self.llama.running() {
-                let start = Instant::now();
-                self.load(cancel).map_err(|e| match e {
-                    LoadError::Failed(e) => Stop::Error(e),
-                    _ => Stop::Cancelled,
-                })?;
-                self.set_state("busy", "");
-                until += start.elapsed();
+        let left = Duration::from_secs(self.cfg.max_seconds);
+        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), change: None })
+    }
+
+    /// The change of a request that stepped aside is over: tell the model, and go on.
+    fn go_on(&mut self, id: i64) -> Result<Flow, Stop> {
+        let lost = || Stop::Error("The service lost track of this request. Please look into the history.".to_string());
+        let i = self.aside.iter().position(|r| r.job.id == id).ok_or_else(lost)?;
+        let mut r = self.aside.remove(i);
+        let c = r.change.take().ok_or_else(lost)?;
+        let done = ended(&c.news).ok_or_else(lost)??;
+        self.settle(&mut r, c, done)?;
+        let cancel = r.job.cancel.clone();
+        if cancel.load(Ordering::Relaxed) {
+            return Err(Stop::Cancelled);
+        }
+        self.need_model(&cancel)?;
+        self.work(r)
+    }
+
+    /// The result of a call goes to the model, the record and the window.
+    fn settle(&mut self, r: &mut Running, c: Change, d: Done) -> Result<(), Stop> {
+        let Change { call, id: call_id, tokens, .. } = c;
+        let change = is_change(&call.action);
+        let (out, full, policy) = (d.shown, d.full, d.policy);
+        r.denied |= change && out.error.as_deref() == Some("denied");
+        // After a change, what was read before may be different, and a change that could not even be
+        // asked for may be possible now. One that the user was asked about never comes back.
+        if change && (out.ok || policy == STALE) {
+            r.made.retain(|m| m.3);
+        }
+        if policy != STALE {
+            r.made.push((call.action.clone(), call.args.clone(), r.conv.len(), change && policy.starts_with("ask")));
+        }
+        let shown = self.answer(&mut r.conv, &out)?;
+        self.rec().call_end(call_id, policy, &shown, if full.is_empty() { &shown } else { &full })?;
+        self.emit(Event::Step(r.job.id, r.step, "result", summary(&out)));
+        self.remember(&call, &out);
+        if tokens + (shown.len() / 3) as i64 > self.cfg.clear_above_tokens {
+            clear_old(&mut r.conv);
+        }
+        Ok(())
+    }
+
+    /// Starts a change. Most refusals come at once; else the request steps aside. Gives the request
+    /// back when it can go on.
+    fn change(&mut self, mut r: Running, call: parse::Call, call_id: i64, tokens: i64) -> Result<Option<Running>, Stop> {
+        let (out, news) = channel();
+        let id = r.job.id;
+        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions: self.actions.twin()?, reads: r.reads.clone() };
+        self.hub.start(w, out);
+        let mut done = match news.recv_timeout(AT_ONCE) {
+            Ok(News::Done(d)) => Some(d),
+            _ => None,
+        };
+        if done.is_none() {
+            let mut q = guard(&self.hub.queue);
+            // It may have ended just now; the change thread also holds the queue when it says so.
+            done = ended(&news);
+            if done.is_none() {
+                q.step_aside();
+                self.hub.tell(&q);
             }
-            let (turn_id, turn) = self.turn(id, n, &conv, cancel, until)?;
+        }
+        let c = Change { call, id: call_id, tokens, news };
+        if let Some(d) = done {
+            self.settle(&mut r, c, d?)?;
+            return Ok(Some(r));
+        }
+        let _ = self.rec().event(Some(id), "steps aside", &c.call.action);
+        r.change = Some(c);
+        self.aside.push(r);
+        Ok(None)
+    }
+
+    /// Model turns and actions until there is an answer, or until the request steps aside.
+    fn work(&mut self, mut r: Running) -> Result<Flow, Stop> {
+        let (id, cancel) = (r.job.id, r.job.cancel.clone());
+        let mut until = Instant::now() + r.left;
+        while r.step < self.cfg.max_steps {
+            r.step += 1;
+            let n = r.step;
+            let (turn_id, turn) = self.turn(id, n, &r.conv, &cancel, until)?;
             // The same question again would only be cut again, so end here.
             if turn.finish == "length" {
                 return match cut_reply(&turn) {
-                    Some(t) => Ok(End { kind: "reply".into(), text: format!("{t}…\n\n{CUT}") }),
+                    Some(t) => Ok(Flow::End(End { kind: "reply".into(), text: format!("{t}…\n\n{CUT}") })),
                     None => Err(Stop::Error("The model's step grew too long.".into())),
                 };
             }
             let call_text = turn.call_text();
-            conv.push(Msg { role: Role::Model, text: call_text.clone() });
+            r.conv.push(Msg { role: Role::Model, text: call_text.clone() });
             let Some(mut call) = parse::parse(&call_text, Format::B) else {
-                bad += 1;
-                if bad == MAX_BAD_IN_ROW {
+                r.bad += 1;
+                if r.bad == MAX_BAD_IN_ROW {
                     return Err(Stop::Error("The model gave no readable answer.".into()));
                 }
-                let r = err("bad_call", Some("auto"));
-                self.answer(&mut conv, &r)?;
+                self.answer(&mut r.conv, &err("bad_call", Some("auto")))?;
                 continue;
             };
-            bad = 0;
+            r.bad = 0;
             let written = args_json(&call.args);
             // The model often leaves `query` out when it wants everything.
             if call.action == "files.find" && !call.args.iter().any(|(k, _)| k == "query") {
@@ -374,12 +486,12 @@ impl Agent {
             }
             let call_id = self.rec().call(turn_id, &call.action, &written, &args_json(&call.args))?;
             let offered: Vec<String> = self.offered.iter().map(|s| s.to_string()).collect();
-            if let Err(r) = parse::check(&call, &self.vocab, &offered) {
-                let hint = if r.error == "unknown_tool" { Some(format!("{} is not in your tool list. Use a listed tool, or tell the user it is not possible yet.", call.action)) } else { r.hint };
-                let out = err(r.error, hint.as_deref());
-                let shown = self.answer(&mut conv, &out)?;
+            if let Err(e) = parse::check(&call, &self.vocab, &offered) {
+                let hint = if e.error == "unknown_tool" { Some(format!("{} is not in your tool list. Use a listed tool, or tell the user it is not possible yet.", call.action)) } else { e.hint };
+                let out = err(e.error, hint.as_deref());
+                let shown = self.answer(&mut r.conv, &out)?;
                 self.rec().call_end(call_id, "not a valid call", &shown, "")?;
-                (self.emit)(Event::Step(id, n, "result", format!("Not possible: {}", call.action)));
+                self.emit(Event::Step(id, n, "result", format!("Not possible: {}", call.action)));
                 continue;
             }
             if render::META.contains(&call.action.as_str()) {
@@ -389,193 +501,53 @@ impl Agent {
                 }
                 self.rec().call_end(call_id, "allow", "", "")?;
                 if call.action == "ask" {
-                    self.open.push(Open { conv, request: id });
+                    self.open.push(Open { conv: r.conv, request: id });
                     if self.open.len() > MAX_OPEN {
                         self.open.remove(0);
                     }
                 }
-                return Ok(End { kind: call.action, text: say });
+                return Ok(Flow::End(End { kind: call.action, text: say }));
             }
             // A reading call whose result was taken out may be made again. A change never.
             let change = is_change(&call.action);
-            let same = made.iter().filter(|(a, b, at, _)| *a == call.action && *b == call.args && (change || !is_cleared(&conv[*at]))).count();
+            let same = r.made.iter().filter(|(a, b, at, _)| *a == call.action && *b == call.args && (change || !is_cleared(&r.conv[*at]))).count();
             if same == 2 {
                 self.rec().call_end(call_id, "stopped: repeated call", "", "")?;
-                return Ok(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into() });
+                return Ok(Flow::End(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into() }));
             }
-            (self.emit)(Event::Step(id, n, "call", describe(&call.action, &self.actions.with_paths(&call.args))));
-            let (out, full, policy) = if denied && change {
-                (err("denied", Some("auto")), String::new(), "not run: the user said no before")
+            self.emit(Event::Step(id, n, "call", describe(&call.action, &self.actions.with_paths(&call.args))));
+            let tokens = turn.timings.cache_n + turn.timings.prompt_n + turn.timings.predicted_n;
+            let not_run = |policy, out| Done { policy, ..plain(out) };
+            let done = if r.denied && change {
+                not_run("not run: the user said no before", err("denied", Some("auto")))
             } else if same == 1 {
-                (err("failed", Some("You already made this call. Use its result above and answer the user.")), String::new(), "not run: repeated call")
+                not_run("not run: repeated call", err("failed", Some("You already made this call. Use its result above and answer the user.")))
             } else if change {
                 let start = Instant::now();
-                let d = self.change(&call.action, &call.args, Asker { request: id, call: Some(call_id), text, program }, cancel);
-                if let Some(o) = &self.actions.office {
-                    o.forget();
+                r.left = until.saturating_duration_since(start);
+                match self.change(r, call, call_id, tokens)? {
+                    Some(back) => r = back,
+                    None => return Ok(Flow::Aside),
                 }
-                let d = d?;
-                // The time limit is for the work, not for the user's decision.
+                // The time limit is for the work of the model, not for the change.
                 until += start.elapsed();
-                denied |= d.shown.error.as_deref() == Some("denied");
-                (d.shown, d.full, d.policy)
+                in_time(&cancel, until)?;
+                continue;
             } else if call.action == "undo.find" {
-                (self.undo_find(&call.args)?, String::new(), "allow")
+                plain(self.undo_find(&call.args)?)
             } else {
+                // As it is before the reading: a change during it counts as later.
+                let file = if call.action == "files.read" { self.actions.guard.check(&self.actions.resolve(arg(&call.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
                 let d = self.actions.run(&call.action, &call.args);
-                (d.shown, d.full, d.policy)
+                if let Some((v, p)) = file.filter(|_| d.shown.ok) {
+                    guard(&r.reads).insert(p, v);
+                }
+                d
             };
-            // After a change, what was read before may be different, and a change that could not even be
-            // asked for may be possible now. One that the user was asked about never comes back.
-            if change && out.ok {
-                made.retain(|m| m.3);
-            }
-            made.push((call.action.clone(), call.args.clone(), conv.len(), change && policy.starts_with("ask")));
-            let shown = self.answer(&mut conv, &out)?;
-            self.rec().call_end(call_id, policy, &shown, if full.is_empty() { &shown } else { &full })?;
-            (self.emit)(Event::Step(id, n, "result", summary(&out)));
-            self.remember(&call, &out);
-            let used = turn.timings.cache_n + turn.timings.prompt_n + turn.timings.predicted_n + (shown.len() / 3) as i64;
-            if used > self.cfg.clear_above_tokens {
-                clear_old(&mut conv);
-            }
-            if cancel.load(Ordering::Relaxed) {
-                return Err(Stop::Cancelled);
-            }
-            if Instant::now() > until {
-                return Err(Stop::Late);
-            }
+            self.settle(&mut r, Change { call, id: call_id, tokens, news: channel().1 }, done)?;
+            in_time(&cancel, until)?;
         }
-        Ok(End { kind: "stopped".into(), text: format!("I stopped after {} steps without an answer.", self.cfg.max_steps) })
-    }
-
-    // ---------- changes (D70) ----------
-
-    /// Plan, ask, look again, do, write down.
-    fn change(&mut self, action: &str, args: &[(String, String)], who: Asker, cancel: &AtomicBool) -> Result<Done, Stop> {
-        let plan = match self.plan(action, args) {
-            Ok(p) => p,
-            Err(d) => return Ok(d),
-        };
-        let question = approval::text(&plan, who.text, who.program);
-        let row = self.rec().change(who.request, who.call, action, &args_json(args), &plan.target, &question)?;
-        let what = format!("{}: {}", plan.title, plan.target);
-        let said = self.ask_user(who.request, &what, question, cancel);
-        match said {
-            Err(e) => {
-                self.rec().change_end(row, "failed", &e, None)?;
-                return Ok(Done { policy: "ask: no question window", ..failed("the user could not be asked") });
-            }
-            Ok(None) => {
-                self.rec().change_end(row, "stopped", "Stopped before an answer. Nothing was changed.", None)?;
-                return Err(Stop::Cancelled);
-            }
-            Ok(Some(false)) => {
-                self.rec().change_end(row, "denied", "You said no. Nothing was changed.", None)?;
-                return Ok(Done { policy: "ask: no", ..plain(err("denied", Some("auto"))) });
-            }
-            Ok(Some(true)) => {}
-        }
-        self.rec().change_runs(row)?;
-        // The yes was for what the question showed. Is it still the same?
-        let r = match self.plan(action, args) {
-            Ok(now) if now == plan => self.actions.apply(&plan, &self.backups.join(row.to_string())),
-            _ => Err("the files changed while the question was open".into()),
-        };
-        match r {
-            Err(e) => {
-                self.rec().change_end(row, "failed", &e, None)?;
-                Ok(Done { policy: "ask: yes, but it failed", ..failed(&e) })
-            }
-            Ok(undo) => {
-                let saved = match &plan.op {
-                    Op::Undo { change, .. } => self.rec().undone(*change, row, &plan.changed),
-                    _ => self.rec().change_end(row, "done", &plan.changed, undo.as_ref().map(Undo::to_text).as_deref()),
-                };
-                let mut out = plain(err("", None));
-                out.shown.ok = true;
-                out.shown.error = None;
-                out.shown.changed = Some(plan.changed);
-                out.shown.hint = plan.note;
-                out.policy = "ask: yes";
-                match saved {
-                    Ok(()) => out.shown.undo = undo.map(|_| format!("u{row}")),
-                    Err(e) => out.shown.hint = Some(format!("It was done, but it could not be written into the history, so it cannot be undone here ({e}). Tell the user.")),
-                }
-                Ok(out)
-            }
-        }
-    }
-
-    fn plan(&self, action: &str, args: &[(String, String)]) -> Result<Plan, Done> {
-        if action != "undo.apply" {
-            return self.actions.plan(action, args);
-        }
-        let none = || plain(err("not_found", Some("There is no such change that can be undone. Use undo.find, or tell the user.")));
-        let id: i64 = arg(args, "undo_id").and_then(|u| u.trim().strip_prefix('u')?.parse().ok()).ok_or_else(none)?;
-        let text = self.rec().undo_of(id).map_err(|e| failed(&e))?.ok_or_else(none)?;
-        self.actions.plan_undo(id, &Undo::from_text(&text).ok_or_else(none)?)
-    }
-
-    /// `None` = the request was stopped. Without an answer it waits for as long as it takes; the
-    /// model is unloaded meanwhile after the usual quiet time, or when another program needs it.
-    fn ask_user(&mut self, request: i64, what: &str, question: String, cancel: &AtomicBool) -> Result<Option<bool>, String> {
-        let mut q = Question::new(self.question_program.clone(), question);
-        self.show_again.0.lock().unwrap_or_else(|p| p.into_inner()).take();
-        q.open("")?;
-        (self.emit)(Event::Approval(request, "open", what.to_string()));
-        let start = Instant::now();
-        let r = loop {
-            if cancel.load(Ordering::Relaxed) {
-                break None;
-            }
-            match q.listen() {
-                Said::Yes => break Some(true),
-                Said::No => break Some(false),
-                Said::Closed => (self.emit)(Event::Approval(request, "closed", what.to_string())),
-                Said::Nothing => {}
-            }
-            let again = self.show_again.0.lock().unwrap_or_else(|p| p.into_inner()).take();
-            if let Some(token) = again {
-                // An answer that came just now counts.
-                match q.listen() {
-                    Said::Yes => break Some(true),
-                    Said::No => break Some(false),
-                    _ => {}
-                }
-                q.close();
-                let state = if q.open(&token).is_ok() { "open" } else { "closed" };
-                (self.emit)(Event::Approval(request, state, what.to_string()));
-            }
-            if self.llama.running() {
-                if self.cfg.unload_after_minutes > 0 && start.elapsed() > Duration::from_secs(60 * self.cfg.unload_after_minutes) {
-                    self.llama.stop();
-                } else if start.elapsed() > KEEP_IDLE {
-                    self.give_way_after(KEEP_IDLE);
-                }
-            }
-        };
-        q.close();
-        (self.emit)(Event::Approval(request, "answered", what.to_string()));
-        Ok(r)
-    }
-
-    /// An undo that the user started in the history. It asks too: any program can call it.
-    fn undo(&mut self, job: &Job, program: &str, change: i64, cancel: &AtomicBool) -> Result<End, Stop> {
-        self.rec().run(job.id)?;
-        let args = [("undo_id".to_string(), format!("u{change}"))];
-        let d = self.change("undo.apply", &args, Asker { request: job.id, call: None, text: &job.text, program }, cancel)?;
-        let end = |t: String| Ok(End { kind: "undo".into(), text: t });
-        match (d.shown.changed, d.shown.error.as_deref()) {
-            (Some(c), _) => end(format!("Undone: {c}.")),
-            (_, Some("denied")) => end("You said no. Nothing was changed.".into()),
-            (_, e) => {
-                // The hint is written for the model; its first sentence says what happened.
-                let h = d.shown.hint.unwrap_or_else(|| e.unwrap_or("it failed").to_string());
-                let cut = [". Use ", ", or ask the user", " Tell the user", ". Tell the user", ". Use undo.find"].iter().filter_map(|x| h.find(x)).min().unwrap_or(h.len());
-                Err(Stop::Error(format!("{}.", h[..cut].trim_end_matches('.'))))
-            }
-        }
+        Ok(Flow::End(End { kind: "stopped".into(), text: format!("I stopped after {} steps without an answer.", self.cfg.max_steps) }))
     }
 
     /// The changes that can be undone, the newest first.
@@ -619,11 +591,11 @@ impl Agent {
             }
             if !t.reasoning.is_empty() && sent.is_none_or(|s| s.elapsed() > THINKING_EVERY) {
                 sent = Some(Instant::now());
-                (self.emit)(Event::Step(id, n, "thinking", t.reasoning.clone()));
+                self.emit(Event::Step(id, n, "thinking", t.reasoning.clone()));
             }
         });
         if !turn.reasoning.is_empty() {
-            (self.emit)(Event::Step(id, n, "thinking", turn.reasoning.clone()));
+            self.emit(Event::Step(id, n, "thinking", turn.reasoning.clone()));
         }
         let error = match &r {
             Ok(()) => None,
@@ -654,6 +626,18 @@ impl Agent {
         self.last_actions.insert(0, LastAction::Agent(AgentAction { t: self.clock.hm(clock::now()), who: "agent".into(), action: call.action.clone(), args, result }));
         self.last_actions.truncate(5);
     }
+}
+
+/// The result of a change, if it is there. The first news may be that it waits.
+fn ended(news: &Receiver<News>) -> Option<Result<Done, Stop>> {
+    news.try_iter().find_map(|n| if let News::Done(d) = n { Some(d) } else { None })
+}
+
+fn in_time(cancel: &AtomicBool, until: Instant) -> Result<(), Stop> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(Stop::Cancelled);
+    }
+    if Instant::now() > until { Err(Stop::Late) } else { Ok(()) }
 }
 
 /// The specs are part of the program, so it runs without the repo.
@@ -693,7 +677,7 @@ fn clear_old(conv: &mut [Msg]) {
     }
 }
 
-fn args_json(args: &[(String, String)]) -> String {
+pub fn args_json(args: &[(String, String)]) -> String {
     format!("{{{}}}", args.iter().map(|(k, v)| format!("{}:{}", json_str(k), json_str(v))).collect::<Vec<_>>().join(","))
 }
 

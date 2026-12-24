@@ -6,6 +6,7 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use agentos_core::format::{fmt_size, is_type};
@@ -75,7 +76,13 @@ pub struct Actions {
     pub trash: PathBuf,
     /// Without them office files and PDF cannot be opened.
     pub office: Option<Converters>,
-    handles: Vec<(String, String)>,
+    /// Shared with the changes that run beside the model.
+    handles: Arc<Mutex<Handles>>,
+}
+
+#[derive(Default)]
+struct Handles {
+    all: Vec<(String, String)>,
     next: HashMap<char, u32>,
 }
 
@@ -109,7 +116,16 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, handles: Vec::new(), next: HashMap::new() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, handles: Arc::default() })
+    }
+
+    /// For another thread: the same settings and the same handles.
+    pub fn twin(&self) -> Result<Actions, String> {
+        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), handles: self.handles.clone() })
+    }
+
+    fn handles(&self) -> MutexGuard<'_, Handles> {
+        self.handles.lock().unwrap_or_else(|p| p.into_inner())
     }
 
     pub fn run(&mut self, action: &str, args: &[(String, String)]) -> Done {
@@ -125,23 +141,24 @@ impl Actions {
     }
 
     fn handle_for(&mut self, prefix: char, key: &str) -> String {
-        if let Some((h, _)) = self.handles.iter().find(|(h, k)| k == key && h.starts_with(prefix)) {
+        let mut l = self.handles();
+        if let Some((h, _)) = l.all.iter().find(|(h, k)| k == key && h.starts_with(prefix)) {
             return h.clone();
         }
-        let n = self.next.entry(prefix).or_insert(1);
+        let n = l.next.entry(prefix).or_insert(1);
         let h = format!("{prefix}{n}");
         *n += 1;
-        self.handles.push((h.clone(), key.to_string()));
+        l.all.push((h.clone(), key.to_string()));
         h
     }
 
     pub fn is_handle(&self, v: &str) -> bool {
-        self.handles.iter().any(|(h, _)| h == v)
+        self.handles().all.iter().any(|(h, _)| h == v)
     }
 
     /// After a move the handles of the file, and of everything in a folder, name the new place.
-    pub fn repoint(&mut self, from: &Path, to: &Path) {
-        for (_, k) in self.handles.iter_mut().filter(|(h, _)| h.starts_with('f')) {
+    pub fn repoint(&self, from: &Path, to: &Path) {
+        for (_, k) in self.handles().all.iter_mut().filter(|(h, _)| h.starts_with('f')) {
             if let Ok(rest) = Path::new(k).strip_prefix(from) {
                 let new = if rest.as_os_str().is_empty() { to.to_path_buf() } else { to.join(rest) };
                 *k = new.to_string_lossy().into_owned();
@@ -150,7 +167,7 @@ impl Actions {
     }
 
     pub fn resolve(&self, v: &str) -> PathBuf {
-        match self.handles.iter().find(|(h, _)| h == v && h.starts_with('f')) {
+        match self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('f')) {
             Some((_, k)) => PathBuf::from(k),
             None => self.guard.expand(v),
         }
@@ -159,7 +176,7 @@ impl Actions {
     /// The arguments as a person reads them: the path in place of a handle.
     pub fn with_paths(&self, args: &[(String, String)]) -> Vec<(String, String)> {
         args.iter()
-            .map(|(k, v)| match self.handles.iter().find(|(h, _)| h == v && h.starts_with('f')) {
+            .map(|(k, v)| match self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('f')) {
                 Some((_, p)) if PATHS.contains(&k.as_str()) => (k.clone(), self.shown(Path::new(p), Path::new(p).is_dir())),
                 _ => (k.clone(), v.clone()),
             })

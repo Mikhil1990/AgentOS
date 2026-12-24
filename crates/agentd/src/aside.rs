@@ -1,0 +1,464 @@
+//! Changes run beside the model (D72). Each has a small thread that lines up for its files, asks
+//! the user, does the change and writes it down. The request steps aside meanwhile, so another one
+//! can use the model; with the answer it goes back into the queue, before all others.
+
+use std::collections::HashMap;
+use std::os::unix::fs::MetadataExt;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::Sender;
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
+
+use crate::actions::{Actions, Done, arg, err, plain};
+use crate::agent::{End, Event, Stop, args_json};
+use crate::approval::{self, Question, Said};
+use crate::changes::{Op, Plan, Undo, failed};
+use crate::locks::Locks;
+use crate::queue::{Job, Queue};
+use crate::record::Record;
+
+/// The model wrote a new text from an old reading of the file.
+pub const STALE: &str = "not run: the file changed after it was read";
+const LOOK: Duration = Duration::from_millis(50);
+
+/// What the agent thread and the change threads share.
+pub struct Hub {
+    pub queue: Arc<Mutex<Queue>>,
+    pub record: Arc<Mutex<Record>>,
+    pub events: Sender<Event>,
+    /// Tells the agent thread to look into the queue.
+    pub look: Box<dyn Fn() + Send + Sync>,
+    pub desk: Desk,
+    pub locks: Locks,
+    /// The question window, and where old versions of files are kept.
+    pub question_program: PathBuf,
+    pub backups: PathBuf,
+}
+
+/// The files that a request has read, each as it was then.
+pub type Reads = Arc<Mutex<HashMap<PathBuf, String>>>;
+
+/// Changes with every new content or replacement, without reading the file.
+pub fn version(p: &Path) -> String {
+    std::fs::metadata(p).map_or(String::new(), |m| format!("{}:{}:{}.{}", m.ino(), m.len(), m.mtime(), m.mtime_nsec()))
+}
+
+/// One change that a request wants.
+pub struct Work {
+    pub request: i64,
+    /// Empty for an undo from the history.
+    pub call: Option<i64>,
+    pub action: String,
+    pub args: Vec<(String, String)>,
+    pub text: String,
+    pub program: String,
+    pub cancel: Arc<AtomicBool>,
+    pub actions: Actions,
+    pub reads: Reads,
+}
+
+pub enum News {
+    /// It takes longer: it waits for a file or for the user.
+    Waits,
+    Done(Result<Done, Stop>),
+}
+
+pub fn guard<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+// ---------- the questions to the user ----------
+
+/// All that waits for the user or for a file. One question window is open at a time: a second one
+/// could appear under the mouse just when the user clicks.
+#[derive(Default)]
+pub struct Desk(Mutex<Vec<Seat>>);
+
+struct Seat {
+    request: i64,
+    /// `locked` (another change to the same file is not over), `waiting` (another question is
+    /// open), `open`, `closed` (the user closed the window without an answer).
+    state: &'static str,
+    what: String,
+    /// The user wants to see it: a token for the focus.
+    show: Option<String>,
+}
+
+#[derive(Debug, PartialEq)]
+enum Turn {
+    Nothing,
+    Open(String),
+    /// The user wants to see another one first.
+    Yield,
+}
+
+impl Desk {
+    fn sit(&self, request: i64, what: &str, state: &'static str) {
+        let mut l = guard(&self.0);
+        match l.iter_mut().find(|s| s.request == request) {
+            Some(s) => (s.state, s.what) = (state, what.to_string()),
+            None => l.push(Seat { request, state, what: what.to_string(), show: None }),
+        }
+    }
+
+    /// False when there was none.
+    fn leave(&self, request: i64) -> bool {
+        let mut l = guard(&self.0);
+        let n = l.len();
+        l.retain(|s| s.request != request);
+        l.len() < n
+    }
+
+    fn turn(&self, request: i64) -> Turn {
+        let mut l = guard(&self.0);
+        let Some(me) = l.iter().position(|s| s.request == request) else { return Turn::Nothing };
+        let wanted = l.iter().position(|s| s.show.is_some() && s.state != "locked");
+        let open = l.iter().position(|s| s.state == "open");
+        let next = match (open, wanted) {
+            (Some(o), Some(w)) if o == me && w != me => return Turn::Yield,
+            (Some(o), _) if o != me => return Turn::Nothing,
+            (Some(_), None) => return Turn::Nothing,
+            (_, Some(w)) => Some(w),
+            (None, None) => l.iter().position(|s| s.state == "waiting"),
+        };
+        if next != Some(me) {
+            return Turn::Nothing;
+        }
+        l[me].state = "open";
+        Turn::Open(l[me].show.take().unwrap_or_default())
+    }
+
+    /// Opens the window of a question, again or before the others; 0 = the one that is open or
+    /// was closed. False when there is none.
+    pub fn show(&self, request: i64, token: &str) -> bool {
+        let mut l = guard(&self.0);
+        let i = match request {
+            0 => ["open", "closed", "waiting"].iter().find_map(|w| l.iter().position(|s| s.state == *w)),
+            r => l.iter().position(|s| s.request == r && s.state != "locked"),
+        };
+        let Some(i) = i else { return false };
+        // The last wish counts.
+        l.iter_mut().for_each(|s| s.show = None);
+        l[i].show = Some(token.to_string());
+        true
+    }
+
+    /// Request, state and what is asked: the open or closed one first.
+    pub fn list(&self) -> Vec<(i64, String, String)> {
+        let l = guard(&self.0);
+        let mut v: Vec<_> = l.iter().map(|s| (s.request, s.state.to_string(), s.what.clone())).collect();
+        v.sort_by_key(|s| ["open", "closed", "waiting"].iter().position(|w| *w == s.1).unwrap_or(9));
+        v
+    }
+}
+
+// ---------- the changes ----------
+
+impl Hub {
+    fn rec(&self) -> MutexGuard<'_, Record> {
+        guard(&self.record)
+    }
+
+    fn emit(&self, e: Event) {
+        let _ = self.events.send(e);
+    }
+
+    /// Tells the programs where their requests stand.
+    pub fn tell(&self, q: &Queue) {
+        for (id, before) in q.order() {
+            self.emit(Event::Queued(id, before));
+        }
+    }
+
+    /// Writes the end of a request down. Returns the kind and what the window shows.
+    pub fn save(&self, id: i64, r: Result<End, Stop>, max_seconds: u64) -> (String, String) {
+        let (kind, answer, error) = match r {
+            Ok(e) => (e.kind, e.text, None),
+            Err(Stop::Late) => ("stopped".to_string(), format!("I stopped, because this took longer than {max_seconds} seconds."), None),
+            Err(Stop::Cancelled) => ("cancelled".to_string(), String::new(), None),
+            Err(Stop::Error(e)) => ("error".to_string(), String::new(), Some(e)),
+        };
+        let saved = self.rec().end(id, &kind, &answer, error.as_deref());
+        let shown = match (error, saved) {
+            (Some(e), _) => e,
+            (None, Err(e)) => format!("{answer}\n\n(This request was not recorded: {e})"),
+            (None, Ok(())) => answer,
+        };
+        (kind, shown)
+    }
+
+    /// Ends a request that stepped aside, without the agent thread.
+    fn end_aside(&self, id: i64, r: Result<End, Stop>) {
+        let (kind, shown) = self.save(id, r, 0);
+        {
+            let mut q = guard(&self.queue);
+            q.leave(id);
+            self.tell(&q);
+        }
+        self.emit(Event::Finished(id, kind, shown));
+        // There may be room for one that was held back.
+        (self.look)();
+    }
+
+    fn safely(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
+        let r = catch_unwind(AssertUnwindSafe(|| self.change(w, waits)));
+        if self.desk.leave(w.request) {
+            self.emit(Event::Approval(w.request, "answered", String::new()));
+        }
+        r.unwrap_or_else(|_| Err(Stop::Error("The service made a mistake during this change. Please check the file.".into())))
+    }
+
+    /// The change of a request. The result comes through `out`; when the request has stepped aside
+    /// by then, it also goes back into the queue, or ends here if it was stopped.
+    pub fn start(self: &Arc<Self>, w: Work, out: Sender<News>) {
+        let hub = self.clone();
+        std::thread::spawn(move || {
+            let waits = || {
+                let _ = out.send(News::Waits);
+            };
+            let r = hub.safely(&w, &waits);
+            let mut q = guard(&hub.queue);
+            if let (true, Err(stop)) = (q.is_aside(w.request), &r) {
+                let stop = stop.clone();
+                drop(q);
+                return hub.end_aside(w.request, Err(stop));
+            }
+            // Under the lock of the queue, so that the agent thread sees both or none.
+            let _ = out.send(News::Done(r));
+            if q.back(w.request) {
+                let _ = hub.rec().event(Some(w.request), "goes on", &w.action);
+                hub.tell(&q);
+                drop(q);
+                (hub.look)();
+            }
+        });
+    }
+
+    /// An undo that the user started in the history. It asks too: any program can call it. It
+    /// needs no model, so it is over when this thread is.
+    pub fn start_undo(self: &Arc<Self>, job: &Job, change: i64, program: String, actions: Actions) {
+        {
+            let mut q = guard(&self.queue);
+            q.step_aside();
+            self.tell(&q);
+        }
+        let args = vec![("undo_id".to_string(), format!("u{change}"))];
+        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default() };
+        let hub = self.clone();
+        std::thread::spawn(move || {
+            let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
+                (Some(c), _) => Ok(End { kind: "undo".into(), text: format!("Undone: {c}.") }),
+                (_, Some("denied")) => Ok(End { kind: "undo".into(), text: "You said no. Nothing was changed.".into() }),
+                (_, e) => {
+                    // The hint is written for the model; its first sentence says what happened.
+                    let h = d.shown.hint.unwrap_or_else(|| e.unwrap_or("it failed").to_string());
+                    let cut = [". Use ", ", or ask the user", " Tell the user", ". Tell the user", ". Use undo.find"].iter().filter_map(|x| h.find(x)).min().unwrap_or(h.len());
+                    Err(Stop::Error(format!("{}.", h[..cut].trim_end_matches('.'))))
+                }
+            });
+            hub.end_aside(w.request, r);
+        });
+    }
+
+    /// Lines up, plans, asks the user, does it, and writes it into the history.
+    fn change(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
+        let id = w.request;
+        let (plan, _held) = loop {
+            let over = self.locks.over();
+            let plan = match self.plan(w) {
+                Ok(p) => p,
+                Err(d) => return Ok(d),
+            };
+            let held = self.locks.line_up(plan.places());
+            if !held.mine() {
+                waits();
+                let what = format!("{}: {}", plan.title, plan.target);
+                self.desk.sit(id, &what, "locked");
+                self.emit(Event::Approval(id, "locked", what));
+                while !held.mine() {
+                    if w.cancel.load(Ordering::Relaxed) {
+                        return Err(Stop::Cancelled);
+                    }
+                    std::thread::sleep(LOOK);
+                }
+            }
+            if self.locks.over() == over {
+                break (plan, held);
+            }
+            // Something was changed since we looked, so look again now that it is ours.
+            match self.plan(w) {
+                Ok(now) if now.places() == plan.places() => break (now, held),
+                Ok(_) => {}
+                Err(d) => return Ok(d),
+            }
+        };
+        // A whole new text from an old reading would undo the other change without a word.
+        if let (Op::Write { path, old: true, .. }, "files.write") = (&plan.op, w.action.as_str())
+            && arg(&w.args, "mode") != Some("append")
+            && guard(&w.reads).get(path).is_some_and(|v| *v != version(path))
+        {
+            return Ok(Done { policy: STALE, ..plain(err("conflict", Some("The file was changed after you read it. Read it again with files.read, then write the new text."))) });
+        }
+        let question = approval::text(&plan, &w.text, &w.program);
+        let row = self.rec().change(id, w.call, &w.action, &args_json(&w.args), &plan.target, &question)?;
+        waits();
+        match self.ask_user(id, &format!("{}: {}", plan.title, plan.target), question, &w.cancel) {
+            Err(e) => {
+                self.rec().change_end(row, "failed", &e, None)?;
+                return Ok(Done { policy: "ask: no question window", ..failed("the user could not be asked") });
+            }
+            Ok(None) => {
+                self.rec().change_end(row, "stopped", "Stopped before an answer. Nothing was changed.", None)?;
+                return Err(Stop::Cancelled);
+            }
+            Ok(Some(false)) => {
+                self.rec().change_end(row, "denied", "You said no. Nothing was changed.", None)?;
+                return Ok(Done { policy: "ask: no", ..plain(err("denied", Some("auto"))) });
+            }
+            Ok(Some(true)) => {}
+        }
+        self.rec().change_runs(row)?;
+        // The yes was for what the question showed. Is it still the same?
+        // What this request changes itself is not news to it. What another one changed before is.
+        let mine: Vec<PathBuf> = guard(&w.reads).iter().filter(|(p, v)| plan.places().iter().any(|x| p.starts_with(x)) && **v == version(p)).map(|(p, _)| p.clone()).collect();
+        let r = match self.plan(w) {
+            Ok(now) if now == plan => w.actions.apply(&plan, &self.backups.join(row.to_string())),
+            _ => Err("the files changed while the question was open".into()),
+        };
+        for p in mine.into_iter().filter(|_| r.is_ok()) {
+            let v = version(&p);
+            guard(&w.reads).insert(p, v);
+        }
+        match r {
+            Err(e) => {
+                self.rec().change_end(row, "failed", &e, None)?;
+                Ok(Done { policy: "ask: yes, but it failed", ..failed(&e) })
+            }
+            Ok(undo) => {
+                let saved = match &plan.op {
+                    Op::Undo { change, .. } => self.rec().undone(*change, row, &plan.changed),
+                    _ => self.rec().change_end(row, "done", &plan.changed, undo.as_ref().map(Undo::to_text).as_deref()),
+                };
+                let mut out = plain(err("", None));
+                out.shown.ok = true;
+                out.shown.error = None;
+                out.shown.changed = Some(plan.changed);
+                out.shown.hint = plan.note;
+                out.policy = "ask: yes";
+                match saved {
+                    Ok(()) => out.shown.undo = undo.map(|_| format!("u{row}")),
+                    Err(e) => out.shown.hint = Some(format!("It was done, but it could not be written into the history, so it cannot be undone here ({e}). Tell the user.")),
+                }
+                Ok(out)
+            }
+        }
+    }
+
+    fn plan(&self, w: &Work) -> Result<Plan, Done> {
+        if w.action != "undo.apply" {
+            return w.actions.plan(&w.action, &w.args);
+        }
+        let none = || plain(err("not_found", Some("There is no such change that can be undone. Use undo.find, or tell the user.")));
+        let id: i64 = arg(&w.args, "undo_id").and_then(|u| u.trim().strip_prefix('u')?.parse().ok()).ok_or_else(none)?;
+        let text = self.rec().undo_of(id).map_err(|e| failed(&e))?.ok_or_else(none)?;
+        w.actions.plan_undo(id, &Undo::from_text(&text).ok_or_else(none)?)
+    }
+
+    /// `None` = the request was stopped. Without an answer it waits for as long as it takes.
+    fn ask_user(&self, id: i64, what: &str, question: String, cancel: &AtomicBool) -> Result<Option<bool>, String> {
+        let mut q = Question::new(self.question_program.clone(), question);
+        let mut said = "";
+        let mut place = |state: &'static str| {
+            if said != state {
+                said = state;
+                self.emit(Event::Approval(id, state, what.to_string()));
+            }
+        };
+        self.desk.sit(id, what, "waiting");
+        let (mut first, mut opened) = (true, false);
+        let answer = |s: Said| match s {
+            Said::Yes => Some(true),
+            Said::No => Some(false),
+            _ => None,
+        };
+        let r = loop {
+            if cancel.load(Ordering::Relaxed) {
+                break None;
+            }
+            let turn = self.desk.turn(id);
+            if turn != Turn::Nothing && !first {
+                // An answer that came just now counts.
+                if let Some(a) = answer(q.listen()) {
+                    break Some(a);
+                }
+                q.close();
+            }
+            match turn {
+                Turn::Open(token) => match q.open(&token) {
+                    Ok(()) => {
+                        opened = true;
+                        place("open");
+                    }
+                    Err(e) if !opened => return Err(e),
+                    Err(_) => {
+                        self.desk.sit(id, what, "closed");
+                        place("closed");
+                    }
+                },
+                Turn::Yield => {
+                    self.desk.sit(id, what, "waiting");
+                    place("waiting");
+                }
+                Turn::Nothing if first => place("waiting"),
+                Turn::Nothing => {}
+            }
+            first = false;
+            match q.listen() {
+                Said::Closed => {
+                    self.desk.sit(id, what, "closed");
+                    place("closed");
+                }
+                s => {
+                    if let Some(a) = answer(s) {
+                        break Some(a);
+                    }
+                }
+            }
+        };
+        q.close();
+        if self.desk.leave(id) {
+            self.emit(Event::Approval(id, "answered", what.to_string()));
+        }
+        Ok(r)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_question_window_at_a_time() {
+        let d = Desk::default();
+        let open = |t: &str| Turn::Open(t.into());
+        d.sit(1, "a", "waiting");
+        d.sit(2, "b", "waiting");
+        d.sit(3, "c", "locked");
+        assert_eq!((d.turn(2), d.turn(1), d.turn(2)), (Turn::Nothing, open(""), Turn::Nothing));
+        // Closed without an answer: the next one has its turn, and the first can be shown again.
+        d.sit(1, "a", "closed");
+        assert_eq!((d.turn(1), d.turn(2)), (Turn::Nothing, open("")));
+        assert!(d.show(1, "t") && !d.show(3, "") && !d.show(9, ""));
+        assert_eq!((d.turn(1), d.turn(2)), (Turn::Nothing, Turn::Yield));
+        d.sit(2, "b", "waiting");
+        assert_eq!((d.turn(2), d.turn(1)), (Turn::Nothing, open("t")));
+        // 0 = the one that is open, once more.
+        assert!(d.show(0, "again"));
+        assert_eq!((d.turn(2), d.turn(1), d.turn(1)), (Turn::Nothing, open("again"), Turn::Nothing));
+        assert!(d.leave(1) && !d.leave(1));
+        assert_eq!((d.turn(3), d.turn(2)), (Turn::Nothing, open("")));
+        assert_eq!(d.list().iter().map(|s| s.0).collect::<Vec<_>>(), [2, 3]);
+    }
+}

@@ -49,9 +49,9 @@ pub enum Message {
     SaveNote(usize),
     Marked(usize, Result<bool, String>),
     Service(Update),
-    /// Opens the window of the waiting question again: first a token for the focus, then the call.
-    ShowQuestion,
-    Token(Option<String>),
+    /// Opens the window of a request's question: first a token for the focus, then the call.
+    ShowQuestion(i64),
+    Token(i64, Option<String>),
     /// Shows or hides the history.
     History,
     Rows(Result<Vec<service::Row>, String>),
@@ -114,8 +114,8 @@ pub struct App {
     entries: Vec<Entry>,
     /// Signals that came before the answer to `Ask` said whose they are.
     early: Vec<Update>,
-    /// The question that waits: request, `open` or `closed`, what is asked.
-    asked: Option<(i64, String, String)>,
+    /// The requests that wait for the user or for a file, also those of other programs.
+    asked: Vec<service::Asked>,
     /// Folders that may be read, and that may be changed.
     folders: (Vec<String>, Vec<String>),
     /// The history, while it is shown.
@@ -137,9 +137,20 @@ impl App {
         self.call(|a| async move { a.history(100).await }, Message::Rows)
     }
 
-    /// The entry that runs now.
+    /// The entry that the model works on now, or else the first one that waits for the user.
     fn running(&self) -> Option<&Entry> {
-        self.entries.iter().find(|e| e.end.is_none() && e.before.is_none())
+        let mut l = self.entries.iter().filter(|e| e.end.is_none() && e.before.is_none());
+        l.clone().find(|e| self.waits(e).is_none()).or_else(|| l.next())
+    }
+
+    /// Why an entry waits, if it stepped aside.
+    fn waits(&self, e: &Entry) -> Option<&str> {
+        self.asked.iter().find(|a| Some(a.0) == e.id).map(|a| a.1.as_str())
+    }
+
+    /// The question that has its turn: number, what is asked.
+    fn next_question(&self) -> Option<(i64, &str)> {
+        ["open", "closed", "waiting"].iter().find_map(|s| self.asked.iter().find(|a| a.1 == *s)).map(|a| (a.0, a.2.as_str()))
     }
 
     /// One of our requests runs or waits.
@@ -222,7 +233,7 @@ impl App {
                 self.agent = Some(a);
                 (self.state, self.state_text) = (state, text);
                 self.folders = before.folders;
-                self.asked = (before.question.0 != 0).then_some(before.question);
+                self.asked = before.questions;
                 // The requests of a window that was closed go on here.
                 for (id, text, n) in before.requests {
                     let i = match self.entries.iter().position(|e| e.id == Some(id)) {
@@ -238,7 +249,7 @@ impl App {
             Update::Gone(why) => {
                 (self.state, self.state_text) = ("none".into(), why);
                 self.early.clear();
-                self.asked = None;
+                self.asked.clear();
                 self.close_question();
                 for e in self.entries.iter_mut().filter(|e| e.end.is_none()) {
                     e.finish(LOST, String::new());
@@ -272,7 +283,11 @@ impl App {
                 Task::none()
             }
             Update::Approval(id, state, text) => {
-                self.asked = (state != "answered").then_some((id, state, text));
+                match self.asked.iter_mut().find(|a| a.0 == id) {
+                    Some(a) => (a.1, a.2) = (state, text),
+                    None => self.asked.push((id, state, text)),
+                }
+                self.asked.retain(|a| a.1 != "answered");
                 self.read_history()
             }
             Update::Finished(id, kind, text) => {
@@ -305,17 +320,23 @@ impl App {
             return c.push(line).into();
         }
         let Some((kind, answer)) = &e.end else {
+            let waits = self.waits(e);
             let now = match self.state.as_str() {
+                _ if waits == Some("locked") => "Waiting until another change to the same file is over",
+                _ if waits == Some("waiting") => "Waiting for your answer, after the question that is open now",
+                _ if waits == Some("open") => "Waiting for your answer in the question window",
+                _ if waits.is_some() => "Waiting for your answer",
                 "loading" => "Loading the model",
-                _ if self.asked.as_ref().is_some_and(|a| Some(a.0) == e.id) => "Waiting for your answer in the question window",
                 "waiting" | "failed" | "off" => "Waiting for the model",
                 _ => "Working",
             };
-            let line = widget::row::with_capacity(2)
+            let line = widget::row::with_capacity(4)
                 .spacing(s.space_xs)
                 .align_y(Alignment::Center)
                 .push(widget::progress_bar::indeterminate_circular().size(18.0))
-                .push(text::caption(format!("{now}, {} s", e.started.elapsed().as_secs())));
+                .push(text::caption(format!("{now}, {} s", e.started.elapsed().as_secs())))
+                .push_maybe(e.id.filter(|_| matches!(waits, Some("closed" | "waiting"))).map(|id| button::text("Show question").on_press(Message::ShowQuestion(id))))
+                .push_maybe(e.id.filter(|_| waits.is_some()).map(|id| button::text("Cancel").on_press(Message::Drop(id))));
             return c.push(line).into();
         };
         c = c.push(match kind.as_str() {
@@ -389,10 +410,12 @@ impl App {
         let s = theme::spacing();
         let row = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center);
         let retry = |label| button::text(label).on_press(Message::Load);
-        if let Some((_, _, what)) = &self.asked {
+        if let Some((id, what)) = self.next_question() {
+            let n = self.asked.iter().filter(|a| a.1 != "locked").count();
+            let head = if n > 1 { format!("{n} questions wait for your answer. First: {what}") } else { format!("A question waits for your answer: {what}") };
             return row
-                .push(text::caption(format!("A question waits for your answer: {what}")).width(Length::Fill))
-                .push(button::suggested("Show question").on_press(Message::ShowQuestion))
+                .push(text::caption(head).width(Length::Fill))
+                .push(button::suggested("Show question").on_press(Message::ShowQuestion(id)))
                 .into();
         }
         match self.state.as_str() {
@@ -465,7 +488,7 @@ impl cosmic::Application for App {
             note_id: Id::unique(),
             entries: Vec::new(),
             early: Vec::new(),
-            asked: None,
+            asked: Vec::new(),
             folders: Default::default(),
             history: None,
             history_problem: String::new(),
@@ -544,12 +567,12 @@ impl cosmic::Application for App {
                 let stop = self.call(move |a| async move { a.cancel(id).await }, |_| Message::Nothing);
                 return Task::batch([stop, text_input::focus(self.input_id.clone())]);
             }
-            Message::ShowQuestion => {
+            Message::ShowQuestion(id) => {
                 use cosmic::iced::platform_specific::shell::wayland::commands::activation::request_token;
-                let Some(w) = self.core.main_window_id() else { return self.update(Message::Token(None)) };
-                return request_token(Some("org.agentos.Question".into()), Some(w)).map(|t| cosmic::Action::App(Message::Token(t)));
+                let Some(w) = self.core.main_window_id() else { return self.update(Message::Token(id, None)) };
+                return request_token(Some("org.agentos.Question".into()), Some(w)).map(move |t| cosmic::Action::App(Message::Token(id, t)));
             }
-            Message::Token(t) => return self.call(move |a| async move { a.show_question(&t.unwrap_or_default()).await }, |_| Message::Nothing),
+            Message::Token(id, t) => return self.call(move |a| async move { a.show_question_of(id, &t.unwrap_or_default()).await }, |_| Message::Nothing),
             Message::History => {
                 self.history = if self.history.is_some() { None } else { Some(Vec::new()) };
                 return self.read_history();

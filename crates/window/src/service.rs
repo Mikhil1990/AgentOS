@@ -16,8 +16,8 @@ pub trait Agent {
     fn rate(&self, request: i64, rating: &str, note: &str) -> zbus::Result<bool>;
     fn unfinished(&self) -> zbus::Result<Vec<(i64, String, u32)>>;
     fn steps(&self) -> zbus::Result<Vec<(i64, u32, String, String)>>;
-    fn question(&self) -> zbus::Result<(i64, String, String)>;
-    fn show_question(&self, token: &str) -> zbus::Result<bool>;
+    fn questions(&self) -> zbus::Result<Vec<Asked>>;
+    fn show_question_of(&self, request: i64, token: &str) -> zbus::Result<bool>;
     fn folders(&self) -> zbus::Result<(Vec<String>, Vec<String>)>;
     fn history(&self, limit: u32) -> zbus::Result<Vec<Row>>;
     fn undo(&self, change: i64) -> zbus::Result<i64>;
@@ -26,13 +26,17 @@ pub trait Agent {
 /// A change: number, time, action, what, state, result, can be undone, request.
 pub type Row = (i64, i64, String, String, String, String, bool, String);
 
+/// A request that waits: number, state (`open`, `closed`, `waiting` = another question is open,
+/// `locked` = another change to the same file is not over), and what the user is asked.
+pub type Asked = (i64, String, String);
+
 /// What the service knows when a window opens.
 #[derive(Clone, Debug, Default)]
 pub struct Before {
     /// Unfinished requests of an earlier window: number, text, how many are before it.
     pub requests: Vec<(i64, String, u32)>,
     pub steps: Vec<(i64, u32, String, String)>,
-    pub question: (i64, String, String),
+    pub questions: Vec<Asked>,
     /// Folders that may be read, and that may be changed.
     pub folders: (Vec<String>, Vec<String>),
 }
@@ -47,7 +51,7 @@ pub enum Update {
     Finished(i64, String, String),
     /// Request and how many are before it; 0 = it runs now.
     Queued(i64, u32),
-    /// Request, state (`open`, `closed`, `answered`) and what the user is asked.
+    /// Request, state (as in `Asked`, or `answered`) and what the user is asked.
     Approval(i64, String, String),
 }
 
@@ -102,7 +106,7 @@ async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
     let mut items = stream::select(signals, owner);
     let here = async |out: &mut Sender<Update>| -> zbus::Result<()> {
         let (state, text) = agent.status().await?;
-        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, question: agent.question().await?, folders: agent.folders().await? };
+        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, questions: agent.questions().await?, folders: agent.folders().await? };
         let _ = out.send(Update::Here(agent.clone(), state, text, before)).await;
         Ok(())
     };

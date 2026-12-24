@@ -19,6 +19,7 @@ pub enum Refused {
     NoChange,
 }
 
+#[derive(Clone)]
 pub struct Guard {
     pub home: PathBuf,
     /// Real paths of the allowed folders.
