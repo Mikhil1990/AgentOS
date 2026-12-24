@@ -20,13 +20,15 @@ if [ "$1" = --remove ]; then
   gsettings set $KEYS custom-keybindings "$(slots | sed "s#, '$SLOT'##; s#'$SLOT', ##; s#'$SLOT'##")"
   gsettings reset-recursively $KEYS.custom-keybinding:$SLOT
   systemctl --user daemon-reload
-  echo "Removed. Settings (~/.config/agentos) and history (~/.local/share/agentos) are still there."
+  echo "Removed. Settings (~/.config/agentos) and history (~/.local/share/agentos) are still there. The converters are in ~/.local/share/agentos/converters (1.9 GB)."
   exit
 fi
 
 cd "$REPO"
 cargo build --release -p agentd
 scripts/build-window.sh
+# Reads and exports office files and PDF; 1.9 GB, made once.
+[ -e ~/.local/share/agentos/converters ] || scripts/build-converters.sh
 mkdir -p "$BIN" "$(dirname "$UNIT")" "$(dirname "$BUS")" "$(dirname "$MENU")"
 install -m755 target/release/agentos-agentd target/fedora/release/agentos target/fedora/release/agentos-question "$BIN/"
 [ -e ~/.config/agentos/config.yaml ] || install -Dm600 crates/agentd/config.example.yaml ~/.config/agentos/config.yaml

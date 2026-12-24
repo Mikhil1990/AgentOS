@@ -430,6 +430,134 @@ mod changes {
     }
 
     #[test]
+    fn old_versions_go_after_their_time() {
+        let mut t = t();
+        let db = t.h.0.join("h.db");
+        let r = crate::record::Record::open(&db).unwrap();
+        let s = r.setup("x").unwrap();
+        let q = r.request(s, "x", None, "agentos").unwrap();
+        // The file itself is very old; the changes are not.
+        fs::File::options().write(true).open(t.p("a.txt")).unwrap().set_modified(std::time::UNIX_EPOCH).unwrap();
+        let mut ids = vec![];
+        for text in ["1", "2"] {
+            let p = t.plan("files.write", &[("file", "~/Documents/T/a.txt"), ("content", text)]);
+            let id = r.change(q, None, "files.write", "", "", "").unwrap();
+            let u = t.a.apply(&p, &t.h.0.join(format!("old/{id}"))).unwrap().unwrap();
+            r.change_end(id, "done", "", Some(&u.to_text())).unwrap();
+            ids.push(id);
+        }
+        let old = t.h.0.join("old");
+        fs::write(old.join("mine.txt"), "x").unwrap();
+        fs::write(old.join("999"), "no such change").unwrap();
+        let now = crate::clock::now_ms();
+        let days = |d: i64| now - d * 86_400_000;
+        assert_eq!(r.clean(&old, days(90)).unwrap(), 0);
+        rusqlite::Connection::open(&db).unwrap().execute("update changes set ended_ms=?2 where id=?1", [ids[0], days(91)]).unwrap();
+        assert_eq!(r.clean(&old, days(90)).unwrap(), 1);
+        assert!(!old.join(ids[0].to_string()).exists() && old.join(ids[1].to_string()).exists());
+        assert!(old.join("mine.txt").exists() && old.join("999").exists());
+        assert!(r.undo_of(ids[0]).unwrap().is_none() && r.undo_of(ids[1]).unwrap().is_some());
+        assert_eq!(fs::read_to_string(t.p("a.txt")).unwrap(), "2");
+    }
+
+    #[test]
+    fn a_new_document_is_markdown() {
+        let mut t = t();
+        let u = t.act("docs.create", &[("path", "~/Documents/T/Plan"), ("text", "# Plan\n")]);
+        assert_eq!(fs::read_to_string(t.p("Plan.md")).unwrap(), "# Plan\n");
+        assert_eq!(t.error("docs.create", &[("path", "~/Documents/T/Plan.md")]), "conflict");
+        t.undo(&u);
+        assert!(!t.p("Plan.md").exists());
+        for p in ["~/Documents/T/a.docx", "~/Documents/T/a.pdf"] {
+            assert_eq!(t.error("docs.create", &[("path", p)]), "invalid_arg", "{p}");
+        }
+        assert_eq!(t.error("docs.create", &[("path", "~/Documents/T/x"), ("type", "presentation")]), "invalid_arg");
+        assert_eq!(t.error("docs.create", &[("path", "~/Documents/x.md")]), "blocked");
+        assert_eq!(t.error("docs.create", &[("path", "~/Documents/T/none/x.md")]), "not_found");
+        // Without the converters an export says so.
+        assert_eq!(t.error("docs.export", &[("file", "~/Documents/T/a.txt"), ("format", "pdf")]), "unavailable");
+    }
+
+    #[test]
+    fn an_export_is_a_new_file_and_says_what_is_missing() {
+        let mut t = t();
+        t.a.office = crate::convert_tests::office();
+        let Some(o) = &t.a.office else { return };
+        let f = crate::convert_tests::files(o);
+        for n in ["full.md", "html.md", "office.odt", "book.xlsx", "office.doc", "pic.png"] {
+            fs::write(t.p(n), &f[n]).unwrap();
+        }
+        // A picture that may not be read is not put into the new file.
+        fs::write(t.p("spy.md"), "# Spy\n\n![x](link.png)\n").unwrap();
+        fs::write(t.h.0.join("Private/secret.png"), &f["pic.png"]).unwrap();
+        symlink(t.h.0.join("Private/secret.png"), t.p("link.png")).unwrap();
+        let before = t.all();
+        let row = |p: &Plan, k: &str| p.rows.iter().find(|r| r.0 == k).map(|r| r.1.clone()).unwrap_or_default();
+
+        let p = t.plan("docs.export", &[("file", "~/Documents/T/full.md"), ("format", "pdf")]);
+        assert!(row(&p, "Check").starts_with("No words are missing"), "{:?}", p.rows);
+        assert_eq!(row(&p, "New file"), t.p("full.pdf").display().to_string());
+        assert_eq!(p.note, None);
+        assert_eq!(p, t.plan("docs.export", &[("file", "~/Documents/T/full.md"), ("format", "pdf")]), "the same file again");
+        // Also when it has to be made again.
+        t.a.office.as_ref().unwrap().forget();
+        assert_eq!(p, t.plan("docs.export", &[("file", "~/Documents/T/full.md"), ("format", "pdf")]), "made twice");
+        assert_eq!(t.all(), before, "a question changes nothing");
+        let u = t.run(&p).unwrap().unwrap();
+        assert!(fs::read(t.p("full.pdf")).unwrap().starts_with(b"%PDF"));
+        assert_eq!(t.error("docs.export", &[("file", "~/Documents/T/full.md"), ("format", "pdf")]), "conflict");
+        t.undo(&u);
+        assert_eq!(t.all(), before, "the original is untouched");
+
+        let p = t.plan("docs.export", &[("file", "~/Documents/T/html.md"), ("format", "docx"), ("dest", "~/Documents/T/dir")]);
+        assert_eq!(row(&p, "New file"), t.p("dir/html.docx").display().to_string());
+        assert!(row(&p, "Check").contains("missing.png") && p.note.unwrap().contains("missing.png"));
+        let p = t.plan("docs.export", &[("file", "~/Documents/T/office.odt"), ("format", "pdf"), ("dest", "~/Documents/T/out")]);
+        assert_eq!(row(&p, "New file"), t.p("out.pdf").display().to_string());
+        assert!(row(&p, "Take care").contains("deleted text"), "{:?}", p.rows);
+        let p = t.plan("docs.export", &[("file", "~/Documents/T/office.doc"), ("format", "odt"), ("dest", "~/Documents/T/new.odt")]);
+        assert!(row(&p, "Check").starts_with("Not possible") && p.note.is_some());
+        let p = t.plan("docs.export", &[("file", "~/Documents/T/spy.md"), ("format", "docx")]);
+        assert!(row(&p, "Check").contains("link.png"), "{:?}", p.rows);
+
+        // The picture or the text changes while the question is open: another plan.
+        let p = t.plan("docs.export", &[("file", "~/Documents/T/full.md"), ("format", "docx")]);
+        fs::write(t.p("pic.png"), &f["pic.png"]).unwrap();
+        assert_ne!(p, t.plan("docs.export", &[("file", "~/Documents/T/full.md"), ("format", "docx")]));
+
+        assert_eq!(t.error("docs.export", &[("file", "~/Documents/T/full.md"), ("format", "xlsx")]), "invalid_arg");
+        assert_eq!(t.error("docs.export", &[("file", "~/Documents/T/a.txt"), ("format", "pdf")]), "invalid_arg");
+        assert_eq!(t.error("docs.export", &[("file", "~/Documents/T/none.md"), ("format", "pdf")]), "not_found");
+        assert_eq!(t.error("docs.export", &[("file", "~/Documents/T/full.md"), ("format", "pdf"), ("dest", "~/Documents/x.pdf")]), "blocked");
+        assert_eq!(t.error("docs.export", &[("file", "~/Private/diary.txt"), ("format", "pdf")]), "blocked");
+    }
+
+    #[test]
+    fn office_files_are_read_as_text() {
+        let mut t = t();
+        t.a.office = crate::convert_tests::office();
+        let Some(o) = &t.a.office else { return };
+        let f = crate::convert_tests::files(o);
+        for n in ["full.docx", "book.xlsx", "full.pdf", "broken.docx", "office.odt"] {
+            fs::write(t.p(n), &f[n]).unwrap();
+        }
+        fs::write(t.p("long.md"), format!("{}\n", "word ".repeat(300))).unwrap();
+        let p = t.plan("docs.export", &[("file", "~/Documents/T/long.md"), ("format", "docx")]);
+        t.run(&p).unwrap();
+        let mut read = |v: &[(&str, &str)]| t.a.run("files.read", &args(v)).shown;
+        let r = read(&[("file", "~/Documents/T/full.docx"), ("match", "amount")]);
+        assert_eq!((r.text.as_deref(), r.hint), (Some("| Name | Amount |"), None));
+        assert!(read(&[("file", "~/Documents/T/book.xlsx")]).text.unwrap().contains("Sum | 8 | 13.5"));
+        assert!(read(&[("file", "~/Documents/T/full.pdf")]).text.unwrap().contains("The year was good."));
+        assert!(read(&[("file", "~/Documents/T/office.odt")]).hint.unwrap().contains("comment"));
+        assert_eq!(read(&[("file", "~/Documents/T/broken.docx")]).error.as_deref(), Some("invalid_arg"));
+        // A long paragraph is not cut off.
+        assert_eq!(read(&[("file", "~/Documents/T/long.docx")]).text.unwrap().matches("word").count(), 300);
+        t.a.office = None;
+        assert_eq!(t.a.run("files.read", &args(&[("file", "~/Documents/T/full.docx")])).shown.error.as_deref(), Some("invalid_arg"));
+    }
+
+    #[test]
     fn changes_stay_in_their_folder() {
         let mut t = t();
         symlink(t.h.0.join("Private"), t.p("out")).unwrap();

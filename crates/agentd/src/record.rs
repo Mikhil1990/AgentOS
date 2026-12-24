@@ -207,6 +207,24 @@ impl Record {
         rows.collect::<Result<_, _>>().map_err(e)
     }
 
+    /// Deletes the old versions of changes made before `before` (ms); those changes can then no
+    /// longer be undone. The time comes from the history: the copies keep the date of the file.
+    pub fn clean(&self, folder: &Path, before: i64) -> R<u32> {
+        use rusqlite::OptionalExtension;
+        let mut n = 0;
+        for f in std::fs::read_dir(folder).map_err(|x| format!("{}: {x}", folder.display()))?.flatten() {
+            // Our copies have the number of the change as their name. Anything else stays.
+            let Some(id) = f.file_name().to_str().and_then(|s| s.parse::<i64>().ok()) else { continue };
+            let row: Option<(i64, Option<String>)> = self.0.query_row("select ifnull(ended_ms, t_ms), undo from changes where id=?1 and state<>'running'", [id], |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(e)?;
+            let Some((_, undo)) = row.filter(|r| r.0 < before) else { continue };
+            self.event(None, "old version deleted", &format!("change {id}: {}", undo.unwrap_or_default()))?;
+            self.0.execute("update changes set undo=null where id=?1", [id]).map_err(e)?;
+            std::fs::remove_file(f.path()).map_err(|x| format!("{}: {x}", f.path().display()))?;
+            n += 1;
+        }
+        Ok(n)
+    }
+
     pub fn event(&self, request: Option<i64>, kind: &str, detail: &str) -> R<()> {
         self.0.execute("insert into events (request_id, t_ms, kind, detail) values (?1, ?2, ?3, ?4)", params![request, now_ms(), kind, detail]).map(|_| ()).map_err(e)
     }

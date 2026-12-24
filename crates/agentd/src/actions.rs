@@ -13,18 +13,20 @@ use agentos_core::render::json_str;
 use agentos_core::types::{Data, Ordered, Outcome, Scalar};
 
 use crate::clock::{self, Clock};
+use crate::convert::{Converters, Doc, MAX_DOC};
 use crate::guard::{Guard, Refused, holds_private_key};
 
 /// The actions that work now, by name. The list never changes during a run, so the server can reuse
 /// the part of the prompt that holds it.
 const READS: [&str; 9] = ["ask", "files.find", "files.get", "files.read", "processes.find", "reply", "suggest", "system.get", "tools.find"];
-const ALL: [&str; 19] = [
-    "ask", "files.compress", "files.copy", "files.create", "files.delete", "files.edit", "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write",
+const ALL: [&str; 21] = [
+    "ask", "docs.create", "docs.export", "files.compress", "files.copy", "files.create", "files.delete", "files.edit", "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write",
     "processes.find", "reply", "suggest", "system.get", "tools.find", "undo.apply", "undo.find",
 ];
 
-pub fn offered(changes: bool) -> &'static [&'static str] {
-    if changes { &ALL } else { &READS }
+/// `office`: the converters are there.
+pub fn offered(changes: bool, office: bool) -> Vec<&'static str> {
+    if changes { ALL.into_iter().filter(|a| office || *a != "docs.export").collect() } else { READS.to_vec() }
 }
 
 /// Needs the user's yes.
@@ -45,7 +47,8 @@ const MAX_RECORDED_ROWS: usize = 500;
 
 const HINT_OUTSIDE: &str = "This is not in a folder you may read. If you guessed the path, call files.find with only its name as query. Else tell the user.";
 const HINT_SECRET: &str = "This may hold a secret, so the assistant may not read it. Tell the user.";
-const HINT_BINARY: &str = "This is not a plain text file. PDF and office files cannot be read yet. Tell the user.";
+const HINT_BINARY: &str = "This is not a text file, a PDF, or a Word, Excel or LibreOffice document. Tell the user.";
+const HINT_NO_OFFICE: &str = "PDF and office files cannot be read, because the converters are not installed. Tell the user.";
 const HINT_TOOLS: &str = "There are no other tools yet. Use a listed tool, or tell the user it is not possible yet.";
 
 /// What the model sees, and the full result for the record.
@@ -70,6 +73,8 @@ pub struct Actions {
     pub clock: Clock,
     /// The desktop's trash.
     pub trash: PathBuf,
+    /// Without them office files and PDF cannot be opened.
+    pub office: Option<Converters>,
     handles: Vec<(String, String)>,
     next: HashMap<char, u32>,
 }
@@ -104,7 +109,7 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), handles: Vec::new(), next: HashMap::new() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, handles: Vec::new(), next: HashMap::new() })
     }
 
     pub fn run(&mut self, action: &str, args: &[(String, String)]) -> Done {
@@ -345,7 +350,7 @@ impl Actions {
     }
 
     fn files_read(&mut self, args: &[(String, String)]) -> Done {
-        let (f, _) = match self.guard.open(&self.resolve(arg(args, "file").unwrap_or(""))) {
+        let (f, real) = match self.guard.open(&self.resolve(arg(args, "file").unwrap_or(""))) {
             Ok(x) => x,
             Err(r) => return refused(r, "file"),
         };
@@ -353,13 +358,28 @@ impl Actions {
             return not_found("file", "files");
         }
         let mut raw = Vec::new();
-        if f.take(MAX_FILE).read_to_end(&mut raw).is_err() {
+        let doc = Doc::of(&real).filter(|d| !d.is_plain());
+        if doc.is_some() && f.metadata().is_ok_and(|m| m.len() > MAX_DOC) {
+            return plain(err("invalid_arg", Some("The file is too large to read. Tell the user.")));
+        }
+        if f.take(if doc.is_some() { MAX_DOC } else { MAX_FILE }).read_to_end(&mut raw).is_err() {
             return plain(err("failed", Some("The action failed. Check with files.get, then retry once or tell the user.")));
         }
-        if raw.contains(&0) || raw.starts_with(b"%PDF") {
-            return plain(err("invalid_arg", Some(HINT_BINARY)));
-        }
-        let text = String::from_utf8_lossy(&raw).into_owned();
+        let mut hint = None;
+        let text = match (doc, &self.office) {
+            (Some(_), None) => return plain(err("invalid_arg", Some(HINT_NO_OFFICE))),
+            (Some(d), Some(o)) => match o.read(d, &raw) {
+                Ok(m) => {
+                    if !m.lost.is_empty() {
+                        hint = Some(format!("The file also has things that this text does not show: {}. Tell the user if it matters.", m.lost.join("; ")));
+                    }
+                    fold(&String::from_utf8_lossy(&m.data))
+                }
+                Err(e) => return plain(err("invalid_arg", Some(&format!("The file could not be read, because {e}. Tell the user.")))),
+            },
+            _ if raw.contains(&0) || raw.starts_with(b"%PDF") => return plain(err("invalid_arg", Some(HINT_BINARY))),
+            _ => String::from_utf8_lossy(&raw).into_owned(),
+        };
         if holds_private_key(&text) {
             return refused(Refused::Secret, "file");
         }
@@ -372,7 +392,7 @@ impl Actions {
         let start = num("start", 1) - 1;
         let shown: Vec<String> = lines.iter().skip(start).take(num("limit", MAX_LINES).min(MAX_LINES)).map(|l| l.chars().take(MAX_CHARS).collect()).collect();
         let more = lines.len().saturating_sub(start + shown.len());
-        Done { shown: Outcome { text: Some(shown.join("\n")), more: (more > 0).then_some(more as u32), ..blank(true) }, full: text, policy: "allow" }
+        Done { shown: Outcome { text: Some(shown.join("\n")), more: (more > 0).then_some(more as u32), hint, ..blank(true) }, full: text, policy: "allow" }
     }
 
     /// The newest files in the allowed folders, for the state summary: handle, path, time.
@@ -498,6 +518,32 @@ impl Actions {
             .collect();
         Done { shown: Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow" }
     }
+}
+
+/// Paragraphs of a document are one long line each; a line of a result is cut after `MAX_CHARS`.
+fn fold(t: &str) -> String {
+    let mut out = String::with_capacity(t.len() + t.len() / 100);
+    for l in t.lines() {
+        let mut n = 0;
+        for w in l.split_inclusive(' ') {
+            let len = w.chars().count();
+            if n > 0 && n + len > MAX_CHARS {
+                out.push('\n');
+                n = 0;
+            }
+            // One very long word, as an address.
+            for c in w.chars() {
+                if n == MAX_CHARS {
+                    out.push('\n');
+                    n = 0;
+                }
+                out.push(c);
+                n += 1;
+            }
+        }
+        out.push('\n');
+    }
+    out
 }
 
 /// The program, plus the script for an interpreter. Other arguments stay out: they can hold secrets.

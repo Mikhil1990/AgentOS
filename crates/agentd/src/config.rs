@@ -39,6 +39,9 @@ pub struct Config {
     /// The folders where files may be changed, each inside one of `folders`. None = read only.
     #[serde(default)]
     pub change_folders: Vec<String>,
+    /// The folder that `scripts/build-converters.sh` made. Default: `converters` in our data folder.
+    #[serde(default)]
+    pub converters: Option<String>,
     /// More file names to refuse (parts of a name).
     #[serde(default)]
     pub secret_names: Vec<String>,

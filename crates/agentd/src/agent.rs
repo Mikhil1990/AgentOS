@@ -26,6 +26,9 @@ use crate::record::Record;
 const SEED: u32 = 1;
 const MAX_TOKENS: u32 = 2048;
 const CUT: &str = "(Cut short: the answer reached the length limit.)";
+/// How long the old version of a changed file is kept for the undo.
+const KEEP_DAYS: i64 = 90;
+const DAY: Duration = Duration::from_secs(86_400);
 const MAX_BAD_IN_ROW: u32 = 3;
 const KEEP_RESULTS: usize = 3;
 const LONG_RESULT: usize = 600;
@@ -85,12 +88,14 @@ struct Open {
 pub struct Agent {
     cfg: Config,
     vocab: Vocab,
-    offered: &'static [&'static str],
+    offered: Vec<&'static str>,
     tools: Vec<String>,
     actions: Actions,
     /// The question window, and where old versions of files are kept.
     question_program: PathBuf,
     backups: PathBuf,
+    /// The last look for old versions to delete.
+    cleaned: Option<Instant>,
     show_again: Arc<ShowAgain>,
     clock: Clock,
     record: Arc<Mutex<Record>>,
@@ -127,10 +132,10 @@ impl From<String> for Stop {
 impl Agent {
     pub fn new(cfg: Config, actions: Actions, record: Arc<Mutex<Record>>, question_program: PathBuf, backups: PathBuf, show_again: Arc<ShowAgain>, emit: Emit) -> Result<Agent, String> {
         let vocab = vocab()?;
-        let offered = offered(!actions.guard.change_roots.is_empty());
+        let offered = offered(!actions.guard.change_roots.is_empty(), actions.office.is_some());
         let tools = offered.iter().map(|n| render::tool_schema(n, &vocab).ok_or(format!("`{n}` is not in the vocabulary"))).collect::<Result<_, _>>()?;
         let llama = Llama::new(cfg.port);
-        Ok(Agent { cfg, vocab, offered, tools, actions, question_program, backups, show_again, clock: Clock::new()?, record, llama, emit, open: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
+        Ok(Agent { cfg, vocab, offered, tools, actions, question_program, backups, cleaned: None, show_again, clock: Clock::new()?, record, llama, emit, open: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
     }
 
     fn rec(&self) -> MutexGuard<'_, Record> {
@@ -233,6 +238,13 @@ impl Agent {
 
     /// Called often while nothing runs: notices a finished load, a dead server, and idle time.
     pub fn tick(&mut self) {
+        if self.cleaned.is_none_or(|c| c.elapsed() > DAY) {
+            self.cleaned = Some(Instant::now());
+            let r = self.rec().clean(&self.backups, clock::now_ms() - KEEP_DAYS * 86_400_000);
+            if let Err(e) = r {
+                eprintln!("old versions: {e}");
+            }
+        }
         match self.state {
             "loading" if !self.llama.running() => self.set_state("failed", "The model server stopped while loading."),
             "loading" => self.preload(),
@@ -398,7 +410,11 @@ impl Agent {
                 (err("failed", Some("You already made this call. Use its result above and answer the user.")), String::new(), "not run: repeated call")
             } else if change {
                 let start = Instant::now();
-                let d = self.change(&call.action, &call.args, Asker { request: id, call: Some(call_id), text, program }, cancel)?;
+                let d = self.change(&call.action, &call.args, Asker { request: id, call: Some(call_id), text, program }, cancel);
+                if let Some(o) = &self.actions.office {
+                    o.forget();
+                }
+                let d = d?;
                 // The time limit is for the work, not for the user's decision.
                 until += start.elapsed();
                 denied |= d.shown.error.as_deref() == Some("denied");
@@ -480,6 +496,7 @@ impl Agent {
                 out.shown.ok = true;
                 out.shown.error = None;
                 out.shown.changed = Some(plan.changed);
+                out.shown.hint = plan.note;
                 out.policy = "ask: yes";
                 match saved {
                     Ok(()) => out.shown.undo = undo.map(|_| format!("u{row}")),
@@ -690,6 +707,8 @@ fn describe(action: &str, args: &[(String, String)]) -> String {
         "processes.find" => "Running programs",
         "tools.find" => "Look for a tool",
         "files.create" => "Create",
+        "docs.create" => "Create a document",
+        "docs.export" => "Export a document",
         "files.write" => "Write file",
         "files.edit" => "Change text in a file",
         "files.move" => "Move",
@@ -757,11 +776,11 @@ mod tests {
     #[test]
     fn offered_tools_exist() {
         let v = vocab().unwrap();
-        assert!(offered(true).iter().all(|n| v.actions.contains_key(*n)));
-        assert!(offered(true).is_sorted() && offered(false).iter().all(|n| offered(true).contains(n)));
+        assert!(offered(true, true).iter().all(|n| v.actions.contains_key(*n)));
+        assert!(offered(true, true).is_sorted() && offered(false, false).iter().all(|n| offered(true, true).contains(n)));
         // What the list calls a change is what 01 calls one.
-        for n in offered(true) {
-            let k = v.actions[*n].kind.as_str();
+        for n in offered(true, true) {
+            let k = v.actions[n].kind.as_str();
             assert_eq!(is_change(n), k.starts_with("change") || k == "risky", "{n}: {k}");
         }
     }

@@ -17,6 +17,7 @@ use agentos_core::format::fmt_size;
 
 use crate::actions::{Actions, Done, arg, err, not_found, plain, refused};
 use crate::clock;
+use crate::convert::{Doc, MAX_DOC, picture_names};
 use crate::guard::{Refused, holds_private_key};
 
 const MAX_EDIT: u64 = 2_000_000;
@@ -42,6 +43,8 @@ pub struct Plan {
     pub target: String,
     /// `changed` of the result.
     pub changed: String,
+    /// What the model must tell the user after it, as what an export lost.
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -244,9 +247,9 @@ fn rename_new(from: &Path, to: &Path) -> std::io::Result<()> {
 }
 
 /// A place for unfinished work; whatever is left of it goes when this is dropped.
-struct Temp(PathBuf);
+pub struct Temp(pub PathBuf);
 impl Temp {
-    fn new(folder: &Path) -> Temp {
+    pub fn new(folder: &Path) -> Temp {
         static N: AtomicU32 = AtomicU32::new(0);
         let t = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
         Temp(folder.join(format!("{TEMP}{}-{t:x}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed))))
@@ -280,7 +283,7 @@ fn sync_folder(p: &Path) {
     }
 }
 
-fn new_file(p: &Path, mode: u32) -> R<File> {
+pub fn new_file(p: &Path, mode: u32) -> R<File> {
     OpenOptions::new().write(true).create_new(true).mode(mode).open(p).map_err(io("could not create the file"))
 }
 
@@ -317,7 +320,7 @@ fn copy_tree(from: &Path, to: &Path) -> R<()> {
 }
 
 /// Runs an installed program with a clean environment. Output goes to `out`, else it is returned.
-fn tool(name: &str, args: &[&str], folder: &Path, input: Option<File>, out: Option<File>) -> R<(i32, String)> {
+pub fn tool(name: &str, args: &[&str], folder: &Path, input: Option<File>, out: Option<File>) -> R<(i32, String)> {
     let log = std::env::temp_dir();
     let (o, e) = (Temp::new(&log), Temp::new(&log));
     let keep = out.is_none();
@@ -542,7 +545,7 @@ impl Actions {
     /// The change a call asks for. `Err` = the answer to the model; the user is not asked.
     pub fn plan(&self, action: &str, args: &[(String, String)]) -> Result<Plan, Done> {
         let a = |k: &str| arg(args, k).unwrap_or("");
-        let plan = |op, title: &str, rows, seen, target: &Path, changed| Plan { op, title: title.into(), rows, texts: vec![], seen, target: self.shown(target, is_dir(target)), changed };
+        let plan = |op, title: &str, rows, seen, target: &Path, changed| Plan { op, title: title.into(), rows, texts: vec![], seen, target: self.shown(target, is_dir(target)), changed, note: None };
         match action {
             "files.create" => {
                 let folder = a("type") == "folder" || (arg(args, "type").is_none() && arg(args, "content").is_none() && a("path").ends_with('/'));
@@ -702,8 +705,94 @@ impl Actions {
                 let rows = vec![row(if d { "Folder" } else { "File" }, full(&p)), row("What", about(&t, d))];
                 Ok(plan(Op::Trash { path: p.clone() }, "Move to the trash", rows, vec![(p.clone(), s)], &p, format!("moved {} to the trash", self.shown(&p, d))))
             }
+            "docs.create" => {
+                match arg(args, "type") {
+                    None | Some("document") => {}
+                    Some("spreadsheet") => return Err(bad("Spreadsheets cannot be made here yet. Make a .csv file with files.create; docs.export can turn it into xlsx or ods.")),
+                    Some(_) => return Err(bad("Only documents can be made yet. Tell the user.")),
+                }
+                let raw = a("path");
+                let mut p = self.place(raw, "path")?;
+                match Doc::of(&p) {
+                    Some(Doc::Markdown) => {}
+                    None if p.extension().is_none() && !is_dir(&p) => p = self.place(&format!("{}.md", self.resolve(raw).display()), "path")?,
+                    _ => return Err(bad("New documents are Markdown files. Use a path that ends with .md; after that docs.export can make a pdf, docx or odt file of it.")),
+                }
+                self.free(&p, "path")?;
+                let changed = format!("created {}", self.shown(&p, false));
+                let mut r = plan(Op::Write { path: p.clone(), data: a("text").into(), old: false }, "Create a document", vec![row("New file", full(&p))], vec![], &p, changed);
+                r.texts.push(row("Its text", a("text")));
+                Ok(r)
+            }
+            "docs.export" => self.plan_export(a("file"), a("format"), arg(args, "dest")),
             _ => Err(plain(err("unknown_tool", None))),
         }
+    }
+
+    /// Makes the new file already now, in memory: the question says what it would lose.
+    fn plan_export(&self, file: &str, format: &str, dest: Option<&str>) -> Result<Plan, Done> {
+        let Some(office) = &self.office else { return Err(plain(err("unavailable", Some("The converters are not installed. Tell the user.")))) };
+        let from = self.source(file, "file")?;
+        let doc = if is_dir(&from) { None } else { Doc::of(&from) };
+        let Some(doc) = doc else { return Err(bad("This file cannot be exported. It must be one of: md, docx, odt, xlsx, ods, csv, pdf, doc, xls, rtf. Tell the user.")) };
+        if !doc.targets().contains(&format) {
+            return Err(bad(&format!("format must be one of: {} for this file.", doc.targets().join(", "))));
+        }
+        let mut to = dest.map_or_else(|| from.with_extension(format), |d| self.resolve(d));
+        if dest.is_some_and(|d| d.ends_with('/')) && !is_dir(&to) {
+            return Err(plain(err("not_found", Some("The folder in dest does not exist. Create it first with files.create, or ask the user."))));
+        }
+        if fs::metadata(&to).is_ok_and(|m| m.is_dir()) {
+            to = to.join(from.with_extension(format).file_name().unwrap_or_default());
+        }
+        if to.extension().is_none_or(|e| !e.eq_ignore_ascii_case(format)) {
+            to = PathBuf::from(format!("{}.{format}", to.display()));
+        }
+        let to = self.place(&to.to_string_lossy(), "dest")?;
+        self.free(&to, "dest")?;
+        let (s, t) = self.stamped(&from)?;
+        if t.bytes > MAX_DOC {
+            return Err(bad("The file is too large to export. Tell the user."));
+        }
+        let data = fs::read(&from).map_err(|e| failed(&reason(&e)))?;
+        let mut seen = vec![(from.clone(), s)];
+        let mut pictures = Vec::new();
+        if doc == Doc::Markdown {
+            // Each picture must be one that may be read; the others count as lost.
+            let mut left = MAX_DOC;
+            for name in picture_names(&String::from_utf8_lossy(&data)) {
+                let Ok((mut f, p)) = self.guard.open(&from.with_file_name(&name)) else { continue };
+                let size = f.metadata().ok().filter(|m| m.is_file()).map_or(u64::MAX, |m| m.len());
+                let mut b = Vec::new();
+                if size > left || f.read_to_end(&mut b).is_err() {
+                    continue;
+                }
+                left -= size;
+                seen.push((p.clone(), self.stamped(&p)?.0));
+                pictures.push((name, b));
+            }
+        }
+        let key = seen.iter().map(|(p, s)| format!("{}\n{s}\n", p.display())).collect::<String>() + format;
+        let made = office.export(&key, doc, &data, &pictures, format).map_err(|e| failed(&format!("the file could not be exported, because {e}")))?;
+        let found = match (made.lost.is_empty(), made.check) {
+            (_, "") if made.lost.is_empty() => "Not possible for this kind of file. Compare the new file yourself.".to_string(),
+            (true, c) => c.to_string(),
+            (false, _) => format!("Missing in the new file: {}.", made.lost.join("; ")),
+        };
+        let mut rows = vec![row("From", full(&from)), row("New file", full(&to)), row("What", format!("{format} file, {}", fmt_size(made.data.len() as u64))), row("Check", visible(&found, false)), row("Original", "stays as it is")];
+        let (a, b) = (self.shown(&from, false), self.shown(&to, false));
+        if let Some(w) = made.warn {
+            rows.push(row("Take care", w));
+        }
+        let mut note = match (made.lost.is_empty(), made.check) {
+            (true, "") => Some("It could not be checked whether all of the original is in the new file. Tell the user.".to_string()),
+            (true, _) => None,
+            _ => Some(format!("Tell the user what is missing in the new file: {}. The original is complete.", visible(&made.lost.join("; "), false))),
+        };
+        if let Some(w) = made.warn {
+            note = Some(format!("{}Tell the user: {w}", note.map(|n| n + " ").unwrap_or_default()));
+        }
+        Ok(Plan { op: Op::Write { path: to.clone(), data: made.data, old: false }, title: "Export a document".into(), rows, texts: vec![], seen, target: format!("{a} → {b}"), changed: format!("exported {a} to {b}"), note })
     }
 
     /// The undo of an earlier change. `Err` when something is not as the change left it.
@@ -762,7 +851,7 @@ impl Actions {
                 ("Undo: take out of the trash", vec![row("Back to", full(orig))], vec![(trashed.clone(), s.clone())], self.shown(orig, d), format!("restored {} from the trash", self.shown(orig, d)))
             }
         };
-        Ok(Plan { op: Op::Undo { change, undo: undo.clone() }, title: title.into(), rows, texts: vec![], seen, target, changed })
+        Ok(Plan { op: Op::Undo { change, undo: undo.clone() }, title: title.into(), rows, texts: vec![], seen, target, changed, note: None })
     }
 
     /// Does what the user allowed. `Err` = nothing was changed (or it says what was).

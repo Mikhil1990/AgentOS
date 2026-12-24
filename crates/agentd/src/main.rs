@@ -7,10 +7,14 @@ mod approval;
 mod changes;
 mod clock;
 mod config;
+mod convert;
 mod guard;
 mod llama;
 mod queue;
 mod record;
+mod shape;
+#[cfg(test)]
+mod convert_tests;
 #[cfg(test)]
 mod tests;
 
@@ -279,7 +283,14 @@ fn run() -> Result<(), String> {
     let backups = data.join("old-versions");
     std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&backups).map_err(|e| format!("{}: {e}", backups.display()))?;
     let question_program = std::env::current_exe().map_err(|e| e.to_string())?.with_file_name("agentos-question");
-    let acts = actions::Actions::new(guard, &cfg.skip_folders)?;
+    let mut acts = actions::Actions::new(guard, &cfg.skip_folders)?;
+    match convert::Converters::new(cfg.converters.as_ref().map_or_else(|| data.join("converters"), |f| config::tilde(f))) {
+        Ok(c) => acts.office = Some(c),
+        Err(e) => {
+            eprintln!("Converters: {e}. Office files and PDF cannot be read or exported.");
+            record.event(None, "converters off", &e)?;
+        }
+    }
     let list = |v: &[std::path::PathBuf]| v.iter().map(|p| acts.shown(p, true)).collect::<Vec<_>>();
     let shown_folders = (list(&acts.guard.roots), list(&acts.guard.change_roots));
     let record = Arc::new(Mutex::new(record));

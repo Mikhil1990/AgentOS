@@ -15,5 +15,7 @@ max_seconds: 300
 folders: [~/Documents, ~/Downloads, ~/Desktop, ~/Pictures]
 # Files may be changed only here; every change asks first. Leave it out for read only.
 change_folders: [~/Documents/AgentOS-Test]
+# The programs that open office files and PDF, made by scripts/build-converters.sh.
+# converters: ~/.local/share/agentos/converters
 secret_names: []
 skip_folders: [target, node_modules, __pycache__, venv]
