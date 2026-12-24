@@ -195,14 +195,24 @@ impl Record {
         self.0.query_row("select undo from changes where id=?1 and state='done' and undone_by is null and undo is not null", [id], |r| r.get(0)).optional().map_err(e)
     }
 
-    /// The newest changes first.
-    pub fn changes(&self, limit: u32) -> R<Vec<Change>> {
+    /// The program whose request made the change.
+    pub fn program_of(&self, change: i64) -> R<String> {
+        self.0.query_row("select ifnull(r.program, '') from changes c join requests r on r.id=c.request_id where c.id=?1", [change], |r| r.get(0)).map_err(e)
+    }
+
+    /// True when the request surely changed no file: no change was made, and none broke off.
+    pub fn changed_nothing(&self, request: i64) -> R<bool> {
+        self.0.query_row("select count(*) = 0 from changes where request_id=?1 and state in ('done', 'failed', 'running', 'unknown')", [request], |r| r.get(0)).map_err(e)
+    }
+
+    /// The newest changes first, of all programs or of one.
+    pub fn changes(&self, limit: u32, program: Option<&str>) -> R<Vec<Change>> {
         let mut q = self
             .0
-            .prepare("select c.id, c.t_ms, c.action, c.target, c.state, ifnull(c.result, ''), c.undo is not null and c.state='done' and c.undone_by is null, c.undone_by is not null, r.request from changes c join requests r on r.id=c.request_id order by c.id desc limit ?1")
+            .prepare("select c.id, c.t_ms, c.action, c.target, c.state, ifnull(c.result, ''), c.undo is not null and c.state='done' and c.undone_by is null, c.undone_by is not null, r.request from changes c join requests r on r.id=c.request_id where ?2 is null or r.program = ?2 order by c.id desc limit ?1")
             .map_err(e)?;
         let rows = q
-            .query_map([limit], |r| Ok(Change { id: r.get(0)?, t: r.get::<_, i64>(1)? / 1000, action: r.get(2)?, target: r.get(3)?, state: r.get(4)?, result: r.get(5)?, can_undo: r.get(6)?, undone: r.get(7)?, request: r.get(8)? }))
+            .query_map(params![limit, program], |r| Ok(Change { id: r.get(0)?, t: r.get::<_, i64>(1)? / 1000, action: r.get(2)?, target: r.get(3)?, state: r.get(4)?, result: r.get(5)?, can_undo: r.get(6)?, undone: r.get(7)?, request: r.get(8)? }))
             .map_err(e)?;
         rows.collect::<Result<_, _>>().map_err(e)
     }

@@ -350,6 +350,7 @@ mod changes {
             self.a.apply(p, &b)
         }
         fn undo(&mut self, u: &Undo) {
+            assert!(u.holds(), "the quick look says the same: {}", u.to_text());
             let p = self.a.plan_undo(1, u).unwrap_or_else(|d| panic!("{:?}", d.shown));
             assert_eq!(self.run(&p).unwrap(), None);
         }
@@ -638,20 +639,25 @@ mod changes {
         let w = t.act("files.write", &[("file", "~/Documents/T/a.txt"), ("content", "agent")]);
         fs::write(t.p("a.txt"), "mine now").unwrap();
         assert_eq!(t.undo_error(&w), "conflict");
+        assert!(!w.holds());
         let c = t.act("files.create", &[("path", "~/Documents/T/n.txt"), ("content", "agent")]);
         fs::write(t.p("n.txt"), "mine").unwrap();
+        assert!(!c.holds());
         assert_eq!(t.undo_error(&c), "conflict");
         let m = t.act("files.move", &[("source", "~/Documents/T/dir"), ("dest", "~/Documents/T/moved")]);
         fs::create_dir(t.p("dir")).unwrap();
         assert_eq!(t.undo_error(&m), "conflict", "the old place is taken");
+        assert!(!m.holds());
         fs::remove_dir(t.p("dir")).unwrap();
         fs::write(t.p("moved/inner/extra"), "x").unwrap();
         assert_eq!(t.undo_error(&m), "conflict", "changed inside");
+        assert!(!m.holds());
         fs::remove_file(t.p("moved/inner/extra")).unwrap();
         t.undo(&m);
         let d = t.act("files.delete", &[("file", "~/Documents/T/a.txt")]);
         fs::write(t.p("a.txt"), "a new one").unwrap();
         assert_eq!(t.undo_error(&d), "conflict");
+        assert!(!d.holds());
         assert_eq!(fs::read_to_string(t.p("a.txt")).unwrap(), "a new one");
         // Two changes of one file, undone in order; and out of order it refuses.
         let u1 = t.act("files.write", &[("file", "~/Documents/T/a.txt"), ("content", "1")]);
@@ -806,7 +812,7 @@ mod changes {
         let ids: Vec<i64> = ["done", "asked", "running", "denied"].into_iter().map(add).collect();
         drop(r);
         let mut r = Record::open(&db).unwrap();
-        let states: Vec<_> = r.changes(9).unwrap().into_iter().rev().map(|c| (c.state, c.can_undo)).collect();
+        let states: Vec<_> = r.changes(9, None).unwrap().into_iter().rev().map(|c| (c.state, c.can_undo)).collect();
         assert_eq!(states, [("done".into(), true), ("not answered".into(), false), ("unknown".into(), false), ("denied".to_string(), false)]);
         let back = Undo::from_text(&r.undo_of(ids[0]).unwrap().unwrap()).unwrap();
         t.undo(&back);
@@ -815,6 +821,28 @@ mod changes {
         r.undone(ids[0], by, "restored").unwrap();
         assert_eq!(r.undo_of(ids[0]).unwrap(), None, "only once");
         assert!(r.undo_of(ids[3]).unwrap().is_none() && r.undo_of(by).unwrap().is_none());
+    }
+
+    #[test]
+    fn the_history_knows_whose_change_it_is() {
+        use crate::record::Record;
+        let t = t();
+        let r = Record::open(&t.h.0.join("data/history.db")).unwrap();
+        let s = r.setup("m").unwrap();
+        let add = |program: &str, state: &str| {
+            let q = r.request(s, "x", None, program).unwrap();
+            let c = r.change(q, None, "files.write", "{}", "~/a", "").unwrap();
+            r.change_end(c, state, "", None).unwrap();
+            (q, c)
+        };
+        let ((q1, a), (_, b), (q3, _), (q4, _)) = (add("agentos", "done"), add("other", "done"), add("agentos", "denied"), add("agentos", "failed"));
+        let ids = |p| r.changes(9, p).unwrap().iter().map(|c| c.id).collect::<Vec<_>>();
+        assert_eq!((ids(None).len(), ids(Some("other"))), (4, vec![b]));
+        assert_eq!((r.program_of(a).unwrap(), r.program_of(b).unwrap()), ("agentos".into(), "other".into()));
+        assert!(r.program_of(99).is_err());
+        let none = r.request(s, "only reads", None, "agentos").unwrap();
+        // One that failed may have broken off in the middle, so nothing is promised.
+        assert_eq!([q1, q3, q4, none].map(|q| r.changed_nothing(q).unwrap()), [false, true, false, true]);
     }
 
     #[test]

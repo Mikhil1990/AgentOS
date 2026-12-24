@@ -181,6 +181,11 @@ impl Hub {
             Err(Stop::Error(e)) => ("error".to_string(), String::new(), Some(e)),
         };
         let saved = self.rec().end(id, &kind, &answer, error.as_deref());
+        // Said by us from the record, because the model may say that it did something when it did
+        // not. An `ask` is not over yet, and an undo from the history says it itself.
+        if !["ask", "undo"].contains(&kind.as_str()) && self.rec().changed_nothing(id).unwrap_or(false) {
+            self.emit(Event::Step(id, 0, "files", "No file was changed.".into()));
+        }
         let shown = match (error, saved) {
             (Some(e), _) => e,
             (None, Err(e)) => format!("{answer}\n\n(This request was not recorded: {e})"),
@@ -362,6 +367,10 @@ impl Hub {
         }
         let none = || plain(err("not_found", Some("There is no such change that can be undone. Use undo.find, or tell the user.")));
         let id: i64 = arg(&w.args, "undo_id").and_then(|u| u.trim().strip_prefix('u')?.parse().ok()).ok_or_else(none)?;
+        // The model only undoes changes of the program that asks. In the history the user can pick any.
+        if w.call.is_some() && !self.rec().program_of(id).is_ok_and(|p| p == w.program) {
+            return Err(none());
+        }
         let text = self.rec().undo_of(id).map_err(|e| failed(&e))?.ok_or_else(none)?;
         w.actions.plan_undo(id, &Undo::from_text(&text).ok_or_else(none)?)
     }

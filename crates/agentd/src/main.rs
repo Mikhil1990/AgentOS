@@ -201,7 +201,7 @@ impl Service {
     /// The newest changes first: number, time, action, what, state (`done`, `undone`, `denied`,
     /// `stopped`, `failed`, `asked`, `running`, `not answered`, `unknown`), result, can be undone, request.
     fn history(&self, limit: u32) -> fdo::Result<Vec<(i64, i64, String, String, String, String, bool, String)>> {
-        let rows = lock(&self.hub.record).changes(limit.min(500)).map_err(oops)?;
+        let rows = lock(&self.hub.record).changes(limit.min(500), None).map_err(oops)?;
         Ok(rows.into_iter().map(|c| (c.id, c.t, c.action, c.target, if c.undone { "undone".into() } else { c.state }, c.result, c.can_undo, c.request)).collect())
     }
 
@@ -216,7 +216,7 @@ impl Service {
             return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
         }
         let rec = lock(&self.hub.record);
-        let row = rec.changes(u32::MAX).map_err(oops)?.into_iter().find(|c| c.id == change && c.can_undo).ok_or_else(|| oops("This change cannot be undone."))?;
+        let row = rec.changes(u32::MAX, None).map_err(oops)?.into_iter().find(|c| c.id == change && c.can_undo).ok_or_else(|| oops("This change cannot be undone."))?;
         let text = format!("Undo: {}", row.result);
         let id = rec.request(self.setup, &text, None, &program).map_err(oops)?;
         rec.undo_request(id, change).map_err(oops)?;

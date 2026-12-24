@@ -303,7 +303,7 @@ impl App {
         let s = theme::spacing();
         let mut c = widget::column::with_capacity(6).spacing(s.space_xs).push(text::heading(&e.request));
         if !e.folded {
-            for step in &e.steps {
+            for step in e.steps.iter().filter(|s| s.kind != "files") {
                 c = c.push(match step.kind.as_str() {
                     "call" => widget::container(selectable_text(&step.text)).padding([0, 0, 0, s.space_s]),
                     "result" => widget::container(selectable_text(&step.text).size(12.0)).padding([0, 0, 0, s.space_l]),
@@ -345,6 +345,10 @@ impl App {
             "error" => selectable_text(format!("This did not work: {answer}")),
             _ => selectable_text(answer),
         });
+        // From the service, not from the model.
+        if let Some(f) = e.steps.iter().find(|s| s.kind == "files" && !self.folders.1.is_empty()) {
+            c = c.push(text::caption(&f.text));
+        }
         let mut row = widget::row::with_capacity(4).spacing(s.space_xs).align_y(Alignment::Center);
         if kind == LOST && !e.answer {
             row = row.push(button::suggested("Send again").on_press(Message::Again(i)));
@@ -355,7 +359,7 @@ impl App {
                 row = row.push(b.on_press(Message::Mark(i, if on { "" } else { value })));
             }
         }
-        if !e.steps.is_empty() {
+        if e.steps.iter().any(|s| s.kind != "files") {
             row = row.push(button::text(if e.folded { "Show steps" } else { "Hide steps" }).on_press(Message::Fold(i)));
         }
         c = c.push(row.push(text::caption(format!("{:.1} s", e.seconds))));

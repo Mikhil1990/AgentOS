@@ -125,6 +125,22 @@ impl Undo {
             _ => None,
         }
     }
+
+    /// Is everything still as the change left it? A quick look for the list of last actions: the
+    /// text of a file is not read. The undo itself checks fully (`plan_undo`).
+    pub fn holds(&self) -> bool {
+        let same = |p: &Path, s: &str| match fs::symlink_metadata(p) {
+            Ok(m) if m.is_file() => s.starts_with(&format!("f:{}:{}.{}:", m.len(), m.mtime(), m.mtime_nsec())),
+            Ok(_) => stamp(p).is_ok_and(|(now, _)| now == s),
+            Err(_) => false,
+        };
+        match self {
+            Undo::Remove(v) => v.iter().all(|(p, s)| same(p, s)),
+            Undo::Restore { path, stamp, .. } => same(path, stamp),
+            Undo::Move { orig, now, stamp } => !there(orig) && same(now, stamp),
+            Undo::Trash { orig, trashed, stamp } => !there(orig) && same(trashed, stamp),
+        }
+    }
 }
 
 pub fn escape(s: &str) -> String {

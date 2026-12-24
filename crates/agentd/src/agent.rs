@@ -16,6 +16,7 @@ use agentos_core::vocab::Vocab;
 
 use crate::actions::{Actions, Done, arg, err, is_change, offered, plain};
 use crate::aside::{Hub, News, Reads, STALE, Work, guard, version};
+use crate::changes::Undo;
 use crate::clock::{self, Clock};
 use crate::config::Config;
 use crate::llama::{self, Llama, LoadError};
@@ -45,6 +46,9 @@ const LOOK_AGAIN: Duration = Duration::from_secs(2);
 const MAX_OPEN: usize = 8;
 /// So long a request waits for a change before it steps aside.
 const AT_ONCE: Duration = Duration::from_secs(2);
+/// Last actions that are kept of each program. The model sees the newest that still hold.
+const KEEP_LAST: usize = 20;
+const SHOWN_LAST: usize = 5;
 const THINKING_EVERY: Duration = Duration::from_millis(150);
 /// Added to the system text when the settings allow no changes (D67). Without it the model may ask "should
 /// I do it?" first, or offer to do it.
@@ -55,7 +59,7 @@ const READ_ONLY: &str = "You cannot change anything yet: you cannot delete, move
 pub enum Event {
     /// `off`, `waiting` (another program has the model, or memory is short), `loading`, `ready`, `busy`, `failed` and a text.
     State(&'static str, String),
-    /// Request, step number, kind (`thinking`, `call`, `result`), text.
+    /// Request, step number, kind (`thinking`, `call`, `result`, `files` = what happened to files in all), text.
     Step(i64, u32, &'static str, String),
     /// Request, kind (`reply`, `ask`, `suggest`, `cancelled`, `error`, `stopped`), text.
     Finished(i64, String, String),
@@ -88,13 +92,22 @@ pub struct Agent {
     open: Vec<Open>,
     /// The requests that stepped aside.
     aside: Vec<Running>,
-    last_actions: Vec<LastAction>,
+    /// The newest first.
+    last_actions: Vec<Past>,
     last_used: Instant,
     loaded: Instant,
     looked: Instant,
     state: &'static str,
     /// The state and text last sent out.
     said: (&'static str, String),
+}
+
+/// An action of an earlier request.
+struct Past {
+    program: String,
+    /// The number of a change that was made.
+    change: Option<i64>,
+    line: AgentAction,
 }
 
 /// A request with all it needs to go on later.
@@ -334,10 +347,11 @@ impl Agent {
         self.emit(Event::Finished(id, kind, shown));
     }
 
-    fn state_summary(&mut self) -> State {
+    fn state_summary(&mut self, program: &str) -> State {
         let now = clock::now();
         let user = std::env::var("USER").unwrap_or_else(|_| "user".into());
         let recent_files = self.actions.recent(5).into_iter().map(|(h, path, modified)| RecentFile { h, path, modified, open_in: None }).collect();
+        let last_actions = still_true(&self.last_actions, program, |id| self.rec().undo_of(id).ok().flatten().and_then(|t| Undo::from_text(&t)).is_some_and(|u| u.holds()));
         State {
             time: self.clock.state_time(now),
             user: User { name: user, home: self.actions.guard.home.display().to_string() },
@@ -347,7 +361,7 @@ impl Agent {
             recent_files,
             selection: OrNone::None,
             pending: vec![],
-            last_actions: self.last_actions.clone(),
+            last_actions,
         }
     }
 
@@ -364,7 +378,7 @@ impl Agent {
     fn request(&mut self, job: Job, program: String) -> Result<Flow, Stop> {
         let (id, text) = (job.id, &job.text);
         self.rec().run(id)?;
-        let state = render::state_block(&self.state_summary());
+        let state = render::state_block(&self.state_summary(&program));
         self.rec().input(id, &state, &format!("[{}]", self.tools.join(",")))?;
         self.need_model(&job.cancel)?;
         let conv = match job.continues {
@@ -415,7 +429,7 @@ impl Agent {
         let shown = self.answer(&mut r.conv, &out)?;
         self.rec().call_end(call_id, policy, &shown, if full.is_empty() { &shown } else { &full })?;
         self.emit(Event::Step(r.job.id, r.step, "result", summary(&out)));
-        self.remember(&call, &out);
+        self.remember(&r.program, &call, &out);
         if tokens + (shown.len() / 3) as i64 > self.cfg.clear_above_tokens {
             clear_old(&mut r.conv);
         }
@@ -534,7 +548,7 @@ impl Agent {
                 in_time(&cancel, until)?;
                 continue;
             } else if call.action == "undo.find" {
-                plain(self.undo_find(&call.args)?)
+                plain(self.undo_find(&call.args, &r.program)?)
             } else {
                 // As it is before the reading: a change during it counts as later.
                 let file = if call.action == "files.read" { self.actions.guard.check(&self.actions.resolve(arg(&call.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
@@ -550,8 +564,8 @@ impl Agent {
         Ok(Flow::End(End { kind: "stopped".into(), text: format!("I stopped after {} steps without an answer.", self.cfg.max_steps) }))
     }
 
-    /// The changes that can be undone, the newest first.
-    fn undo_find(&self, args: &[(String, String)]) -> Result<Outcome, String> {
+    /// The changes of this program that can be undone, the newest first.
+    fn undo_find(&self, args: &[(String, String)], program: &str) -> Result<Outcome, String> {
         let days = match arg(args, "since") {
             Some("today") => 1,
             Some("week") => 7,
@@ -559,7 +573,7 @@ impl Agent {
         };
         let now = clock::now();
         let midnight = |t: i64| self.clock.minute(t).split(' ').next().unwrap_or("").to_string();
-        let mut rows: Vec<_> = self.rec().changes(200)?;
+        let mut rows: Vec<_> = self.rec().changes(200, Some(program))?;
         rows.retain(|c| c.can_undo && (days == 0 || if days == 1 { midnight(c.t) == midnight(now) } else { now - c.t < days * 86_400 }));
         if rows.is_empty() {
             return Ok(err("not_found", Some("There is no change that can be undone. Tell the user.")));
@@ -620,12 +634,32 @@ impl Agent {
         Ok(text)
     }
 
-    fn remember(&mut self, call: &parse::Call, out: &Outcome) {
-        let result = if out.ok { out.undo.as_ref().map_or("ok".to_string(), |u| format!("ok, undo={u}")) } else { format!("error={}", out.error.as_deref().unwrap_or("")) };
+    fn remember(&mut self, program: &str, call: &parse::Call, out: &Outcome) {
+        let result = if out.ok { "ok".to_string() } else { format!("error={}", out.error.as_deref().unwrap_or("")) };
         let args = Ordered(call.args.iter().map(|(k, v)| (k.clone(), Scalar::Text(v.chars().take(80).collect()))).collect());
-        self.last_actions.insert(0, LastAction::Agent(AgentAction { t: self.clock.hm(clock::now()), who: "agent".into(), action: call.action.clone(), args, result }));
-        self.last_actions.truncate(5);
+        let line = AgentAction { t: self.clock.hm(clock::now()), who: "agent".into(), action: call.action.clone(), args, result };
+        let change = out.undo.as_ref().and_then(|u| u.strip_prefix('u')?.parse().ok());
+        self.last_actions.insert(0, Past { program: program.into(), change, line });
+        if let Some((i, _)) = self.last_actions.iter().enumerate().filter(|(_, p)| p.program == program).nth(KEEP_LAST) {
+            self.last_actions.remove(i);
+        }
     }
+}
+
+/// The last actions as the model sees them. It takes this list for the truth: from an old `ok` it
+/// says "done" without looking. So only the program's own actions that still hold are shown, and
+/// without undo numbers: of several it often takes an old one, but from `undo.find` the right one.
+fn still_true(past: &[Past], program: &str, holds: impl Fn(i64) -> bool) -> Vec<LastAction> {
+    let shown = |p: &&Past| {
+        p.program == program
+            && !p.line.action.starts_with("undo.")
+            && match p.change {
+                Some(id) => holds(id),
+                // A change that was made, but without a way to look at it again, is left out too.
+                None => p.line.result != "ok" || !is_change(&p.line.action),
+            }
+    };
+    past.iter().filter(shown).take(SHOWN_LAST).map(|p| LastAction::Agent(p.line.clone())).collect()
 }
 
 /// The result of a change, if it is there. The first news may be that it waits.
@@ -755,6 +789,24 @@ mod tests {
         }
         let t = Turn { calls: vec![("files.find".into(), "{\"query\":\"a".into())], ..Turn::default() };
         assert_eq!(cut_reply(&t), None);
+    }
+
+    #[test]
+    fn last_actions_show_only_what_still_holds() {
+        let past = |program: &str, action: &str, change: Option<i64>, result: &str| Past { program: program.into(), change, line: AgentAction { t: "10:00".into(), who: "agent".into(), action: action.into(), args: Ordered(vec![]), result: result.into() } };
+        let list = [
+            past("other", "files.create", Some(9), "ok"),
+            past("me", "undo.apply", None, "ok"),
+            past("me", "files.delete", Some(8), "ok"),
+            past("me", "files.edit", Some(7), "ok"),
+            past("me", "files.write", None, "ok"),
+            past("me", "files.read", None, "ok"),
+            past("me", "files.move", None, "error=denied"),
+            past("me", "files.copy", Some(6), "ok"),
+        ];
+        let show = |f: &dyn Fn(i64) -> bool| still_true(&list, "me", f).iter().map(|a| if let LastAction::Agent(a) = a { format!("{} {}", a.action, a.result) } else { String::new() }).collect::<Vec<_>>();
+        assert_eq!(show(&|_| true), ["files.delete ok", "files.edit ok", "files.read ok", "files.move error=denied", "files.copy ok"]);
+        assert_eq!(show(&|i| i == 7), ["files.edit ok", "files.read ok", "files.move error=denied"]);
     }
 
     #[test]
