@@ -176,7 +176,7 @@ pub fn visible(s: &str, text: bool) -> String {
 }
 
 /// A whole path for the question. Spaces at the edge of a name are shown too.
-fn full(p: &Path) -> String {
+pub fn full(p: &Path) -> String {
     let parts: Vec<String> = p
         .to_string_lossy()
         .split('/')
@@ -205,10 +205,10 @@ impl Fnv {
 
 /// What is inside: entries (with itself), hidden ones, bytes.
 #[derive(Default)]
-struct Tree {
+pub struct Tree {
     entries: u64,
     hidden: u64,
-    bytes: u64,
+    pub bytes: u64,
 }
 
 /// Says whether a file or folder is still the same: content and time of a file; names, sizes and
@@ -264,11 +264,11 @@ fn about(t: &Tree, dir: bool) -> String {
     if dir { format!("folder, {} things inside{hidden}, {}", t.entries - 1, fmt_size(t.bytes)) } else { format!("file, {}", fmt_size(t.bytes)) }
 }
 
-fn there(p: &Path) -> bool {
+pub fn there(p: &Path) -> bool {
     fs::symlink_metadata(p).is_ok()
 }
 
-fn is_dir(p: &Path) -> bool {
+pub fn is_dir(p: &Path) -> bool {
     fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())
 }
 
@@ -309,7 +309,7 @@ fn io(what: &str) -> impl Fn(std::io::Error) -> String + '_ {
 }
 
 /// The reason in plain words, without the error number.
-fn reason(e: &std::io::Error) -> String {
+pub fn reason(e: &std::io::Error) -> String {
     let s = e.to_string();
     s.split(" (os error").next().unwrap_or(&s).to_string()
 }
@@ -516,7 +516,7 @@ fn conflict(what: &str, arg: &str) -> Done {
     plain(err("conflict", Some(&format!("{what}. Use another {arg}, or ask the user."))))
 }
 
-fn bad(hint: &str) -> Done {
+pub fn bad(hint: &str) -> Done {
     plain(err("invalid_arg", Some(hint)))
 }
 
@@ -524,13 +524,13 @@ pub fn failed(why: &str) -> Done {
     plain(err("failed", Some(&format!("The action failed, and nothing was changed: {why}. Tell the user."))))
 }
 
-fn row(k: &str, v: impl Into<String>) -> (String, String) {
+pub fn row(k: &str, v: impl Into<String>) -> (String, String) {
     (k.to_string(), v.into())
 }
 
 impl Actions {
     /// The real place a changing action names. It must lie in a folder where changes are allowed.
-    fn place(&self, v: &str, what: &str) -> Result<PathBuf, Done> {
+    pub fn place(&self, v: &str, what: &str) -> Result<PathBuf, Done> {
         self.guard.place(&self.resolve(v), true).map_err(|r| self.no(r, what))
     }
 
@@ -561,7 +561,7 @@ impl Actions {
     }
 
     /// Something that is changed itself: it exists, and it is not one of the allowed folders.
-    fn existing(&self, v: &str, what: &str) -> Result<PathBuf, Done> {
+    pub fn existing(&self, v: &str, what: &str) -> Result<PathBuf, Done> {
         let p = self.place(v, what)?;
         self.exists(&p, what)?;
         if self.guard.change_roots.iter().any(|r| r.starts_with(&p)) {
@@ -571,11 +571,11 @@ impl Actions {
     }
 
     /// The parent folder must be there.
-    fn free(&self, p: &Path, what: &str) -> Result<(), Done> {
+    pub fn free(&self, p: &Path, what: &str) -> Result<(), Done> {
         if there(p) { Err(conflict(&format!("{} already exists", self.shown(p, is_dir(p))), what)) } else { Ok(()) }
     }
 
-    fn stamped(&self, p: &Path) -> Result<(String, Tree), Done> {
+    pub fn stamped(&self, p: &Path) -> Result<(String, Tree), Done> {
         stamp(p).map_err(|e| failed(&e))
     }
 
@@ -745,8 +745,12 @@ impl Actions {
             "docs.create" => {
                 match arg(args, "type") {
                     None | Some("document") => {}
-                    Some("spreadsheet") => return Err(bad("Spreadsheets cannot be made here yet. Make a .csv file with files.create; docs.export can turn it into xlsx or ods.")),
-                    Some(_) => return Err(bad("Only documents can be made yet. Tell the user.")),
+                    Some("spreadsheet") => return self.plan_new_sheet(a("path"), a("text")),
+                    Some(_) => return Err(bad("Only documents and spreadsheets can be made yet. Tell the user.")),
+                }
+                // Asked for by its ending.
+                if self.new_sheet_kind(a("path")).is_some() {
+                    return self.plan_new_sheet(a("path"), a("text"));
                 }
                 let raw = a("path");
                 let mut p = self.place(raw, "path")?;
@@ -761,6 +765,7 @@ impl Actions {
                 r.texts.push(row("Its text", a("text")));
                 Ok(r)
             }
+            "sheets.set" | "docs.edit" | "docs.write" | "docs.set" => self.plan_office(action, args),
             "docs.export" => self.plan_export(a("file"), a("format"), arg(args, "dest")),
             _ => Err(plain(err("unknown_tool", None))),
         }

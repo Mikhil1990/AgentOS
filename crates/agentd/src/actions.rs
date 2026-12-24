@@ -19,15 +19,19 @@ use crate::guard::{Guard, Refused, holds_private_key};
 
 /// The actions that work now, by name. The list never changes during a run, so the server can reuse
 /// the part of the prompt that holds it.
-const READS: [&str; 9] = ["ask", "files.find", "files.get", "files.read", "processes.find", "reply", "suggest", "system.get", "tools.find"];
-const ALL: [&str; 21] = [
-    "ask", "docs.create", "docs.export", "files.compress", "files.copy", "files.create", "files.delete", "files.edit", "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write",
-    "processes.find", "reply", "suggest", "system.get", "tools.find", "undo.apply", "undo.find",
+const READS: [&str; 10] = ["ask", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tools.find"];
+const ALL: [&str; 26] = [
+    "ask", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "files.compress", "files.copy", "files.create", "files.delete", "files.edit", "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write",
+    "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tools.find", "undo.apply", "undo.find",
 ];
+
+/// They open office files, so they need the converters.
+const OFFICE: [&str; 6] = ["docs.edit", "docs.export", "docs.set", "docs.write", "sheets.get", "sheets.set"];
 
 /// `office`: the converters are there.
 pub fn offered(changes: bool, office: bool) -> Vec<&'static str> {
-    if changes { ALL.into_iter().filter(|a| office || *a != "docs.export").collect() } else { READS.to_vec() }
+    let all: &[&'static str] = if changes { &ALL } else { &READS };
+    all.iter().copied().filter(|a| office || !OFFICE.contains(a)).collect()
 }
 
 /// Needs the user's yes.
@@ -38,9 +42,9 @@ pub fn is_change(action: &str) -> bool {
 /// Arguments that name a file or folder (01).
 const PATHS: [&str; 5] = ["file", "folder", "path", "source", "dest"];
 
-const MAX_ROWS: usize = 10;
+pub const MAX_ROWS: usize = 10;
 const MAX_LINES: usize = 50;
-const MAX_CHARS: usize = 160;
+pub const MAX_CHARS: usize = 160;
 const MAX_FILE: u64 = 2_000_000;
 const MAX_VISITED: usize = 300_000;
 const MAX_WALK: Duration = Duration::from_secs(5);
@@ -86,7 +90,7 @@ struct Handles {
     next: HashMap<char, u32>,
 }
 
-fn blank(ok: bool) -> Outcome {
+pub fn blank(ok: bool) -> Outcome {
     Outcome { ok, error: None, changed: None, undo: None, data: None, text: None, more: None, approval: None, hint: None, for_action: None }
 }
 
@@ -133,6 +137,7 @@ impl Actions {
             "files.find" => self.files_find(args),
             "files.get" => self.files_get(args),
             "files.read" => self.files_read(args),
+            "sheets.get" => self.sheets_get(args),
             "system.get" => self.system_get(arg(args, "what").unwrap_or("")),
             "processes.find" => self.processes_find(args),
             "tools.find" => plain(err("not_found", Some(HINT_TOOLS))),
@@ -579,7 +584,7 @@ fn process_name(args: &[&str]) -> String {
 }
 
 /// A list as JSON lines of text for the record, with its true length.
-fn record<T>(items: &[T], line: impl Fn(&T) -> String, cut: bool) -> String {
+pub fn record<T>(items: &[T], line: impl Fn(&T) -> String, cut: bool) -> String {
     let rows: Vec<String> = items.iter().take(MAX_RECORDED_ROWS).map(|i| json_str(&line(i))).collect();
     format!("{{\"total\":{},\"search_cut\":{cut},\"rows\":[{}]}}", items.len(), rows.join(","))
 }

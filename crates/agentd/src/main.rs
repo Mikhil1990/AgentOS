@@ -9,14 +9,21 @@ mod changes;
 mod clock;
 mod config;
 mod convert;
+mod docs;
+mod edits;
+mod formula;
 mod guard;
 mod llama;
 mod locks;
 mod queue;
 mod record;
 mod shape;
+mod sheets;
+mod xml;
 #[cfg(test)]
 mod convert_tests;
+#[cfg(test)]
+mod edit_tests;
 #[cfg(test)]
 mod tests;
 

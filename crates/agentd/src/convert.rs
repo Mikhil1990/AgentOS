@@ -12,6 +12,8 @@ use std::sync::Mutex;
 
 use crate::changes::{Temp, new_file, tool};
 use crate::shape::{self, Counts, Need, Shape};
+use crate::sheets::Parts;
+use crate::xml;
 
 pub const MAX_DOC: u64 = 50_000_000;
 /// Of all results of one run together.
@@ -26,7 +28,14 @@ const PICTURES_LUA: &str = include_str!("pictures.lua");
 const OFFICE: &str = "office() { soffice -env:UserInstallation=file:///tmp/lo --headless --norestore --convert-to \"$1\" --outdir \"$2\" \"$3\" >&2 && [ -n \"$(ls -A \"$2\")\" ]; }\n";
 const XML: &str = "parts() { mkdir -p /tmp/x \"$2\" && unzip -q -o \"$1\" '*.xml' -d /tmp/x >&2; for f in /tmp/x/word/*.xml /tmp/x/xl/*.xml /tmp/x/xl/worksheets/*.xml /tmp/x/xl/charts/*.xml /tmp/x/content.xml /tmp/x/styles.xml; do [ -f \"$f\" ] && cp \"$f\" \"$2/\"; done; rm -rf /tmp/x; [ -n \"$(ls -A \"$2\")\" ]; }\n";
 
+/// All XML of a file, also in folders: a `/` in a name becomes `%`.
+const FLAT: &str = "flat() { rm -rf /tmp/x; mkdir -p /tmp/x \"$2\"; unzip -q -o \"$1\" '*.xml' '*.rels' -d /tmp/x >&2 || [ $? = 11 ]; (cd /tmp/x && find . -type f -print0 | while IFS= read -r -d '' f; do n=${f#./}; case $n in *%*) ;; *.xml|*.rels) cp \"$f\" \"$2/${n//\\//%}\";; esac; done); rm -rf /tmp/x; }\n";
+/// Puts the files of folder `$2` into the zip `$1`. The time is fixed: the same change gives the same bytes.
+const PACK: &str = "put() { (cd \"$2\" && find . -type f -exec touch -d '1990-01-01 00:00:00' {} + && find . -type f | sed 's|^\\./||' | sort | TZ=UTC zip -q -X \"$1\" -@ >&2); }\n";
+
 type Files = Vec<(String, Vec<u8>)>;
+/// Parts of an office file that get a new text.
+pub type Changed = Vec<(String, String)>;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Doc {
@@ -59,7 +68,7 @@ impl Doc {
     }
 
     /// The name it has in the sandbox; macros never matter there.
-    fn ext(self) -> &'static str {
+    pub fn ext(self) -> &'static str {
         match self {
             Doc::Markdown => "md",
             Doc::Docx => "docx",
@@ -119,6 +128,9 @@ pub struct Converters {
     root: PathBuf,
     /// The last export. The question and the change after the yes must show and write the same file.
     last: Mutex<Option<(String, Made)>>,
+    /// The same for the last edit, and the last spreadsheet that was read.
+    pub last_edit: Mutex<Option<(String, crate::edits::Edited)>>,
+    pub last_sheets: Mutex<Option<(String, std::sync::Arc<Vec<crate::sheets::Sheet>>)>>,
 }
 
 fn said(files: &Files, name: &str) -> String {
@@ -130,13 +142,18 @@ fn inside(files: &Files, folder: &str) -> Files {
     files.iter().filter_map(|(n, b)| Some((n.strip_prefix(folder)?.strip_prefix('/')?.to_string(), b.clone()))).collect()
 }
 
+/// The results of `flat` in one folder.
+fn parts_in(files: &Files, folder: &str) -> Parts {
+    inside(files, folder).into_iter().filter_map(|(n, b)| Some((n.replace('%', "/"), String::from_utf8(b).ok()?))).collect()
+}
+
 impl Converters {
     pub fn new(root: PathBuf) -> Result<Converters, String> {
         for p in [root.join("usr/bin/pandoc"), root.join("usr/bin/soffice"), root.join("usr/bin/typst"), "/usr/bin/bwrap".into()] {
             // A link inside the folder can point to a place that is only there in the sandbox.
             fs::symlink_metadata(&p).map_err(|_| format!("{} is missing", p.display()))?;
         }
-        Ok(Converters { root, last: Mutex::new(None) })
+        Ok(Converters { root, last: Mutex::new(None), last_edit: Mutex::new(None), last_sheets: Mutex::new(None) })
     }
 
     #[cfg(test)]
@@ -161,7 +178,7 @@ impl Converters {
         }
         let s = |p: &Path| p.to_string_lossy().into_owned();
         let (root, input, out_dir) = (s(&self.root), s(&input), s(&out));
-        let script = format!("mkdir -p /tmp/h; cp -r /tmp/in /tmp/w; cd /tmp/w\n{OFFICE}{XML}{script}");
+        let script = format!("mkdir -p /tmp/h; cp -r /tmp/in /tmp/w; cd /tmp/w\n{OFFICE}{XML}{FLAT}{PACK}{script}");
         #[rustfmt::skip]
         let args = [
             "-k", "5", SECONDS, "prlimit", "--as=8000000000", "--fsize=200000000", "--core=0", "--",
@@ -202,6 +219,12 @@ impl Converters {
         }
         got.sort();
         Ok(got)
+    }
+
+    pub fn shape_of(d: Doc, parts: &Parts) -> Shape {
+        // `shape.rs` knows the parts by their last name.
+        let files: Files = parts.iter().filter(|(n, _)| !["_rels", "docProps", "theme", "glossary", "customXml", "META-INF"].iter().any(|f| n.contains(f))).map(|(n, t)| (n.rsplit('/').next().unwrap_or(n).to_string(), t.clone().into_bytes())).collect();
+        Self::shape(d, &files)
     }
 
     fn shape(d: Doc, parts: &Files) -> Shape {
@@ -308,12 +331,62 @@ impl Converters {
 
     /// For another thread, with a memory of its own for the last export.
     pub fn twin(&self) -> Converters {
-        Converters { root: self.root.clone(), last: Mutex::new(None) }
+        Converters { root: self.root.clone(), last: Mutex::new(None), last_edit: Mutex::new(None), last_sheets: Mutex::new(None) }
     }
 
     #[cfg(test)]
     pub fn forget(&self) {
         *self.last.lock().unwrap_or_else(|p| p.into_inner()) = None;
+        *self.last_edit.lock().unwrap_or_else(|p| p.into_inner()) = None;
+    }
+
+    /// The XML inside an office file, by name. The list of the zip is checked before.
+    pub fn unpack(&self, data: &[u8]) -> Result<Parts, String> {
+        xml::zip_list(data)?;
+        Ok(parts_in(&self.run(&[("f.zip", data)], "flat /tmp/w/f.zip /tmp/out/p")?, "p"))
+    }
+
+    /// The same file with new texts for some parts; `gone` are taken out. All other parts must
+    /// still be there byte for byte.
+    pub fn pack(&self, data: &[u8], changed: &Changed, gone: &[&str]) -> Result<Vec<u8>, String> {
+        let names: Vec<String> = changed.iter().map(|c| format!("n/{}", c.0)).collect();
+        let list = gone.join("\n");
+        let mut files: Vec<(&str, &[u8])> = vec![("f.zip", data), ("gone", list.as_bytes())];
+        files.extend(names.iter().zip(changed).map(|(n, c)| (n.as_str(), c.1.as_bytes())));
+        let drop = if gone.is_empty() { "" } else { "zip -q -d /tmp/w/f.zip -@ < gone >&2;" };
+        let r = self.run(&files, &format!("set -e; {drop} put /tmp/w/f.zip n; cp f.zip /tmp/out/r"))?;
+        let new = r.into_iter().next().ok_or("nothing came out")?.1;
+        xml::same_parts(data, &new, &changed.iter().map(|c| c.0.as_str()).collect::<Vec<_>>(), gone)?;
+        Ok(new)
+    }
+
+    /// What LibreOffice calculates for some versions of a spreadsheet: each as the XML of an ods
+    /// and, for an Excel file, of an xlsx file.
+    pub fn calculate(&self, ext: &str, data: &[u8], versions: &[Changed]) -> Result<Vec<(Parts, Parts)>, String> {
+        let mut files: Vec<(String, &[u8])> = vec![("f.zip".into(), data)];
+        for (i, v) in versions.iter().enumerate() {
+            files.extend(v.iter().map(|(n, t)| (format!("n{i}/{n}"), t.as_bytes())));
+        }
+        let files: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), *b)).collect();
+        let n: Vec<String> = (0..versions.len()).map(|i| i.to_string()).collect();
+        let all = n.join(" ");
+        let names = n.iter().map(|i| format!("v{i}.{ext}")).collect::<Vec<_>>().join(" ");
+        let excel = if ext == "ods" { String::new() } else { format!("$lo --convert-to xlsx --outdir /tmp/x1 {names} >&2; for i in {all}; do flat /tmp/x1/v$i.xlsx /tmp/out/x$i; done;") };
+        let r = self.run(&files, &format!("set -e; lo='soffice -env:UserInstallation=file:///tmp/lo --headless --norestore'; for i in {all}; do cp f.zip v$i.{ext}; [ ! -d n$i ] || put /tmp/w/v$i.{ext} n$i; done; $lo --convert-to ods --outdir /tmp/o1 {names} >&2; for i in {all}; do flat /tmp/o1/v$i.ods /tmp/out/o$i; done; {excel}"))?;
+        Ok(n.iter().map(|i| (parts_in(&r, &format!("o{i}")), parts_in(&r, &format!("x{i}")))).collect())
+    }
+
+    /// A spreadsheet as the XML of an ods file, with its cells as they are shown.
+    pub fn as_ods(&self, d: Doc, data: &[u8]) -> Result<String, String> {
+        let name = format!("f.{}", d.ext());
+        let make = if d == Doc::Ods { format!("cp {name} /tmp/o.ods") } else { format!("office ods /tmp/o1 {name}; mv /tmp/o1/f.ods /tmp/o.ods") };
+        let r = self.run(&[(&name, data)], &format!("set -e; {make}; flat /tmp/o.ods /tmp/out/p"))?;
+        parts_in(&r, "p").remove("content.xml").ok_or_else(|| "it could not be opened".into())
+    }
+
+    /// A new spreadsheet from CSV text.
+    pub fn new_sheet(&self, key: &str, csv: &[u8], format: &str) -> Result<Made, String> {
+        self.export(key, Doc::Csv, csv, &[], format)
     }
 
     fn make(&self, d: Doc, data: &[u8], pictures: &[(String, Vec<u8>)], format: &str) -> Result<Made, String> {

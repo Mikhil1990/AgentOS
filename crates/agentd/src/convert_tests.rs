@@ -216,3 +216,17 @@ fn missing_fonts_are_found() {
 fn picture_names_stay_near() {
     assert_eq!(picture_names("![a](x.png) ![b](./sub/y%20z.png \"t\") ![c](/etc/passwd) ![d](../up.png) ![e](https://e.org/i.png) ![f](<a b.png>) [no](n.png)"), ["x.png", "sub/y z.png", "a b.png"]);
 }
+
+#[test]
+fn repeated_texts_are_not_lost() {
+    let Some(c) = office() else { return };
+    let csv = "a,x y,x y\n".repeat(5) + "b,x,\nb,x,\n";
+    let mut made = std::collections::HashMap::new();
+    for f in ["xlsx", "ods"] {
+        let m = c.export(f, Doc::Csv, csv.as_bytes(), &[], f).unwrap();
+        assert_eq!(m.lost, Vec::<String>::new(), "csv to {f}");
+        made.insert(f, m.data);
+    }
+    assert_eq!(c.export("1", Doc::Xlsx, &made["xlsx"], &[], "ods").unwrap().lost, Vec::<String>::new());
+    assert_eq!(c.export("2", Doc::Ods, &made["ods"], &[], "xlsx").unwrap().lost, Vec::<String>::new());
+}

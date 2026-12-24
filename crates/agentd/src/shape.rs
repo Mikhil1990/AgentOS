@@ -176,7 +176,7 @@ pub fn xml<'a>(s: &'a str, mut f: impl FnMut(Tok<'a>)) {
 }
 
 /// The `>` that ends a tag; one inside a quoted value does not.
-fn tag_end(s: &str) -> Option<usize> {
+pub fn tag_end(s: &str) -> Option<usize> {
     let mut quote = None;
     s.bytes().enumerate().find_map(|(i, b)| {
         match (quote, b) {
@@ -189,7 +189,7 @@ fn tag_end(s: &str) -> Option<usize> {
     })
 }
 
-fn entities(s: &str) -> String {
+pub fn entities(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut rest = s;
     while let Some(i) = rest.find('&') {
@@ -404,33 +404,41 @@ pub fn of_xlsx(parts: &Parts) -> Shape {
     let mut s = Shape::default();
     let c = &mut s.counts;
     xml(&part(parts, "workbook.xml"), |t| c.sheets += matches!(t, Tok::Open("sheet", ..)) as u32);
-    let mut texts = String::new();
-    let mut collect = |x: &str| {
-        let (mut inside, mut sound) = (false, false);
+    // A text that several cells hold is stored once, so count it for each cell.
+    let list = |x: &str| {
+        let (mut out, mut inside, mut sound) = (vec![String::new()], false, false);
         xml(x, |t| match t {
             Tok::Open("rPh", _, false) => sound = true,
             Tok::Close("rPh") => sound = false,
             Tok::Open("t", _, closed) => inside = !closed,
             Tok::Close("t") => inside = false,
-            Tok::Close("si" | "is") => texts.push(' '),
-            Tok::Text(t) if inside && !sound => texts += &t,
+            Tok::Close("si" | "is") | Tok::Open("si", _, true) => out.push(String::new()),
+            Tok::Text(t) if inside && !sound => out.last_mut().into_iter().for_each(|o| *o += &t),
             _ => {}
         });
+        out
     };
-    collect(&part(parts, "sharedStrings.xml"));
+    let shared = list(&part(parts, "sharedStrings.xml"));
+    let mut texts = String::new();
     for (_, b) in parts.iter().filter(|(n, _)| n.starts_with("sheet")) {
         let b = String::from_utf8_lossy(b);
-        let (mut value, mut filled) = (false, false);
+        let (mut value, mut filled, mut points) = (false, false, false);
         xml(&b, |t| match t {
-            Tok::Open("c", ..) => filled = false,
+            Tok::Open("c", a, _) => (filled, points) = (false, attr(a, "t").as_deref() == Some("s")),
             Tok::Open("v" | "t", _, closed) => value = !closed,
             Tok::Close("v" | "t") => value = false,
-            Tok::Text(t) if value => filled |= !t.trim().is_empty(),
+            Tok::Text(t) if value => {
+                filled |= !t.trim().is_empty();
+                if let Some(s) = t.trim().parse::<usize>().ok().filter(|_| points).and_then(|n| shared.get(n)) {
+                    texts += s;
+                    texts.push(' ');
+                }
+            }
             Tok::Close("c") => c.cells += filled as u32,
             Tok::Open("f", ..) => c.formulas += 1,
             _ => {}
         });
-        collect(&b);
+        texts += &list(&b).join(" ");
     }
     c.objects = parts.iter().filter(|(n, _)| n.starts_with("chart") && n[5..].starts_with(|c: char| c.is_ascii_digit())).count() as u32;
     words(&texts, &mut s);
@@ -443,6 +451,8 @@ pub fn of_ods(parts: &Parts) -> Shape {
     let c = &mut s.counts;
     // Numbers and dates count as cells; their text depends on the format.
     let (mut text, mut off, mut p, mut body, mut wordy) = (String::new(), 0u32, 0u32, false, false);
+    // Equal cells and rows are stored once, with a number.
+    let (mut rows, mut times, mut found) = (1u32, 1u32, HashMap::<String, u32>::new());
     xml(&part(parts, "content.xml"), |t| match t {
         Tok::Open("office:spreadsheet", ..) => body = true,
         _ if !body => {}
@@ -455,9 +465,12 @@ pub fn of_ods(parts: &Parts) -> Shape {
             let n: u32 = attr(a, "table:number-columns-repeated").and_then(|n| n.parse().ok()).unwrap_or(1);
             let kind = attr(a, "office:value-type");
             wordy = kind.as_deref() == Some("string");
-            c.cells += if kind.is_some() { n } else { 0 };
-            c.formulas += if attr(a, "table:formula").is_some() { n } else { 0 };
+            times = n.saturating_mul(rows);
+            c.cells += if kind.is_some() { times } else { 0 };
+            c.formulas += if attr(a, "table:formula").is_some() { times } else { 0 };
         }
+        Tok::Open("table:table-row", a, _) => rows = attr(a, "table:number-rows-repeated").and_then(|n| n.parse().ok()).unwrap_or(1),
+        Tok::Close("table:table-cell") => *found.entry(std::mem::take(&mut text)).or_insert(0) += times,
         Tok::Open("text:p", _, false) => p += 1,
         Tok::Close("text:p") => {
             p = p.saturating_sub(1);
@@ -466,7 +479,12 @@ pub fn of_ods(parts: &Parts) -> Shape {
         Tok::Text(t) if p > 0 && wordy => text += &t,
         _ => {}
     });
-    words(&text, &mut s);
+    for (t, n) in found {
+        let mut one = Shape::default();
+        words(&t, &mut one);
+        one.words.into_iter().for_each(|(w, k)| *s.words.entry(w).or_insert(0) += k * n);
+        s.signs.extend(one.signs);
+    }
     s
 }
 

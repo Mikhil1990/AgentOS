@@ -450,6 +450,12 @@ fn action_word(action: &str) -> &str {
         "files.extract" => "Unpack",
         "files.delete" => "Move to the trash",
         "undo.apply" => "Undo",
+        "docs.create" => "Create a document",
+        "docs.export" => "Export",
+        "docs.edit" => "Edit a document",
+        "docs.write" => "Add to a document",
+        "docs.set" => "Change the look",
+        "sheets.set" => "Change a cell",
         a => a,
     }
 }

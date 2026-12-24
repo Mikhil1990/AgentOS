@@ -290,20 +290,20 @@ fn without_a_sort_the_nearest_files_come_first() {
 
 // ---------- changes (D70) ----------
 
-mod changes {
+pub mod changes {
     use super::*;
     use crate::changes::{Op, Plan, Undo, visible};
     use std::os::unix::fs::PermissionsExt;
     use std::process::Command;
 
     /// Documents may be read, Documents/T may be changed. The trash is in the same home.
-    struct T {
-        h: Home,
-        a: Actions,
+    pub struct T {
+        pub h: Home,
+        pub a: Actions,
         n: u32,
     }
 
-    fn t() -> T {
+    pub fn t() -> T {
         let h = home();
         let d = h.0.join("Documents/T");
         fs::create_dir_all(d.join("dir/inner")).unwrap();
@@ -319,46 +319,46 @@ mod changes {
         T { a, h, n: 0 }
     }
 
-    fn args(v: &[(&str, &str)]) -> Vec<(String, String)> {
+    pub fn args(v: &[(&str, &str)]) -> Vec<(String, String)> {
         v.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
     }
 
     impl T {
-        fn p(&self, s: &str) -> PathBuf {
+        pub fn p(&self, s: &str) -> PathBuf {
             self.h.0.join("Documents/T").join(s)
         }
-        fn plan(&self, action: &str, v: &[(&str, &str)]) -> Plan {
-            self.a.plan(action, &args(v)).unwrap_or_else(|d| panic!("{action} {v:?}: {:?}", d.shown))
+        pub fn plan(&self, action: &str, v: &[(&str, &str)]) -> Plan {
+            self.a.plan(action, &args(v)).unwrap_or_else(|d| panic!("{action}: {:?} {v:.200?}", d.shown))
         }
-        fn error(&self, action: &str, v: &[(&str, &str)]) -> String {
+        pub fn error(&self, action: &str, v: &[(&str, &str)]) -> String {
             match self.a.plan(action, &args(v)) {
                 Ok(p) => panic!("{action} {v:?} was planned: {p:?}"),
                 Err(d) => d.shown.error.unwrap(),
             }
         }
         /// Plans, does it, and takes the undo through its text, as the history does.
-        fn act(&mut self, action: &str, v: &[(&str, &str)]) -> Undo {
+        pub fn act(&mut self, action: &str, v: &[(&str, &str)]) -> Undo {
             let p = self.plan(action, v);
             let u = self.run(&p).unwrap().unwrap();
             let back = Undo::from_text(&u.to_text()).unwrap();
             assert_eq!(back, u);
             back
         }
-        fn run(&mut self, p: &Plan) -> Result<Option<Undo>, String> {
+        pub fn run(&mut self, p: &Plan) -> Result<Option<Undo>, String> {
             self.n += 1;
             let b = self.h.0.join(format!("old/{}", self.n));
             self.a.apply(p, &b)
         }
-        fn undo(&mut self, u: &Undo) {
+        pub fn undo(&mut self, u: &Undo) {
             assert!(u.holds(), "the quick look says the same: {}", u.to_text());
             let p = self.a.plan_undo(1, u).unwrap_or_else(|d| panic!("{:?}", d.shown));
             assert_eq!(self.run(&p).unwrap(), None);
         }
-        fn undo_error(&self, u: &Undo) -> String {
+        pub fn undo_error(&self, u: &Undo) -> String {
             self.a.plan_undo(1, u).err().expect("must not be undone").shown.error.unwrap()
         }
         /// Every name and text below the folder, unfinished things too.
-        fn all(&self) -> Vec<(String, String)> {
+        pub fn all(&self) -> Vec<(String, String)> {
             let (mut out, mut todo) = (vec![], vec![self.p("")]);
             while let Some(d) = todo.pop() {
                 for e in fs::read_dir(d).unwrap().flatten() {
