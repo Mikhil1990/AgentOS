@@ -44,4 +44,7 @@ Needs a Rust toolchain.
 ## Notes
 
 - Facts about other companies, models and prices in `docs/` come from an early research session. They are not yet checked.
-- No license has been chosen yet. Until one is added, all rights are reserved.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Noncommercial use only; commercial use needs written permission. Third-party code, data and models keep their own licenses.
