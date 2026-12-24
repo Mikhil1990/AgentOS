@@ -17,7 +17,7 @@ const MAX_CELLS: usize = 3_000_000;
 /// Text of all cells together. Many cells can point to one long text, so a small file can hold far
 /// more than fits in memory.
 const MAX_CELL_TEXT: usize = 200_000_000;
-const TOO_MUCH: &str = "its cells hold too much text";
+pub const TOO_MUCH: &str = "its cells hold too much text";
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum Kind {

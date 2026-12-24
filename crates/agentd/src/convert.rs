@@ -12,7 +12,7 @@ use std::sync::Mutex;
 
 use crate::changes::{Temp, new_file, tool};
 use crate::shape::{self, Counts, Need, Shape};
-use crate::sheets::Parts;
+use crate::sheets::{self, Parts};
 use crate::xml;
 
 pub const MAX_DOC: u64 = 50_000_000;
@@ -274,6 +274,7 @@ impl Converters {
                 Ok(Made { data: text.into(), lost: shape::lost(&old, &new, Need::All), check: FULL, warn: None })
             }
             Doc::Xlsx | Doc::Ods => {
+                self.not_flooded(d, data)?;
                 let name = format!("f.{}", d.ext());
                 // One file for each sheet, the cells as they are shown.
                 let r = self.run(&[(&name, data)], &format!("set -e; parts {name} /tmp/out/p; mkdir /tmp/out/s; office 'csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false,false,false,-1' /tmp/out/s {name}"))?;
@@ -376,8 +377,23 @@ impl Converters {
         Ok(n.iter().map(|i| (parts_in(&r, &format!("o{i}")), parts_in(&r, &format!("x{i}")))).collect())
     }
 
+    /// An Excel file with long texts that many cells point to keeps LibreOffice busy for more than a
+    /// minute, only to fail. Looked at here first, and only when its texts are long.
+    fn not_flooded(&self, d: Doc, data: &[u8]) -> Result<(), String> {
+        let long = |e: &xml::Entry| e.size > 300_000 && e.name.to_lowercase().ends_with("sharedstrings.xml");
+        if d != Doc::Xlsx || !xml::zip_list(data).is_ok_and(|l| l.iter().any(long)) {
+            return Ok(());
+        }
+        // Any other fault is for the converter to find: it can read more than we can.
+        match self.unpack(data).and_then(|p| sheets::read_xlsx(&p)) {
+            Err(e) if e == sheets::TOO_MUCH => Err(e),
+            _ => Ok(()),
+        }
+    }
+
     /// A spreadsheet as the XML of an ods file, with its cells as they are shown.
     pub fn as_ods(&self, d: Doc, data: &[u8]) -> Result<String, String> {
+        self.not_flooded(d, data)?;
         let name = format!("f.{}", d.ext());
         let make = if d == Doc::Ods { format!("cp {name} /tmp/o.ods") } else { format!("office ods /tmp/o1 {name}; mv /tmp/o1/f.ods /tmp/o.ods") };
         let r = self.run(&[(&name, data)], &format!("set -e; {make}; flat /tmp/o.ods /tmp/out/p"))?;

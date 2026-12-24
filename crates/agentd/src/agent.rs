@@ -676,7 +676,12 @@ fn in_time(cancel: &AtomicBool, until: Instant) -> Result<(), Stop> {
 
 /// The specs are part of the program, so it runs without the repo.
 pub fn vocab() -> Result<Vocab, String> {
-    Vocab::from_texts(include_str!("../../../training/vocab/01-action-vocabulary.md"), include_str!("../../../training/vocab/07-about-texts.md"))
+    let mut v = Vocab::from_texts(include_str!("../../../training/vocab/01-action-vocabulary.md"), include_str!("../../../training/vocab/07-about-texts.md"))?;
+    // In the app only: without this the model writes the title of a new section as plain text.
+    if let Some(a) = v.actions.get_mut("docs.write") {
+        a.about = a.about.replace(" Changes state;", " The text is Markdown: a title starts with #. Changes state;");
+    }
+    Ok(v)
 }
 
 /// What was written of a `reply`, `ask` or `suggest` that hit the length limit.

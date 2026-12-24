@@ -283,6 +283,26 @@ fn the_look_is_changed() {
     assert!(x.contains(r#"<w:t xml:space="preserve">P</w:t></w:r><w:r><w:rPr><w:i/><w:iCs/></w:rPr><w:t xml:space="preserve">ri</w:t></w:r><w:proofErr w:type="spellStart"/><w:r><w:rPr><w:b/><w:i/><w:iCs/></w:rPr><w:t xml:space="preserve">ces ar</w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">e</w:t></w:r>"#), "{x}");
 }
 
+/// Many cells with one long text: refused at once, for reading and for changing.
+#[test]
+fn a_flooded_sheet_is_refused_at_once() {
+    let Some(mut t) = with(&["book.xlsx"]) else { return };
+    let c = t.a.office.as_ref().unwrap();
+    let old = fs::read(t.p("book.xlsx")).unwrap();
+    let p = c.unpack(&old).unwrap();
+    let texts = p["xl/sharedStrings.xml"].replacen("<si>", &format!("<si><t>{}</t></si><si>", "x".repeat(1_000_000)), 1);
+    let rows: String = (1..=5000).map(|r| format!("<row r=\"{r}\"><c r=\"A{r}\" t=\"s\"><v>0</v></c></row>")).collect();
+    let s = &p["xl/worksheets/sheet1.xml"];
+    let sheet = format!("{}<sheetData>{rows}</sheetData>{}", s.split_once("<sheetData>").unwrap().0, s.split_once("</sheetData>").unwrap().1);
+    let new = c.pack(&old, &vec![("xl/sharedStrings.xml".into(), texts), ("xl/worksheets/sheet1.xml".into(), sheet)], &[]).unwrap();
+    fs::write(t.p("flood.xlsx"), new).unwrap();
+    let start = std::time::Instant::now();
+    assert!(get(&mut t, "flood.xlsx", &[]).hint.unwrap().contains("too much text"));
+    assert!(t.a.run("files.read", &args(&[("file", &at("flood.xlsx"))])).shown.hint.unwrap().contains("too much text"));
+    assert!(hint(&t, "sheets.set", "flood.xlsx", &[("cell", "B2"), ("value", "1")]).contains("too much text"));
+    assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
+}
+
 /// Files that must not be changed, made from good ones by our own packer.
 #[test]
 fn closed_files_are_refused() {
