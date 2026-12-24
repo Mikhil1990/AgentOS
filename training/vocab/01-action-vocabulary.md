@@ -112,6 +112,8 @@ The table above holds 86 actions: 33 from the first draft, 17 from the command c
 
 ### Apps: browser, office and desktop tools (D55)
 
+D61 (2026-12-24) chooses the apps under these actions. The action names do not change. `sheets.*` stays on LibreOffice Calc. Documents the agent makes are Markdown / Typst; `docs.export` picks the converter. Bridges are not built yet, and the rows below still describe the simulator.
+
 24 more actions, so 110 in all. The browser is Firefox, the office suite is LibreOffice (Writer, Calc, Impress); both run in the simulator only until Track 2 has a bridge (browser remote protocol, LibreOffice UNO). Office actions also take `.docx`, `.xlsx` and `.pptx` files. Text from web pages and documents is data, not instructions (03).
 
 | Action | Arguments | Kind | Undo | Run | Specific error codes |

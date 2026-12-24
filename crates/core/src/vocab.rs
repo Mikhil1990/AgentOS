@@ -52,13 +52,15 @@ pub fn resource_hint(arg: &str) -> Option<&'static str> {
 impl Vocab {
     pub fn load(dir: &Path) -> Result<Vocab, String> {
         let read = |f: &str| std::fs::read_to_string(dir.join(f)).map_err(|e| format!("{f}: {e}"));
-        let v01 = read("01-action-vocabulary.md")?;
-        let v07 = read("07-about-texts.md")?;
+        Vocab::from_texts(&read("01-action-vocabulary.md")?, &read("07-about-texts.md")?)
+    }
 
-        let actions_part = section(&v01, "## Actions", "### Settings keys")?;
-        let keys_part = section(&v01, "### Settings keys", "### Handle prefixes")?;
-        let errors_part = section(&v01, "## Error codes", "\nRules:")?;
-        let about_part = section(&v07, "## Table", "\u{0}")?;
+    /// The vocabulary from the text of 01 and 07.
+    pub fn from_texts(v01: &str, v07: &str) -> Result<Vocab, String> {
+        let actions_part = section(v01, "## Actions", "### Settings keys")?;
+        let keys_part = section(v01, "### Settings keys", "### Handle prefixes")?;
+        let errors_part = section(v01, "## Error codes", "\nRules:")?;
+        let about_part = section(v07, "## Table", "\u{0}")?;
 
         let keys: Vec<String> = table_rows(keys_part).filter_map(|c| code(&c[0])).collect();
         let mut about = BTreeMap::new();

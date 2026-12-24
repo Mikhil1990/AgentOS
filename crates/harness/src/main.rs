@@ -19,13 +19,11 @@
 
 mod backend;
 mod case;
-mod parse;
 mod play;
 mod render;
-mod server;
 mod verify;
-mod vocab;
 
+use agentos_core::{parse, server, vocab};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 

@@ -1,0 +1,4 @@
+# Build libraries for crates/window; nothing from here ships.
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf -y -q install --setopt=install_weak_deps=False gcc gcc-c++ make cmake git-core pkgconf-pkg-config \
+    wayland-devel libxkbcommon-devel fontconfig-devel freetype-devel expat-devel libglvnd-devel mesa-libEGL-devel && dnf clean all

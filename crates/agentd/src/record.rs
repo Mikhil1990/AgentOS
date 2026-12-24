@@ -1,0 +1,135 @@
+//! The full record of every request (D63): what came in, what the model got and gave, what ran,
+//! and what went out. Local SQLite file, readable only by the user. Every step is written when it
+//! happens, so a crash loses at most the step in progress.
+
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::path::Path;
+
+use agentos_core::stream::Turn;
+use rusqlite::{Connection, params};
+
+use crate::clock::now_ms;
+
+const SCHEMA: &str = "
+create table if not exists setups (id integer primary key, first_used integer not null, text text not null unique);
+create table if not exists requests (
+  id integer primary key, setup_id integer not null references setups(id), started_ms integer not null, ended_ms integer,
+  continues integer references requests(id), request text not null, state text, tools text,
+  end_kind text, answer text, error text, rating text, rating_note text, rated_ms integer, program text, run_ms integer);
+create table if not exists turns (
+  id integer primary key, request_id integer not null references requests(id), n integer not null, started_ms integer not null, ended_ms integer,
+  body text not null, raw_reply text, thinking text, content text, call text, finish text, error text,
+  cache_n integer, prompt_n integer, prompt_ms real, predicted_n integer, predicted_ms real, unique (request_id, n));
+create table if not exists calls (
+  id integer primary key, turn_id integer not null references turns(id), started_ms integer not null, ended_ms integer,
+  action text not null, args text not null, args_used text not null, policy text, user_answer text, result_shown text, result_full text);
+create table if not exists events (id integer primary key, request_id integer references requests(id), t_ms integer not null, kind text not null, detail text not null);
+create index if not exists turns_request on turns(request_id);
+create index if not exists calls_turn on calls(turn_id);
+";
+
+/// A request of the window that a stop of the service left open: number and text.
+pub type Lost = Vec<(i64, String)>;
+
+pub struct Record(Connection, Lost);
+
+type R<T> = Result<T, String>;
+
+fn e(x: rusqlite::Error) -> String {
+    format!("record: {x}")
+}
+
+impl Record {
+    pub fn open(path: &Path) -> R<Record> {
+        if let Some(d) = path.parent() {
+            std::fs::DirBuilder::new().recursive(true).mode(0o700).create(d).map_err(|x| format!("{}: {x}", d.display()))?;
+        }
+        // Create the file first, so it never exists with wider rights.
+        std::fs::OpenOptions::new().create(true).append(true).mode(0o600).open(path).map_err(|x| format!("{}: {x}", path.display()))?;
+        let c = Connection::open(path).map_err(e)?;
+        c.busy_timeout(std::time::Duration::from_secs(5)).map_err(e)?;
+        c.query_row("pragma journal_mode=wal", [], |_| Ok(())).map_err(e)?;
+        c.execute_batch("pragma synchronous=full; pragma foreign_keys=on;").map_err(e)?;
+        c.execute_batch(SCHEMA).map_err(e)?;
+        // Columns that a file from before D68 does not have.
+        for col in ["program text", "run_ms integer"] {
+            let name = col.split(' ').next().unwrap_or_default();
+            if c.query_row("select count(*) from pragma_table_info('requests') where name = ?1", [name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
+                c.execute(&format!("alter table requests add column {col}"), []).map_err(e)?;
+            }
+        }
+        // Requests that a crash or a stop left open. The answer to a question makes no sense alone.
+        let lost = c
+            .prepare("select id, request from requests where end_kind is null and continues is null and program = ?1 order by id")
+            .and_then(|mut s| s.query_map([crate::WINDOW], |r| Ok((r.get(0)?, r.get(1)?)))?.collect())
+            .map_err(e)?;
+        c.execute("update requests set end_kind='interrupted' where end_kind is null", []).map_err(e)?;
+        Ok(Record(c, lost))
+    }
+
+    /// Hands out the lost requests, once.
+    pub fn lost(&mut self) -> Lost {
+        std::mem::take(&mut self.1)
+    }
+
+    /// The model, adapter, settings and version in use; the same setup is stored once.
+    pub fn setup(&self, text: &str) -> R<i64> {
+        self.0.execute("insert into setups (first_used, text) values (?1, ?2) on conflict do nothing", params![now_ms(), text]).map_err(e)?;
+        self.0.query_row("select id from setups where text = ?1", [text], |r| r.get(0)).map_err(e)
+    }
+
+    /// `program` is the name of the program that asked, so tests and own requests can be told apart.
+    pub fn request(&self, setup: i64, text: &str, continues: Option<i64>, program: &str) -> R<i64> {
+        self.0.execute("insert into requests (setup_id, started_ms, request, continues, program) values (?1, ?2, ?3, ?4, ?5)", params![setup, now_ms(), text, continues, program]).map_err(e)?;
+        Ok(self.0.last_insert_rowid())
+    }
+
+    /// The request left the queue. The time before it is waiting time.
+    pub fn run(&self, request: i64) -> R<()> {
+        self.0.execute("update requests set run_ms = ?2 where id = ?1", params![request, now_ms()]).map(|_| ()).map_err(e)
+    }
+
+    pub fn input(&self, request: i64, state: &str, tools: &str) -> R<()> {
+        self.0.execute("update requests set state = ?2, tools = ?3 where id = ?1", params![request, state, tools]).map(|_| ()).map_err(e)
+    }
+
+    /// Before the model is asked: the exact body.
+    pub fn turn(&self, request: i64, n: u32, body: &str) -> R<i64> {
+        self.0.execute("insert into turns (request_id, n, started_ms, body) values (?1, ?2, ?3, ?4)", params![request, n, now_ms(), body]).map_err(e)?;
+        Ok(self.0.last_insert_rowid())
+    }
+
+    /// After the model answered, failed or was stopped: everything that came.
+    pub fn turn_end(&self, id: i64, t: &Turn, call: &str, error: Option<&str>) -> R<()> {
+        self.0
+            .execute(
+                "update turns set ended_ms=?2, raw_reply=?3, thinking=?4, content=?5, call=?6, finish=?7, error=?8, cache_n=?9, prompt_n=?10, prompt_ms=?11, predicted_n=?12, predicted_ms=?13 where id=?1",
+                params![id, now_ms(), t.raw, t.reasoning, t.content, call, t.finish, error, t.timings.cache_n, t.timings.prompt_n, t.timings.prompt_ms, t.timings.predicted_n, t.timings.predicted_ms],
+            )
+            .map(|_| ())
+            .map_err(e)
+    }
+
+    /// `args` as the model wrote them, `used` as they ran.
+    pub fn call(&self, turn: i64, action: &str, args: &str, used: &str) -> R<i64> {
+        self.0.execute("insert into calls (turn_id, started_ms, action, args, args_used) values (?1, ?2, ?3, ?4, ?5)", params![turn, now_ms(), action, args, used]).map_err(e)?;
+        Ok(self.0.last_insert_rowid())
+    }
+
+    pub fn call_end(&self, id: i64, policy: &str, shown: &str, full: &str) -> R<()> {
+        self.0.execute("update calls set ended_ms=?2, policy=?3, result_shown=?4, result_full=?5 where id=?1", params![id, now_ms(), policy, shown, full]).map(|_| ()).map_err(e)
+    }
+
+    pub fn end(&self, request: i64, kind: &str, answer: &str, error: Option<&str>) -> R<()> {
+        self.0.execute("update requests set ended_ms=?2, end_kind=?3, answer=?4, error=?5 where id=?1", params![request, now_ms(), kind, answer, error]).map(|_| ()).map_err(e)
+    }
+
+    /// Returns false when there is no such finished request.
+    pub fn rate(&self, request: i64, rating: &str, note: &str) -> R<bool> {
+        self.0.execute("update requests set rating=?2, rating_note=?3, rated_ms=?4 where id=?1 and end_kind is not null", params![request, rating, note, now_ms()]).map(|n| n == 1).map_err(e)
+    }
+
+    pub fn event(&self, request: Option<i64>, kind: &str, detail: &str) -> R<()> {
+        self.0.execute("insert into events (request_id, t_ms, kind, detail) values (?1, ?2, ?3, ?4)", params![request, now_ms(), kind, detail]).map(|_| ()).map_err(e)
+    }
+}

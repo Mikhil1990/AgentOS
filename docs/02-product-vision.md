@@ -128,6 +128,8 @@ Relationship with existing apps:
 
 ## 8. First prototype scope
 
+**Order changed by README D62.** The first version for daily use is action on request: a window where you type a request, see each step, allow or deny it, and undo it. The context graph and attention engine below come after it.
+
 1. **Context Graph** — ongoing activities, projects, documents, unresolved matters.
 2. **Attention Engine** — what to show, when and why.
 3. **Local Intelligence** — small specialised model for understanding, classification and action planning.

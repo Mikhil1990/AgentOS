@@ -1,0 +1,89 @@
+//! The settings file, `~/.config/agentos/config.yaml`. No model is named in the code.
+
+use std::path::{Path, PathBuf};
+
+use serde::Deserialize;
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Config {
+    /// The llama-server program and the folders of its libraries.
+    pub server: String,
+    #[serde(default)]
+    pub library_folders: Vec<String>,
+    pub model: String,
+    #[serde(default)]
+    pub adapter: Option<String>,
+    /// JSON for `--chat-template-kwargs`.
+    #[serde(default)]
+    pub template_options: Option<String>,
+    /// More llama-server arguments.
+    #[serde(default)]
+    pub server_args: Vec<String>,
+    #[serde(default = "port")]
+    pub port: u16,
+    /// Unload the model after this many minutes without a request. 0 = never.
+    #[serde(default = "idle")]
+    pub unload_after_minutes: u64,
+    /// Free memory the model needs before it is loaded, in MiB: graphics card and main memory.
+    /// Without a number that memory is not checked.
+    #[serde(default)]
+    pub needs_gpu_mib: Option<u64>,
+    #[serde(default)]
+    pub needs_ram_mib: Option<u64>,
+    /// The longest a request may work, in seconds, without the wait and the loading.
+    #[serde(default = "seconds")]
+    pub max_seconds: u64,
+    /// The folders the assistant may read.
+    pub folders: Vec<String>,
+    /// More file names to refuse (parts of a name).
+    #[serde(default)]
+    pub secret_names: Vec<String>,
+    /// Folders a search does not go into.
+    #[serde(default)]
+    pub skip_folders: Vec<String>,
+    #[serde(default = "steps")]
+    pub max_steps: u32,
+    /// Above this prompt size, old results are taken out of the prompt (not out of the record).
+    #[serde(default = "clear")]
+    pub clear_above_tokens: i64,
+}
+
+fn port() -> u16 {
+    8090
+}
+fn idle() -> u64 {
+    15
+}
+fn seconds() -> u64 {
+    300
+}
+fn steps() -> u32 {
+    12
+}
+fn clear() -> i64 {
+    12000
+}
+
+pub fn home() -> PathBuf {
+    PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/".into()))
+}
+
+/// `$VAR` if it is set and absolute, else a folder in the home folder.
+pub fn xdg(var: &str, fallback: &str) -> PathBuf {
+    std::env::var(var).ok().map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| home().join(fallback)).join("agentos")
+}
+
+pub fn tilde(p: &str) -> PathBuf {
+    match p.strip_prefix("~/") {
+        Some(r) => home().join(r),
+        None => PathBuf::from(p),
+    }
+}
+
+/// The settings and their text (the text goes into the record).
+pub fn load(path: &Path) -> Result<(Config, String), String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let c: Config = serde_saphyr::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok((c, text))
+}

@@ -1,3 +1,5 @@
 [workspace]
-members = ["crates/harness"]
+members = ["crates/core", "crates/harness", "crates/agentd", "crates/window"]
+# The window needs Wayland build libraries: build it with scripts/build-window.sh (in a container).
+default-members = ["crates/core", "crates/harness", "crates/agentd"]
 resolver = "3"

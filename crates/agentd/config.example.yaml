@@ -1,0 +1,17 @@
+# AgentOS settings: copy to ~/.config/agentos/config.yaml
+server: ~/llama.cpp/llama-b13171/llama-server
+library_folders: [~/llama.cpp/llama-b13171]
+model: ~/models/model.gguf
+# adapter: ~/models/adapter.gguf
+template_options: '{"reasoning_effort":"none"}'
+# Measured for a 16 GB GPU (step 0): the experts of most layers on the GPU, no store of old prompts.
+server_args: [-ngl, "99", -c, "16384", -np, "1", --cache-ram, "0"]
+unload_after_minutes: 15
+# Free memory (MiB) that must be there before the model is loaded; else requests wait. Measure it with nvidia-smi.
+# needs_gpu_mib: 13000
+# needs_ram_mib: 3000
+# The longest a request may work.
+max_seconds: 300
+folders: [~/Documents, ~/Downloads, ~/Desktop, ~/Pictures]
+secret_names: []
+skip_folders: [target, node_modules, __pycache__, venv]

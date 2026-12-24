@@ -1,0 +1,22 @@
+[package]
+name = "agentos-window"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+publish = false
+
+[[bin]]
+name = "agentos"
+path = "src/main.rs"
+
+[dependencies]
+futures-util = "0.3"
+tokio = { version = "1", features = ["time"] }
+zbus = { version = "6", default-features = false, features = ["tokio", "proxy"] }
+
+# Pinned: the API is not stable. MPL-2.0.
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic"
+rev = "ea55b4848667f4ade977f81b302cf72e6a99e9b4"
+default-features = false
+features = ["winit", "tokio", "wayland", "x11", "a11y", "multi-window", "single-instance"]

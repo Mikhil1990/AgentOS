@@ -14,7 +14,7 @@ use std::time::Duration;
 use serde::Deserialize;
 
 use crate::parse;
-use crate::play::{Model, Msg, Role};
+use crate::chat::{Model, Msg, Role};
 use crate::render::{self, Format, json_str};
 use crate::vocab::Vocab;
 

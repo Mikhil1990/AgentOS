@@ -1,0 +1,76 @@
+#!/bin/bash
+# Installs AgentOS for this user (no root): the service, the window, a menu entry and a shortcut.
+# install.sh           build and install
+# install.sh --remove  take it off again; settings and history stay
+set -e
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+BIN=$HOME/.local/bin
+UNIT=$HOME/.config/systemd/user/agentos-agentd.service
+BUS=$HOME/.local/share/dbus-1/services/org.agentos.Agent1.service
+MENU=$HOME/.local/share/applications/org.agentos.Window.desktop
+KEYS=org.gnome.settings-daemon.plugins.media-keys
+SLOT=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/agentos/
+SHORTCUT=${AGENTOS_SHORTCUT:-<Super>j}
+
+slots() { gsettings get $KEYS custom-keybindings | sed "s/^@as //"; }
+
+if [ "$1" = --remove ]; then
+  systemctl --user stop agentos-agentd 2>/dev/null || true
+  rm -f "$UNIT" "$BUS" "$MENU" "$BIN/agentos" "$BIN/agentos-agentd"
+  gsettings set $KEYS custom-keybindings "$(slots | sed "s#, '$SLOT'##; s#'$SLOT', ##; s#'$SLOT'##")"
+  gsettings reset-recursively $KEYS.custom-keybinding:$SLOT
+  systemctl --user daemon-reload
+  echo "Removed. Settings (~/.config/agentos) and history (~/.local/share/agentos) are still there."
+  exit
+fi
+
+cd "$REPO"
+cargo build --release -p agentd
+scripts/build-window.sh
+mkdir -p "$BIN" "$(dirname "$UNIT")" "$(dirname "$BUS")" "$(dirname "$MENU")"
+install -m755 target/release/agentos-agentd target/fedora/release/agentos "$BIN/"
+[ -e ~/.config/agentos/config.yaml ] || install -Dm600 crates/agentd/config.example.yaml ~/.config/agentos/config.yaml
+
+# D-Bus starts the service when the window needs it; systemd stops llama-server together with it.
+cat > "$UNIT" <<EOF
+[Unit]
+Description=AgentOS assistant service
+
+[Service]
+Type=dbus
+BusName=org.agentos.Agent1
+ExecStart=%h/.local/bin/agentos-agentd
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+EOF
+cat > "$BUS" <<EOF
+[D-BUS Service]
+Name=org.agentos.Agent1
+Exec=/bin/false
+SystemdService=agentos-agentd.service
+EOF
+cat > "$MENU" <<EOF
+[Desktop Entry]
+Type=Application
+Name=AgentOS
+Comment=Ask about your files and this computer
+Exec=$BIN/agentos
+Icon=system-search
+Categories=Utility;
+StartupNotify=true
+EOF
+systemctl --user daemon-reload
+gdbus call --session --dest org.freedesktop.DBus --object-path / --method org.freedesktop.DBus.ReloadConfig >/dev/null
+systemctl --user try-restart agentos-agentd
+
+K=$KEYS.custom-keybinding:$SLOT
+gsettings set $K name AgentOS
+gsettings set $K command "$BIN/agentos"
+gsettings set $K binding "$SHORTCUT"
+case "$(slots)" in
+  *"$SLOT"*) ;;
+  "[]") gsettings set $KEYS custom-keybindings "['$SLOT']" ;;
+  *) gsettings set $KEYS custom-keybindings "$(slots | sed "s#]\$#, '$SLOT']#")" ;;
+esac
+echo "Installed. Shortcut: $SHORTCUT"

@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-use crate::case::{Ordered, Scalar};
+use crate::types::{Ordered, Scalar};
 use crate::render::Format;
 use crate::vocab::Vocab;
 
