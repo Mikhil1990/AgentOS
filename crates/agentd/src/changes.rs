@@ -113,6 +113,9 @@ pub enum Kind {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Web {
     Open { url: String },
+    /// In the user's own browser.
+    Own { url: String },
+    Find { words: String, limit: usize },
     Act { spot: Spot, act: Act },
     Close { target: String },
 }
@@ -627,9 +630,23 @@ impl Actions {
         let plan = |op, title: &str, rows, seen, target: &Path, changed| Plan { op, title: title.into(), rows, texts: vec![], seen, target: self.shown(target, is_dir(target)), changed, note: None };
         match action {
             "web.open" => {
+                let own = a("where") == "own_browser";
                 let a = web_address(args)?;
+                if own {
+                    let rows = vec![row("Site", visible(&a.host, false)), row("Address", visible(&a.text, false)), row("Opens in", "Your own browser, where you may be logged in. The assistant cannot see or use it.")];
+                    return Ok(Plan { op: Op::Web(Web::Own { url: a.text.clone() }), title: "Open a page in your own browser".into(), rows, texts: vec![], seen: vec![], target: a.text.clone(), changed: format!("opened {} in the user's own browser", a.text), note: None });
+                }
                 let rows = vec![row("Site", visible(&a.host, false)), row("Address", visible(&a.text, false)), row("Why asked", "Your request does not name this address. The address itself can carry data to the site.")];
                 Ok(Plan { op: Op::Web(Web::Open { url: a.text.clone() }), title: "Open a web page".into(), rows, texts: vec![], seen: vec![], target: a.text.clone(), changed: format!("opened {}", a.text), note: None })
+            }
+            "web.find" => {
+                let words = a("query").split_whitespace().collect::<Vec<_>>().join(" ");
+                if words.is_empty() || words.chars().count() > 300 {
+                    return Err(bad("query must be one of: the words to search for, at most 300 characters."));
+                }
+                let limit = a("limit").parse().unwrap_or(5).clamp(1, crate::actions::MAX_ROWS);
+                let rows = vec![row("Search words", visible(&words, false)), row("Site", visible(&self.search_host(), false)), row("Why asked", "The words leave this computer, and the search site sees them.")];
+                Ok(Plan { op: Op::Web(Web::Find { words: words.clone(), limit }), title: "Search the web".into(), rows, texts: vec![], seen: vec![], target: format!("“{words}”"), changed: String::new(), note: None })
             }
             "page.click" | "page.type" => self.plan_act(action, args),
             "tabs.close" => {

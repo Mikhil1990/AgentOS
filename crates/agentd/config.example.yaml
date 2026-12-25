@@ -4,11 +4,11 @@ library_folders: [~/llama.cpp/llama-b13171]
 model: ~/models/model.gguf
 # adapter: ~/models/adapter.gguf
 template_options: '{"reasoning_effort":"none"}'
-# Measured for a 16 GB GPU (step 0): the experts of most layers on the GPU, no store of old prompts.
-server_args: [-ngl, "99", -c, "16384", -np, "1", --cache-ram, "0"]
+# Rule (D80): as little GPU memory as possible, so all experts stay in main memory. No store of old prompts.
+server_args: [-ngl, "99", --n-cpu-moe, "99", -c, "16384", -np, "1", --cache-ram, "0"]
 unload_after_minutes: 15
 # Free memory (MiB) that must be there before the model is loaded; else requests wait. Measure it with nvidia-smi.
-# needs_gpu_mib: 13000
+# needs_gpu_mib: 5000
 # needs_ram_mib: 3000
 # The longest a request may work.
 max_seconds: 300
@@ -20,11 +20,21 @@ change_folders: [~/Documents/AgentOS-Test]
 # Web pages, in a Firefox window of its own beside yours. The program is made by scripts/get-agent-browser.sh.
 # browser: ~/.local/share/agentos/agent-browser
 # firefox: [flatpak, run, --die-with-parent, "--filesystem={profile}", org.mozilla.firefox]
+# search: "https://duckduckgo.com/?q="
+# Web search with SearXNG, a container that runs only while it is needed (scripts/get-searxng.sh prints the image).
+# searxng: docker.io/searxng/searxng@sha256:...
+# Opens a page in your own browser, for sites that refuse the one of the assistant.
+# own_browser: [systemd-run, --user, --collect, --quiet, -p, KillMode=process, xdg-open]
 # Email: the Himalaya program and its settings file, which names one account. The password belongs in the keyring.
 # email: ~/.local/share/agentos/himalaya
 # email_settings: ~/.config/agentos/himalaya.toml
 # All that the assistant reads is kept in the history on this computer, mail too. Email is off without this yes.
 # record_mail: true
+# Where the network announces IPv6 that does not work, email and calendar are very slow without this.
+# ipv4_only: true
+# A Google account from GNOME Settings, Online Accounts, needs no password here: scripts/google-token.sh prints a
+# token. In himalaya.toml: imap.sasl.xoauth2.username and .token.command, the same for smtp, and
+# message.send.save-copy = false, because Gmail keeps a copy itself. In calendula.toml: gcal.auth.token.command.
 # himalaya.toml, for an account with a password that lies in the keyring (scripts/get-pim-tools.sh gets the program):
 #   [accounts.main]
 #   default = true

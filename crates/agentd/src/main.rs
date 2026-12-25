@@ -23,6 +23,7 @@ mod locks;
 mod mail;
 mod queue;
 mod record;
+mod search;
 mod shape;
 mod sheets;
 mod tool;
@@ -314,13 +315,18 @@ fn run() -> Result<(), String> {
         }
         None => {}
     }
+    acts.searx = search::Search::new(&cfg).map(|s| Arc::new(Mutex::new(s)));
+    if let Some(s) = &acts.searx {
+        // When this service is restarted, systemd starts the search program again too.
+        search::stop_when_quiet(s);
+    }
     let mail = match tool::Helper::new(cfg.email.as_ref(), cfg.email_settings.as_ref(), "himalaya.toml") {
         Some(Ok(_)) if !cfg.record_mail => Some(Err("mail text would be kept in the history; agree with `record_mail: true` in the settings".to_string())),
         m => m,
     };
     for (name, h, place) in [("Email", mail, &mut acts.mail), ("Calendar", tool::Helper::new(cfg.calendar.as_ref(), cfg.calendar_settings.as_ref(), "calendula.toml"), &mut acts.calendar)] {
         match h {
-            Some(Ok(h)) => *place = Some(h),
+            Some(Ok(h)) => *place = Some(tool::Helper { ipv4_only: cfg.ipv4_only, ..h }),
             Some(Err(e)) => {
                 eprintln!("{name}: {e}. It is off.");
                 record.event(None, "helper off", &format!("{name}: {e}"))?;

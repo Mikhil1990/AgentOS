@@ -456,6 +456,7 @@ fn action_word(action: &str) -> &str {
         "docs.write" => "Add to a document",
         "docs.set" => "Change the look",
         "sheets.set" => "Change a cell",
+        "web.find" => "Search the web",
         "web.open" => "Open a web page",
         "tabs.close" => "Close a web page",
         "page.click" => "Click in a web page",

@@ -86,6 +86,7 @@ pub fn run(cmd: &mut Command, input: &[u8], limit: Duration, cancel: &AtomicBool
 pub struct Helper {
     pub program: PathBuf,
     pub config: PathBuf,
+    pub ipv4_only: bool,
 }
 
 /// Why a helper did not do it: its own code and words, for the record.
@@ -98,7 +99,7 @@ pub enum Trouble {
 impl Helper {
     /// `None` = the settings do not name the program.
     pub fn new(program: Option<&String>, config: Option<&String>, usual: &str) -> Option<Result<Helper, String>> {
-        let h = Helper { program: tilde(program?), config: config.map_or_else(|| xdg("XDG_CONFIG_HOME", ".config").join(usual), |c| tilde(c)) };
+        let h = Helper { program: tilde(program?), config: config.map_or_else(|| xdg("XDG_CONFIG_HOME", ".config").join(usual), |c| tilde(c)), ipv4_only: false };
         let gone = [&h.program, &h.config].into_iter().find(|p| !p.is_file()).map(|p| format!("{} is missing", p.display()));
         Some(gone.map_or(Ok(h), Err))
     }
@@ -111,6 +112,10 @@ impl Helper {
             if let Some(v) = std::env::var_os(k) {
                 c.env(k, v);
             }
+        }
+        if self.ipv4_only {
+            // SAFETY: only system calls, and the filter lives as long as the call.
+            unsafe { c.pre_exec(no_ipv6) };
         }
         c
     }
@@ -136,6 +141,27 @@ impl Helper {
             (c, _) => Err(Trouble::Said { code: String::new(), text: format!("it ended with code {c}") }),
         }
     }
+}
+
+/// From here on the process gets no IPv6 connection: `socket` answers that there is none.
+fn no_ipv6() -> std::io::Result<()> {
+    const LOAD: u16 = (libc::BPF_LD | libc::BPF_W | libc::BPF_ABS) as u16;
+    const SAME: u16 = (libc::BPF_JMP | libc::BPF_JEQ | libc::BPF_K) as u16;
+    const END: u16 = (libc::BPF_RET | libc::BPF_K) as u16;
+    let op = |code, jt, jf, k| libc::sock_filter { code, jt, jf, k };
+    // The number of the call is at 0 and its first argument at 16 in `seccomp_data`.
+    let mut f = [
+        op(LOAD, 0, 0, 0),
+        op(SAME, 0, 3, libc::SYS_socket as u32),
+        op(LOAD, 0, 0, 16),
+        op(SAME, 0, 1, libc::AF_INET6 as u32),
+        op(END, 0, 0, libc::SECCOMP_RET_ERRNO | libc::EAFNOSUPPORT as u32),
+        op(END, 0, 0, libc::SECCOMP_RET_ALLOW),
+    ];
+    let p = libc::sock_fprog { len: f.len() as u16, filter: f.as_mut_ptr() };
+    // SAFETY: `p` points to `f`, and both are there until the end.
+    let ok = unsafe { libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0 && libc::prctl(libc::PR_SET_SECCOMP, libc::SECCOMP_MODE_FILTER, &p) == 0 };
+    if ok { Ok(()) } else { Err(std::io::Error::last_os_error()) }
 }
 
 /// Says whether a mail or an event is still the same.

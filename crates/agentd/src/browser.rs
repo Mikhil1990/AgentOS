@@ -24,6 +24,12 @@ const LIMIT: Duration = Duration::from_secs(30);
 /// So long the tool itself waits for a page.
 const PAGE_LIMIT_MS: &str = "20000";
 const CLOSE_LIMIT: Duration = Duration::from_secs(4);
+/// So long a page without any text gets to show some.
+const TEXT_WAIT: Duration = Duration::from_secs(3);
+const FIND_WAIT: Duration = Duration::from_secs(8);
+/// The results on the search page, without the advertisements.
+/// or `person` when the site wants proof that a person searches.
+const RESULTS: &str = r#"document.querySelector('[data-testid="anomaly-modal"]')?"person":JSON.stringify([...document.querySelectorAll('article[data-testid="result"]')].map(a=>{const t=a.querySelector('[data-testid="result-title-a"]'),s=a.querySelector('[data-result="snippet"]');return{title:t?t.innerText:"",url:t?t.href:"",snippet:s?s.innerText:""}}))"#;
 const MAX_ADDRESS: usize = 2000;
 /// Firefox gets this answer from the rule file for this PC and the home network.
 const REFUSED: &str = "PROXY_CONNECTION_REFUSED";
@@ -68,6 +74,8 @@ pub enum Fail {
     Cancelled,
     /// The page or the element is not the one that the model saw.
     Changed,
+    /// The search site wants proof that a person searches; the address of the search.
+    Person(String),
     /// From the tool or from Firefox; may hold text of a page, so it is only for the record.
     Tool(String),
 }
@@ -88,6 +96,14 @@ pub struct Page {
     pub tab: Tab,
     /// The number the server answered with, as 404.
     pub status: Option<u64>,
+}
+
+/// One result of a search.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Hit {
+    pub title: String,
+    pub url: String,
+    pub snippet: String,
 }
 
 pub struct Element {
@@ -150,6 +166,8 @@ struct Live {
 pub struct Browser {
     program: PathBuf,
     firefox: Vec<String>,
+    search: String,
+    own: Vec<String>,
     /// Our data folder of the browser, with the profile in it.
     home: PathBuf,
     sockets: PathBuf,
@@ -166,12 +184,12 @@ impl Browser {
             return Some(Err(format!("File not found: {}", program.display())));
         }
         let sockets = xdg("XDG_RUNTIME_DIR", ".cache").join("browser");
-        Some(Ok(Browser { program, firefox: c.firefox.clone(), home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new() }))
+        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new() }))
     }
 
     #[cfg(test)]
     pub fn for_tests(program: PathBuf, firefox: PathBuf, folder: &std::path::Path) -> Browser {
-        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new() }
+        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new() }
     }
 
     /// As when the user closes the window.
@@ -327,6 +345,45 @@ impl Browser {
         Ok(Page { tab, status })
     }
 
+    /// The site that gets the words of a search.
+    pub fn search_host(&self) -> String {
+        address(&self.search).map(|a| a.host).unwrap_or_default()
+    }
+
+    /// Searches the web on a search page. It stays open only when no results were found on it.
+    pub fn find(&mut self, words: &str, cancel: &AtomicBool) -> Result<(Page, Vec<Hit>), Fail> {
+        let page = self.open(&format!("{}{}", self.search, in_address(words)), cancel)?;
+        let t = Instant::now();
+        loop {
+            // The page makes its list itself, a moment after it is there.
+            let v = self.tool(&["eval", RESULTS], LIMIT, cancel)?;
+            if v["result"] == "person" {
+                // Not ours to solve or to get around.
+                let _ = self.close_tab(&page.tab.target, cancel);
+                return Err(Fail::Person(page.tab.url));
+            }
+            let list: Vec<Value> = v["result"].as_str().and_then(|s| serde_json::from_str(s).ok()).unwrap_or_default();
+            let s = |r: &Value, k: &str| r[k].as_str().unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ");
+            let hits: Vec<Hit> = list.iter().filter_map(|r| address(r["url"].as_str()?).ok().filter(|a| !a.private()).map(|a| Hit { title: s(r, "title"), url: a.text, snippet: s(r, "snippet") })).collect();
+            if !hits.is_empty() {
+                // Each open page costs memory, and nobody needs this one any more.
+                let _ = self.close_tab(&page.tab.target, cancel);
+                return Ok((page, hits));
+            }
+            if page.status.is_some_and(|s| s >= 400) || t.elapsed() > FIND_WAIT {
+                return Ok((page, hits));
+            }
+            std::thread::sleep(Duration::from_millis(300));
+        }
+    }
+
+    /// Hands an address to the user's own browser, which we neither see nor run.
+    pub fn hand_over(&self, url: &str, cancel: &AtomicBool) -> Result<(), Fail> {
+        let Some((first, rest)) = self.own.split_first() else { return Err(Fail::Tool("the setting `own_browser` is empty".into())) };
+        let (code, out) = run(Command::new(tilde(first)).args(rest).arg(url), &[], LIMIT, cancel).map_err(|e| Fail::Tool(format!("{first}: {e:?}")))?;
+        if code == 0 { Ok(()) } else { Err(Fail::Tool(format!("{first} ended with {code}: {}", String::from_utf8_lossy(&out)))) }
+    }
+
     /// Makes a tab the current one; also the one that is seen.
     pub fn focus(&mut self, target: &str, cancel: &AtomicBool) -> Result<Tab, Fail> {
         let t = self.tabs(cancel)?.into_iter().find(|t| t.target == target).ok_or(Fail::NoTab)?;
@@ -354,8 +411,16 @@ impl Browser {
 
     /// What a person can read on a page. Not from `read`: that also gives hidden text.
     pub fn text(&mut self, target: &str, cancel: &AtomicBool) -> Result<(Tab, String), Fail> {
-        let (tab, v) = self.within(target, cancel, |b| b.tool(&["snapshot"], LIMIT, cancel))?;
-        Ok((tab, plain_text(v["snapshot"].as_str().unwrap_or(""))))
+        self.within(target, cancel, |b| {
+            let t = Instant::now();
+            loop {
+                let text = plain_text(b.tool(&["snapshot"], LIMIT, cancel)?["snapshot"].as_str().unwrap_or(""));
+                if !text.is_empty() || t.elapsed() > TEXT_WAIT {
+                    return Ok(text);
+                }
+                std::thread::sleep(Duration::from_millis(300));
+            }
+        })
     }
 
     /// The links, buttons and fields whose label has `find`: how many there are, and `n` of them
@@ -648,6 +713,39 @@ fn node(line: &str) -> Option<(usize, &str, String, &str)> {
     Some((depth, role, name, &q[close.0 + 1..]))
 }
 
+/// Puts a piece of text behind another. A page often parts them only by their looks, so that a price
+/// and what follows ran together: "₹699" and "79% off" became "₹69979% off". Halves of a word, as
+/// after a large first letter, and "5" with "th" stay together.
+fn add(line: &mut String, piece: &str) {
+    if let (Some(a), Some(b)) = (line.chars().last(), piece.chars().next()) {
+        let sign = |c: char| "₹$€£¥".contains(c);
+        let word = a.is_lowercase() || a.is_numeric() || a == '%';
+        let apart = match b {
+            _ if a.is_whitespace() || "([{".contains(a) => false,
+            _ if sign(b) => true,
+            _ if b.is_uppercase() => word || ").!?".contains(a),
+            _ => b.is_numeric() && word,
+        };
+        if apart {
+            line.push(' ');
+        }
+    }
+    *line += piece;
+}
+
+/// The name of a link or button, with its pieces apart when it is made of them.
+fn name_of_pieces(name: &str, below: &[&str], depth: usize) -> String {
+    let mut out = String::new();
+    for (_, role, n, _) in below.iter().map_while(|l| node(l).filter(|x| x.0 > depth)) {
+        if role == "StaticText" {
+            add(&mut out, &n);
+        }
+    }
+    let bare = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>();
+    // Else the page gives it a name of its own.
+    if bare(&out) == bare(name) { out } else { name.to_string() }
+}
+
 /// The tree as text to read. What stands in fields is left out: it may be a card number.
 fn plain_text(tree: &str) -> String {
     let (mut out, mut line) = (Vec::<String>::new(), String::new());
@@ -662,8 +760,9 @@ fn plain_text(tree: &str) -> String {
     let mut under: Option<usize> = None;
     // The last part of the page that has lines of its own.
     let mut block: Option<usize> = None;
-    for l in tree.lines() {
-        let Some((depth, role, name, rest)) = node(l) else { continue };
+    let all: Vec<&str> = tree.lines().collect();
+    for (i, l) in all.iter().enumerate() {
+        let Some((depth, role, mut name, rest)) = node(l) else { continue };
         if under.is_some_and(|u| depth > u) {
             continue;
         }
@@ -675,14 +774,15 @@ fn plain_text(tree: &str) -> String {
         let whole = !name.is_empty() && ["heading", "link", "button", "cell", "columnheader", "rowheader", "gridcell", "option", "image", "tab", "menuitem"].contains(&role);
         if whole {
             under = Some(depth);
+            name = name_of_pieces(&name, &all[i + 1..], depth);
         }
         match role {
-            "StaticText" => line += &name,
+            "StaticText" => add(&mut line, &name),
             "ListMarker" => {
                 flush(&mut line);
                 line += &name;
             }
-            "link" => line += &name,
+            "link" => add(&mut line, &name),
             "button" | "tab" | "menuitem" => line += &format!(" [{name}] "),
             "image" if !name.is_empty() => line += &format!(" [picture: {name}] "),
             "heading" => {
@@ -729,6 +829,11 @@ pub struct Address {
     pub host: String,
     port: String,
     rest: String,
+}
+
+/// Words as a part of an address.
+fn in_address(words: &str) -> String {
+    words.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else if b == b' ' { "+".into() } else { format!("%{b:02X}") }).collect()
 }
 
 /// Only web pages of the internet. The words of the refusal are for the model.

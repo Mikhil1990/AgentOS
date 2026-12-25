@@ -532,7 +532,7 @@ impl Agent {
             }
             // A reading call whose result was taken out may be made again. A change never.
             // An address that the user wrote is opened without a question.
-            let free = call.action == "web.open" && web_address(&call.args).is_ok_and(|a| a.asked_for(&r.job.text, r.read));
+            let free = call.action == "web.open" && arg(&call.args, "where").is_none() && web_address(&call.args).is_ok_and(|a| a.asked_for(&r.job.text, r.read));
             let change = is_change(&call.action) && !free;
             let same = r.made.iter().filter(|(a, b, at, _)| *a == call.action && *b == call.args && (change || !is_cleared(&r.conv[*at]))).count();
             if same == 2 {
@@ -708,6 +708,10 @@ pub fn vocab() -> Result<Vocab, String> {
     if let Some(a) = v.actions.get_mut("email.find") {
         a.args.push(Arg { name: "unread".into(), optional: true, closed: Some(vec!["yes".into()]) });
     }
+    // In the app only: some sites refuse the browser of the assistant.
+    if let Some(a) = v.actions.get_mut("web.open") {
+        a.args.push(Arg { name: "where".into(), optional: true, closed: Some(vec!["own_browser".into()]) });
+    }
     // Without this the model guesses the form of a time.
     if let Some(a) = v.actions.get_mut("calendar.create") {
         a.about = "Add a calendar event. Times are YYYY-MM-DD HH:MM, or YYYY-MM-DD for a whole day. Changes state; undo available.".into();
@@ -772,6 +776,7 @@ fn describe(action: &str, args: &[(String, String)]) -> String {
         "tabs.close" => "Close a web page",
         "page.click" => "Click in a web page",
         "page.type" => "Type into a web page",
+        "web.find" => "Search the web",
         "web.open" => "Open a web page",
         "email.find" => "Look for mail",
         "email.get" => "Read a mail",
@@ -884,12 +889,12 @@ mod tests {
         let v = vocab().unwrap();
         let all = Has { changes: true, office: true, browser: true, mail: true, calendar: true };
         assert!(offered(all).iter().all(|n| v.actions.contains_key(*n)));
-        assert!(offered(all).is_sorted() && offered(all).len() == 40);
+        assert!(offered(all).is_sorted() && offered(all).len() == 41);
         // Without the new parts the list is as before.
         assert_eq!(offered(Has { changes: true, office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "email", "calendar"].contains(&n.split('.').next().unwrap())).count(), 0);
         assert!(!offered(Has { browser: true, ..Has::default() }).iter().any(|n| n.starts_with("undo") || n.starts_with("files.move")));
         // What the list calls a change is what 01 calls one.
-        for n in offered(all).into_iter().filter(|n| *n != "tabs.focus") {
+        for n in offered(all).into_iter().filter(|n| !["tabs.focus", "web.find"].contains(n)) {
             let k = v.actions[n].kind.as_str();
             assert_eq!(is_change(n), k.starts_with("change") || k == "risky", "{n}: {k}");
         }

@@ -66,7 +66,7 @@ fn helper(var: &str, h: &Home, config: &str) -> Option<Helper> {
     let config = config.replace("HOME", &h.0.to_string_lossy());
     let place = h.0.join(var);
     fs::write(&place, config).unwrap();
-    Some(Helper { program, config: place })
+    Some(Helper { program, config: place, ipv4_only: true })
 }
 
 /// A Maildir with a few mails: 1 plain and unread, 2 with HTML and a file, 3 only HTML in latin-1,

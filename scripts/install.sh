@@ -16,11 +16,11 @@ slots() { gsettings get $KEYS custom-keybindings | sed "s/^@as //"; }
 
 if [ "$1" = --remove ]; then
   systemctl --user stop agentos-agentd 2>/dev/null || true
-  rm -f "$UNIT" "$BUS" "$MENU" "$BIN/agentos" "$BIN/agentos-agentd" "$BIN/agentos-question" ~/.local/share/agentos/{agent-browser,himalaya,calendula}
+  rm -f "$UNIT" "$BUS" "$MENU" "$BIN/agentos" "$BIN/agentos-agentd" "$BIN/agentos-question" ~/.local/share/agentos/{agent-browser,himalaya,calendula,google-token}
   gsettings set $KEYS custom-keybindings "$(slots | sed "s#, '$SLOT'##; s#'$SLOT', ##; s#'$SLOT'##")"
   gsettings reset-recursively $KEYS.custom-keybinding:$SLOT
   systemctl --user daemon-reload
-  echo "Removed. Settings (~/.config/agentos) and history (~/.local/share/agentos) are still there. The converters are in ~/.local/share/agentos/converters (1.9 GB). The browser profile with its logins is in ~/.local/share/agentos/browser."
+  echo "Removed. Settings (~/.config/agentos) and history (~/.local/share/agentos) are still there. SearXNG, if you got it, is a container image (podman rmi). The converters are in ~/.local/share/agentos/converters (1.9 GB). The browser profile with its logins is in ~/.local/share/agentos/browser."
   exit
 fi
 
@@ -33,6 +33,8 @@ scripts/build-window.sh
 [ -e ~/.local/share/agentos/agent-browser ] || scripts/get-agent-browser.sh
 # Email and calendar; 41 MB. Off until the settings name them (`email`, `calendar`).
 [ -e ~/.local/share/agentos/himalaya ] && [ -e ~/.local/share/agentos/calendula ] || scripts/get-pim-tools.sh
+# Gives email and calendar the Google login of GNOME, when the settings name it.
+install -m755 scripts/google-token.sh ~/.local/share/agentos/google-token
 mkdir -p "$BIN" "$(dirname "$UNIT")" "$(dirname "$BUS")" "$(dirname "$MENU")"
 install -m755 target/release/agentos-agentd target/fedora/release/agentos target/fedora/release/agentos-question "$BIN/"
 [ -e ~/.config/agentos/config.yaml ] || install -Dm600 crates/agentd/config.example.yaml ~/.config/agentos/config.yaml

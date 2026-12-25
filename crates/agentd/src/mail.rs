@@ -28,7 +28,7 @@ pub enum Mail {
 pub fn trouble(t: Trouble) -> Done {
     let (code, text) = match t {
         Trouble::Broken(Broken::Cancelled) => return plain(err("unavailable", Some("The user stopped it."))),
-        Trouble::Broken(Broken::Late) => return plain(err("unavailable", Some("The server did not answer in time. Try once more, or tell the user."))),
+        Trouble::Broken(Broken::Late) => return plain(err("unavailable", Some("The server did not answer in time. The same call again will not help: use since=week or other words, or tell the user."))),
         Trouble::Broken(e) => ("".into(), format!("{e:?}")),
         Trouble::Said { code, text } => (code, text),
     };
@@ -179,10 +179,11 @@ impl Actions {
         }
         let limit = arg(args, "limit").and_then(|l| l.parse().ok()).unwrap_or(MAX_ROWS).clamp(1, MAX_ROWS);
         let size = limit.to_string();
-        let look = |words: &[String]| -> Result<(Vec<(&str, Value)>, u64, bool), Done> {
+        let look = |words: &[String], days: Option<&str>| -> Result<(Vec<(&str, Value)>, u64, bool), Done> {
             let (mut found, mut total, mut broken) = (Vec::new(), 0, false);
+            let days = days.map(|d| format!("date:{d}d.."));
             for f in &folders {
-                let q = words.iter().chain(&filter).cloned().collect::<Vec<_>>().join(" ");
+                let q = words.iter().chain(&filter).chain(&days).cloned().collect::<Vec<_>>().join(" ");
                 let r = if q.is_empty() { self.himalaya(&["envelope", "list", "-m", f, "-s", &size], &[]) } else { self.himalaya(&["envelope", "search", "-m", f, "-s", &size, "--sort", "newest-first", "--", &q], &[]) };
                 let v = match r {
                     // Not every account has all three.
@@ -196,12 +197,24 @@ impl Actions {
             }
             Ok((found, total, broken))
         };
-        let mut r = match look(&words) {
-            Ok(r) => r,
-            Err(d) => return d,
-        };
+        // A server may have to give every mail that fits before the newest are known: 60 s were not
+        // enough for the unread ones among 50,000. So the last days come first.
+        let steps: &[Option<&str>] = if words.is_empty() && filter.is_empty() || arg(args, "since").is_some() { &[None] } else { &[Some("7"), Some("60"), None] };
+        let mut r = (Vec::new(), 0, false);
+        let mut only: Option<&str> = None;
+        for days in steps {
+            match look(&words, *days) {
+                Ok(x) => (r, only) = (x, *days),
+                // What the days before have given is better than nothing.
+                Err(d) if r.0.is_empty() || d.shown.hint.as_deref() == Some("The user stopped it.") => return d,
+                Err(_) => break,
+            }
+            if r.0.len() >= limit {
+                break;
+            }
+        }
         if let (true, Some(w)) = (r.0.is_empty() && !words.is_empty(), starts(&words)) {
-            r = look(&w).unwrap_or(r);
+            r = look(&w, None).unwrap_or(r);
         }
         let (mut found, total, broken) = r;
         if found.is_empty() {
@@ -211,7 +224,11 @@ impl Actions {
         found.truncate(limit);
         let more = (total as usize).saturating_sub(found.len());
         let rows = found.iter().map(|(f, e)| self.mail_row(f, e)).collect();
-        let hint = broken.then(|| "Some mails could not be read and are not in this list. Tell the user.".to_string());
+        let mut hint = broken.then(|| "Some mails could not be read and are not in this list. Tell the user.".to_string());
+        if let Some(d) = only {
+            // Not a count of all: older ones were not looked for.
+            hint = Some(format!("{}These are from the last {d} days only; there may be older ones, so do not give a total.", hint.map(|h| h + " ").unwrap_or_default()));
+        }
         plain(Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), hint, ..blank(true) })
     }
 

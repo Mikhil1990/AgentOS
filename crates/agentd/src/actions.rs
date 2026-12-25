@@ -19,17 +19,18 @@ use crate::changes::Web;
 use crate::clock::{self, Clock};
 use crate::convert::{Converters, Doc, MAX_DOC};
 use crate::guard::{Guard, Refused, holds_private_key};
-use crate::tool::Helper;
+use crate::search;
+use crate::tool::{Broken, Helper};
 
 /// The actions that work now, by name. The list never changes during a run, so the server can reuse
 /// the part of the prompt that holds it.
 const READS: [&str; 15] = [
     "ask", "calendar.find", "email.find", "email.get", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tabs.find", "tabs.get", "tools.find",
 ];
-const ALL: [&str; 40] = [
+const ALL: [&str; 41] = [
     "ask", "calendar.create", "calendar.delete", "calendar.find", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "email.create", "email.find", "email.get", "email.send", "files.compress", "files.copy", "files.create", "files.delete", "files.edit",
     "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write", "page.click", "page.type", "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tabs.close", "tabs.find", "tabs.focus", "tabs.get", "tools.find", "undo.apply",
-    "undo.find", "web.open",
+    "undo.find", "web.find", "web.open",
 ];
 
 /// They open office files, so they need the converters.
@@ -58,7 +59,7 @@ pub fn offered(has: Has) -> Vec<&'static str> {
     ALL.into_iter().filter(|a| on(a)).collect()
 }
 
-/// Needs the user's yes. `web.open` has a rule of its own on top (`Address::asked_for`).
+/// Needs the user's yes; `web.find` too, because its words leave this computer. `web.open` has a rule of its own on top (`Address::asked_for`).
 pub fn is_change(action: &str) -> bool {
     ALL.contains(&action) && !READS.contains(&action) && !["undo.find", "tabs.focus"].contains(&action)
 }
@@ -81,6 +82,7 @@ const HINT_NO_OFFICE: &str = "PDF and office files cannot be read, because the c
 const HINT_NO_TAB: &str = "There is no such tab. Call tabs.find and use its handle.";
 const HINT_NO_ELEMENT: &str = "There is no such element now, or the page changed. Call tabs.get with what=elements and use a handle from it.";
 const HINT_NO_PAGE: &str = "No page is open in the AgentOS browser window. The user's own Firefox cannot be seen. Open a page with web.open, or tell the user.";
+const HINT_OWN: &str = "The site may refuse a browser that a program runs. Do not try again: call web.open with the same url and where=own_browser, and the user can go on there.";
 const HINT_PRIVATE: &str = "This is an address of this computer or the home network, which the assistant may not open. Tell the user.";
 const HINT_TOOLS: &str = "There are no other tools yet. Use a listed tool, or tell the user it is not possible yet.";
 
@@ -109,6 +111,7 @@ pub struct Actions {
     /// Without them office files and PDF cannot be opened.
     pub office: Option<Converters>,
     pub browser: Option<browser::Shared>,
+    pub searx: Option<search::Shared>,
     pub mail: Option<Helper>,
     pub calendar: Option<Helper>,
     /// Stops a slow page.
@@ -157,12 +160,12 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, mail: None, calendar: None, cancel: Arc::default(), handles: Arc::default() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, searx: None, mail: None, calendar: None, cancel: Arc::default(), handles: Arc::default() })
     }
 
     /// For another thread: the same settings and the same handles.
     pub fn twin(&self) -> Result<Actions, String> {
-        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
+        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
     }
 
     fn handles(&self) -> MutexGuard<'_, Handles> {
@@ -485,7 +488,8 @@ impl Actions {
             Fail::NoTab => plain(err("not_found", Some(HINT_NO_TAB))),
             Fail::Private => Done { policy: "blocked: this PC or the home network", ..plain(err("blocked", Some(HINT_PRIVATE))) },
             Fail::Changed => plain(err("not_found", Some(HINT_NO_ELEMENT))),
-            Fail::Late => plain(err("unavailable", Some("The page did not load in time. Try once more, or tell the user."))),
+            Fail::Person(url) => plain(err("unavailable", Some(&format!("The search site wants proof that a person is searching, so there are no results. This does not mean that nothing exists. Do not search again. Tell the user; web.open with url={url} and where=own_browser opens the search in the user's own browser.")))),
+            Fail::Late => plain(err("unavailable", Some("The page did not load in time. It may be there by now: look with tabs.find, or tell the user."))),
             Fail::Cancelled => plain(err("unavailable", Some("The user stopped it."))),
             Fail::Tool(e) if e.contains("NAME_NOT_RESOLVED") || e.contains("UNKNOWN_HOST") => Done { full: e, ..plain(err("unavailable", Some("There is no such site, or this computer is offline. Tell the user."))) },
             Fail::Tool(e) => Done { full: e, ..plain(err("unavailable", Some("The browser could not do it. Tell the user."))) },
@@ -536,7 +540,7 @@ impl Actions {
             // A tab may have moved on since the model saw it: say which page this is.
             let page = (first(args) == 1).then(|| self.tab_rows(std::slice::from_ref(&tab)));
             if text.is_empty() {
-                return plain(err("unavailable", Some("The page shows no text now. It may still load: try once more, or tell the user.")));
+                return plain(err("unavailable", Some(&format!("The page shows no text, also after a wait. It may have only pictures. {HINT_OWN}"))));
             }
             if let Some((shown, more)) = part(&text, args) {
                 return Done { shown: Outcome { data: page, text: Some(shown), more, ..blank(true) }, full: text, policy: "allow" };
@@ -604,6 +608,13 @@ impl Actions {
     pub fn web(&mut self, w: &Web, changed: &str) -> Done {
         let (spot, act) = match w {
             Web::Open { url } => return self.open_page(url),
+            Web::Own { url } => {
+                return match self.browse(|b, c| b.hand_over(url, c)) {
+                    Ok(()) => plain(Outcome { changed: Some(changed.into()), hint: Some("You cannot see that browser. Tell the user to go on there.".into()), ..blank(true) }),
+                    Err(d) => d,
+                };
+            }
+            Web::Find { words, limit } => return self.search(words, *limit),
             Web::Close { target } => {
                 return match self.browse(|b, c| b.close_tab(target, c)) {
                     Ok(()) => plain(Outcome { changed: Some(changed.into()), ..blank(true) }),
@@ -631,6 +642,55 @@ impl Actions {
         }
     }
 
+    pub fn search_host(&self) -> String {
+        if self.searx.is_some() {
+            return "Google, DuckDuckGo and other search sites, asked by SearXNG on this computer".into();
+        }
+        self.browser.as_ref().map(|b| b.lock().unwrap_or_else(|p| p.into_inner()).search_host()).unwrap_or_default()
+    }
+
+    fn search(&mut self, words: &str, limit: usize) -> Done {
+        if let Some(s) = &self.searx {
+            let r = s.lock().unwrap_or_else(|p| p.into_inner()).find(words, &self.cancel);
+            search::stop_when_quiet(s);
+            return match r {
+                Ok(f) => {
+                    let mut d = self.hits(&f.hits, limit);
+                    if !f.silent.is_empty() {
+                        d.full += &format!("\nno answer from: {}", f.silent.join("; "));
+                    }
+                    if f.hits.is_empty() {
+                        d.shown = if f.silent.is_empty() { err("not_found", Some("No results. Try other words, or tell the user.")) } else { err("unavailable", Some("Some search sites did not answer and the others found nothing. This does not mean that nothing exists. Tell the user.")) };
+                    }
+                    d
+                }
+                Err(Broken::Cancelled) => plain(err("unavailable", Some("The user stopped it."))),
+                Err(e) => Done { full: format!("{e:?}"), ..plain(err("unavailable", Some("The search program does not work now. Do not search again; tell the user."))) },
+            };
+        }
+        let (page, hits) = match self.browse(|b, c| b.find(words, c)) {
+            Ok(x) => x,
+            Err(d) => return d,
+        };
+        if hits.is_empty() {
+            let hint = match page.status {
+                Some(s) if s >= 400 => format!("The search page answered with error {s}. Tell the user."),
+                _ => "The search page shows no list of results. Read its tab (see data) with tabs.get, or try other words.".into(),
+            };
+            let data = self.tab_rows(std::slice::from_ref(&page.tab));
+            return Done { shown: Outcome { data: Some(data), ..err("not_found", Some(&hint)) }, full: String::new(), policy: "allow" };
+        }
+        self.hits(&hits, limit)
+    }
+
+    fn hits(&self, hits: &[browser::Hit], limit: usize) -> Done {
+        let full = record(hits, |h| format!("{}\t{}\t{}", h.title, h.url, h.snippet), false);
+        let cell = |k: &str, v: &str| (k.to_string(), Scalar::Text(cut(v)));
+        // An address that is cut would lead to another page.
+        let rows = hits.iter().take(limit).map(|h| Ordered(vec![cell("title", &h.title), ("url".into(), Scalar::Text(h.url.clone())), cell("snippet", &h.snippet)])).collect();
+        Done { shown: Outcome { data: Some(Data::Rows(rows)), ..blank(true) }, full, policy: "allow" }
+    }
+
     /// Opens a page. Whether the user has to be asked before is decided by the caller.
     pub fn open_page(&mut self, url: &str) -> Done {
         let p = match self.browse(|b, c| b.open(url, c)) {
@@ -639,7 +699,7 @@ impl Actions {
         };
         let host = |u: &str| browser::address(u).map(|a| a.host).unwrap_or_default();
         let hint = match p.status {
-            Some(s) if s >= 400 => Some(format!("The site answered with error {s}, so this is not the page that was asked for. Tell the user.")),
+            Some(s) if s >= 400 => Some(format!("The site answered with error {s}, so this is not the page that was asked for. {}", if [401, 403, 429, 503].contains(&s) { HINT_OWN } else { "Tell the user." })),
             _ if host(url).trim_start_matches("www.") != host(&p.tab.url).trim_start_matches("www.") => Some("The site led on to another site; see url. Tell the user which one.".to_string()),
             _ => None,
         };

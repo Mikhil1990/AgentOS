@@ -54,6 +54,20 @@ pub struct Config {
     /// How Firefox is started; `{profile}` is the folder of our own profile.
     #[serde(default = "firefox")]
     pub firefox: Vec<String>,
+    /// The search page of `web.find`; the words are put behind it. Its results must look like those of DuckDuckGo.
+    #[serde(default = "search")]
+    pub search: String,
+    /// The container image of SearXNG. With it `web.find` asks that instead of the search page.
+    #[serde(default)]
+    pub searxng: Option<String>,
+    #[serde(default = "searxng_port")]
+    pub searxng_port: u16,
+    /// Opens an address, which is put behind it, in the user's own browser.
+    #[serde(default = "own_browser")]
+    pub own_browser: Vec<String>,
+    /// Email and calendar use only IPv4: where IPv6 is announced but dead, they wait for each address.
+    #[serde(default)]
+    pub ipv4_only: bool,
     /// The Himalaya program (email) and its settings file. None = no email actions.
     #[serde(default)]
     pub email: Option<String>,
@@ -86,6 +100,16 @@ fn seconds() -> u64 {
 /// The Flatpak, which may see nothing of ours but the profile. It ends when the service does.
 fn firefox() -> Vec<String> {
     ["flatpak", "run", "--die-with-parent", "--filesystem={profile}", "org.mozilla.firefox"].map(String::from).to_vec()
+}
+fn searxng_port() -> u16 {
+    18889
+}
+fn search() -> String {
+    "https://duckduckgo.com/?q=".into()
+}
+/// Not started by us directly: a browser that it starts must not end when the service does.
+fn own_browser() -> Vec<String> {
+    ["systemd-run", "--user", "--collect", "--quiet", "-p", "KillMode=process", "xdg-open"].map(String::from).to_vec()
 }
 fn steps() -> u32 {
     12
