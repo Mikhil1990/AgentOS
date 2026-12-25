@@ -22,6 +22,7 @@ use crate::clock::{self, Clock};
 use crate::config::Config;
 use crate::llama::{self, Llama, LoadError};
 use crate::queue::Job;
+use crate::signer;
 use crate::record::Record;
 use crate::tool::Broken;
 use crate::workflows::{self, State as Marked, Workflow};
@@ -55,6 +56,7 @@ const KEEP_LAST: usize = 20;
 const SHOWN_LAST: usize = 5;
 const FIRST_TRY: &str = "This saved workflow is new. Please check the answer, and mark it Good or Wrong.";
 const REFUSED: &str = "No workflow was saved, because you refused a step and the request ended there.";
+const FOUND: &str = "allow: found by the search that the user allowed";
 const SAVED_ASK: &str = "asked by the service for the saved workflow";
 /// One step of Claude, and the writing of a workflow.
 const CLAUDE_STEP: Duration = Duration::from_secs(120);
@@ -118,6 +120,8 @@ struct Lesson {
     answers: Vec<(String, Answer)>,
     /// The private results that Claude got: no workflow may repeat them.
     private: Vec<String>,
+    /// But these addresses it may name.
+    sites: Vec<String>,
 }
 
 /// An action of an earlier request.
@@ -161,6 +165,8 @@ struct Running {
     /// The private texts that the user was asked about, and those that Claude got (D91).
     sent: Sent,
     private: Vec<String>,
+    /// The addresses that were opened without a question. They stand in the request or in a search.
+    sites: Vec<String>,
     /// The user refused a step, and nothing worked after it: there is no way to learn from.
     refused: bool,
 }
@@ -335,8 +341,20 @@ impl Agent {
         }
     }
 
+    /// The second browser goes with the last request of Claude, so its memory is free again.
+    fn tidy(&mut self) {
+        {
+            let q = guard(&self.hub.queue);
+            self.aside.retain(|r| q.knows(r.job.id));
+        }
+        if !self.aside.iter().any(|r| r.job.claude) {
+            self.actions.close_empty();
+        }
+    }
+
     /// Called often while nothing runs: notices a finished load, a dead server, and idle time.
     pub fn tick(&mut self) {
+        self.tidy();
         if self.cleaned.is_none_or(|c| c.elapsed() > DAY) {
             self.cleaned = Some(Instant::now());
             let r = self.rec().clean(&self.hub.backups, clock::now_ms() - KEEP_DAYS * 86_400_000);
@@ -386,6 +404,7 @@ impl Agent {
             Err(e) => Err(e),
         };
         self.end(id, r, self.state == "failed" && !claude);
+        self.tidy();
         if let Some(l) = self.lesson.take() {
             self.learn(l);
         }
@@ -416,7 +435,7 @@ impl Agent {
 
     fn state_summary(&mut self, program: &str) -> State {
         let now = clock::now();
-        let user = std::env::var("USER").unwrap_or_else(|_| "user".into());
+        let user = Some(self.hub.signer.get()).filter(|n| !n.is_empty()).unwrap_or_else(signer::computer);
         let recent_files = self.actions.recent(5).into_iter().map(|(h, path, modified)| RecentFile { h, path, modified, open_in: None }).collect();
         let last_actions = still_true(&self.last_actions, program, |id| self.rec().undo_of(id).ok().flatten().and_then(|t| Undo::from_text(&t)).is_some_and(|u| u.holds()));
         State {
@@ -504,7 +523,7 @@ impl Agent {
 
     fn fresh(&self, job: Job, program: String, conv: Vec<Msg>) -> Running {
         let left = Duration::from_secs(self.cfg.max_seconds);
-        Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), refused: false }
+        Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -542,7 +561,7 @@ impl Agent {
         let state = render::state_block(&claude::state(self.clock.state_time(clock::now())));
         self.rec().teacher(id)?;
         self.rec().input(id, &state, &self.claude_may().join(","))?;
-        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the web pages it reads go to Anthropic. Text from your files and mail goes there only when you say yes to it.".into()));
+        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the public web pages it reads go to Anthropic. Text from your files, your mail and pages where you may be signed in goes there only when you say yes to it.".into()));
         let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &self.claude_may())? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
         self.work(self.fresh(job, program, conv))
     }
@@ -565,7 +584,7 @@ impl Agent {
     /// the next request.
     fn learn(&self, l: Lesson) {
         let Some(c) = self.claude.clone() else { return };
-        let Lesson { id, steps: step, conv, answers, private } = l;
+        let Lesson { id, steps: step, conv, answers, private, sites } = l;
         let (hub, there, now) = (self.hub.clone(), workflows::near(self.workflows(), &conv), clock::now());
         let day = self.clock.minute(now);
         std::thread::spawn(move || {
@@ -580,7 +599,7 @@ impl Agent {
                         Broken::TooMuch => "Claude wrote too much.".into(),
                         Broken::Failed(e) => e,
                     })?;
-                    Ok(Workflow::from_answer(&t.content, &vocab, &claude::MAY).and_then(|w| w.holds_nothing_of(&private).map(|()| w)))
+                    Ok(Workflow::from_answer(&t.content, &vocab, &claude::MAY).and_then(|w| w.holds_nothing_of(&private, &sites).map(|()| w)))
                 };
                 let mut w = match try_it(step + 1, &lesson)? {
                     Ok(w) => w,
@@ -683,7 +702,8 @@ impl Agent {
         let (out, full, policy) = (d.shown, d.full, d.policy);
         r.denied |= change && out.error.as_deref() == Some("denied");
         r.read |= out.ok;
-        if let ("web.open", Some(Data::Rows(rows))) = (call.action.as_str(), &out.data) {
+        // A click can open a new tab.
+        if let ("web.open" | "page.click" | "page.type", Some(Data::Rows(rows))) = (call.action.as_str(), &out.data) {
             r.tabs.extend(rows.iter().filter_map(|x| x.get("h").map(ToString::to_string)));
         }
         if let ("web.find", true, Some(Data::Rows(rows))) = (call.action.as_str(), out.ok, &out.data) {
@@ -699,12 +719,14 @@ impl Agent {
         }
         let shown = if r.job.claude && claude::private(&call.action) {
             // Without a word about it nothing goes there. The texts of `not run` are ours.
-            let to = d.to_claude.unwrap_or_else(|| if policy.starts_with("not run") { out.clone() } else { claude::bare(&call.action, "denied") });
-            if to.ok && !change {
+            let to = d.to_claude.unwrap_or_else(|| if policy.starts_with("not run") { out.clone() } else { claude::refused(&call.action) });
+            r.refused = to.error.as_deref() == Some("denied") || (r.refused && !to.ok);
+            let shown = self.answer(&mut r.conv, &to)?;
+            // Not the public pages.
+            if guard(&r.sent).get(&shown) == Some(&true) {
                 r.private.extend(claude::values(&to));
             }
-            r.refused = to.error.as_deref() == Some("denied") || (r.refused && !to.ok);
-            self.answer(&mut r.conv, &to)?
+            shown
         } else {
             r.refused = out.error.as_deref() == Some("denied") || (r.refused && !out.ok);
             self.answer(&mut r.conv, &out)?
@@ -720,11 +742,13 @@ impl Agent {
 
     /// Starts a change, or a reading that needs a yes: to its folder, or because Claude wants it. Most refusals come at once; else the request steps aside. Gives the request
     /// back when it can go on.
-    fn change(&mut self, mut r: Running, call: parse::Call, call_id: i64, tokens: i64) -> Result<Option<Running>, Stop> {
+    fn change(&mut self, mut r: Running, call: parse::Call, call_id: i64, tokens: i64, free: Option<&'static str>, in_empty: bool) -> Result<Option<Running>, Stop> {
         let (out, news) = channel();
         let id = r.job.id;
         self.actions.cancel = r.job.cancel.clone();
-        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions: self.actions.twin()?, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()) };
+        let mut actions = self.actions.twin()?;
+        actions.in_empty = in_empty;
+        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
             Ok(News::Done(d)) => Some(d),
@@ -778,6 +802,9 @@ impl Agent {
             };
             r.bad = 0;
             let written = args_json(&call.args);
+            if call.action == "email.create" {
+                self.hub.signer.clean(&mut call.args, &r.job.text);
+            }
             // The model often leaves `query` out when it wants everything.
             if call.action == "files.find" && !call.args.iter().any(|(k, _)| k == "query") {
                 call.args.push(("query".into(), "*".into()));
@@ -816,7 +843,7 @@ impl Agent {
                 if r.job.claude && r.refused {
                     self.emit(Event::Step(id, 0, "workflow", REFUSED.into()));
                 } else if r.job.claude {
-                    self.lesson = Some(Lesson { id, steps: n, conv: r.conv, answers: r.answers, private: r.private });
+                    self.lesson = Some(Lesson { id, steps: n, conv: r.conv, answers: r.answers, private: r.private, sites: r.sites });
                 } else if r.first_try && call.action == "reply" {
                     self.emit(Event::Step(id, 0, "workflow", FIRST_TRY.into()));
                 }
@@ -830,6 +857,11 @@ impl Agent {
             let found = if here && !named { found(&r.found, arg(&call.args, "url").unwrap_or("")) } else { None };
             let free = named || found.is_some();
             let change = is_change(&call.action) && !free;
+            // What a search found opens in the browser without logins. An address of the user may be one
+            // where a login is needed, or hold a key itself, so that opens in the other one.
+            let in_empty = r.job.claude && (call.action == "web.find" || (here && !named && r.found.iter().any(|(l, _)| l.iter().any(|u| Some(u.as_str()) == arg(&call.args, "url")))));
+            // Only pages that this request opened.
+            let other_tab = r.job.claude && ["tabs.get", "page.click", "page.type"].contains(&call.action.as_str()) && !self.actions.tab_in(&call.args).is_some_and(|t| r.tabs.contains(&t));
             let same = r.made.iter().filter(|(a, b, at, _)| *a == call.action && *b == call.args && (change || !is_cleared(&r.conv[*at]))).count();
             if same == 2 {
                 self.rec().call_end(call_id, "stopped: repeated call", "", "")?;
@@ -843,15 +875,22 @@ impl Agent {
             } else if call.action == "undo.apply" && !was_shown(&r.conv, arg(&call.args, "undo_id").unwrap_or("")) {
                 // A guessed number is often a real one, of another change.
                 not_run("not run: a guessed undo number", err("not_found", Some("You did not look yet which changes there are. Call undo.find, then use the handle of the right one.")))
-            } else if r.job.claude && call.action == "tabs.get" && !r.tabs.iter().any(|t| Some(t.as_str()) == arg(&call.args, "tab").map(str::trim)) {
-                not_run("not run: a tab that Claude did not open", err("not_found", Some("You may only read tabs that you opened with web.open for this request.")))
+            } else if other_tab {
+                not_run("not run: a tab that Claude did not open", err("not_found", Some("You may only use tabs that you opened with web.open for this request, and elements that tabs.get showed you there.")))
             } else if same == 1 {
                 not_run("not run: repeated call", err("failed", Some("You already made this call. Use its result above and answer the user.")))
             } else if change || (r.job.claude && claude::private(&call.action)) || (!r.no_folder.load(Ordering::Relaxed) && self.actions.wanted(&call.args).is_some()) {
                 // Reading in a folder that is not allowed yet asks too (D90), and so does what Claude reads (D91).
                 let start = Instant::now();
                 r.left = until.saturating_duration_since(start);
-                match self.change(r, call, call_id, tokens)? {
+                let why = found.map(|_| FOUND).or(named.then_some("allow: the address is in the request"));
+                if let Some(i) = found {
+                    r.found[i].1 -= 1;
+                }
+                if free && let Ok(a) = web_address(&call.args) {
+                    r.sites.extend([a.host, a.text]);
+                }
+                match self.change(r, call, call_id, tokens, why, in_empty)? {
                     Some(back) => r = back,
                     None => return Ok(Flow::Aside),
                 }
@@ -869,7 +908,7 @@ impl Agent {
                 if let Some(i) = found {
                     r.found[i].1 -= 1;
                     if !d.policy.starts_with("blocked") {
-                        d.policy = "allow: found by the search that the user allowed";
+                        d.policy = FOUND;
                     }
                 }
                 if let Some((v, p)) = file.filter(|_| d.shown.ok) {

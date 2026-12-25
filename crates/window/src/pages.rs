@@ -3,7 +3,7 @@
 use cosmic::iced::{Alignment, Length};
 use cosmic::prelude::*;
 use cosmic::theme::{self, Button};
-use cosmic::widget::{self, button, radio, selectable_text, settings, text};
+use cosmic::widget::{self, button, radio, selectable_text, settings, text, text_input};
 
 use crate::{App, Message, TO_CLAUDE, claude_button, service, time};
 
@@ -131,7 +131,13 @@ impl App {
         };
         let row = |name: &'static str, value: String| settings::item(name, text::body(value));
         let on: Vec<String> = EXAMPLES.iter().filter(|e| self.areas.iter().any(|a| a == e.0)).map(|e| e.1.to_string()).collect();
-        widget::column::with_capacity(8)
+        let mail = self.areas.iter().any(|a| a == "email").then(|| {
+            let field = text_input("Your name", &self.signer).on_input(Message::Signer).on_submit(|_| Message::SaveSigner).width(Length::Fill);
+            let line = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(field).push(button::standard("Save").name("Save the name").on_press(Message::SaveSigner));
+            let about = if self.signer_note.is_empty() { "I sign with this name only, or with one that you write in the request. Without a name I leave it out." } else { &self.signer_note };
+            settings::section().title("Name under your mails").add(line).add(text::caption(about))
+        });
+        widget::column::with_capacity(9)
             .spacing(s.space_m)
             .push(text::title4("Settings"))
             .push(look)
@@ -140,6 +146,7 @@ impl App {
             .push(folders("Folders where I may change files, after your OK", &self.folders.1, true))
             .push(text::caption("When a request needs another folder, I ask you for it."))
             .push_maybe((!self.folders_problem.is_empty()).then(|| text::caption(&self.folders_problem)))
+            .push_maybe(mail)
             .push(settings::section().title("Switched on").add(row("Areas", if on.is_empty() { "None".into() } else { on.join("\n") })).add(row("Ask Claude", if self.claude { "On" } else { "Off" }.into())))
             .into()
     }

@@ -23,7 +23,7 @@ use service::{AgentProxy, Update};
 /// How an entry ended that the service did not finish.
 const LOST: &str = "interrupted";
 /// Said before the click, because the click is the yes.
-const TO_CLAUDE: &str = "Your request, and the web pages that Claude reads for it, go to Anthropic. Text from your files and mail goes there only after you said yes to it. Your calendar does not.";
+const TO_CLAUDE: &str = "Your request, and the public web pages that Claude finds for it, go to Anthropic. Text from your files, your mail and pages where you may be signed in goes there only after you said yes to it. Your calendar does not.";
 const ANSWER_TO_CLAUDE: &str = "Your answer goes to Anthropic.";
 const WIDTH: f32 = 760.0;
 /// Past requests that are read at a time.
@@ -115,6 +115,10 @@ pub enum Message {
     /// The place in `LOOKS`.
     Look(usize),
     LookSaved(Result<(), String>),
+    /// The name under mails, while it is typed; then Enter or "Save".
+    Signer(String),
+    SaveSigner,
+    SignerSaved(Result<(), String>),
     /// The desktop is dark, or not.
     Desktop(bool),
     Opened,
@@ -152,6 +156,9 @@ pub struct App {
     /// The chosen look; what the desktop has.
     look: String,
     look_problem: String,
+    /// The name under mails, and what became of it.
+    signer: String,
+    signer_note: String,
     desktop_dark: bool,
     history: Vec<service::Row>,
     history_problem: String,
@@ -319,6 +326,7 @@ impl App {
                 self.asked = before.questions;
                 self.areas = before.areas;
                 self.look = before.look;
+                self.signer = before.signer;
                 // The requests of a window that was closed go on here.
                 let mut last = None;
                 for (id, text, n) in before.requests {
@@ -516,6 +524,8 @@ impl cosmic::Application for App {
             areas: Vec::new(),
             look: LOOKS[0].into(),
             look_problem: String::new(),
+            signer: String::new(),
+            signer_note: String::new(),
             desktop_dark: false,
             history: Vec::new(),
             history_problem: String::new(),
@@ -687,6 +697,12 @@ impl cosmic::Application for App {
                 return Task::batch([self.apply_look(), self.call(move |a| async move { a.set_look(&look).await }, Message::LookSaved)]);
             }
             Message::LookSaved(r) => self.look_problem = r.err().map_or(String::new(), |e| format!("The look was not saved: {e}")),
+            Message::Signer(t) => (self.signer, self.signer_note) = (t, String::new()),
+            Message::SaveSigner => {
+                let name = self.signer.trim().to_string();
+                return self.call(move |a| async move { a.set_signer(&name).await }, Message::SignerSaved);
+            }
+            Message::SignerSaved(r) => self.signer_note = r.err().map_or("Saved.".into(), |e| format!("The name was not saved: {e}")),
             Message::Desktop(dark) => {
                 self.desktop_dark = dark;
                 return self.apply_look();

@@ -4,7 +4,7 @@
 
 AgentOS should be the one place where the owner works. Claude does a new kind of task once, and the local model repeats it. The app of 2026-12-25 (D85) is safe and works, but it falls short in four ways: Claude cannot ask anything during a run, it teaches only web lookups, past requests cannot be found, and the first screen hides most of what the app can do.
 
-Status: approved by the owner on 2026-12-25 (README D86). Built: part 1 (D87), part 2 (D88), part 3 (D89), part 4 (D90), part 5 (D91), part 6 (D92). Build prompt: [prompts/track-2-step-9-app-build.md](prompts/track-2-step-9-app-build.md).
+Status: approved by the owner on 2026-12-25 (README D86). Built: part 1 (D87), part 2 (D88), part 3 (D89), part 4 (D90), part 5 (D91), part 6 (D92), part 7 (D93). Build prompt: [prompts/track-2-step-9-app-build.md](prompts/track-2-step-9-app-build.md).
 
 ## The goals against the app of 2026-12-25
 
@@ -240,7 +240,7 @@ The job application plan (`track-2-step-7-job-applications.md`) can start after 
 - **The small model was not trained** on saved questions or on the log actions. Parts 3 and 8 measure this; a part that fails is changed or left out.
 - **The text check cannot find every private word** in a workflow. The workflow page shows the full text, and the file stays on this PC.
 - **The VS Code log format is not documented** and may change. Unknown lines are skipped, and the answer says so.
-- **Signed-in sites:** today Claude can read such a page after a normal yes to open it (limit of D85). Part 7 closes this.
+- **Signed-in sites:** today Claude can read such a page after a normal yes to open it (limit of D85). Part 7 closed this (D93).
 
 ## Not checked
 

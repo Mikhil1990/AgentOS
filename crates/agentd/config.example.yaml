@@ -53,8 +53,10 @@ change_folders: [~/Documents/AgentOS-Test]
 # calendar_settings: ~/.config/agentos/calendula.toml
 # Claude as a teacher: the window then has "Ask Claude". It does a task that the local model cannot do yet
 # (web, files, documents, sheets, mail), with the same questions to you, and writes a workflow into
-# ~/.local/share/agentos/workflows. It needs Claude Code, signed in by you. Your request and the web pages it reads go to
-# Anthropic. Text from your files and mail goes there only after you said yes to exactly that text; the calendar never does.
+# ~/.local/share/agentos/workflows. It needs Claude Code, signed in by you. Your request and the public web
+# pages that it finds go to Anthropic; it reads those in a second browser window without your logins, which takes 0.6 to
+# 1 GB of memory and closes when Claude is done. Text from your files, your mail and other web pages goes there only after you said yes to
+# exactly that text; the calendar never does.
 # claude: ~/.local/bin/claude
 # claude_model: sonnet
 secret_names: []

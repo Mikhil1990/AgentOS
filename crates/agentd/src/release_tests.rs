@@ -5,7 +5,7 @@ use std::fs;
 
 use super::ask_tests::{World, world_in};
 use super::*;
-use crate::browser_tests::web;
+use crate::browser_tests::{stand_in, web};
 
 /// What stands only in files, in their names, and in the name of a folder.
 const SECRETS: [&str; 9] = ["Zanzibar", "Quillfeather", "zanzibar", "4711", "mira@", "Brontosaur", "Velociraptor", "Ichthyo", "Pterodactyl"];
@@ -276,4 +276,108 @@ fn a_mail_is_sent_to_claude_as_shown() {
     for part in ["shop@example.com", "Invoice 42", "inv.pdf", "Please pay 30 EUR."] {
         assert!(q.contains(part), "{part}: {q}");
     }
+}
+
+/// Stands only in the page, the title and the address of the user's own browser.
+const IN_PAGES: [&str; 6] = ["Quillfeather", "4711", "Inbox of", "/konto", "Zanzibar", "Pay bill"];
+const TREE: &str = r#"{"refs":{"e1":{"role":"button","name":"NAME"},"e6":{"role":"textbox","name":"FIELD"}},"snapshot":"- main\n  - paragraph\n    - StaticText \"TEXT\"\n  - button \"NAME\" [ref=e1]\n  - textbox \"FIELD\" [ref=e6]"}"#;
+
+fn with_pages(request: &str, calls: &[String], says: &[&str]) -> World {
+    let mut web = web();
+    let h = web.h.0.clone();
+    let e = h.join("e");
+    let second = stand_in(&e).second();
+    let page = |at: &std::path::Path, text: &str, name: &str, field: &str| fs::write(at.join("page"), TREE.replace("TEXT", text).replace("NAME", name).replace("FIELD", field)).unwrap();
+    page(&h, "Dear Quillfeather, you owe 4711 euros", "Pay bill", "Zanzibar code");
+    page(&e, "The tower is 330 metres high", "More", "Word");
+    fs::write(h.join("tabs"), r#"{"tabs":[{"tabId":"t2","targetId":"B","title":"Inbox of Quillfeather","url":"https://tea.example/konto/4711","active":true},{"tabId":"t3","targetId":"C","title":"Zanzibar","url":"https://bank.example/","active":false}]}"#).unwrap();
+    fs::write(e.join("tabs"), r#"{"tabs":[{"tabId":"t1","targetId":"E","title":"","url":"about:blank","active":true}]}"#).unwrap();
+    fs::write(e.join("next"), r#"{"tabs":[{"tabId":"t1","targetId":"E","title":"Tower","url":"https://wiki.example/tower","active":true}]}"#).unwrap();
+    fs::write(e.join("results"), serde_json::json!({"result": r#"[{"title":"Tower","url":"https://wiki.example/tower","snippet":"high"}]"#}).to_string()).unwrap();
+    web.a.empty = Some(Arc::new(std::sync::Mutex::new(second)));
+    for (i, s) in says.iter().enumerate() {
+        fs::write(h.join(format!("say.{}", i + 1)), format!("{s}\n")).unwrap();
+    }
+    let calls: Vec<&str> = calls.iter().map(String::as_str).chain([REPLY]).collect();
+    let mut w = world_in(web, "max_steps: 40", &calls);
+    // Tabs that are open already, one with an element that the local model saw.
+    w.agent.actions.handle_for('b', "C");
+    w.agent.actions.handle_for('e', "C\n1/1\nhttps://bank.example/\nbutton\nZanzibar");
+    w.push(request);
+    w.finish();
+    assert_eq!(w.one("select end_kind from requests"), "reply", "{}", w.one("select error from requests"));
+    w
+}
+
+fn no_page_in(w: &World) {
+    for (i, p) in w.prompts().iter().enumerate() {
+        for s in IN_PAGES {
+            assert!(!p.contains(s), "prompt {} holds {s}:\n{p}", i + 1);
+        }
+    }
+}
+
+#[test]
+fn a_page_of_the_user_needs_a_yes_for_each_text() {
+    let get = |v: &[(&str, &str)]| call("tabs.get", v);
+    let calls = [
+        // Tabs from before, and an element there.
+        get(&[("tab", "b1")]),
+        call("page.click", &[("element", "e1")]),
+        call("web.open", &[("url", "https://tea.example/")]),
+        get(&[("tab", "b2")]),
+        get(&[("tab", "b2"), ("what", "elements")]),
+        get(&[("tab", "b2"), ("match", "euros")]),
+        get(&[("tab", "b2"), ("match", "zebra")]),
+        get(&[("tab", "b2"), ("what", "elements"), ("match", "zebra")]),
+        // Guessed handles: the window asks, and tells Claude nothing.
+        call("page.click", &[("element", "e2")]),
+        call("page.type", &[("element", "e3"), ("text", "x")]),
+        call("tabs.find", &[]),
+    ];
+    let w = with_pages("Look at https://tea.example/ for me", &calls, &["deny", "deny", "deny", "allow", "allow"]);
+    no_page_in(&w);
+    assert_eq!(w.one("select group_concat(policy, ' | ') from (select policy from calls order by id limit 3)"), "not run: a tab that Claude did not open | not run: a tab that Claude did not open | allow: the address is in the request");
+    let p = w.prompts();
+    // Of the opened page only the handle.
+    assert!(p[3].contains("\"data\":[{\"handle\":\"b2\"}]"), "{}", p[3]);
+    assert!(w.one("select group_concat(source) from releases").contains("the web page https://tea.example/konto/4711"));
+    assert!(w.asked() >= 3);
+    // With a yes it goes there, and only that text.
+    let w = with_pages("Look at https://tea.example/ for me", &[call("web.open", &[("url", "https://tea.example/")]), get(&[("tab", "b2")])], &["allow"]);
+    let p = w.prompts();
+    assert!(!p[1].contains("4711") && p[2].contains("you owe 4711 euros"), "{}", p[2]);
+    assert!(!w.web.h.0.join("e/calls").exists(), "the second browser was not needed");
+}
+
+#[test]
+fn a_page_that_a_search_found_needs_no_yes_until_something_is_typed() {
+    let get = |v: &[(&str, &str)]| call("tabs.get", v);
+    let calls = [
+        call("web.find", &[("query", "tower")]),
+        call("web.open", &[("url", "https://wiki.example/tower")]),
+        get(&[("tab", "b2")]),
+        get(&[("tab", "b2"), ("what", "elements")]),
+        call("page.click", &[("element", "e2")]),
+        call("page.type", &[("element", "e3"), ("text", "hello")]),
+        get(&[("tab", "b2"), ("match", "tower")]),
+    ];
+    let w = with_pages("How high is the tower?", &calls, &["allow", "allow", "allow", "deny"]);
+    no_page_in(&w);
+    let p = w.prompts();
+    assert!(p[2].contains("https://wiki.example/tower") && p[3].contains("330 metres") && p[4].contains("\"Word\""), "{}", p[4]);
+    assert_eq!(w.asked(), 4, "search, click, typing, and the text after it");
+    assert!(p[7].ends_with("Your next call:") && p[7].matches("330 metres").count() == 1 && p[7].contains("\"error\":\"denied\""), "{}", p[7]);
+    // The user's own browser was not used, and the second one is gone with all it had.
+    assert!(!w.web.h.0.join("calls").exists());
+    assert!(!w.web.h.0.join("e/browser-empty/profile").exists() && !w.agent.actions.empty.as_ref().unwrap().lock().unwrap().running());
+}
+
+#[test]
+fn a_changed_address_opens_in_the_browser_of_the_user() {
+    let calls = [call("web.find", &[("query", "tower")]), call("web.open", &[("url", "https://wiki.example/tower?a=1")]), call("tabs.get", &[("tab", "b2")])];
+    let w = with_pages("How high is the tower?", &calls, &["allow", "allow", "deny"]);
+    no_page_in(&w);
+    assert_eq!(w.asked(), 3);
+    assert!(w.file("calls").contains("wiki.example/tower?a=1") && !w.file("e/calls").contains("a=1"));
 }

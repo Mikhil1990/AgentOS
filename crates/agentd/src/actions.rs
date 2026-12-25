@@ -111,6 +111,10 @@ pub struct Actions {
     /// Without them office files and PDF cannot be opened.
     pub office: Option<Converters>,
     pub browser: Option<browser::Shared>,
+    /// The second browser, without any login (D93).
+    pub empty: Option<browser::Shared>,
+    /// This call opens and searches in the second one.
+    pub in_empty: bool,
     pub searx: Option<search::Shared>,
     pub mail: Option<Helper>,
     pub calendar: Option<Helper>,
@@ -160,12 +164,12 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, searx: None, mail: None, calendar: None, cancel: Arc::default(), handles: Arc::default() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, searx: None, mail: None, calendar: None, cancel: Arc::default(), handles: Arc::default() })
     }
 
     /// For another thread: the same settings and the same handles.
     pub fn twin(&self) -> Result<Actions, String> {
-        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
+        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
     }
 
     fn handles(&self) -> MutexGuard<'_, Handles> {
@@ -299,7 +303,7 @@ impl Actions {
     /// The address of a tab in place of its handle.
     fn page_name(&self, v: &str) -> String {
         let key = self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('b')).map(|(_, k)| k.clone());
-        key.and_then(|k| self.browser.as_ref()?.try_lock().ok()?.name_of(&k).cloned()).unwrap_or_else(|| v.to_string())
+        key.and_then(|k| [&self.empty, &self.browser].into_iter().flatten().find_map(|b| b.try_lock().ok()?.name_of(&k).cloned())).unwrap_or_else(|| v.to_string())
     }
 
     /// `~/…` in the home folder, a trailing `/` for a folder.
@@ -519,9 +523,49 @@ impl Actions {
 
     // ---------- the browser ----------
 
-    /// Runs `f` in the browser. Whatever the tool says is only for the record.
-    fn browse<T>(&self, f: impl FnOnce(&mut browser::Browser, &AtomicBool) -> Result<T, Fail>) -> Result<T, Done> {
-        let Some(b) = &self.browser else { return Err(plain(err("unavailable", Some("The browser is not set up. Tell the user.")))) };
+    /// The browser that new pages open in.
+    fn here(&self) -> &Option<browser::Shared> {
+        if self.in_empty && self.empty.is_some() { &self.empty } else { &self.browser }
+    }
+
+    /// The browser that has this tab.
+    fn with_tab(&self, target: &str) -> &Option<browser::Shared> {
+        let there = self.empty.as_ref().is_some_and(|b| b.lock().unwrap_or_else(|p| p.into_inner()).has(target));
+        if there { &self.empty } else { &self.browser }
+    }
+
+    /// Is what this call shows open to everybody? Only a page that a search found, in the second
+    /// browser, as long as nobody typed anything there.
+    pub fn is_public(&self, action: &str, args: &[(String, String)]) -> bool {
+        let Some(b) = &self.empty else { return false };
+        let b = b.lock().unwrap_or_else(|p| p.into_inner());
+        let target = match action {
+            "web.open" => return self.in_empty && b.untouched(),
+            "tabs.get" => self.key_of('b', arg(args, "tab").unwrap_or("").trim()),
+            "page.click" | "page.type" => self.key_of('e', arg(args, "element").unwrap_or("").trim()).and_then(|k| Spot::from_key(&k)).map(|s| s.target),
+            _ => None,
+        };
+        b.untouched() && target.is_some_and(|t| b.has(&t))
+    }
+
+    /// The handle of the tab that this call is about.
+    pub fn tab_in(&self, args: &[(String, String)]) -> Option<String> {
+        match arg(args, "element") {
+            Some(e) => self.key_of('e', e.trim()).and_then(|k| Spot::from_key(&k)).map(|s| self.handle_for('b', &s.target)),
+            None => arg(args, "tab").map(|t| t.trim().to_string()),
+        }
+    }
+
+    /// Ends the second browser and forgets all that it had.
+    pub fn close_empty(&self) {
+        if let Some(mut b) = self.empty.as_ref().and_then(|b| b.try_lock().ok()).filter(|b| b.running()) {
+            b.stop();
+        }
+    }
+
+    /// Runs `f` in a browser. Whatever the tool says is only for the record.
+    fn browse<T>(&self, which: &Option<browser::Shared>, f: impl FnOnce(&mut browser::Browser, &AtomicBool) -> Result<T, Fail>) -> Result<T, Done> {
+        let Some(b) = which else { return Err(plain(err("unavailable", Some("The browser is not set up. Tell the user.")))) };
         f(&mut b.lock().unwrap_or_else(|p| p.into_inner()), &self.cancel).map_err(|e| match e {
             Fail::NoTab => plain(err("not_found", Some(HINT_NO_TAB))),
             Fail::Private => Done { policy: "blocked: this PC or the home network", ..plain(err("blocked", Some(HINT_PRIVATE))) },
@@ -549,7 +593,7 @@ impl Actions {
     }
 
     fn tabs_find(&mut self, args: &[(String, String)]) -> Done {
-        let mut tabs = match self.browse(|b, c| b.tabs(c)) {
+        let mut tabs = match self.browse(&self.browser, |b, c| b.tabs(c)) {
             Ok(t) => t,
             Err(d) => return d,
         };
@@ -571,7 +615,7 @@ impl Actions {
             Err(d) => return d,
         };
         if arg(args, "what") != Some("elements") {
-            let (tab, text) = match self.browse(|b, c| b.text(&target, c)) {
+            let (tab, text) = match self.browse(self.with_tab(&target), |b, c| b.text(&target, c)) {
                 Ok((tab, t)) => (tab, fold(&t)),
                 Err(d) => return d,
             };
@@ -597,7 +641,7 @@ impl Actions {
         }
         let find = arg(args, "match").unwrap_or("").to_lowercase();
         let skip = first(args) - 1;
-        let (tab, total, es) = match self.browse(|b, c| b.elements(&target, &find, skip, MAX_ROWS, c)) {
+        let (tab, total, es) = match self.browse(self.with_tab(&target), |b, c| b.elements(&target, &find, skip, MAX_ROWS, c)) {
             Ok(x) => x,
             Err(d) => return d,
         };
@@ -620,7 +664,7 @@ impl Actions {
     }
 
     fn tabs_focus(&mut self, args: &[(String, String)]) -> Done {
-        match self.tab_of(args).and_then(|t| self.browse(|b, c| b.focus(&t, c))) {
+        match self.tab_of(args).and_then(|t| self.browse(self.with_tab(&t), |b, c| b.focus(&t, c))) {
             Ok(_) => plain(Outcome { changed: Some(format!("switched to {}", arg(args, "tab").unwrap_or("").trim())), ..blank(true) }),
             Err(d) => d,
         }
@@ -631,7 +675,7 @@ impl Actions {
         let v = arg(args, "element").unwrap_or("").trim();
         let key = self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('e')).map(|(_, k)| k.clone());
         let s = key.and_then(|k| Spot::from_key(&k)).ok_or_else(|| plain(err("not_found", Some(HINT_NO_ELEMENT))))?;
-        let aim = self.browse(|b, c| b.look(&s, c))?;
+        let aim = self.browse(self.with_tab(&s.target), |b, c| b.look(&s, c))?;
         if aim.file {
             return Err(plain(err("invalid_arg", Some("This chooses a file to send. The user has to do it in the browser window. Tell the user."))));
         }
@@ -641,7 +685,7 @@ impl Actions {
     /// The tab of `tabs.close`, as it is now.
     pub fn tab_now(&self, args: &[(String, String)]) -> Result<browser::Tab, Done> {
         let t = self.tab_of(args)?;
-        self.browse(|b, c| b.tab(&t, c))
+        self.browse(self.with_tab(&t), |b, c| b.tab(&t, c))
     }
 
     /// Does what the user said yes to.
@@ -649,22 +693,23 @@ impl Actions {
         let (spot, act) = match w {
             Web::Open { url } => return self.open_page(url),
             Web::Own { url } => {
-                return match self.browse(|b, c| b.hand_over(url, c)) {
+                return match self.browse(&self.browser, |b, c| b.hand_over(url, c)) {
                     Ok(()) => plain(Outcome { changed: Some(changed.into()), hint: Some("You cannot see that browser. Tell the user to go on there.".into()), ..blank(true) }),
                     Err(d) => d,
                 };
             }
             Web::Find { words, limit } => return self.search(words, *limit),
             Web::Close { target } => {
-                return match self.browse(|b, c| b.close_tab(target, c)) {
+                return match self.browse(self.with_tab(target), |b, c| b.close_tab(target, c)) {
                     Ok(()) => plain(Outcome { changed: Some(changed.into()), ..blank(true) }),
                     Err(d) => d,
                 };
             }
             Web::Act { spot, act } => (spot, act),
         };
-        match self.browse(|b, c| b.act(spot, act, c)) {
-            Ok((tab, new)) => {
+        match self.browse(self.with_tab(&spot.target), |b, c| b.act(spot, act, c)) {
+            Ok(None) => plain(Outcome { changed: Some(changed.into()), hint: Some("The page closed its tab. Tell the user.".into()), ..blank(true) }),
+            Ok(Some((tab, new))) => {
                 let hint = if new {
                     Some("It opened a new tab, which is in front now.")
                 } else if tab.url != spot.url {
@@ -708,7 +753,7 @@ impl Actions {
                 Err(e) => Done { full: format!("{e:?}"), ..plain(err("unavailable", Some("The search program does not work now. Do not search again; tell the user."))) },
             };
         }
-        let (page, hits) = match self.browse(|b, c| b.find(words, c)) {
+        let (page, hits) = match self.browse(self.here(), |b, c| b.find(words, c)) {
             Ok(x) => x,
             Err(d) => return d,
         };
@@ -733,7 +778,7 @@ impl Actions {
 
     /// Opens a page. Whether the user has to be asked before is decided by the caller.
     pub fn open_page(&mut self, url: &str) -> Done {
-        let p = match self.browse(|b, c| b.open(url, c)) {
+        let p = match self.browse(self.here(), |b, c| b.open(url, c)) {
             Ok(p) => p,
             Err(d) => return d,
         };

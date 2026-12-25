@@ -22,6 +22,7 @@ mod html;
 mod llama;
 mod locks;
 mod look;
+mod signer;
 mod mail;
 mod queue;
 mod record;
@@ -383,6 +384,15 @@ impl Service {
         self.hub.style.set(look).map_err(oops)
     }
 
+    /// The name under the user's mails; empty = none was given.
+    fn signer(&self) -> String {
+        self.hub.signer.get()
+    }
+
+    fn set_signer(&self, name: &str) -> fdo::Result<()> {
+        self.hub.signer.set(name).map_err(oops)
+    }
+
     /// Asks the user whether to undo a change of the history. Returns the number of the request.
     async fn undo(&self, change: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
         let client = sender(&header)?;
@@ -479,7 +489,9 @@ fn run() -> Result<(), String> {
     match browser::Browser::new(&cfg) {
         Some(Ok(b)) => {
             let b = Arc::new(Mutex::new(b));
-            close_at_the_end(b.clone())?;
+            // Claude reads there what a search found (D93). It starts with the first such page.
+            acts.empty = cfg.claude.is_some().then(|| Arc::new(Mutex::new(lock(&b).second())));
+            close_at_the_end(acts.empty.iter().cloned().chain([b.clone()]).collect())?;
             acts.browser = Some(b);
         }
         Some(Err(e)) => {
@@ -529,6 +541,7 @@ fn run() -> Result<(), String> {
         backups,
         workflows: workflows::Store::new(data.join("workflows")),
         style: look::Look::new(cfg_path.with_file_name("look")),
+        signer: signer::Signer::new(cfg_path.with_file_name("name")),
     });
     let agent = Agent::new(cfg, acts, hub.clone())?;
     let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders, claude: agent.has_claude(), areas: agent.areas(), vocab: agent::vocab()? };
@@ -599,7 +612,7 @@ fn run() -> Result<(), String> {
 
 /// When systemd stops the service, Firefox closes first as its own menu does it. Must be called before
 /// other threads start: they take over that the signals wait for this one.
-fn close_at_the_end(b: browser::Shared) -> Result<(), String> {
+fn close_at_the_end(all: Vec<browser::Shared>) -> Result<(), String> {
     // SAFETY: the set is made by sigemptyset before it is used, and lives as long as the calls.
     let set = unsafe {
         let mut s = std::mem::zeroed();
@@ -617,13 +630,15 @@ fn close_at_the_end(b: browser::Shared) -> Result<(), String> {
         unsafe { libc::sigwait(&set, &mut n) };
         // Something may be loading. After a moment the window just ends with us.
         let t = std::time::Instant::now();
-        while t.elapsed() < Duration::from_secs(3) {
-            match b.try_lock() {
-                Ok(mut b) => {
-                    b.stop();
-                    break;
+        for b in &all {
+            while t.elapsed() < Duration::from_secs(3) {
+                match b.try_lock() {
+                    Ok(mut b) => {
+                        b.stop();
+                        break;
+                    }
+                    Err(_) => std::thread::sleep(Duration::from_millis(50)),
                 }
-                Err(_) => std::thread::sleep(Duration::from_millis(50)),
             }
         }
         std::process::exit(0);

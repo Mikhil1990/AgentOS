@@ -57,6 +57,7 @@ pub fn world_in(web: Web, more: &str, answers: &[&str]) -> World {
         backups: at("data/old"),
         workflows: crate::workflows::Store::new(at("data/workflows")),
         style: crate::look::Look::new(at("look")),
+        signer: crate::signer::Signer::new(at("name")),
     });
     let cfg: Config = serde_saphyr::from_str(&format!("server: none\nmodel: none\nfolders: []\n{more}")).unwrap();
     let mut agent = Agent::new(cfg, web.a.twin().unwrap(), hub.clone()).unwrap();

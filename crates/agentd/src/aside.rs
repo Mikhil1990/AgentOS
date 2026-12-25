@@ -23,6 +23,7 @@ use crate::locks::Locks;
 use crate::look::Look;
 use crate::queue::{Job, Queue};
 use crate::record::Record;
+use crate::signer::Signer;
 use crate::workflows::Store;
 
 /// The model wrote a new text from an old reading of the file.
@@ -47,6 +48,7 @@ pub struct Hub {
     /// What Claude has taught (D85).
     pub workflows: Store,
     pub style: Look,
+    pub signer: Signer,
 }
 
 /// The files that a request has read, each as it was then.
@@ -73,6 +75,8 @@ pub struct Work {
     pub no_folder: Arc<AtomicBool>,
     /// For a request of Claude: a private result needs a yes before it goes there (D91).
     pub sent: Option<Sent>,
+    /// Why this page is opened without a question.
+    pub free: Option<&'static str>,
 }
 
 /// The texts that the user was asked about in one request, and whether each may go to Claude.
@@ -357,7 +361,7 @@ impl Hub {
             self.tell(&q);
         }
         let args = vec![("undo_id".to_string(), format!("u{change}"))];
-        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None };
+        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None };
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
@@ -417,8 +421,13 @@ impl Hub {
     /// A change needed its own yes, so of it Claude hears only that it was made.
     fn release(&self, w: &Work, mut d: Done, waits: &dyn Fn()) -> Result<Done, Stop> {
         let Some(sent) = w.sent.as_ref().filter(|_| claude::private(&w.action)) else { return Ok(d) };
+        // A page of the second browser, which has no login (D93).
+        if w.actions.is_public(&w.action, &w.args) {
+            d.to_claude = Some(d.shown.clone());
+            return Ok(d);
+        }
         if !d.shown.ok || is_change(&w.action) {
-            d.to_claude = Some(if d.shown.ok { claude::made(&w.action, &d.shown) } else { claude::bare(&w.action, d.shown.error.as_deref().unwrap_or("failed")) });
+            d.to_claude = Some(if d.shown.ok { claude::made(&w.action, &d.shown) } else { claude::bare(&w.action, &d.shown) });
             return Ok(d);
         }
         let exact = render::result_text(&d.shown, &crate::agent::vocab()?, Format::B)?;
@@ -438,6 +447,7 @@ impl Hub {
                     Some(p) if w.action == "email.get" => format!("your mail {p}"),
                     Some(p) if mail => format!("your mail ({p})"),
                     Some(p) => p.to_string(),
+                    None if w.action == "tabs.get" => format!("the web page {}", arg(&args, "tab").unwrap_or("")),
                     None if mail => "your mail (inbox)".into(),
                     None => "your files".into(),
                 };
@@ -446,7 +456,7 @@ impl Hub {
                     None if w.action == "email.find" => format!("the list of {place}"),
                     None => place,
                 };
-                let part: Vec<_> = args.iter().filter(|(k, _)| !["file", "folder", "query", "message"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
+                let part: Vec<_> = args.iter().filter(|(k, _)| !["file", "folder", "query", "message", "tab"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
                 let mut rows = vec![row("From", visible(&from, false))];
                 if !part.is_empty() {
                     rows.push(row("Part", visible(&part.join(", "), false)));
@@ -458,7 +468,7 @@ impl Hub {
                 let yes = match self.ask_user(w.request, &format!("Send to Anthropic: {from}"), question, &w.cancel) {
                     Err(e) => {
                         self.rec().event(Some(w.request), "release not asked", &e)?;
-                        d.to_claude = Some(claude::bare(&w.action, "denied"));
+                        d.to_claude = Some(claude::refused(&w.action));
                         return Ok(d);
                     }
                     Ok(None) => return Err(Stop::Cancelled),
@@ -470,7 +480,7 @@ impl Hub {
                 yes
             }
         };
-        d.to_claude = Some(if yes { d.shown.clone() } else { claude::bare(&w.action, "denied") });
+        d.to_claude = Some(if yes { d.shown.clone() } else { claude::refused(&w.action) });
         Ok(d)
     }
 
@@ -502,7 +512,11 @@ impl Hub {
         }
         // As it is before the reading: a change during it counts as later.
         let file = if w.action == "files.read" { a.guard.check(&a.resolve(arg(&w.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
+        a.in_empty = w.actions.in_empty;
         let mut d = a.look(&w.text, &w.action, &w.args, may_ask);
+        if let Some(why) = w.free.filter(|_| !d.policy.starts_with("blocked")) {
+            d.policy = why;
+        }
         if d.policy == "allow" && wish.is_some() {
             d.policy = "ask: yes to the folder";
         }
@@ -514,7 +528,7 @@ impl Hub {
 
     /// Lines up, plans, asks the user, does it, and writes it into the history.
     fn change(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
-        if !is_change(&w.action) {
+        if !is_change(&w.action) || w.free.is_some() {
             return self.read(w, waits);
         }
         let id = w.request;
@@ -578,6 +592,7 @@ impl Hub {
             let (mut d, undo) = match (self.plan(w), &plan.op) {
                 (Ok(now), op) if now == plan => {
                     let mut a = w.actions.twin()?;
+                    a.in_empty = w.actions.in_empty;
                     match op {
                         Op::Mail(m) => a.mail_do(m, &plan.changed),
                         Op::Cal(c) => a.calendar_do(c, &plan),

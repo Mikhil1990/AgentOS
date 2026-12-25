@@ -38,6 +38,9 @@ pub trait Agent {
     fn areas(&self) -> zbus::Result<Vec<String>>;
     fn look(&self) -> zbus::Result<String>;
     fn set_look(&self, look: &str) -> zbus::Result<()>;
+    /// The name under the user's mails; empty = none.
+    fn signer(&self) -> zbus::Result<String>;
+    fn set_signer(&self, name: &str) -> zbus::Result<()>;
 }
 
 /// The settings of the desktop, for its light or dark look.
@@ -88,6 +91,7 @@ pub struct Before {
     /// What is switched on, and the chosen look.
     pub areas: Vec<String>,
     pub look: String,
+    pub signer: String,
 }
 
 #[derive(Clone, Debug)]
@@ -182,7 +186,7 @@ async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
     let mut items = stream::select(signals, owner);
     let here = async |out: &mut Sender<Update>| -> zbus::Result<()> {
         let (state, text) = agent.status().await?;
-        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, questions: agent.questions().await?, asking: agent.asking().await?, folders: agent.folders().await?, claude: agent.claude().await.unwrap_or(false), areas: agent.areas().await?, look: agent.look().await? };
+        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, questions: agent.questions().await?, asking: agent.asking().await?, folders: agent.folders().await?, claude: agent.claude().await.unwrap_or(false), areas: agent.areas().await?, look: agent.look().await?, signer: agent.signer().await? };
         let _ = out.send(Update::Here(agent.clone(), state, text, before)).await;
         Ok(())
     };

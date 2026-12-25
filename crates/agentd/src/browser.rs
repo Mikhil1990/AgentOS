@@ -174,6 +174,14 @@ pub struct Browser {
     live: Option<Live>,
     /// The last known addresses of the tabs, for the window.
     names: HashMap<String, String>,
+    /// The second browser (D93): empty at each start, so no site can know the user by a login. Claude
+    /// reads there what a search found.
+    fresh: bool,
+    /// Something of the user may be in it now: a text was typed, or a tab is not where we left it,
+    /// so the user may have signed in there by hand. Stays until it ends.
+    touched: bool,
+    /// Where we left each tab.
+    left: HashMap<String, String>,
 }
 
 impl Browser {
@@ -184,12 +192,42 @@ impl Browser {
             return Some(Err(format!("File not found: {}", program.display())));
         }
         let sockets = xdg("XDG_RUNTIME_DIR", ".cache").join("browser");
-        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new() }))
+        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }))
+    }
+
+    /// The second one beside it, which starts empty each time.
+    pub fn second(&self) -> Browser {
+        let beside = |p: &PathBuf| p.with_file_name(format!("{}-empty", p.file_name().unwrap_or_default().to_string_lossy()));
+        let mut b = Browser { program: self.program.clone(), firefox: self.firefox.clone(), search: self.search.clone(), own: self.own.clone(), home: beside(&self.home), sockets: beside(&self.sockets), live: None, names: HashMap::new(), fresh: true, touched: false, left: HashMap::new() };
+        // Left there when the service was killed.
+        let _ = b.empty();
+        b
+    }
+
+    /// Does this tab belong to it?
+    pub fn has(&self, target: &str) -> bool {
+        self.names.contains_key(target)
+    }
+
+    /// Nothing in it can come from a login or from what somebody typed.
+    pub fn untouched(&self) -> bool {
+        self.fresh && !self.touched
+    }
+
+    /// Is every tab where we left it? Else the user was here, or a page went on by itself.
+    fn watch(&mut self, l: &[Tab]) {
+        if self.fresh && l.iter().any(|t| is_page(&t.url) && self.left.get(&t.target) != Some(&place(&t.url))) {
+            self.touched = true;
+        }
+    }
+
+    fn leave(&mut self, l: &[Tab]) {
+        self.left = l.iter().map(|t| (t.target.clone(), place(&t.url))).collect();
     }
 
     #[cfg(test)]
     pub fn for_tests(program: PathBuf, firefox: PathBuf, folder: &std::path::Path) -> Browser {
-        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new() }
+        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }
     }
 
     /// As when the user closes the window.
@@ -219,6 +257,7 @@ impl Browser {
         let say = |e: std::io::Error| Fail::Tool(format!("start: {e}"));
         // The user closed the window: the tool still holds on to the old one.
         self.stop();
+        self.empty().map_err(say)?;
         let profile = self.home.join("profile");
         for d in [&profile, &self.sockets] {
             DirBuilder::new().recursive(true).mode(0o700).create(d).map_err(say)?;
@@ -230,7 +269,7 @@ impl Browser {
         let _ = fs::remove_file(&sign);
         let state = xdg("XDG_STATE_HOME", ".local/state");
         fs::create_dir_all(&state).map_err(say)?;
-        let log = File::create(state.join("firefox.log")).map_err(say)?;
+        let log = File::create(state.join(if self.fresh { "firefox-empty.log" } else { "firefox.log" })).map_err(say)?;
         let Some((first, rest)) = self.firefox.split_first() else { return Err(Fail::Tool("the setting `firefox` is empty".into())) };
         let mut cmd = Command::new(tilde(first));
         cmd.args(rest.iter().map(|a| a.replace("{profile}", &place)));
@@ -319,7 +358,7 @@ impl Browser {
             return Ok(vec![]);
         }
         let mut l = self.all_tabs(cancel)?;
-        l.retain(|t| t.url.starts_with("http://") || t.url.starts_with("https://"));
+        l.retain(|t| is_page(&t.url));
         Ok(l)
     }
 
@@ -327,10 +366,15 @@ impl Browser {
     pub fn open(&mut self, url: &str, cancel: &AtomicBool) -> Result<Page, Fail> {
         self.start(cancel)?;
         // The empty tab of a new window is used up first.
-        let empty = self.all_tabs(cancel)?.iter().any(|t| t.current && t.url == "about:blank");
+        let before = self.all_tabs(cancel)?;
+        self.watch(&before);
+        let empty = before.iter().any(|t| t.current && t.url == "about:blank");
         self.tool(&["network", "requests", "--clear"], LIMIT, cancel)?;
         let r = if empty { self.tool(&["open", "--", url], LIMIT, cancel) } else { self.tool(&["tab", "new", "--", url], LIMIT, cancel) };
         if let Err(e) = r {
+            if let Ok(now) = self.all_tabs(cancel) {
+                self.leave(&now);
+            }
             // A page that is only slow stays; the tab of an error goes.
             if matches!(e, Fail::Private | Fail::Tool(_)) {
                 let never = AtomicBool::new(false);
@@ -338,7 +382,9 @@ impl Browser {
             }
             return Err(e);
         }
-        let tab = self.all_tabs(cancel)?.into_iter().find(|t| t.current).ok_or(Fail::NoTab)?;
+        let now = self.all_tabs(cancel)?;
+        self.leave(&now);
+        let tab = now.into_iter().find(|t| t.current).ok_or(Fail::NoTab)?;
         let v = self.tool(&["network", "requests", "--type", "document"], LIMIT, cancel)?;
         let bare = |u: &str| u.split('#').next().unwrap_or(u).to_string();
         let status = v["requests"].as_array().into_iter().flatten().rfind(|q| q["url"].as_str().is_some_and(|u| bare(u) == bare(&tab.url))).and_then(|q| q["status"].as_u64());
@@ -394,6 +440,7 @@ impl Browser {
     /// Does `f` in a tab, and then shows the tab again that the user saw before.
     fn within<T>(&mut self, target: &str, cancel: &AtomicBool, f: impl FnOnce(&Browser) -> Result<T, Fail>) -> Result<(Tab, T), Fail> {
         let l = self.tabs(cancel)?;
+        self.watch(&l);
         let t = l.iter().find(|t| t.target == target).ok_or(Fail::NoTab)?.clone();
         let before = l.into_iter().find(|b| b.current && !t.current).filter(|_| {
             // The user may have gone to another one by hand; then there is no way to tell which.
@@ -493,10 +540,12 @@ impl Browser {
         Ok(aim)
     }
 
-    /// Clicks or types, and returns the tab that is in front after it, and whether it is a new one.
-    pub fn act(&mut self, s: &Spot, a: &Act, cancel: &AtomicBool) -> Result<(Tab, bool), Fail> {
+    /// Clicks or types, and returns a new tab that came of it, else the same one; `None` when that is
+    /// gone. Another tab that the user went to meanwhile is not told.
+    pub fn act(&mut self, s: &Spot, a: &Act, cancel: &AtomicBool) -> Result<Option<(Tab, bool)>, Fail> {
         let l = self.tabs(cancel)?;
-        let before = l.len();
+        self.watch(&l);
+        let before: Vec<String> = l.iter().map(|t| t.target.clone()).collect();
         let t = l.into_iter().find(|t| t.target == s.target).ok_or(Fail::NoTab)?;
         if t.url != s.url {
             return Err(Fail::Changed);
@@ -505,6 +554,7 @@ impl Browser {
             self.tool(&["tab", &t.id], LIMIT, cancel)?;
         }
         let at = format!("@{}", self.same(&self.tool(&["snapshot", "-i"], LIMIT, cancel)?, s, cancel)?.id);
+        self.touched |= matches!(a, Act::Type { .. });
         match a {
             Act::Click => self.tool(&["click", &at], LIMIT, cancel)?,
             Act::Type { text, list: true, .. } => self.tool(&["select", &at, "--", text], LIMIT, cancel)?,
@@ -516,8 +566,10 @@ impl Browser {
         // A page that comes because of it needs a moment.
         self.tool(&["wait", "700"], LIMIT, cancel)?;
         let l = self.tabs(cancel)?;
-        let more = l.len() > before;
-        l.into_iter().find(|t| t.current).map(|t| (t, more)).ok_or(Fail::NoTab)
+        self.leave(&l);
+        let new = l.iter().position(|t| t.current && !before.contains(&t.target));
+        let i = new.or_else(|| l.iter().position(|t| t.target == s.target));
+        Ok(i.map(|i| (l[i].clone(), new.is_some())))
     }
 
     pub fn tab(&mut self, target: &str, cancel: &AtomicBool) -> Result<Tab, Fail> {
@@ -563,7 +615,31 @@ impl Browser {
             std::thread::sleep(Duration::from_millis(20));
         }
         self.names.clear();
+        if let Err(e) = self.empty() {
+            eprintln!("the second browser was not emptied: {e}");
+        }
     }
+
+    /// Takes away all that the second browser kept.
+    fn empty(&mut self) -> std::io::Result<()> {
+        if !self.fresh {
+            return Ok(());
+        }
+        (self.touched, self.left) = (false, HashMap::new());
+        match fs::remove_dir_all(self.home.join("profile")) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        }
+    }
+}
+
+fn is_page(url: &str) -> bool {
+    url.starts_with("http://") || url.starts_with("https://")
+}
+
+/// Site and path. Pages often change the rest of their address by themselves.
+fn place(url: &str) -> String {
+    url.split(['?', '#']).next().unwrap_or(url).trim_end_matches('/').to_string()
 }
 
 impl Drop for Browser {
