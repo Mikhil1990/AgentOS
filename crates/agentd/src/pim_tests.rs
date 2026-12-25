@@ -208,6 +208,11 @@ fn mail_over_a_server() {
     assert_eq!(w.undo(undo.as_ref().unwrap()).unwrap_err().error.as_deref(), Some("not_found"));
     let sent = fs::read_to_string("/tmp/smtp.log").unwrap();
     assert_eq!((sent.matches("RCPT TO").count(), sent.matches("\nDATA").count()), (2, 1), "{sent}");
+    // Not the ID of the draft: Gmail would take the two for one mail. The copy has the same as the mail.
+    let v = h.json(&["envelope", "list", "-m", "sent"], &[], &w.a.cancel).unwrap();
+    let id = v["envelopes"][0]["id"].as_str().unwrap_or_else(|| panic!("{v}")).to_string();
+    let copy = String::from_utf8(h.bytes(&["message", "read", "--raw", "-m", "sent", "--", &id], &[], &w.a.cancel).unwrap()).unwrap();
+    assert!(copy.to_lowercase().contains("message-id: <sent."), "{copy}");
 
     // One receiver is refused: nobody gets it, and the draft stays.
     let (o, undo) = w.yes("email.create", &[("to", "anna@example.org, refuse@example.org"), ("subject", "No"), ("body", "x")]);
@@ -320,6 +325,29 @@ fn events_are_added_and_undone() {
     let f = fs::read_dir(w.h.0.join("Cal/personal")).unwrap().map(|f| f.unwrap().path()).find(|p| fs::read_to_string(p).unwrap().contains("Lunch trip")).unwrap();
     fs::write(&f, fs::read_to_string(&f).unwrap().replace("Lunch trip", "Lunch trap")).unwrap();
     assert_eq!(w.undo(undo.as_ref().unwrap()).unwrap_err().error.as_deref(), Some("conflict"));
+}
+
+/// Which calendar a new event goes into is known before the question, or nobody is asked.
+#[test]
+fn a_new_event_needs_a_main_calendar() {
+    let Some(w) = calendar().filter(|_| kolkata()) else { return };
+    let args = [("title", "Tea"), ("start", "2027-02-01 12:00")];
+    assert!(asked(&w.plan("calendar.create", &args).unwrap()).contains("Calendar: personal\n"));
+    let c = w.a.calendar.as_ref().unwrap().config.clone();
+    let t = fs::read_to_string(&c).unwrap();
+    fs::write(&c, t.replace("calendar.default = \"personal\"\n", "")).unwrap();
+    let o = w.plan("calendar.create", &args).unwrap_err();
+    assert!(o.error.as_deref() == Some("unavailable") && o.hint.unwrap().contains("calendar.default"));
+    // The only one is taken, and the event really gets there and can be undone.
+    fs::remove_dir_all(w.h.0.join("Cal/personal")).unwrap();
+    assert!(asked(&w.plan("calendar.create", &args).unwrap()).contains("Calendar: work\n"));
+    let files = || fs::read_dir(w.h.0.join("Cal/work")).unwrap().count();
+    let (o, undo) = w.yes("calendar.create", &args);
+    assert!(o.ok && files() == 2, "{o:?}");
+    w.undo(undo.as_ref().unwrap()).unwrap();
+    assert_eq!(files(), 1);
+    fs::remove_dir_all(w.h.0.join("Cal/work")).unwrap();
+    assert!(w.plan("calendar.create", &args).unwrap_err().hint.unwrap().contains("no calendar"));
 }
 
 #[test]

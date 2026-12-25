@@ -41,7 +41,14 @@ pub fn trouble(t: Trouble) -> Done {
         "recipient-refused" => ("invalid_arg", "The mail server refused a receiver, so nothing was sent to anyone. Tell the user to check the addresses."),
         _ if has(&["authenticat", "login", "password", "401"]) => ("unavailable", "The server refused the login. Tell the user to check the account."),
         _ if has(&["connect", "dns", "resolve", "lookup", "unreachable", "timed out", "closed"]) => ("unavailable", "The server cannot be reached, or this computer is offline. Tell the user."),
-        _ => ("unavailable", "It did not work. Tell the user."),
+        _ if has(&["403", "forbidden", "permission", "insufficient"]) => ("unavailable", "The account does not allow this. Tell the user."),
+        "calendar-default-missing" => ("unavailable", "The settings of Calendula name no main calendar (calendar.default). Tell the user."),
+        // The code is the tool's own word, never text of a server or a mail.
+        c if !c.is_empty() && c.len() < 60 && c.bytes().all(|b| b.is_ascii_lowercase() || b == b'-') => {
+            let hint = format!("It did not work, and the program gave the reason “{c}”. Tell the user.");
+            return Done { full: format!("{code} {text}"), ..plain(err("unavailable", Some(&hint))) };
+        }
+        _ => ("unavailable", "It did not work, and no known reason was given. The history has the full error. Tell the user."),
     };
     Done { full: format!("{code} {text}"), ..plain(err(e, Some(hint))) }
 }
@@ -358,7 +365,7 @@ impl Actions {
             Mail::Send { id, raw } => {
                 let Some(h) = &self.mail else { return (plain(err("unavailable", None)), None) };
                 // Once it has started, a stop would only leave open whether it was sent.
-                let d = match h.json(&["message", "send"], raw, &AtomicBool::new(false)) {
+                let d = match h.json(&["message", "send"], &own_id(raw), &AtomicBool::new(false)) {
                     Ok(v) if v["sent"].as_bool() == Some(true) || v["queued"].as_bool() == Some(true) => {
                         let gone = self.himalaya(&["message", "delete", "-m", "drafts", "--", id], &[]).is_ok_and(|v| v["count"].as_u64() == Some(1));
                         done(None, (!gone).then_some("The mail was sent, but its draft is still there. Tell the user."))
@@ -386,9 +393,39 @@ impl Actions {
     }
 }
 
+/// The mail with another Message-ID than its draft. Gmail keeps one mail for each ID: the sent copy
+/// would be the draft, and go to the trash with it (seen 2026-12-25).
+fn own_id(raw: &[u8]) -> Vec<u8> {
+    let mut at = 0;
+    for line in raw.split_inclusive(|b| *b == b'\n') {
+        if line.trim_ascii().is_empty() {
+            break;
+        }
+        if line.get(..11).is_some_and(|n| n.eq_ignore_ascii_case(b"message-id:")) {
+            // The ID may stand on the next line.
+            if let Some(i) = raw[at..].iter().position(|b| *b == b'<') {
+                let i = at + i + 1;
+                return [&raw[..i], b"sent.", &raw[i..]].concat();
+            }
+        }
+        at += line.len();
+    }
+    raw.to_vec()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_sent_mail_is_not_its_draft() {
+        let t = |a: &str| String::from_utf8(own_id(a.as_bytes())).unwrap();
+        assert_eq!(t("To: <a@x>\r\nMessage-ID: <1@x>\r\nReferences: <0@x>\r\n\r\nMessage-ID: <2@x>"), "To: <a@x>\r\nMessage-ID: <sent.1@x>\r\nReferences: <0@x>\r\n\r\nMessage-ID: <2@x>");
+        assert_eq!(t("message-id:\n <1@x>\n\nb"), "message-id:\n <sent.1@x>\n\nb");
+        for same in ["To: <a@x>\r\n\r\nMessage-ID: <2@x>", "", "X"] {
+            assert_eq!(t(same), same);
+        }
+    }
 
     #[test]
     fn search_words_are_never_orders() {

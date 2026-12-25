@@ -11,6 +11,7 @@ use crate::mail::trouble;
 use crate::tool::digest;
 
 const HINT_NO_EVENT: &str = "There is no such event now. Call calendar.find and use its handle.";
+const HINT_NO_MAIN: &str = "There are several calendars, and none is set as the main one, so nothing was added and the user was not asked. Tell the user that calendar.default is missing in the settings file of Calendula (calendula.toml).";
 const HINT_TIME: &str = "Give start and end as local time, YYYY-MM-DD HH:MM, or as YYYY-MM-DD for a whole day, without a time zone.";
 /// Days that a search covers without `until`, and at most.
 const USUAL_DAYS: i64 = 30;
@@ -20,7 +21,7 @@ const MAX_LONG: i64 = 366 * 86_400;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cal {
     /// `start` and `end` as the tool wants them.
-    New { title: String, start: String, end: String, from: i64, until: i64 },
+    New { calendar: String, title: String, start: String, end: String, from: i64, until: i64 },
     /// `contents` is the whole entry, to bring it back.
     Delete { calendar: String, id: String, contents: String },
 }
@@ -111,7 +112,7 @@ impl Actions {
         let from = self.clock.of_local(&format!("{since} 00:00")).unwrap_or(0);
         let to = self.clock.of_local(&format!("{b} 00:00")).unwrap_or(i64::MAX);
         let (mut out, mut bad) = (Vec::new(), 0);
-        for c in self.calendars()? {
+        for (c, ..) in self.calendars()? {
             let v = self.calendula(&["event", "list", "-k", &c, "--from", &a, "--to", &b], &[])?;
             bad += v["errors"].as_array().map_or(0, Vec::len);
             for e in v["events"].as_array().into_iter().flatten() {
@@ -127,10 +128,31 @@ impl Actions {
         Ok((out, bad))
     }
 
-    fn calendars(&self) -> Result<Vec<String>, Done> {
+    /// Id, name, and whether the server calls it the main one.
+    fn calendars(&self) -> Result<Vec<(String, String, bool)>, Done> {
         let v = self.calendula(&["calendar", "list"], &[])?;
         let l = v["calendars"].as_array().or(v.as_array()).cloned().unwrap_or_default();
-        Ok(l.iter().filter_map(|c| c["id"].as_str()).map(str::to_string).collect())
+        Ok(l.iter().filter_map(|c| {
+            let id = c["id"].as_str()?;
+            Some((id.into(), c["name"].as_str().filter(|n| !n.trim().is_empty()).unwrap_or(id).into(), c["default"].as_bool() == Some(true)))
+        }).collect())
+    }
+
+    /// Where a new event goes, as id and name: the calendar that the settings of the tool name, or
+    /// the main one of the server, or the only one. Known before the user is asked.
+    fn main_calendar(&self) -> Result<(String, String), Done> {
+        let l = self.calendars()?;
+        let set = self.calendar.as_ref().and_then(|c| std::fs::read_to_string(&c.config).ok()).and_then(|t| named_default(&t));
+        if let Some(id) = set {
+            // A name of the server for one of them, like Google's `primary`, is not in the list.
+            let name = l.iter().find(|c| c.0 == id).map_or_else(|| id.clone(), |c| c.1.clone());
+            return Ok((id, name));
+        }
+        match (l.iter().find(|c| c.2), l.as_slice()) {
+            (Some(c), _) | (None, [c]) => Ok((c.0.clone(), c.1.clone())),
+            (None, []) => Err(plain(err("unavailable", Some("The account has no calendar. Tell the user.")))),
+            _ => Err(plain(err("unavailable", Some(HINT_NO_MAIN)))),
+        }
     }
 
     fn event_row(&self, e: &Event) -> Ordered<Scalar> {
@@ -282,7 +304,8 @@ impl Actions {
         if e.until - e.from > MAX_LONG {
             return Err(bad("The event is longer than a year. Check the dates."));
         }
-        let mut rows = vec![row("Event", visible(&title, false)), row("When", self.span(&e)), row("Time zone", if e.whole { "a whole day has none".to_string() } else { zone })];
+        let (calendar, name) = self.main_calendar()?;
+        let mut rows = vec![row("Event", visible(&title, false)), row("When", self.span(&e)), row("Calendar", visible(&name, false)), row("Time zone", if e.whole { "a whole day has none".to_string() } else { zone })];
         if e.until < clock::now() {
             rows.push(row("Take care", "This time is in the past."));
         }
@@ -303,7 +326,7 @@ impl Actions {
             }
         }
         let target = format!("“{title}”, {}", self.span(&e));
-        Ok(Plan { op: Op::Cal(Cal::New { title, start: start_arg, end: end_arg, from: e.from, until: e.until }), title: "Add an event to the calendar".into(), rows, texts: vec![], seen: vec![], changed: format!("added the event {target}"), target, note: None })
+        Ok(Plan { op: Op::Cal(Cal::New { calendar, title, start: start_arg, end: end_arg, from: e.from, until: e.until }), title: "Add an event to the calendar".into(), rows, texts: vec![], seen: vec![], changed: format!("added the event {target}"), target, note: None })
     }
 
     /// `2026-12-28 Mon 15:30 to 16:30`
@@ -323,19 +346,17 @@ impl Actions {
     pub fn calendar_do(&self, c: &Cal, plan: &Plan) -> (Done, Option<Undo>) {
         let ok = |hint: Option<String>| plain(Outcome { changed: Some(plan.changed.clone()), hint, ..blank(true) });
         match c {
-            Cal::New { title, start, end, from, until } => {
-                let v = match self.calendula(&["event", "add", &format!("--summary={title}"), &format!("--start={start}"), &format!("--end={end}")], &[]) {
+            Cal::New { calendar, title, start, end, from, until } => {
+                let v = match self.calendula(&["event", "add", "-k", calendar, &format!("--summary={title}"), &format!("--start={start}"), &format!("--end={end}")], &[]) {
                     Ok(v) => v,
                     Err(d) => return (d, None),
                 };
-                // Without `-k` it went into the calendar that the settings of the tool name.
                 let id = v["id"].as_str().unwrap_or("").to_string();
-                let place = self.calendars().ok().and_then(|l| l.into_iter().find_map(|c| self.entry_of(&c, &id).ok().map(|(t, e)| (c, t, e))));
-                let Some((calendar, text, e)) = place else { return (ok(Some("The event was added, but it cannot be undone from here. Tell the user.".into())), None) };
-                let new = self.event(&calendar, &e);
+                let Ok((text, e)) = self.entry_of(calendar, &id) else { return (ok(Some("The event was added, but it cannot be undone from here. Tell the user.".into())), None) };
+                let new = self.event(calendar, &e);
                 // A wrong hour is worse than no event.
                 if new.as_ref().is_none_or(|n| (n.from, n.until) != (*from, *until)) {
-                    let gone = self.drop_event(&calendar, &id).is_ok();
+                    let gone = self.drop_event(calendar, &id).is_ok();
                     return (plain(err("failed", Some(if gone { "The calendar noted another time than the one asked for, so the event was taken out again. Tell the user." } else { "The calendar noted another time than the one asked for. The event is there with a wrong time. Tell the user." }))), None);
                 }
                 let undo = Undo::EventNew { calendar: calendar.clone(), id, digest: digest(text.as_bytes()), title: plan.target.clone() };
@@ -378,6 +399,13 @@ impl Actions {
     }
 }
 
+/// `calendar.default = "x"` in the settings of the tool. Two different ones (two accounts) = unknown.
+fn named_default(toml: &str) -> Option<String> {
+    let mut l: Vec<&str> = toml.lines().filter_map(|l| l.trim().strip_prefix("calendar.default")?.trim_start().strip_prefix('=')?.trim_start().strip_prefix('"')?.split('"').next()).filter(|v| !v.is_empty()).collect();
+    l.dedup();
+    if let [one] = l[..] { Some(one.into()) } else { None }
+}
+
 fn uid(ics: &str) -> Option<String> {
     let joined = ics.replace("\r\n", "\n").replace("\n ", "").replace("\n\t", "");
     joined.lines().find_map(|l| l.strip_prefix("UID:")).map(|u| u.trim().to_string()).filter(|u| !u.is_empty())
@@ -392,6 +420,9 @@ mod tests {
         let ok = |v: &str| time(v).map(|(d, t)| format!("{d}/{}", t.unwrap_or_default())).unwrap_or("-".into());
         for (v, w) in [("2026-12-28", "2026-12-28/"), ("2026-12-28 15:30", "2026-12-28/15:30"), ("2026-12-28T15:30:00", "2026-12-28/15:30"), ("2026-12-28T15:30Z", "-"), ("2026-12-28T15:30:00+05:30", "-"), ("tomorrow at 3", "-"), ("28.12.2026", "-"), ("2026-12-28 3pm", "-"), ("", "-"), ("2026-12-2é", "-")] {
             assert_eq!(ok(v), w, "{v}");
+        }
+        for (t, w) in [("a = 1\n  calendar.default = \"my cal\" # x", Some("my cal")), ("# calendar.default = \"x\"", None), ("calendar.default = \"\"", None), ("calendar.default=\"a\"\ncalendar.default=\"b\"", None), ("calendar.defaults = \"x\"", None)] {
+            assert_eq!(named_default(t).as_deref(), w, "{t}");
         }
         assert_eq!(uid("BEGIN:VEVENT\r\nUID:ab\r\n cd\r\nX:1").as_deref(), Some("abcd"));
     }
