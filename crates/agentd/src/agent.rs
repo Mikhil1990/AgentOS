@@ -561,7 +561,7 @@ impl Agent {
         let state = render::state_block(&claude::state(self.clock.state_time(clock::now())));
         self.rec().teacher(id)?;
         self.rec().input(id, &state, &self.claude_may().join(","))?;
-        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the public web pages it reads go to Anthropic. Text from your files, your mail and pages where you may be signed in goes there only when you say yes to it.".into()));
+        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the public web pages it reads go to Anthropic. Text from your files, your mail, your calendar and pages where you may be signed in goes there only when you say yes to it.".into()));
         let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &self.claude_may())? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
         self.work(self.fresh(job, program, conv))
     }
@@ -748,6 +748,7 @@ impl Agent {
         self.actions.cancel = r.job.cancel.clone();
         let mut actions = self.actions.twin()?;
         actions.in_empty = in_empty;
+        actions.for_claude = r.job.claude;
         let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {

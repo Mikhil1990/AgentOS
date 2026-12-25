@@ -426,7 +426,9 @@ impl Hub {
             d.to_claude = Some(d.shown.clone());
             return Ok(d);
         }
-        if !d.shown.ok || is_change(&w.action) {
+        // That there is no event says when the user is free, so it needs the yes too.
+        let nothing = w.action == "calendar.find" && d.shown.error.as_deref() == Some("not_found");
+        if (!d.shown.ok && !nothing) || is_change(&w.action) {
             d.to_claude = Some(if d.shown.ok { claude::made(&w.action, &d.shown) } else { claude::bare(&w.action, &d.shown) });
             return Ok(d);
         }
@@ -449,6 +451,7 @@ impl Hub {
                     Some(p) => p.to_string(),
                     None if w.action == "tabs.get" => format!("the web page {}", arg(&args, "tab").unwrap_or("")),
                     None if mail => "your mail (inbox)".into(),
+                    None if w.action == "calendar.find" => "your calendar".into(),
                     None => "your files".into(),
                 };
                 let from = match arg(&args, "query").filter(|q| !q.trim().is_empty()) {

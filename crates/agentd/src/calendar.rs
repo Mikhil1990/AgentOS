@@ -315,8 +315,8 @@ impl Actions {
             if !over.is_empty() {
                 let key = format!("{title}\n{start_arg}\n{end_arg}");
                 // The first time the model hears of it, so that it can ask. If it comes again, the
-                // user wants it, and the question says it too.
-                if self.warned(&key) {
+                // user wants it, and the question says it too. Claude does not hear of it: only the user does.
+                if !self.for_claude && self.warned(&key) {
                     let data = over.iter().take(MAX_ROWS).map(|x| self.event_row(x)).collect();
                     return Err(plain(Outcome { data: Some(Data::Rows(data)), ..err("conflict", Some("At this time there is something else, see data. Nothing was added. Ask the user with ask: add it all the same, or take another time? After a yes, make the same call again.")) }));
                 }

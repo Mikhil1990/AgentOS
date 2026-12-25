@@ -31,7 +31,7 @@ impl App {
             [] => "I ask you before every change, and before I use a new folder.".to_string(),
             f => format!("I ask you before every change, and before I use a new folder. I can change files in {}.", f.join(", ")),
         }));
-        c.push_maybe(self.claude.then(|| text::caption(format!("\"Ask Claude\" is for web lookups that I cannot do yet. Claude does it once, and then I can repeat it. {TO_CLAUDE}")))).into()
+        c.push_maybe(self.claude.then(|| text::caption(format!("\"Ask Claude\" is for tasks that I cannot do yet. Claude does it once, and then I can repeat it. {TO_CLAUDE}")))).into()
     }
 
     pub fn view_workflows<'a>(&'a self, list: &'a [service::Saved]) -> Element<'a, Message> {

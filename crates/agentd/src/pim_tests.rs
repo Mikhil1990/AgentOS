@@ -14,7 +14,7 @@ use crate::tool::Helper;
 
 pub struct World {
     pub a: Actions,
-    h: Home,
+    pub h: Home,
 }
 
 fn set(args: &[(&str, &str)]) -> Vec<(String, String)> {
@@ -233,7 +233,7 @@ fn mail_over_a_server() {
     assert!(w.run("email.find", &[]).hint.unwrap().contains("login"));
 }
 
-fn calendar() -> Option<World> {
+pub fn calendar() -> Option<World> {
     let h = home();
     let c = helper("AGENTOS_CALENDULA", &h, "[accounts.t]\ndefault = true\ncalendar.default = \"personal\"\nvdir.root = \"HOME/Cal\"\n")?;
     for d in ["personal", "work"] {

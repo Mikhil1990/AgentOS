@@ -278,6 +278,76 @@ fn a_mail_is_sent_to_claude_as_shown() {
     }
 }
 
+/// Stands only in the test calendar.
+const IN_CALENDAR: [&str; 8] = ["In UTC", "In Berlin", "Room 1", "Anna", "Whole day", "Over midnight", "Early bird", "Strange zone"];
+
+fn with_calendar(calls: &[String], says: &[&str]) -> Option<(World, crate::pim_tests::World)> {
+    let cal = crate::pim_tests::calendar()?;
+    let mut web = web();
+    web.a.calendar = cal.a.calendar.clone();
+    for (i, s) in says.iter().enumerate() {
+        fs::write(web.h.0.join(format!("say.{}", i + 1)), format!("{s}\n")).unwrap();
+    }
+    let calls: Vec<&str> = calls.iter().map(String::as_str).chain([REPLY]).collect();
+    let mut w = world_in(web, "max_steps: 40", &calls);
+    w.push("Do something with my calendar");
+    w.finish();
+    assert_eq!(w.one("select end_kind from requests"), "reply", "{}", w.one("select error from requests"));
+    Some((w, cal))
+}
+
+#[test]
+fn nothing_of_the_calendar_goes_to_claude_without_a_yes() {
+    let find = |v: &[(&str, &str)]| call("calendar.find", v);
+    let calls = [
+        find(&[("since", "2026-12-28"), ("until", "2027-01-05")]),
+        find(&[("since", "2026-12-28"), ("query", "berlin")]),
+        find(&[("since", "2026-12-28"), ("query", "zebra")]),
+        find(&[("since", "tomorrow")]),
+        // At the time of "In UTC": only the user hears of that, and says yes to the first and no to the second.
+        call("calendar.create", &[("title", "Trip"), ("start", "2026-12-28 00:00"), ("end", "2026-12-29 00:00")]),
+        call("calendar.create", &[("title", "Call"), ("start", "2026-12-28 00:00"), ("end", "2026-12-28 23:59")]),
+        call("calendar.create", &[("title", "Lunch"), ("start", "2026-12-28 12:00"), ("attendees", "x@example.org")]),
+        call("calendar.create", &[("title", "Lunch"), ("start", "at noon")]),
+        // Closed to Claude.
+        call("calendar.delete", &[("event", "v1")]),
+        call("claude.find", &[]),
+    ];
+    let Some((w, cal)) = with_calendar(&calls, &["deny", "deny", "deny", "allow", "deny"]) else { return };
+    let p = w.prompts();
+    for (i, p) in p.iter().enumerate() {
+        for s in IN_CALENDAR {
+            assert!(!p.contains(s), "prompt {} holds {s}:\n{p}", i + 1);
+        }
+    }
+    let last = p.last().unwrap();
+    assert!(!last.contains("\"error\":\"conflict\""), "that something is there is private too: {last}");
+    assert_eq!(last.matches("<result>{\"ok\":true}</result>").count(), 1, "of the event only that it was added: {last}");
+    assert_eq!(w.one("select group_concat(source, ' | ') from (select source from releases order by id)"), "your calendar | the search for \u{201c}berlin\u{201d} in your calendar | the search for \u{201c}zebra\u{201d} in your calendar");
+    assert!(!last.contains("not_found"), "that nothing is there is private too: {last}");
+    assert_eq!(w.one("select group_concat(state) from (select state from changes order by id)"), "done,denied");
+    assert_eq!(w.asked(), 5);
+    let q = w.file("question.4");
+    assert!(q.contains("At the same time") && q.contains("In UTC"), "the user sees it: {q}");
+    let new = fs::read_dir(cal.h.0.join("Cal/personal")).unwrap().flatten().filter(|f| fs::read_to_string(f.path()).unwrap().contains("SUMMARY:Trip")).count();
+    assert_eq!(new, 1);
+}
+
+#[test]
+fn events_are_sent_to_claude_as_shown() {
+    let calls = [call("calendar.find", &[("since", "2026-12-28"), ("until", "2026-12-28")]), call("calendar.find", &[("since", "2026-12-29"), ("until", "2026-12-29")]), call("calendar.find", &[("since", "2027-01-15"), ("until", "2027-01-15")]), call("calendar.find", &[("since", "2027-01-16"), ("until", "2027-01-16")])];
+    let Some((w, _cal)) = with_calendar(&calls, &["allow", "deny", "allow", "deny"]) else { return };
+    let last = w.prompts().pop().unwrap();
+    assert!(last.contains("In Berlin") && last.contains("Room 1") && !last.contains("Whole day"), "{last}");
+    // An empty day goes there after a yes, and the yes is good for that day only.
+    assert!(last.contains("There is no event from 2027-01-15 to 2027-01-15.") && !last.contains("from 2027-01-16"), "{last}");
+    assert!(w.file("question.3").contains("There is no event from 2027-01-15") && w.asked() == 4);
+    let q = w.file("question.1");
+    for part in ["your calendar", "since: 2026-12-28, until: 2026-12-28", "In Berlin", "Room 1", "Anna"] {
+        assert!(q.contains(part), "{part}: {q}");
+    }
+}
+
 /// Stands only in the page, the title and the address of the user's own browser.
 const IN_PAGES: [&str; 6] = ["Quillfeather", "4711", "Inbox of", "/konto", "Zanzibar", "Pay bill"];
 const TREE: &str = r#"{"refs":{"e1":{"role":"button","name":"NAME"},"e6":{"role":"textbox","name":"FIELD"}},"snapshot":"- main\n  - paragraph\n    - StaticText \"TEXT\"\n  - button \"NAME\" [ref=e1]\n  - textbox \"FIELD\" [ref=e6]"}"#;

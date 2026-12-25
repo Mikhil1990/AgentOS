@@ -23,7 +23,7 @@ use service::{AgentProxy, Update};
 /// How an entry ended that the service did not finish.
 const LOST: &str = "interrupted";
 /// Said before the click, because the click is the yes.
-const TO_CLAUDE: &str = "Your request, and the public web pages that Claude finds for it, go to Anthropic. Text from your files, your mail and pages where you may be signed in goes there only after you said yes to it. Your calendar does not.";
+const TO_CLAUDE: &str = "Your request, and the public web pages that Claude finds for it, go to Anthropic. Text from your files, your mail, your calendar and pages where you may be signed in goes there only after you said yes to it.";
 const ANSWER_TO_CLAUDE: &str = "Your answer goes to Anthropic.";
 const WIDTH: f32 = 760.0;
 /// Past requests that are read at a time.
