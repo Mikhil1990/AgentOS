@@ -39,7 +39,7 @@ pub struct Vocab {
 pub fn resource_hint(arg: &str) -> Option<&'static str> {
     match arg {
         "file" | "source" | "dest" | "folder" | "path" => Some("handle or path"),
-        "undo_id" | "approval" | "element" | "message" | "reply_to" | "event" | "reminder" | "note" | "item" | "tab" => {
+        "undo_id" | "approval" | "element" | "message" | "reply_to" | "event" | "reminder" | "note" | "item" | "tab" | "session" => {
             Some("handle")
         }
         "app" | "window" | "process" | "disk" | "network" | "service" | "contact" | "device" | "printer" => {

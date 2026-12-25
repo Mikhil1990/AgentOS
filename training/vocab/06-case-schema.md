@@ -115,6 +115,8 @@ Rows start with the handle, then the keys in this order. Rows with no handle (`s
 | `sheets.get` | – | `row`, then one key per column letter (`A`, `B`, …); an empty cell is left out |
 | `slides.get` | – | `slide`, `title` |
 | `trash.find` | `f` | `path` (where it was), `deleted`, `size` |
+| `claude.find` | `j` | `title`, `in` (AgentOS, Claude Code), `folder`, `started`, `last`, `text` (the line that fits best) |
+| `claude.get` * | `j` | header row: as `claude.find`, and `lines`; then `text` |
 
 Rules: a key with no value is left out. At most 10 rows, 50 lines of text, 160 characters a row (02). `*` rows are a small change to 02: `data` and `text` can appear together for `email.get` and `notes.get`.
 

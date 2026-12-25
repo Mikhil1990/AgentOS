@@ -87,6 +87,9 @@ pub struct Config {
     /// None = the usual model of that program.
     #[serde(default)]
     pub claude_model: Option<String>,
+    /// The local model may read what Claude did in AgentOS and in Claude Code.
+    #[serde(default)]
+    pub claude_logs: bool,
     #[serde(default = "steps")]
     pub max_steps: u32,
     /// Above this prompt size, old results are taken out of the prompt (not out of the record).

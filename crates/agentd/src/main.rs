@@ -11,6 +11,7 @@ mod calendar;
 mod browser_tests;
 mod changes;
 mod claude;
+mod claude_logs;
 mod clock;
 mod config;
 mod convert;
@@ -32,6 +33,8 @@ mod sheets;
 mod tool;
 mod workflows;
 mod xml;
+#[cfg(test)]
+mod claude_logs_tests;
 #[cfg(test)]
 mod convert_tests;
 #[cfg(test)]
@@ -519,6 +522,7 @@ fn run() -> Result<(), String> {
             None => {}
         }
     }
+    acts.logs = cfg.claude_logs.then(|| claude_logs::Logs { code: config::home().join(".claude/projects"), history: data.join("history.db") });
     let folders = acts.guard.clone();
     let shared = Arc::new(Mutex::new(record));
     let record = shared.clone();

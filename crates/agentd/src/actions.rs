@@ -16,6 +16,7 @@ use agentos_core::types::{Data, Ordered, Outcome, Scalar};
 
 use crate::browser::{self, Act, Address, Aim, Fail, Spot};
 use crate::changes::Web;
+use crate::claude_logs::Logs;
 use crate::clock::{self, Clock};
 use crate::convert::{Converters, Doc, MAX_DOC};
 use crate::guard::{Guard, Refused, Wish, holds_private_key};
@@ -24,11 +25,11 @@ use crate::tool::{Broken, Helper};
 
 /// The actions that work now, by name. The list never changes during a run, so the server can reuse
 /// the part of the prompt that holds it.
-const READS: [&str; 15] = [
-    "ask", "calendar.find", "email.find", "email.get", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tabs.find", "tabs.get", "tools.find",
+const READS: [&str; 17] = [
+    "ask", "calendar.find", "claude.find", "claude.get", "email.find", "email.get", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tabs.find", "tabs.get", "tools.find",
 ];
-const ALL: [&str; 41] = [
-    "ask", "calendar.create", "calendar.delete", "calendar.find", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "email.create", "email.find", "email.get", "email.send", "files.compress", "files.copy", "files.create", "files.delete", "files.edit",
+const ALL: [&str; 43] = [
+    "ask", "calendar.create", "calendar.delete", "calendar.find", "claude.find", "claude.get", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "email.create", "email.find", "email.get", "email.send", "files.compress", "files.copy", "files.create", "files.delete", "files.edit",
     "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write", "page.click", "page.type", "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tabs.close", "tabs.find", "tabs.focus", "tabs.get", "tools.find", "undo.apply",
     "undo.find", "web.find", "web.open",
 ];
@@ -43,6 +44,7 @@ pub struct Has {
     pub browser: bool,
     pub mail: bool,
     pub calendar: bool,
+    pub logs: bool,
 }
 
 pub fn offered(has: Has) -> Vec<&'static str> {
@@ -50,6 +52,7 @@ pub fn offered(has: Has) -> Vec<&'static str> {
         "page" | "tabs" | "web" => has.browser,
         "email" => has.mail,
         "calendar" => has.calendar,
+        "claude" => has.logs,
         _ => has.office || !OFFICE.contains(&a),
     };
     ALL.into_iter().filter(|a| on(a)).collect()
@@ -118,6 +121,8 @@ pub struct Actions {
     pub searx: Option<search::Shared>,
     pub mail: Option<Helper>,
     pub calendar: Option<Helper>,
+    /// What Claude did before. Only the local model gets it.
+    pub logs: Option<Logs>,
     /// Stops a slow page.
     pub cancel: Arc<AtomicBool>,
     /// Shared with the changes that run beside the model.
@@ -164,12 +169,12 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, searx: None, mail: None, calendar: None, cancel: Arc::default(), handles: Arc::default() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, searx: None, mail: None, calendar: None, logs: None, cancel: Arc::default(), handles: Arc::default() })
     }
 
     /// For another thread: the same settings and the same handles.
     pub fn twin(&self) -> Result<Actions, String> {
-        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
+        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), logs: self.logs.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
     }
 
     fn handles(&self) -> MutexGuard<'_, Handles> {
@@ -190,6 +195,8 @@ impl Actions {
             "email.find" => self.email_find(args),
             "email.get" => self.email_get(args),
             "calendar.find" => self.calendar_find(args),
+            "claude.find" => self.claude_find(args),
+            "claude.get" => self.claude_get(args),
             "web.open" => match web_address(args) {
                 Ok(a) => self.open_page(&a.text),
                 Err(d) => d,

@@ -8,12 +8,13 @@ use cosmic::widget::{self, button, radio, selectable_text, settings, text, text_
 use crate::{App, Message, TO_CLAUDE, claude_button, service, time};
 
 /// One example for each area: what it is called, and a request.
-const EXAMPLES: [(&str, &str, &str); 5] = [
+const EXAMPLES: [(&str, &str, &str); 6] = [
     ("files", "Files", "Find the newest PDF in my Downloads"),
     ("documents", "Documents", "Find the newest document in Documents and sum it up in three lines"),
     ("web", "Web", "How high is the Matterhorn? Look it up on the web"),
     ("email", "Email", "Which unread mails came today?"),
     ("calendar", "Calendar", "What is in my calendar tomorrow?"),
+    ("claude_logs", "Sessions with Claude", "What did I do with Claude this week?"),
 ];
 
 impl App {
@@ -137,7 +138,7 @@ impl App {
             let about = if self.signer_note.is_empty() { "I sign with this name only, or with one that you write in the request. Without a name I leave it out." } else { &self.signer_note };
             settings::section().title("Name under your mails").add(line).add(text::caption(about))
         });
-        widget::column::with_capacity(9)
+        widget::column::with_capacity(10)
             .spacing(s.space_m)
             .push(text::title4("Settings"))
             .push(look)
@@ -148,6 +149,7 @@ impl App {
             .push_maybe((!self.folders_problem.is_empty()).then(|| text::caption(&self.folders_problem)))
             .push_maybe(mail)
             .push(settings::section().title("Switched on").add(row("Areas", if on.is_empty() { "None".into() } else { on.join("\n") })).add(row("Ask Claude", if self.claude { "On" } else { "Off" }.into())))
+            .push_maybe(self.areas.iter().any(|a| a == "claude_logs").then(|| text::caption("Sessions with Claude: I can read what you and Claude wrote in AgentOS and in Claude Code. Chats of the Claude app are not in it. Lines that look like a key or a password are left out, and Claude itself never gets any of this.")))
             .into()
     }
 }

@@ -216,7 +216,7 @@ impl From<String> for Stop {
 impl Agent {
     pub fn new(cfg: Config, actions: Actions, hub: Arc<Hub>) -> Result<Agent, String> {
         let vocab = vocab()?;
-        let offered = offered(Has { office: actions.office.is_some(), browser: actions.browser.is_some(), mail: actions.mail.is_some(), calendar: actions.calendar.is_some() });
+        let offered = offered(Has { office: actions.office.is_some(), browser: actions.browser.is_some(), mail: actions.mail.is_some(), calendar: actions.calendar.is_some(), logs: actions.logs.is_some() });
         let tools = offered.iter().map(|n| render::tool_schema(n, &vocab).ok_or(format!("`{n}` is not in the vocabulary"))).collect::<Result<_, _>>()?;
         let llama = Llama::new(cfg.port);
         let claude = match Claude::new(&cfg) {
@@ -236,7 +236,7 @@ impl Agent {
     /// What is switched on, for the examples in the window.
     pub fn areas(&self) -> Vec<String> {
         let has = |a: &str| self.offered.iter().any(|o| o.starts_with(a));
-        [("files", "files.find"), ("documents", "docs."), ("web", "web.open"), ("email", "email."), ("calendar", "calendar.")].into_iter().filter(|(_, a)| has(a)).map(|(n, _)| n.to_string()).collect()
+        [("files", "files.find"), ("documents", "docs."), ("web", "web.open"), ("email", "email."), ("calendar", "calendar."), ("claude_logs", "claude.")].into_iter().filter(|(_, a)| has(a)).map(|(n, _)| n.to_string()).collect()
     }
 
     fn rec(&self) -> MutexGuard<'_, Record> {
@@ -1162,6 +1162,8 @@ fn describe(action: &str, args: &[(String, String)]) -> String {
         "email.send" => "Send a mail",
         "calendar.find" => "Look into the calendar",
         "calendar.create" => "Add an event",
+        "claude.find" => "Look into the sessions with Claude",
+        "claude.get" => "Read a session with Claude",
         "calendar.delete" => "Delete an event",
         "files.create" => "Create",
         "docs.create" => "Create a document",
@@ -1281,11 +1283,11 @@ mod tests {
     #[test]
     fn offered_tools_exist() {
         let v = vocab().unwrap();
-        let all = Has { office: true, browser: true, mail: true, calendar: true };
+        let all = Has { office: true, browser: true, mail: true, calendar: true, logs: true };
         assert!(offered(all).iter().all(|n| v.actions.contains_key(*n)));
-        assert!(offered(all).is_sorted() && offered(all).len() == 41);
+        assert!(offered(all).is_sorted() && offered(all).len() == 43);
         // Without the new parts the list is as before.
-        assert_eq!(offered(Has { office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "email", "calendar"].contains(&n.split('.').next().unwrap())).count(), 0);
+        assert_eq!(offered(Has { office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "email", "calendar", "claude"].contains(&n.split('.').next().unwrap())).count(), 0);
         // The folder for a change is asked for, so changes are always there (D90).
         assert!(["undo.apply", "files.move"].iter().all(|n| offered(Has::default()).contains(n)));
         // What the list calls a change is what 01 calls one.

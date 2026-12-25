@@ -143,6 +143,15 @@ D61 (2026-12-24) chooses the apps under these actions. The action names do not c
 | `trash.find` | `query?` | read | – | S | `not_found` |
 | `trash.restore` | `file` (a handle from `trash.find`) | change | yes | S | `not_found`, `conflict` (a file is at the old place) |
 
+### Logs of Claude (D94)
+
+2 more actions, so 112 in all. Only in the app and only for the local model; the cases and the training data so far do not use them (`registry` stays 86 or 110).
+
+| Action | Arguments | Kind | Undo | Run | Specific error codes |
+|---|---|---|---|---|---|
+| `claude.find` | `query?`, `since?` (today, week, any), `limit?` | read | – | — | `not_found` |
+| `claude.get` | `session`, `match?` (words), `start?` (line number) | read | – | — | `not_found` |
+
 Exceptions to the verb grid, kept for familiar names (D36): `tabs.focus` (like `windows.focus`), `web.download`, `docs.export`, `trash.restore`. A web search that the user wants to see in the browser is `web.open` with a search address; `web.find` returns results as rows.
 
 ### Settings keys (fixed list, D34)
@@ -166,9 +175,9 @@ Exceptions to the verb grid, kept for familiar names (D36): `tabs.focus` (like `
 
 ### Handle prefixes (D33)
 
-`f` file, `w` window, `a` app, `c` context item, `p` approval, `u` undo entry, `r` process, `d` disk, `n` network, `s` service, `e` screen or page element, `m` email, `k` contact, `v` calendar event, `l` reminder, `t` note, `x` device, `q` printer, `o` notification, `b` browser tab. Files in the trash keep `f`. Handles are only valid inside one case. Real paths are always accepted.
+`f` file, `w` window, `a` app, `c` context item, `p` approval, `u` undo entry, `r` process, `d` disk, `n` network, `s` service, `e` screen or page element, `m` email, `k` contact, `v` calendar event, `l` reminder, `t` note, `x` device, `q` printer, `o` notification, `b` browser tab, `j` session with Claude. Files in the trash keep `f`. Handles are only valid inside one case. Real paths are always accepted.
 
-**Resource arguments** (the renderer shows their hint, 07): `file`, `source`, `dest`, `folder`, `path` take a **handle or path**; `undo_id`, `approval`, `element`, `message`, `reply_to`, `event`, `reminder`, `note`, `item`, `tab` take a **handle**; `app`, `window`, `process`, `disk`, `network`, `service`, `contact`, `device`, `printer` take a **handle or name**. Every other argument is plain text or a closed list.
+**Resource arguments** (the renderer shows their hint, 07): `file`, `source`, `dest`, `folder`, `path` take a **handle or path**; `undo_id`, `approval`, `element`, `message`, `reply_to`, `event`, `reminder`, `note`, `item`, `tab`, `session` take a **handle**; `app`, `window`, `process`, `disk`, `network`, `service`, `contact`, `device`, `printer` take a **handle or name**. Every other argument is plain text or a closed list.
 
 ### Meta actions
 

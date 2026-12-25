@@ -134,3 +134,5 @@ Status: draft for review (Track 1, test set session, deliverable 1). Applies D25
 | `images.edit` | Rotate or resize an image. Changes state; undo available. |
 | `trash.find` | List files in the trash, with where they came from. Read only. |
 | `trash.restore` | Put a file from the trash back where it was. Changes state; undo available. |
+| `claude.find` | Find earlier sessions of the user with Claude, by words or date. Read only. |
+| `claude.get` | Read one session with Claude: what the user asked and what Claude did. Read only. |
