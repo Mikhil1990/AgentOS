@@ -418,7 +418,7 @@ impl Hub {
     fn release(&self, w: &Work, mut d: Done, waits: &dyn Fn()) -> Result<Done, Stop> {
         let Some(sent) = w.sent.as_ref().filter(|_| claude::private(&w.action)) else { return Ok(d) };
         if !d.shown.ok || is_change(&w.action) {
-            d.to_claude = Some(if d.shown.ok { claude::made() } else { claude::bare(d.shown.error.as_deref().unwrap_or("failed")) });
+            d.to_claude = Some(if d.shown.ok { claude::made(&w.action, &d.shown) } else { claude::bare(&w.action, d.shown.error.as_deref().unwrap_or("failed")) });
             return Ok(d);
         }
         let exact = render::result_text(&d.shown, &crate::agent::vocab()?, Format::B)?;
@@ -433,9 +433,20 @@ impl Hub {
             Some(yes) => yes,
             None => {
                 let args = w.actions.with_paths(&w.args);
-                let place = ["file", "folder"].iter().find_map(|k| arg(&args, k)).unwrap_or("your files").to_string();
-                let from = arg(&args, "query").map_or(place.clone(), |q| format!("the search for “{q}” in {place}"));
-                let part: Vec<_> = args.iter().filter(|(k, _)| !["file", "folder", "query"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
+                let mail = w.action.starts_with("email.");
+                let place = match ["file", "folder", "message"].iter().find_map(|k| arg(&args, k)) {
+                    Some(p) if w.action == "email.get" => format!("your mail {p}"),
+                    Some(p) if mail => format!("your mail ({p})"),
+                    Some(p) => p.to_string(),
+                    None if mail => "your mail (inbox)".into(),
+                    None => "your files".into(),
+                };
+                let from = match arg(&args, "query").filter(|q| !q.trim().is_empty()) {
+                    Some(q) => format!("the search for “{q}” in {place}"),
+                    None if w.action == "email.find" => format!("the list of {place}"),
+                    None => place,
+                };
+                let part: Vec<_> = args.iter().filter(|(k, _)| !["file", "folder", "query", "message"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
                 let mut rows = vec![row("From", visible(&from, false))];
                 if !part.is_empty() {
                     rows.push(row("Part", visible(&part.join(", "), false)));
@@ -447,7 +458,7 @@ impl Hub {
                 let yes = match self.ask_user(w.request, &format!("Send to Anthropic: {from}"), question, &w.cancel) {
                     Err(e) => {
                         self.rec().event(Some(w.request), "release not asked", &e)?;
-                        d.to_claude = Some(claude::bare("denied"));
+                        d.to_claude = Some(claude::bare(&w.action, "denied"));
                         return Ok(d);
                     }
                     Ok(None) => return Err(Stop::Cancelled),
@@ -459,7 +470,7 @@ impl Hub {
                 yes
             }
         };
-        d.to_claude = Some(if yes { d.shown.clone() } else { claude::bare("denied") });
+        d.to_claude = Some(if yes { d.shown.clone() } else { claude::bare(&w.action, "denied") });
         Ok(d)
     }
 

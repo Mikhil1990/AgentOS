@@ -542,7 +542,7 @@ impl Agent {
         let state = render::state_block(&claude::state(self.clock.state_time(clock::now())));
         self.rec().teacher(id)?;
         self.rec().input(id, &state, &self.claude_may().join(","))?;
-        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the web pages it reads go to Anthropic. Text from your files goes there only when you say yes to it.".into()));
+        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the web pages it reads go to Anthropic. Text from your files and mail goes there only when you say yes to it.".into()));
         let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &self.claude_may())? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
         self.work(self.fresh(job, program, conv))
     }
@@ -699,7 +699,7 @@ impl Agent {
         }
         let shown = if r.job.claude && claude::private(&call.action) {
             // Without a word about it nothing goes there. The texts of `not run` are ours.
-            let to = d.to_claude.unwrap_or_else(|| if policy.starts_with("not run") { out.clone() } else { claude::bare("denied") });
+            let to = d.to_claude.unwrap_or_else(|| if policy.starts_with("not run") { out.clone() } else { claude::bare(&call.action, "denied") });
             if to.ok && !change {
                 r.private.extend(claude::values(&to));
             }

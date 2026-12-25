@@ -270,10 +270,10 @@ fn past_requests_are_listed_and_opened() {
     let t = r.turn(a, 1, "{}").unwrap();
     r.call(t, "files.read", "{}", "{\"file\":\"f2\"}").unwrap();
     r.call(t, "web.find", "{}", "{\"query\":\"K2 height\"}").unwrap();
-    r.call(t, "email.find", "{}", "{}").unwrap();
+    r.call(t, "calendar.find", "{}", "{}").unwrap();
     r.call(t, "reply", "{}", "{}").unwrap();
     let texts = |id| r.whole(id).unwrap().unwrap().steps.into_iter().map(|s| format!("{} {}", s.1, s.2)).collect::<Vec<_>>();
-    assert_eq!(texts(a), ["call Read file", "call Search the web: query K2 height", "call Look for mail"]);
+    assert_eq!(texts(a), ["call Read file", "call Search the web: query K2 height", "call Look into the calendar"]);
     r.step(a, 1, "note", "kept").unwrap();
     assert_eq!(texts(a), ["note kept"]);
     let c = r.change(b, None, "files.write", "{}", "x.txt", "q").unwrap();

@@ -12,8 +12,8 @@ use crate::changes::{Op, Plan, Undo};
 use crate::tests::{Home, guard, home};
 use crate::tool::Helper;
 
-struct World {
-    a: Actions,
+pub struct World {
+    pub a: Actions,
     h: Home,
 }
 
@@ -71,7 +71,7 @@ fn helper(var: &str, h: &Home, config: &str) -> Option<Helper> {
 
 /// A Maildir with a few mails: 1 plain and unread, 2 with HTML and a file, 3 only HTML in latin-1,
 /// 4 with neither date nor receiver.
-fn mail() -> Option<World> {
+pub fn mail() -> Option<World> {
     let h = home();
     let m = helper("AGENTOS_HIMALAYA", &h, "[accounts.t]\ndefault = true\nemail = \"me@example.org\"\nmaildir.root = \"HOME/Mail\"\nmailbox.alias.inbox = \"INBOX\"\nmailbox.alias.drafts = \"Drafts\"\nmailbox.alias.sent = \"Sent\"\nmailbox.alias.trash = \"Trash\"\n")?;
     for f in ["INBOX", "Drafts", "Sent", "Trash"] {

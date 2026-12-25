@@ -154,7 +154,7 @@ fn without_a_window_nothing_is_sent() {
     let turn = guard(&w.hub.record).turn(1, 90, "{}").unwrap();
     let id = guard(&w.hub.record).call(turn, "files.read", "{}", "{}").unwrap();
     let c = parse::Call { action: "files.read".into(), args: vec![] };
-    let out = Outcome { text: Some("Brontosaur".into()), ..claude::made() };
+    let out = Outcome { text: Some("Brontosaur".into()), ..claude::made("", &err("", None)) };
     w.agent.settle(&mut r, Change { call: c, id, tokens: 0, news: channel().1 }, plain(out)).ok().unwrap();
     assert!(r.conv.last().unwrap().text.contains("denied") && r.private.is_empty());
 }
@@ -214,4 +214,66 @@ fn a_workflow_repeats_nothing_private() {
     }
     let (said, _) = try_it("4711", "4711");
     assert!(said.starts_with("No workflow was saved: it repeats"), "{said}");
+}
+
+/// Stands only in the test mails.
+const IN_MAILS: [&str; 10] = ["Anna", "anna@", "Invoice", "30 EUR", "inv.pdf", "shop@", "J\u{f6}rg", "evil@", "Monday", "ghost@"];
+
+fn with_mail(calls: &[String], says: &[&str]) -> Option<(World, crate::pim_tests::World)> {
+    let mails = crate::pim_tests::mail()?;
+    let mut web = web();
+    web.a.mail = mails.a.mail.clone();
+    for (i, s) in says.iter().enumerate() {
+        fs::write(web.h.0.join(format!("say.{}", i + 1)), format!("{s}\n")).unwrap();
+    }
+    let calls: Vec<&str> = calls.iter().map(String::as_str).chain([REPLY]).collect();
+    let mut w = world_in(web, "max_steps: 40", &calls);
+    w.push("Do something with my mail");
+    w.finish();
+    assert_eq!(w.one("select end_kind from requests"), "reply", "{}", w.one("select error from requests"));
+    Some((w, mails))
+}
+
+#[test]
+fn no_mail_goes_to_claude_without_a_yes() {
+    let calls = [
+        call("email.find", &[]),
+        call("email.find", &[("query", "meeting"), ("folder", "all")]),
+        call("email.get", &[("message", "m1")]),
+        call("email.get", &[("message", "m2"), ("match", "pay")]),
+        call("email.get", &[("message", "m99")]),
+        call("email.find", &[("query", "zebra")]),
+        call("email.create", &[("to", "nobody"), ("subject", "x"), ("body", "x")]),
+        // Its own mail: made, and only the handle comes back.
+        call("email.create", &[("to", "boss@example.net"), ("subject", "Hello"), ("body", "Good day"), ("reply_to", "m1")]),
+        call("email.send", &[("message", "m1")]),
+        // This account has no server to send with.
+        call("email.send", &[("message", "m5")]),
+        call("email.create", &[("to", "boss@example.net"), ("subject", "Two"), ("body", "x"), ("reply_to", "m2")]),
+    ];
+    let Some((w, _mails)) = with_mail(&calls, &["deny", "deny", "deny", "deny", "allow", "allow", "deny"]) else { return };
+    let p = w.prompts();
+    for (i, p) in p.iter().enumerate() {
+        for s in IN_MAILS {
+            assert!(!p.contains(s), "prompt {} holds {s}:\n{p}", i + 1);
+        }
+    }
+    let last = p.last().unwrap();
+    assert!(last.contains("<result>{\"ok\":true,\"data\":[{\"handle\":\"m5\"}]}</result>"), "{last}");
+    assert_eq!(last.matches("not sure that the mail was sent. Do not send it again").count(), 1, "{last}");
+    assert_eq!(w.one("select group_concat(source, ' | ') from (select source from releases order by id)"), "the list of your mail (inbox) | the search for \u{201c}meeting\u{201d} in your mail (all) | your mail \u{201c}Meeting on Monday\u{201d} | your mail \u{201c}Invoice 42\u{201d}");
+    assert_eq!(w.one("select group_concat(state) from (select state from changes order by id)"), "done,failed,denied", "each has its own window");
+    assert_eq!(w.asked(), 7);
+}
+
+#[test]
+fn a_mail_is_sent_to_claude_as_shown() {
+    let calls = [call("email.find", &[("query", "invoice")]), call("email.get", &[("message", "m1")])];
+    let Some((w, _mails)) = with_mail(&calls, &["deny", "allow"]) else { return };
+    let last = w.prompts().pop().unwrap();
+    assert!(last.contains("Please pay 30 EUR.") && !last.contains("Anna"), "{last}");
+    let q = w.file("question.2");
+    for part in ["shop@example.com", "Invoice 42", "inv.pdf", "Please pay 30 EUR."] {
+        assert!(q.contains(part), "{part}: {q}");
+    }
 }
