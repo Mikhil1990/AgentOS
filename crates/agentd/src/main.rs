@@ -366,7 +366,7 @@ impl Service {
         let w = rec.whole(request).map_err(oops)?.ok_or_else(|| oops("There is no such finished request."))?;
         let changes = rec.changes_of(100, None, Some(request)).map_err(oops)?.into_iter().rev().map(row).collect();
         let p = w.past;
-        Ok(((p.id, p.t, p.text, p.kind, p.claude), (w.answer, w.seconds, w.rating, w.note, w.steps, changes, w.workflow, w.web_only)))
+        Ok(((p.id, p.t, p.text, p.kind, p.claude), (w.answer, w.seconds, w.rating, w.note, w.steps, changes, w.workflow, w.for_claude)))
     }
 
     /// What is switched on: `files`, `documents`, `web`, `email`, `calendar`.

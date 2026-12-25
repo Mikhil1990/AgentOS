@@ -31,6 +31,9 @@ struct Question {
     request: String,
     /// What the buttons answer.
     last: String,
+    /// The words on the buttons.
+    yes: String,
+    no: String,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -55,7 +58,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 /// Lines of a letter, a tab and a text, up to a line with a dot.
 fn read(from: &mut impl BufRead) -> Result<Question, Box<dyn std::error::Error>> {
-    let mut q = Question { dark: false, title: String::new(), parts: vec![], request: String::new(), last: "Allow this once? Closing the window is not an answer.".into() };
+    let mut q = Question { dark: false, title: String::new(), parts: vec![], request: String::new(), last: "Allow this once? Closing the window is not an answer.".into(), yes: "Allow".into(), no: "Deny".into() };
     let mut label = String::new();
     loop {
         let mut line = String::new();
@@ -73,6 +76,8 @@ fn read(from: &mut impl BufRead) -> Result<Question, Box<dyn std::error::Error>>
             "T" => q.title = value,
             "R" => q.request = value,
             "Q" => q.last = value,
+            "Y" => q.yes = value,
+            "N" => q.no = value,
             "K" | "L" => label = value,
             "V" => q.parts.push(Part::Row(std::mem::take(&mut label), value)),
             "B" => q.parts.push(Part::Text(std::mem::take(&mut label), value)),
@@ -196,8 +201,8 @@ impl cosmic::Application for App {
             .spacing(s.space_s)
             .align_y(Alignment::Center)
             .push(widget::container(text::caption(&self.q.last)).width(Length::Fill))
-            .push(button::standard("Deny").on_press(Message::Deny))
-            .push(button::suggested("Allow").on_press_maybe(self.ready.then_some(Message::Allow)));
+            .push(button::standard(&self.q.no).on_press(Message::Deny))
+            .push(button::suggested(&self.q.yes).on_press_maybe(self.ready.then_some(Message::Allow)));
         widget::column::with_capacity(2).push(list).push(widget::container(bar).padding(s.space_m)).into()
     }
 }

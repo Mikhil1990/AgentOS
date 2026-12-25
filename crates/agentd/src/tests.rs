@@ -270,9 +270,10 @@ fn past_requests_are_listed_and_opened() {
     let t = r.turn(a, 1, "{}").unwrap();
     r.call(t, "files.read", "{}", "{\"file\":\"f2\"}").unwrap();
     r.call(t, "web.find", "{}", "{\"query\":\"K2 height\"}").unwrap();
+    r.call(t, "email.find", "{}", "{}").unwrap();
     r.call(t, "reply", "{}", "{}").unwrap();
     let texts = |id| r.whole(id).unwrap().unwrap().steps.into_iter().map(|s| format!("{} {}", s.1, s.2)).collect::<Vec<_>>();
-    assert_eq!(texts(a), ["call Read file", "call Search the web: query K2 height"]);
+    assert_eq!(texts(a), ["call Read file", "call Search the web: query K2 height", "call Look for mail"]);
     r.step(a, 1, "note", "kept").unwrap();
     assert_eq!(texts(a), ["note kept"]);
     let c = r.change(b, None, "files.write", "{}", "x.txt", "q").unwrap();
@@ -280,7 +281,7 @@ fn past_requests_are_listed_and_opened() {
     assert_eq!((r.changes_of(9, None, Some(b)).unwrap().len(), r.changes_of(9, None, Some(a)).unwrap().len()), (1, 0));
     assert_eq!(r.whole(b).unwrap().unwrap().answer, "no model");
     // Claude can only help where the web was enough. A mark finds the workflow again.
-    assert_eq!([a, b].map(|x| r.whole(x).unwrap().unwrap().web_only), [false, true]);
+    assert_eq!([a, b].map(|x| r.whole(x).unwrap().unwrap().for_claude), [false, true]);
     r.workflow(b, "travel").unwrap();
     r.rate(b, "wrong", "").unwrap();
     assert_eq!((r.workflow_of(b).unwrap(), r.workflow_of(a).unwrap()), (Some(("travel".into(), false)), None));

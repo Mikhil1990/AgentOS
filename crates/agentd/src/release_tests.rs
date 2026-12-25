@@ -1,0 +1,217 @@
+//! Private results of a request of Claude (D91). Scripts stand in for Claude and for the question window.
+//! Every prompt that Claude got is kept, and is read here: nothing of the files without a yes.
+
+use std::fs;
+
+use super::ask_tests::{World, world_in};
+use super::*;
+use crate::browser_tests::web;
+
+/// What stands only in files, in their names, and in the name of a folder.
+const SECRETS: [&str; 9] = ["Zanzibar", "Quillfeather", "zanzibar", "4711", "mira@", "Brontosaur", "Velociraptor", "Ichthyo", "Pterodactyl"];
+const REPLY: &str = r#"{"action":"reply","args":{"text":"Done."}}"#;
+
+fn call(action: &str, args: &[(&str, &str)]) -> String {
+    let args: Vec<(String, String)> = args.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+    format!("{{\"action\":{},\"args\":{}}}", json_str(action), args_json(&args))
+}
+
+/// A request of Claude with these calls. `says` are the answers of the user, window by window.
+fn go(calls: &[String], says: &[&str], office: bool) -> World {
+    let mut web = web();
+    let h = web.h.0.clone();
+    fs::write(h.join("Documents/Zanzibar-offer.md"), "Dear Quillfeather,\nthe price is 4711 euros, write to mira@example.org.\nTwin line\nTwin line\n").unwrap();
+    fs::write(h.join("Documents/plain.md"), "Brontosaur one\n").unwrap();
+    fs::create_dir_all(h.join("Work/Velociraptor")).unwrap();
+    fs::write(h.join("Work/Velociraptor/w.md"), "Pterodactyl\n").unwrap();
+    if office {
+        web.a.office = crate::convert_tests::office();
+    }
+    let calls: Vec<&str> = calls.iter().map(String::as_str).chain([REPLY]).collect();
+    web.a.guard.allow_changes(&[h.join("Documents")]).unwrap();
+    let mut w = world_in(web, "max_steps: 40", &calls);
+    for (i, s) in says.iter().enumerate() {
+        fs::write(h.join(format!("say.{}", i + 1)), format!("{s}\n")).unwrap();
+    }
+    w.push("Do something with my offer");
+    w.finish();
+    assert_eq!(w.one("select end_kind || ': ' || answer from requests"), "reply: Done.", "{}", w.one("select error from requests"));
+    w
+}
+
+impl World {
+    fn prompts(&self) -> Vec<String> {
+        (1..).map(|n| self.file(&format!("prompt.{n}"))).take_while(|p| !p.is_empty()).collect()
+    }
+    fn asked(&self) -> usize {
+        self.file("windows").lines().count()
+    }
+    /// In none of the prompts: nothing of the files, and not where the home folder is.
+    fn clean(&self, but: &[&str]) {
+        let home = self.web.h.0.canonicalize().unwrap().display().to_string();
+        for (i, p) in self.prompts().iter().enumerate() {
+            for s in SECRETS.into_iter().filter(|s| !but.contains(s)).chain([home.as_str()]) {
+                assert!(!p.contains(s), "prompt {} holds {s}:\n{p}", i + 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn nothing_goes_to_claude_without_a_yes() {
+    let calls = [
+        // Searches and readings, also of handles that it only guesses.
+        call("files.find", &[("query", "*")]),
+        call("files.find", &[("query", "offer")]),
+        call("files.get", &[("file", "f3")]),
+        call("files.get", &[("file", "f4")]),
+        call("files.read", &[("file", "f3")]),
+        call("files.read", &[("file", "f4")]),
+        call("files.read", &[("file", "f5")]),
+        call("files.read", &[("file", "f6")]),
+        call("files.read", &[("file", "~/Documents/plain.md")]),
+        // A folder that is not allowed: a no to it, and then no more questions for one.
+        call("files.find", &[("query", "*"), ("folder", "~/Work")]),
+        call("files.find", &[("query", "*"), ("folder", "~/Work"), ("limit", "3")]),
+        call("files.read", &[("file", "f3"), ("start", "3")]),
+        // Errors: missing, twice there, wrong kind, in the way, closed.
+        call("files.read", &[("file", "~/Documents/none.md")]),
+        call("files.edit", &[("file", "f3"), ("find", "Twin line"), ("replace", "x")]),
+        call("files.edit", &[("file", "f4"), ("find", "Twin line"), ("replace", "x")]),
+        call("docs.write", &[("file", "f3"), ("text", "x")]),
+        call("sheets.get", &[("file", "f4")]),
+        call("files.create", &[("path", "~/Documents/plain.md"), ("content", "x")]),
+        call("files.read", &[("file", "~/.ssh/id_rsa")]),
+        // Not in its list.
+        call("files.delete", &[("file", "f1")]),
+        call("undo.find", &[]),
+        call("email.find", &[]),
+        // Asked again after a no.
+        call("files.read", &[("file", "~/Documents/plain.md"), ("limit", "50")]),
+    ];
+    let w = go(&calls, &[], false);
+    w.clean(&[]);
+    assert_eq!(w.prompts().len(), calls.len() + 1, "each call had its turn, and nothing is learned from a refused way");
+    assert!(w.events.try_iter().any(|e| matches!(e, Event::Step(_, _, "workflow", t) if t == REFUSED)));
+    assert_eq!(w.one("select count(*) || '/' || ifnull(sum(sent), 0) from releases"), "5/0", "{}", w.one("select group_concat(source, ' | ') from releases"));
+    // The same text again: the no still holds, and no window opens.
+    assert_eq!(w.one("select count(*) || '' from releases where text like '%Brontosaur%'"), "1");
+    // The user's own history has everything.
+    assert!(w.one("select group_concat(result_full) from calls").contains("Quillfeather"));
+}
+
+#[test]
+fn a_yes_sends_exactly_what_the_window_showed() {
+    let read = |a: &[(&str, &str)]| call("files.read", a);
+    let calls = [
+        read(&[("file", "~/Documents/plain.md")]),
+        read(&[("file", "~/Documents/Zanzibar-offer.md"), ("limit", "1")]),
+        read(&[("file", "~/Documents/Zanzibar-offer.md"), ("start", "3")]),
+        // The same text once more.
+        read(&[("file", "~/Documents/plain.md"), ("limit", "50")]),
+        // A change: its own yes, and nothing is told of it but that it was made.
+        call("files.edit", &[("file", "~/Documents/plain.md"), ("find", "one"), ("replace", "two")]),
+        call("files.copy", &[("source", "~/Documents/plain.md"), ("dest", "~/Documents/copy.md")]),
+        // Now it is another text, so it is asked about again.
+        read(&[("file", "~/Documents/plain.md")]),
+    ];
+    let w = go(&calls, &["allow", "deny", "allow", "allow", "allow", "deny"], false);
+    w.clean(&["Brontosaur", "Zanzibar"]);
+    let p = w.prompts();
+    let last = p.last().unwrap();
+    assert!(p[1].contains("Brontosaur one") && !last.contains("Brontosaur two"), "{last}");
+    assert!(p[3].contains("Twin line") && !p[3].contains("Quillfeather"));
+    assert_eq!(w.asked(), 6, "one window for each text and for each change");
+    assert_eq!(w.one("select group_concat(sent, '') from (select sent from releases order by id)"), "1010");
+    let q = w.file("question.1");
+    assert!(q.starts_with("S\t") && q.contains("\nQ\tSend this text?") && q.contains("\nY\tSend\nN\tDo not send\nT\tSend this to Anthropic?\n"), "{q}");
+    assert!(q.contains("V\t~/Documents/plain.md\n") && q.contains("B\tBrontosaur one"), "{q}");
+    assert!(w.file("question.3").contains("K\tPart\nV\tstart: 3\n"));
+    // What was sent is what the record says was sent.
+    let sent = w.one("select text from releases where id = 1");
+    assert!(p[1].contains(&sent) && !p[0].contains(&sent));
+    // The changes were made, and Claude hears only `ok`.
+    assert_eq!(fs::read_to_string(w.web.h.0.join("Documents/copy.md")).unwrap(), "Brontosaur two\n");
+    assert!(p[5].contains("<result>{\"ok\":true}</result>") && !last.contains("\"undo\"") && !last.contains("\"changed\""), "{last}");
+}
+
+#[test]
+fn without_a_window_nothing_is_sent() {
+    let web = web();
+    let h = web.h.0.clone();
+    fs::write(h.join("Documents/plain.md"), "Brontosaur one\n").unwrap();
+    let read = call("files.read", &[("file", "~/Documents/plain.md")]);
+    let mut w = world_in(web, "", &[&read, REPLY]);
+    fs::remove_file(h.join("window")).unwrap();
+    w.push("x");
+    w.finish();
+    w.clean(&[]);
+    assert_eq!((w.one("select end_kind from requests"), w.one("select kind from events where kind like 'release%'")), ("reply".into(), "release not asked".into()));
+    // A result that came without a word about Claude does not go there either.
+    let mut job = job_of(&mut w);
+    job.claude = true;
+    let mut r = w.agent.fresh(job, "agentos".into(), vec![]);
+    let turn = guard(&w.hub.record).turn(1, 90, "{}").unwrap();
+    let id = guard(&w.hub.record).call(turn, "files.read", "{}", "{}").unwrap();
+    let c = parse::Call { action: "files.read".into(), args: vec![] };
+    let out = Outcome { text: Some("Brontosaur".into()), ..claude::made() };
+    w.agent.settle(&mut r, Change { call: c, id, tokens: 0, news: channel().1 }, plain(out)).ok().unwrap();
+    assert!(r.conv.last().unwrap().text.contains("denied") && r.private.is_empty());
+}
+
+fn job_of(w: &mut World) -> Job {
+    let mut q = guard(&w.hub.queue);
+    q.push(1, ":1", "x", true);
+    q.next().unwrap()
+}
+
+#[test]
+fn a_sheet_is_shown_first_too() {
+    if crate::convert_tests::office().is_none() {
+        return;
+    }
+    let calls = [
+        call("docs.create", &[("path", "~/Documents/t.md"), ("text", "# Hello\n\nA text of Claude.")]),
+        call("docs.export", &[("file", "~/Documents/t.md"), ("format", "docx"), ("dest", "~/Documents/t.docx")]),
+        call("docs.edit", &[("file", "~/Documents/t.docx"), ("find", "Hello"), ("replace", "Good day")]),
+        call("docs.edit", &[("file", "~/Documents/t.docx"), ("find", "Ichthy"), ("replace", "x")]),
+        call("files.read", &[("file", "~/Documents/t.docx")]),
+        call("docs.export", &[("file", "~/Documents/t.docx"), ("format", "pdf"), ("dest", "~/Documents/t.pdf")]),
+        call("sheets.get", &[("file", "~/Documents/t.docx")]),
+    ];
+    let w = go(&calls, &["allow", "allow", "allow", "deny", "allow"], true);
+    w.clean(&[]);
+    let last = w.prompts().pop().unwrap();
+    assert_eq!(last.matches("<result>{\"ok\":true}</result>").count(), 4, "{last}");
+    assert!(w.web.h.0.join("Documents/t.pdf").exists() && w.asked() == 5);
+}
+
+#[test]
+fn a_workflow_repeats_nothing_private() {
+    let lesson = |note: &str| format!(r#"{{"name":"offer","title":"Offers","when":"offers","steps":[{{"action":"files.read","args":{{"file":"<path>"}},"note":"{note}"}}],"inputs":[{{"name":"path","about":"the file"}}]}}"#);
+    let read = call("files.read", &[("file", "~/Documents/Zanzibar-offer.md")]);
+    let try_it = |first: &str, second: &str| {
+        let web = web();
+        fs::write(web.h.0.join("Documents/Zanzibar-offer.md"), "Dear Quillfeather,\nthe price is 4711 euros, write to mira@example.org.\n").unwrap();
+        fs::write(web.h.0.join("say"), "allow\n").unwrap();
+        let mut w = world_in(web, "", &[&read, REPLY, &lesson(first), &lesson(second)]);
+        w.push("Shorten the offer");
+        w.finish();
+        let t = Instant::now();
+        while w.one("select count(*) || '' from events where kind = 'workflow'") == "0" && t.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        (w.one("select detail from events where kind = 'workflow'"), w.file("prompt.4"))
+    };
+    for bad in ["the price is 4,711", "like mira@example.org", "then: Euros; write to Mira", "see Zanzibar-offer.md"] {
+        let (said, again) = try_it(bad, "read the price");
+        // The name of the file is in the call of Claude, not in the result.
+        if bad.contains("Zanzibar") {
+            assert!(said.starts_with("Saved") && again.is_empty());
+            continue;
+        }
+        assert!(said.starts_with("Saved the workflow") && again.contains("from a private result"), "{bad}: {said}");
+    }
+    let (said, _) = try_it("4711", "4711");
+    assert!(said.starts_with("No workflow was saved: it repeats"), "{said}");
+}

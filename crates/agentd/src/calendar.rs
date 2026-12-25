@@ -215,7 +215,7 @@ impl Actions {
         let unsure = l.iter().take(MAX_ROWS).any(|e| e.unsure.is_some()).then(|| "Where time_sure is no, the time zone of the event is not known, so its hour may be wrong. Tell the user.".to_string());
         let rows = l.iter().take(MAX_ROWS).map(|e| self.event_row(e)).collect();
         let full = crate::actions::record(&l, |e| format!("{} {} {} {}", e.start, e.end, e.title, e.place), false);
-        Done { shown: Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), hint: lost.or(unsure), ..blank(true) }, full, policy: "allow", wish: None }
+        Done { shown: Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), hint: lost.or(unsure), ..blank(true) }, full, policy: "allow", wish: None, to_claude: None }
     }
 
     /// The whole entry: its text, and its event (the first of a series).

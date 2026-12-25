@@ -11,11 +11,14 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
+use agentos_core::render::{self, Format};
+
 use crate::actions::{Actions, Done, arg, err, is_change, plain};
 use crate::agent::{End, Event, Stop, args_json};
 use crate::guard::Wish;
 use crate::approval::{self, Question, Said};
-use crate::changes::{Op, Plan, Undo, failed, full, row};
+use crate::changes::{Op, Plan, Undo, failed, full, row, visible};
+use crate::claude;
 use crate::locks::Locks;
 use crate::look::Look;
 use crate::queue::{Job, Queue};
@@ -68,7 +71,12 @@ pub struct Work {
     pub reads: Reads,
     /// Shared with the request: after a "no" to a folder it may not ask for another one.
     pub no_folder: Arc<AtomicBool>,
+    /// For a request of Claude: a private result needs a yes before it goes there (D91).
+    pub sent: Option<Sent>,
 }
+
+/// The texts that the user was asked about in one request, and whether each may go to Claude.
+pub type Sent = Arc<Mutex<HashMap<String, bool>>>;
 
 pub enum News {
     /// It takes longer: it waits for a file or for the user.
@@ -307,7 +315,7 @@ impl Hub {
     }
 
     fn safely(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
-        let r = catch_unwind(AssertUnwindSafe(|| self.change(w, waits)));
+        let r = catch_unwind(AssertUnwindSafe(|| self.change(w, waits).and_then(|d| self.release(w, d, waits))));
         if self.desk.leave(w.request) {
             self.emit(Event::Approval(w.request, "answered", String::new()));
         }
@@ -349,7 +357,7 @@ impl Hub {
             self.tell(&q);
         }
         let args = vec![("undo_id".to_string(), format!("u{change}"))];
-        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default() };
+        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None };
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
@@ -405,6 +413,56 @@ impl Hub {
         Ok(Ok(()))
     }
 
+    /// What Claude gets of a private result: the exact text after a yes, else only that there is none.
+    /// A change needed its own yes, so of it Claude hears only that it was made.
+    fn release(&self, w: &Work, mut d: Done, waits: &dyn Fn()) -> Result<Done, Stop> {
+        let Some(sent) = w.sent.as_ref().filter(|_| claude::private(&w.action)) else { return Ok(d) };
+        if !d.shown.ok || is_change(&w.action) {
+            d.to_claude = Some(if d.shown.ok { claude::made() } else { claude::bare(d.shown.error.as_deref().unwrap_or("failed")) });
+            return Ok(d);
+        }
+        let exact = render::result_text(&d.shown, &crate::agent::vocab()?, Format::B)?;
+        let text = claude::readable(&d.shown);
+        // What the window cannot show whole is not sent.
+        if visible(&text, true).chars().count() > approval::MAX_TEXT {
+            d.to_claude = Some(err("invalid_arg", Some("This is too long for one question to the user. Read a smaller part.")));
+            return Ok(d);
+        }
+        let known = guard(sent).get(&exact).copied();
+        let yes = match known {
+            Some(yes) => yes,
+            None => {
+                let args = w.actions.with_paths(&w.args);
+                let place = ["file", "folder"].iter().find_map(|k| arg(&args, k)).unwrap_or("your files").to_string();
+                let from = arg(&args, "query").map_or(place.clone(), |q| format!("the search for “{q}” in {place}"));
+                let part: Vec<_> = args.iter().filter(|(k, _)| !["file", "folder", "query"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
+                let mut rows = vec![row("From", visible(&from, false))];
+                if !part.is_empty() {
+                    rows.push(row("Part", visible(&part.join(", "), false)));
+                }
+                rows.push(row("Goes to", "Claude, a service of Anthropic, for this request. Without your yes it only hears that you refused."));
+                let question = format!("Q\tSend this text? Closing the window is not an answer.\nY\tSend\nN\tDo not send\n{}", approval::text("Send this to Anthropic?", &rows, &[("The exact text".to_string(), text)], &w.text, &w.program));
+                let id = self.rec().release(w.request, w.call, &from, &exact)?;
+                waits();
+                let yes = match self.ask_user(w.request, &format!("Send to Anthropic: {from}"), question, &w.cancel) {
+                    Err(e) => {
+                        self.rec().event(Some(w.request), "release not asked", &e)?;
+                        d.to_claude = Some(claude::bare("denied"));
+                        return Ok(d);
+                    }
+                    Ok(None) => return Err(Stop::Cancelled),
+                    Ok(Some(yes)) => yes,
+                };
+                self.rec().release_end(id, yes)?;
+                guard(sent).insert(exact, yes);
+                self.emit(Event::Step(w.request, 0, "note", format!("{}: {from}", if yes { "You sent this to Anthropic" } else { "You did not send this to Anthropic" })));
+                yes
+            }
+        };
+        d.to_claude = Some(if yes { d.shown.clone() } else { claude::bare("denied") });
+        Ok(d)
+    }
+
     /// The plan of a change. A folder that it needs is asked for first, each once.
     fn first_plan(&self, w: &Work, waits: &dyn Fn()) -> Result<Result<Plan, Done>, Stop> {
         let mut asked = Vec::new();
@@ -421,18 +479,20 @@ impl Hub {
         }
     }
 
-    /// A reading call in a folder that is not allowed yet.
+    /// A reading call: in a folder that is not allowed yet, or for Claude.
     fn read(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
         let mut a = w.actions.twin()?;
-        if let Some(wish) = a.wanted(&w.args)
-            && let Err(no) = self.let_in(w, &wish, waits)?
+        let may_ask = !w.no_folder.load(Ordering::Relaxed);
+        let wish = a.wanted(&w.args).filter(|_| may_ask);
+        if let Some(wish) = &wish
+            && let Err(no) = self.let_in(w, wish, waits)?
         {
             return Ok(no);
         }
         // As it is before the reading: a change during it counts as later.
         let file = if w.action == "files.read" { a.guard.check(&a.resolve(arg(&w.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
-        let mut d = a.run(&w.action, &w.args);
-        if d.policy == "allow" {
+        let mut d = a.look(&w.text, &w.action, &w.args, may_ask);
+        if d.policy == "allow" && wish.is_some() {
             d.policy = "ask: yes to the folder";
         }
         if let Some((v, p)) = file.filter(|_| d.shown.ok) {

@@ -15,7 +15,7 @@ use std::time::Duration;
 use crate::changes::{escape, visible};
 
 /// More of a text than this is not shown, and the question says so.
-const MAX_TEXT: usize = 20_000;
+pub const MAX_TEXT: usize = 20_000;
 const POLL: Duration = Duration::from_millis(100);
 
 /// What the question window may know of our environment. Nothing that loads code into it.

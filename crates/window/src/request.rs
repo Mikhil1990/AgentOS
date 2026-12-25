@@ -52,7 +52,7 @@ pub struct Entry {
     /// The saved workflow that was used or written; may be empty.
     pub workflow: String,
     /// Claude could do it.
-    pub web_only: bool,
+    pub for_claude: bool,
 }
 
 /// One or more questions, and what the user has picked or typed so far.
@@ -97,7 +97,7 @@ impl Entry {
         let now = Instant::now();
         Entry {
             id, request, undo: false, claude: false, before: None, started: now, since: now, steps: Vec::new(), end: None, seconds: 0.0, changes: Vec::new(),
-            show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, workflow: String::new(), web_only: false,
+            show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, workflow: String::new(), for_claude: false,
         }
     }
 
@@ -110,8 +110,8 @@ impl Entry {
 
     /// What the service keeps of a finished request.
     pub fn fill(&mut self, (_, _, _, kind, claude): service::Past, rest: service::Rest) {
-        let (answer, seconds, rating, note, steps, changes, workflow, web_only) = rest;
-        (self.workflow, self.web_only) = (workflow, web_only);
+        let (answer, seconds, rating, note, steps, changes, workflow, for_claude) = rest;
+        (self.workflow, self.for_claude) = (workflow, for_claude);
         self.claude = claude;
         self.end = Some((kind, answer));
         (self.seconds, self.changes) = (seconds, changes);
@@ -265,7 +265,7 @@ impl App {
         }
         // The local model did not manage: Claude shows how. Only what needs nothing but the web.
         let improve = e.rating == "wrong" && !e.workflow.is_empty();
-        if self.claude && !e.undo && e.web_only && (improve || !e.claude) && ["reply", "suggest", "stopped", "error"].contains(&kind.as_str()) {
+        if self.claude && !e.undo && e.for_claude && (improve || !e.claude) && ["reply", "suggest", "stopped", "error"].contains(&kind.as_str()) {
             buttons.push(claude_button(button::text(if improve { "Let Claude improve it" } else { "Let Claude do it" }).on_press(Message::Again(i, true))));
         }
         if e.id.is_some() && !failed && kind != LOST {

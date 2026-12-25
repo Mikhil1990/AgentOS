@@ -111,7 +111,7 @@ fn run(w: &World, say: &str, action: &str, v: &[(&str, &str)], no_folder: &std::
     let _ = fs::remove_file(h.join("windows"));
     fs::write(h.join("say"), format!("{say}\n")).unwrap();
     let id = w.hub.record.lock().unwrap().request(1, "a test", "agentos").unwrap();
-    let work = Work { request: id, call: None, action: action.into(), args: args(v), text: "a test".into(), program: "agentos".into(), cancel: Default::default(), actions: w.web.a.twin().unwrap(), reads: Reads::default(), no_folder: no_folder.clone() };
+    let work = Work { request: id, call: None, action: action.into(), args: args(v), text: "a test".into(), program: "agentos".into(), cancel: Default::default(), actions: w.web.a.twin().unwrap(), reads: Reads::default(), no_folder: no_folder.clone(), sent: None };
     let (out, news) = channel();
     w.hub.start(work, out);
     let done = news.iter().find_map(|n| if let News::Done(d) = n { Some(d) } else { None }).unwrap().ok().unwrap();

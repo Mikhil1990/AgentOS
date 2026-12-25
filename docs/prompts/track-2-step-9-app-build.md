@@ -86,4 +86,5 @@ Files, tests and "done when" for each part are in the table "Parts, in order" of
 | 2 | Built and tested on 2026-12-25 (D88). Accepted by the owner, committed and installed the same day |
 | 3 | Built and tested on 2026-12-25 (D89). Accepted by the owner, committed and installed the same day |
 | 4 | Built and tested on 2026-12-25 (D90). Accepted by the owner, committed and installed the same day |
-| 5 to 9 | Not started |
+| 5 | Built and tested on 2026-12-25 (D91). Accepted by the owner, committed and installed the same day |
+| 6 to 9 | Not started |

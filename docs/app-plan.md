@@ -4,7 +4,7 @@
 
 AgentOS should be the one place where the owner works. Claude does a new kind of task once, and the local model repeats it. The app of 2026-12-25 (D85) is safe and works, but it falls short in four ways: Claude cannot ask anything during a run, it teaches only web lookups, past requests cannot be found, and the first screen hides most of what the app can do.
 
-Status: approved by the owner on 2026-12-25 (README D86). Built: part 1 (D87), part 2 (D88), part 3 (D89), part 4 (D90). Build prompt: [prompts/track-2-step-9-app-build.md](prompts/track-2-step-9-app-build.md).
+Status: approved by the owner on 2026-12-25 (README D86). Built: part 1 (D87), part 2 (D88), part 3 (D89), part 4 (D90), part 5 (D91). Build prompt: [prompts/track-2-step-9-app-build.md](prompts/track-2-step-9-app-build.md).
 
 ## The goals against the app of 2026-12-25
 

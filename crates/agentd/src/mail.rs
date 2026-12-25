@@ -271,7 +271,7 @@ impl Actions {
             },
             (None, None) => (String::new(), None, None),
         };
-        Done { shown: Outcome { data, text: Some(shown), more, hint: hint.map(str::to_string), ..blank(true) }, full: format!("{}\n\n{all}", v["headers"]), policy: "allow", wish: None }
+        Done { shown: Outcome { data, text: Some(shown), more, hint: hint.map(str::to_string), ..blank(true) }, full: format!("{}\n\n{all}", v["headers"]), policy: "allow", wish: None, to_claude: None }
     }
 
     pub fn plan_email(&self, action: &str, args: &[(String, String)]) -> Result<Plan, Done> {

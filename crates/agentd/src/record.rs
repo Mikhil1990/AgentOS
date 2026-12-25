@@ -31,6 +31,9 @@ create table if not exists changes (
 create table if not exists questions (
   id integer primary key, request_id integer not null references requests(id), call_id integer not null references calls(id), t_ms integer not null,
   text text not null, options text not null, answered_ms integer, answer text);
+create table if not exists releases (
+  id integer primary key, request_id integer not null references requests(id), call_id integer, t_ms integer not null,
+  source text not null, text text not null, answered_ms integer, sent integer);
 create table if not exists steps (id integer primary key, request_id integer not null references requests(id), n integer not null, kind text not null, text text not null);
 create index if not exists steps_request on steps(request_id);
 create index if not exists turns_request on turns(request_id);
@@ -79,8 +82,8 @@ pub struct Whole {
     pub steps: Vec<(u32, String, String)>,
     /// The saved workflow that was used or written; may be empty.
     pub workflow: String,
-    /// Claude could do it: it needed nothing but the web.
-    pub web_only: bool,
+    /// Claude could do it: it needed nothing that is closed to Claude.
+    pub for_claude: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -220,6 +223,16 @@ impl Record {
         self.0.execute("update questions set answered_ms=?2, answer=?3, kept=?4 where id=?1", params![id, now_ms(), answer, kept]).map(|_| ()).map_err(e)
     }
 
+    /// The user is asked whether exactly this text may go to Anthropic (D91).
+    pub fn release(&self, request: i64, call: Option<i64>, source: &str, text: &str) -> R<i64> {
+        self.0.execute("insert into releases (request_id, call_id, t_ms, source, text) values (?1, ?2, ?3, ?4, ?5)", params![request, call, now_ms(), source, text]).map_err(e)?;
+        Ok(self.0.last_insert_rowid())
+    }
+
+    pub fn release_end(&self, id: i64, sent: bool) -> R<()> {
+        self.0.execute("update releases set answered_ms=?2, sent=?3 where id=?1", params![id, now_ms(), sent]).map(|_| ()).map_err(e)
+    }
+
     /// The workflow of a request, and whether Claude did it.
     pub fn workflow_of(&self, request: i64) -> R<Option<(String, bool)>> {
         use rusqlite::OptionalExtension;
@@ -249,8 +262,9 @@ impl Record {
     /// One finished request of the window.
     pub fn whole(&self, id: i64) -> R<Option<Whole>> {
         use rusqlite::OptionalExtension;
-        let sql = format!("select {PAST}, ifnull(error, ifnull(answer, '')), max(0, ifnull(ended_ms, started_ms) - ifnull(run_ms, started_ms)) / 1000.0, ifnull(rating, ''), ifnull(rating_note, ''), ifnull(workflow, ''), not exists (select 1 from calls c join turns t on t.id = c.turn_id where t.request_id = requests.id and c.action not in ('ask', 'reply', 'suggest', 'tools.find') and c.action not like 'web.%' and c.action not like 'tabs.%') from requests where id = ?1 and program = ?2 and end_kind is not null");
-        let w = self.0.query_row(&sql, params![id, crate::WINDOW], |r| Ok(Whole { past: past(r)?, answer: r.get(5)?, seconds: r.get(6)?, rating: r.get(7)?, note: r.get(8)?, steps: vec![], workflow: r.get(9)?, web_only: r.get(10)? })).optional().map_err(e)?;
+        let may = crate::claude::MAY.map(|a| format!("'{a}'")).join(", ");
+        let sql = format!("select {PAST}, ifnull(error, ifnull(answer, '')), max(0, ifnull(ended_ms, started_ms) - ifnull(run_ms, started_ms)) / 1000.0, ifnull(rating, ''), ifnull(rating_note, ''), ifnull(workflow, ''), not exists (select 1 from calls c join turns t on t.id = c.turn_id where t.request_id = requests.id and c.action not in ('suggest', 'tools.find', {may}) and c.action not like 'web.%' and c.action not like 'tabs.%') from requests where id = ?1 and program = ?2 and end_kind is not null");
+        let w = self.0.query_row(&sql, params![id, crate::WINDOW], |r| Ok(Whole { past: past(r)?, answer: r.get(5)?, seconds: r.get(6)?, rating: r.get(7)?, note: r.get(8)?, steps: vec![], workflow: r.get(9)?, for_claude: r.get(10)? })).optional().map_err(e)?;
         let Some(mut w) = w else { return Ok(None) };
         let read = |sql: &str| -> R<Vec<(u32, String, String)>> { self.0.prepare(sql).and_then(|mut s| s.query_map([id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect()).map_err(e) };
         w.steps = read("select n, kind, text from steps where request_id = ?1 order by id")?;

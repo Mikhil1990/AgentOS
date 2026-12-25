@@ -15,7 +15,7 @@ use agentos_core::types::{AgentAction, Data, LastAction, OrNone, Ordered, Outcom
 use agentos_core::vocab::{Arg, Vocab};
 
 use crate::actions::{Actions, Done, Has, arg, err, is_change, offered, plain, web_address};
-use crate::aside::{Answer, Card, FAILED, Hub, News, Reads, STALE, Work, guard, version};
+use crate::aside::{Answer, Card, FAILED, Hub, News, Reads, STALE, Sent, Work, guard, version};
 use crate::changes::{OPEN_FOUND, Undo};
 use crate::claude::{self, Claude};
 use crate::clock::{self, Clock};
@@ -54,6 +54,7 @@ const AT_ONCE: Duration = Duration::from_secs(2);
 const KEEP_LAST: usize = 20;
 const SHOWN_LAST: usize = 5;
 const FIRST_TRY: &str = "This saved workflow is new. Please check the answer, and mark it Good or Wrong.";
+const REFUSED: &str = "No workflow was saved, because you refused a step and the request ended there.";
 const SAVED_ASK: &str = "asked by the service for the saved workflow";
 /// One step of Claude, and the writing of a workflow.
 const CLAUDE_STEP: Duration = Duration::from_secs(120);
@@ -61,9 +62,6 @@ const CLAUDE_STEP: Duration = Duration::from_secs(120);
 const ASKED: &str = "asked the user";
 const YOU_DECIDE: &str = "You decide. Take what fits best, and say in your answer what you took.";
 const THINKING_EVERY: Duration = Duration::from_millis(150);
-/// Added to the system text when the settings allow no changes (D67). Without it the model may ask "should
-/// I do it?" first, or offer to do it.
-/// Web pages, mail or the calendar can be changed, but files cannot.
 
 /// What the window is told.
 #[derive(Debug, Clone)]
@@ -98,9 +96,8 @@ pub struct Agent {
     clock: Clock,
     llama: Llama,
     claude: Option<Claude>,
-    /// What Claude did, until a workflow is made of it: request, steps, conversation, its questions
-    /// with the answers.
-    lesson: Option<(i64, u32, Vec<Msg>, Vec<(String, Answer)>)>,
+    /// What Claude did, until a workflow is made of it.
+    lesson: Option<Lesson>,
     /// The requests that stepped aside.
     aside: Vec<Running>,
     /// The newest first.
@@ -111,6 +108,16 @@ pub struct Agent {
     state: &'static str,
     /// The state and text last sent out.
     said: (&'static str, String),
+}
+
+struct Lesson {
+    id: i64,
+    steps: u32,
+    conv: Vec<Msg>,
+    /// The questions of Claude with the answers.
+    answers: Vec<(String, Answer)>,
+    /// The private results that Claude got: no workflow may repeat them.
+    private: Vec<String>,
 }
 
 /// An action of an earlier request.
@@ -151,6 +158,11 @@ struct Running {
     found: Vec<(Vec<String>, usize)>,
     /// The tabs that this request opened. Claude may read only these.
     tabs: Vec<String>,
+    /// The private texts that the user was asked about, and those that Claude got (D91).
+    sent: Sent,
+    private: Vec<String>,
+    /// The user refused a step, and nothing worked after it: there is no way to learn from.
+    refused: bool,
 }
 
 /// What a request waits for while it stands aside.
@@ -201,7 +213,7 @@ impl Agent {
         let offered = offered(Has { office: actions.office.is_some(), browser: actions.browser.is_some(), mail: actions.mail.is_some(), calendar: actions.calendar.is_some() });
         let tools = offered.iter().map(|n| render::tool_schema(n, &vocab).ok_or(format!("`{n}` is not in the vocabulary"))).collect::<Result<_, _>>()?;
         let llama = Llama::new(cfg.port);
-        let claude = match Claude::new(&cfg).filter(|_| actions.browser.is_some()) {
+        let claude = match Claude::new(&cfg) {
             Some(Err(e)) => {
                 eprintln!("Claude: {e}. It cannot be asked.");
                 None
@@ -374,8 +386,8 @@ impl Agent {
             Err(e) => Err(e),
         };
         self.end(id, r, self.state == "failed" && !claude);
-        if let Some((id, step, conv, answers)) = self.lesson.take() {
-            self.learn(id, step, conv, answers);
+        if let Some(l) = self.lesson.take() {
+            self.learn(l);
         }
     }
 
@@ -492,7 +504,7 @@ impl Agent {
 
     fn fresh(&self, job: Job, program: String, conv: Vec<Msg>) -> Running {
         let left = Duration::from_secs(self.cfg.max_seconds);
-        Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new() }
+        Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), refused: false }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -511,22 +523,27 @@ impl Agent {
 
     /// The saved ones whose actions are there now.
     fn workflows(&self) -> Vec<Workflow> {
-        let may: Vec<&str> = claude::MAY.into_iter().filter(|a| self.offered.contains(a)).collect();
-        self.hub.workflows.all(&self.vocab, &may)
+        self.hub.workflows.all(&self.vocab, &self.claude_may())
     }
 
-    /// Claude does the request with our actions. It gets the request and the time, nothing else of this computer.
+    /// What Claude may do here now.
+    fn claude_may(&self) -> Vec<&'static str> {
+        claude::MAY.into_iter().filter(|a| self.offered.contains(a)).collect()
+    }
+
+    /// Claude does the request with our actions. It gets the request and the time, and of private results
+    /// only what the user sends.
     fn ask_claude(&mut self, job: Job, program: String) -> Result<Flow, Stop> {
         let id = job.id;
         self.rec().run(id)?;
         if self.claude.is_none() {
-            return Err(Stop::Error("Claude is not set up. Name its program with `claude:` in the settings; the browser must be on too.".into()));
+            return Err(Stop::Error("Claude is not set up. Name its program with `claude:` in the settings.".into()));
         }
         let state = render::state_block(&claude::state(self.clock.state_time(clock::now())));
         self.rec().teacher(id)?;
-        self.rec().input(id, &state, &claude::MAY.join(","))?;
-        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the web pages it reads go to Anthropic.".into()));
-        let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &claude::MAY)? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
+        self.rec().input(id, &state, &self.claude_may().join(","))?;
+        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the web pages it reads go to Anthropic. Text from your files goes there only when you say yes to it.".into()));
+        let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &self.claude_may())? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
         self.work(self.fresh(job, program, conv))
     }
 
@@ -546,9 +563,10 @@ impl Agent {
 
     /// Claude writes down how it did the request. The user has the answer already, so this runs beside
     /// the next request.
-    fn learn(&self, id: i64, step: u32, conv: Vec<Msg>, answers: Vec<(String, Answer)>) {
+    fn learn(&self, l: Lesson) {
         let Some(c) = self.claude.clone() else { return };
-        let (hub, there, now) = (self.hub.clone(), self.workflows(), clock::now());
+        let Lesson { id, steps: step, conv, answers, private } = l;
+        let (hub, there, now) = (self.hub.clone(), workflows::near(self.workflows(), &conv), clock::now());
         let day = self.clock.minute(now);
         std::thread::spawn(move || {
             let write = || -> Result<(Workflow, String), String> {
@@ -562,7 +580,7 @@ impl Agent {
                         Broken::TooMuch => "Claude wrote too much.".into(),
                         Broken::Failed(e) => e,
                     })?;
-                    Ok(Workflow::from_answer(&t.content, &vocab, &claude::MAY))
+                    Ok(Workflow::from_answer(&t.content, &vocab, &claude::MAY).and_then(|w| w.holds_nothing_of(&private).map(|()| w)))
                 };
                 let mut w = match try_it(step + 1, &lesson)? {
                     Ok(w) => w,
@@ -679,7 +697,18 @@ impl Agent {
         if policy != STALE {
             r.made.push((call.action.clone(), call.args.clone(), r.conv.len(), change && policy.starts_with("ask")));
         }
-        let shown = self.answer(&mut r.conv, &out)?;
+        let shown = if r.job.claude && claude::private(&call.action) {
+            // Without a word about it nothing goes there. The texts of `not run` are ours.
+            let to = d.to_claude.unwrap_or_else(|| if policy.starts_with("not run") { out.clone() } else { claude::bare("denied") });
+            if to.ok && !change {
+                r.private.extend(claude::values(&to));
+            }
+            r.refused = to.error.as_deref() == Some("denied") || (r.refused && !to.ok);
+            self.answer(&mut r.conv, &to)?
+        } else {
+            r.refused = out.error.as_deref() == Some("denied") || (r.refused && !out.ok);
+            self.answer(&mut r.conv, &out)?
+        };
         self.rec().call_end(call_id, policy, &shown, if full.is_empty() { &shown } else { &full })?;
         self.emit(Event::Step(r.job.id, r.step, "result", summary(&out)));
         self.remember(&r.program, &call, &out);
@@ -689,13 +718,13 @@ impl Agent {
         Ok(())
     }
 
-    /// Starts a change, or a reading that needs a yes to its folder. Most refusals come at once; else the request steps aside. Gives the request
+    /// Starts a change, or a reading that needs a yes: to its folder, or because Claude wants it. Most refusals come at once; else the request steps aside. Gives the request
     /// back when it can go on.
     fn change(&mut self, mut r: Running, call: parse::Call, call_id: i64, tokens: i64) -> Result<Option<Running>, Stop> {
         let (out, news) = channel();
         let id = r.job.id;
         self.actions.cancel = r.job.cancel.clone();
-        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions: self.actions.twin()?, reads: r.reads.clone(), no_folder: r.no_folder.clone() };
+        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions: self.actions.twin()?, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()) };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
             Ok(News::Done(d)) => Some(d),
@@ -754,7 +783,7 @@ impl Agent {
                 call.args.push(("query".into(), "*".into()));
             }
             let call_id = self.rec().call(turn_id, &call.action, &written, &args_json(&call.args))?;
-            let offered: Vec<String> = if r.job.claude { &claude::MAY[..] } else { &self.offered[..] }.iter().map(|s| s.to_string()).collect();
+            let offered: Vec<String> = if r.job.claude { self.claude_may() } else { self.offered.clone() }.iter().map(|s| s.to_string()).collect();
             if let Err(e) = parse::check(&call, &self.vocab, &offered) {
                 let hint = if e.error == "unknown_tool" { Some(format!("{} is not in your tool list. Use a listed tool, or tell the user it is not possible yet.", call.action)) } else { e.hint };
                 let out = err(e.error, hint.as_deref());
@@ -784,8 +813,10 @@ impl Agent {
                     say += &o.split('|').map(|x| format!("\n• {}", x.trim())).collect::<String>();
                 }
                 self.rec().call_end(call_id, "allow", "", "")?;
-                if r.job.claude {
-                    self.lesson = Some((id, n, r.conv, r.answers));
+                if r.job.claude && r.refused {
+                    self.emit(Event::Step(id, 0, "workflow", REFUSED.into()));
+                } else if r.job.claude {
+                    self.lesson = Some(Lesson { id, steps: n, conv: r.conv, answers: r.answers, private: r.private });
                 } else if r.first_try && call.action == "reply" {
                     self.emit(Event::Step(id, 0, "workflow", FIRST_TRY.into()));
                 }
@@ -816,8 +847,8 @@ impl Agent {
                 not_run("not run: a tab that Claude did not open", err("not_found", Some("You may only read tabs that you opened with web.open for this request.")))
             } else if same == 1 {
                 not_run("not run: repeated call", err("failed", Some("You already made this call. Use its result above and answer the user.")))
-            } else if change || (!r.job.claude && !r.no_folder.load(Ordering::Relaxed) && self.actions.wanted(&call.args).is_some()) {
-                // Reading in a folder that is not allowed yet asks too (D90).
+            } else if change || (r.job.claude && claude::private(&call.action)) || (!r.no_folder.load(Ordering::Relaxed) && self.actions.wanted(&call.args).is_some()) {
+                // Reading in a folder that is not allowed yet asks too (D90), and so does what Claude reads (D91).
                 let start = Instant::now();
                 r.left = until.saturating_duration_since(start);
                 match self.change(r, call, call_id, tokens)? {
@@ -834,14 +865,7 @@ impl Agent {
                 // As it is before the reading: a change during it counts as later.
                 let file = if call.action == "files.read" { self.actions.guard.check(&self.actions.resolve(arg(&call.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
                 self.actions.cancel = cancel.clone();
-                let mut d = self.actions.run(&call.action, &call.args);
-                if call.action == "files.find" && !r.no_folder.load(Ordering::Relaxed) {
-                    match self.actions.named(&r.job.text, arg(&call.args, "query").unwrap_or("")) {
-                        Some((true, hint)) => d.shown = err("not_found", Some(&hint)),
-                        Some((_, hint)) => d.shown.hint = Some(hint),
-                        None => {}
-                    }
-                }
+                let mut d = self.actions.look(&r.job.text, &call.action, &call.args, !r.no_folder.load(Ordering::Relaxed));
                 if let Some(i) = found {
                     r.found[i].1 -= 1;
                     if !d.policy.starts_with("blocked") {
@@ -1151,6 +1175,9 @@ fn summary(o: &Outcome) -> String {
     }
 }
 
+#[cfg(test)]
+#[path = "release_tests.rs"]
+mod release_tests;
 #[cfg(test)]
 #[path = "ask_tests.rs"]
 pub mod ask_tests;
