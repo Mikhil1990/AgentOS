@@ -197,7 +197,7 @@ fn a_search_asks_and_gives_rows() {
     let l = r#"[{"title":"Tea\nshop","url":"https://tea.example/a?b=1","snippet":"Black tea 2.80"},{"title":"x","url":"http://127.0.0.1/","snippet":""},{"title":"y","url":"javascript:alert(1)","snippet":""},{"title":"Two","url":"https://two.example/","snippet":""}]"#;
     fs::write(w.h.0.join("results"), format!("{{\"result\":{}}}", serde_json::to_string(l).unwrap())).unwrap();
     let p = w.a.plan("web.find", &args(&[("query", " price of  tea & 5% off?")])).ok().unwrap();
-    assert!(p.title == "Search the web" && format!("{:?}", p.rows).contains("find.example"));
+    assert!(p.title == "Search the web" && format!("{:?}", p.rows).contains("find.example") && format!("{:?}", p.rows).contains("Up to 3 of the pages"));
     let Op::Web(x) = &p.op else { panic!() };
     let o = w.a.web(x, &p.changed).shown;
     assert_eq!(rows(&o), ["title=Tea shop url=https://tea.example/a?b=1 snippet=Black tea 2.80", "title=Two url=https://two.example/ snippet="]);

@@ -5,7 +5,7 @@ use std::time::Instant;
 use cosmic::iced::{Alignment, Length};
 use cosmic::prelude::*;
 use cosmic::theme;
-use cosmic::widget::{self, button, icon, selectable_text, text, text_input};
+use cosmic::widget::{self, button, icon, radio, selectable_text, text, text_input};
 
 use crate::pages::action_word;
 use crate::{ANSWER_TO_CLAUDE, App, LOST, Message, claude_button, service, short};
@@ -47,10 +47,49 @@ pub struct Entry {
     pub note: String,
     pub note_open: bool,
     pub problem: Option<String>,
-    /// The model asks the user: question and choices. The request waits.
-    pub asks: Option<(String, Vec<String>)>,
-    /// What stands in the field for the answer.
+    /// The request asks the user, and waits.
+    pub asks: Option<Card>,
+    /// The saved workflow that was used or written; may be empty.
+    pub workflow: String,
+    /// Claude could do it.
+    pub web_only: bool,
+}
+
+/// One or more questions, and what the user has picked or typed so far.
+pub struct Card {
+    /// `model`, `claude`, or `saved` = what a saved workflow needs.
+    pub kind: String,
+    pub questions: Vec<Asked>,
+}
+
+#[derive(Default)]
+pub struct Asked {
+    pub text: String,
+    pub options: Vec<String>,
+    /// What stands in its field.
     pub reply: String,
+    /// The choice; empty = "It is in my request".
+    pub picked: Option<String>,
+    pub always: bool,
+}
+
+impl Asked {
+    /// What was typed counts before what was picked.
+    fn answer(&self) -> Option<String> {
+        let t = self.reply.trim();
+        if t.is_empty() { self.picked.clone() } else { Some(t.to_string()) }
+    }
+}
+
+impl Card {
+    pub fn new(kind: String, questions: Vec<(String, Vec<String>)>) -> Card {
+        Card { kind, questions: questions.into_iter().map(|(text, options)| Asked { text, options, ..Asked::default() }).collect() }
+    }
+
+    /// All answers, if none is missing.
+    pub fn answers(&self) -> Option<Vec<(String, bool)>> {
+        self.questions.iter().map(|q| q.answer().map(|t| (t, q.always))).collect()
+    }
 }
 
 impl Entry {
@@ -58,7 +97,7 @@ impl Entry {
         let now = Instant::now();
         Entry {
             id, request, undo: false, claude: false, before: None, started: now, since: now, steps: Vec::new(), end: None, seconds: 0.0, changes: Vec::new(),
-            show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, reply: String::new(),
+            show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, workflow: String::new(), web_only: false,
         }
     }
 
@@ -71,7 +110,8 @@ impl Entry {
 
     /// What the service keeps of a finished request.
     pub fn fill(&mut self, (_, _, _, kind, claude): service::Past, rest: service::Rest) {
-        let (answer, seconds, rating, note, steps, changes) = rest;
+        let (answer, seconds, rating, note, steps, changes, workflow, web_only) = rest;
+        (self.workflow, self.web_only) = (workflow, web_only);
         self.claude = claude;
         self.end = Some((kind, answer));
         (self.seconds, self.changes) = (seconds, changes);
@@ -115,7 +155,7 @@ impl App {
         let s = theme::spacing();
         let mut c = widget::column::with_capacity(e.steps.len()).spacing(s.space_xxs);
         // The question that is open stands in its card, and the present step in the line below.
-        let open = e.asks.as_ref().and_then(|_| e.steps.iter().rposition(|s| s.kind == "question"));
+        let open = e.asks.as_ref().filter(|c| c.kind != "saved").and_then(|_| e.steps.iter().rposition(|s| s.kind == "question"));
         let now = if e.end.is_none() { e.running_call() } else { None };
         for (i, step) in e.steps.iter().enumerate().filter(|(i, s)| !AFTER.contains(&s.kind.as_str()) && s.kind != "thinking" && Some(*i) != open && Some(*i) != now) {
             let line = |mark: &'static str, t: Element<'a, Message>| Element::from(widget::row::with_capacity(2).spacing(s.space_xs).push(icon::from_name(mark).size(16).icon()).push(t));
@@ -135,8 +175,8 @@ impl App {
     /// What happens now, for a request that is not over.
     fn view_now<'a>(&'a self, i: usize, e: &'a Entry) -> Element<'a, Message> {
         let s = theme::spacing();
-        if let Some((question, options)) = &e.asks {
-            return self.view_question(i, e, question, options);
+        if let Some(card) = &e.asks {
+            return self.view_card(i, e, card);
         }
         let row = widget::row::with_capacity(4).spacing(s.space_xs).align_y(Alignment::Center);
         let stop = |word| e.id.map(|id| button::standard(word).on_press(Message::Stop(id)));
@@ -223,9 +263,10 @@ impl App {
         if e.claude && failed {
             buttons.push(button::standard("Use the local model").on_press(Message::Again(i, false)).into());
         }
-        // The local model did not manage: Claude shows how.
-        if self.claude && !e.claude && !e.undo && ["reply", "suggest", "stopped", "error"].contains(&kind.as_str()) {
-            buttons.push(claude_button(button::text("Let Claude do it").on_press(Message::Again(i, true))));
+        // The local model did not manage: Claude shows how. Only what needs nothing but the web.
+        let improve = e.rating == "wrong" && !e.workflow.is_empty();
+        if self.claude && !e.undo && e.web_only && (improve || !e.claude) && ["reply", "suggest", "stopped", "error"].contains(&kind.as_str()) {
+            buttons.push(claude_button(button::text(if improve { "Let Claude improve it" } else { "Let Claude do it" }).on_press(Message::Again(i, true))));
         }
         if e.id.is_some() && !failed && kind != LOST {
             for (name, value) in [("Good", "good"), ("Wrong", "wrong")] {
@@ -240,6 +281,9 @@ impl App {
         }
         buttons.push(widget::container(text::caption(format!("{:.0} s", e.seconds))).padding(s.space_xxs).into());
         c = c.push(widget::flex_row(buttons).row_spacing(s.space_xxs).column_spacing(s.space_xs));
+        if improve {
+            c = c.push(text::caption("The saved workflow of this request is paused. I do not use it until it is written again, or until you switch it on under Workflows."));
+        }
         if e.note_open {
             c = c.push(text_input("What should it have done? (optional, Enter saves)", &e.note).id(self.note_id.clone()).on_input(move |t| Message::Note(i, t)).on_submit(move |_| Message::SaveNote(i)));
         } else if e.rating == "wrong" && !e.note.is_empty() {
@@ -249,25 +293,39 @@ impl App {
     }
 
     /// The card of a question. It has a field of its own; the request box always starts a new request.
-    fn view_question<'a>(&'a self, i: usize, e: &'a Entry, question: &'a str, options: &'a [String]) -> Element<'a, Message> {
+    /// One question is answered with one click; of several each gets its answer first.
+    fn view_card<'a>(&'a self, i: usize, e: &'a Entry, card: &'a Card) -> Element<'a, Message> {
         let s = theme::spacing();
-        let choice = |o: &'a String| button::standard(short(o, 60)).on_press(Message::Answer(i, o.clone())).into();
-        let mut buttons: Vec<Element<'a, Message>> = options.iter().map(choice).collect();
-        buttons.push(button::text("You decide").on_press(Message::Answer(i, String::new())).into());
-        let reply = e.reply.trim();
-        let field = text_input(if options.is_empty() { "Your answer" } else { "Another answer" }, &e.reply)
-            .on_input(move |t| Message::Reply(i, t))
-            .on_submit(move |t| if t.trim().is_empty() { Message::Nothing } else { Message::Answer(i, t.trim().to_string()) })
-            .width(Length::Fill);
-        let send = button::suggested("OK").on_press_maybe((!reply.is_empty()).then(|| Message::Answer(i, reply.to_string())));
-        let card = widget::column::with_capacity(7)
-            .spacing(s.space_s)
-            .push(text::caption_heading("Question"))
-            .push(selectable_text(question))
-            .push(widget::flex_row(buttons).row_spacing(s.space_xs).column_spacing(s.space_xs))
-            .push(widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(field).push(send))
-            .push_maybe(e.claude.then(|| text::caption(ANSWER_TO_CLAUDE)))
-            .push_maybe(e.problem.as_ref().map(text::caption));
+        let (one, saved) = (card.questions.len() == 1, card.kind == "saved");
+        let mut c = widget::column::with_capacity(8).spacing(if one { s.space_s } else { s.space_m }).push(text::caption_heading(if one { "Question" } else { "Questions" }));
+        for (k, q) in card.questions.iter().enumerate() {
+            let choice = |name: String, value: String, quiet: bool| {
+                let picked = q.reply.trim().is_empty() && q.picked.as_ref() == Some(&value);
+                // Never by colour alone.
+                let b = match (picked, quiet) {
+                    (true, _) => button::standard(name).leading_icon(icon::from_name("object-select-symbolic").size(16)),
+                    (_, true) => button::text(name),
+                    _ => button::standard(name),
+                };
+                Element::from(b.on_press(Message::Pick(i, k, value)))
+            };
+            let mut buttons: Vec<Element<'a, Message>> = q.options.iter().map(|o| choice(short(o, 60), o.clone(), false)).collect();
+            buttons.push(choice(if saved { "It is in my request" } else { "You decide" }.into(), String::new(), true));
+            let field = text_input(if q.options.is_empty() { "Your answer" } else { "Another answer" }, &q.reply).on_input(move |t| Message::Reply(i, k, t)).on_submit(move |_| Message::Answer(i)).width(Length::Fill);
+            let field = widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(field);
+            let part = widget::column::with_capacity(4)
+                .spacing(s.space_xs)
+                .push(selectable_text(&q.text))
+                .push(widget::flex_row(buttons).row_spacing(s.space_xs).column_spacing(s.space_xs))
+                .push(field.push_maybe(one.then(|| self.send_button(i, card))))
+                // Only what a saved workflow asks can be answered once for all.
+                .push_maybe((card.kind != "model").then(|| {
+                    let r = |name, value: bool| radio(text::body(name), value, Some(q.always), move |v| Message::Keep(i, k, v));
+                    widget::flex_row(vec![r("Ask me each time", false).into(), r("Always use this answer", true).into()]).row_spacing(s.space_xxs).column_spacing(s.space_m)
+                }));
+            c = c.push(part);
+        }
+        c = c.push_maybe((!one).then(|| self.send_button(i, card))).push_maybe((card.kind == "claude").then(|| text::caption(ANSWER_TO_CLAUDE))).push_maybe(e.problem.as_ref().map(text::caption));
         let foot = widget::row::with_capacity(2)
             .spacing(s.space_xs)
             .align_y(Alignment::Center)
@@ -275,9 +333,13 @@ impl App {
             .push_maybe(e.id.map(|id| button::text("Cancel").on_press(Message::Stop(id))));
         widget::column::with_capacity(2)
             .spacing(s.space_xs)
-            .push(widget::container(card).padding(s.space_s).width(Length::Fill).class(theme::Container::Card))
+            .push(widget::container(c).padding(s.space_s).width(Length::Fill).class(theme::Container::Card))
             .push(foot)
             .into()
+    }
+
+    fn send_button<'a>(&self, i: usize, card: &Card) -> Element<'a, Message> {
+        button::suggested("OK").on_press_maybe(card.answers().map(|_| Message::Answer(i))).into()
     }
 }
 
@@ -291,6 +353,19 @@ mod tests {
         assert_eq!(cut(&"x\n".repeat(LINES)), None);
         assert_eq!(cut(&"x\n".repeat(LINES + 1)).unwrap().lines().count(), LINES);
         assert_eq!(cut(&"é".repeat(WIDE * LINES + 1)).unwrap().chars().count(), WIDE * LINES + 2);
+    }
+
+    #[test]
+    fn a_card_is_sent_when_each_question_has_an_answer() {
+        let mut c = Card::new("saved".into(), vec![("Which day?".into(), vec!["Friday".into()]), ("From where?".into(), vec![])]);
+        c.questions[0].picked = Some("Friday".into());
+        c.questions[1].always = true;
+        assert_eq!(c.answers(), None);
+        c.questions[1].reply = " Mumbai ".into();
+        assert_eq!(c.answers(), Some(vec![("Friday".into(), false), ("Mumbai".into(), true)]));
+        c.questions[0].reply = "Monday".into();
+        c.questions[1] = Asked { picked: Some(String::new()), ..Asked::default() };
+        assert_eq!(c.answers(), Some(vec![("Monday".into(), false), (String::new(), false)]));
     }
 
     #[test]

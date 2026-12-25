@@ -17,7 +17,7 @@ use cosmic::prelude::*;
 use cosmic::widget::{self, Id, button, text, text_input};
 use cosmic::{dbus_activation, executor, theme};
 
-use request::{Entry, Step};
+use request::{Card, Entry, Step};
 use service::{AgentProxy, Update};
 
 /// How an entry ended that the service did not finish.
@@ -79,9 +79,13 @@ pub enum Message {
     Load,
     /// Requests that a stop of the service left undone.
     Lost(Vec<(i64, String)>),
-    /// The text field of a question, and its answer; an empty one = "You decide".
-    Reply(usize, String),
-    Answer(usize, String),
+    /// A question of the card: its text field, a choice (empty = "You decide" or "It is in my request"),
+    /// and whether to use the answer always.
+    Reply(usize, usize, String),
+    Pick(usize, usize, String),
+    Keep(usize, usize, bool),
+    /// Sends the card.
+    Answer(usize),
     Answered(usize, Result<(), String>),
     /// A key from 1 to 4 while no text field is active.
     Choice(usize),
@@ -99,6 +103,12 @@ pub enum Message {
     Undo(i64),
     Saved(Result<Vec<service::Saved>, String>),
     Forget(String),
+    /// A workflow is `new` (used again) or `paused`.
+    State(String, &'static str),
+    /// Workflow and question: ask it each time again.
+    AskAgain(String, String),
+    /// Claude does the request once more that a workflow got wrong.
+    Improve(String),
     /// The place in `LOOKS`.
     Look(usize),
     LookSaved(Result<(), String>),
@@ -180,6 +190,25 @@ impl App {
             }
             None => cosmic::task::message(done(Err("The AgentOS service is not running.".into()))),
         }
+    }
+
+    /// Changes a workflow, then reads them all again.
+    fn workflow<F>(&self, f: impl FnOnce(AgentProxy<'static>) -> F + Send + 'static) -> Task<Message>
+    where
+        F: Future<Output = zbus::Result<bool>> + Send + 'static,
+    {
+        self.call(
+            |a| async move {
+                f(a.clone()).await?;
+                a.workflows().await
+            },
+            Message::Saved,
+        )
+    }
+
+    /// A question that the entry asks now.
+    fn question(&mut self, i: usize, k: usize) -> Option<&mut request::Asked> {
+        self.entries.get_mut(i)?.asks.as_mut()?.questions.get_mut(k)
     }
 
     fn load(&self) -> Task<Message> {
@@ -295,7 +324,7 @@ impl App {
                     let e = &mut self.entries[i];
                     e.undo |= e.request.starts_with("Undo: ");
                     e.before = (n > 0).then_some(n);
-                    e.asks = before.asking.iter().find(|a| a.0 == id).map(|a| (a.1.clone(), a.2.clone()));
+                    e.asks = before.asking.iter().find(|a| a.0 == id).map(|a| Card::new(a.1.clone(), a.2.clone()));
                     e.claude |= before.steps.iter().any(|s| s.0 == id && s.2 == "claude");
                     e.steps = before.steps.iter().filter(|s| s.0 == id).map(|(_, n, kind, text)| Step { n: *n, kind: kind.clone(), text: text.clone() }).collect();
                     last = Some(i);
@@ -342,9 +371,9 @@ impl App {
                 }
                 Task::none()
             }
-            Update::Asks(id, question, options) => {
+            Update::Asks((id, kind, questions)) => {
                 if let Some(e) = self.entry(id).filter(|e| e.end.is_none()) {
-                    (e.asks, e.reply, e.problem) = (Some((question, options)), String::new(), None);
+                    (e.asks, e.problem) = (Some(Card::new(kind, questions)), None);
                 }
                 self.to_end()
             }
@@ -623,14 +652,11 @@ impl cosmic::Application for App {
             Message::Saved(Ok(list)) => (self.workflows, self.workflows_problem) = (list, String::new()),
             Message::Saved(Err(e)) => self.workflows_problem = e,
             Message::Forget(name) => {
-                return self.call(
-                    move |a| async move {
-                        a.forget_workflow(&name).await?;
-                        a.workflows().await
-                    },
-                    Message::Saved,
-                );
+                return self.workflow(move |a| async move { a.forget_workflow(&name).await });
             }
+            Message::State(name, state) => return self.workflow(move |a| async move { a.set_workflow(&name, state).await }),
+            Message::AskAgain(name, question) => return self.workflow(move |a| async move { a.keep_answer(&name, &question, "").await }),
+            Message::Improve(request) => return self.send(request, true),
             Message::Undo(change) => {
                 let what = self.history.iter().chain(self.entries.iter().flat_map(|e| &e.changes)).find(|r| r.0 == change).map(|r| r.5.clone()).unwrap_or_default();
                 let i = self.add(None, format!("Undo: {what}"));
@@ -662,20 +688,41 @@ impl cosmic::Application for App {
                     }
                 }
             }
-            Message::Reply(i, t) => self.entries[i].reply = t,
+            Message::Reply(i, k, t) => {
+                if let Some(q) = self.question(i, k) {
+                    q.reply = t;
+                }
+            }
+            Message::Keep(i, k, always) => {
+                if let Some(q) = self.question(i, k) {
+                    q.always = always;
+                }
+            }
+            Message::Pick(i, k, t) => {
+                let Some(q) = self.question(i, k) else { return Task::none() };
+                (q.picked, q.reply) = (Some(t), String::new());
+                // The only question: the click is the answer.
+                if self.entries[i].asks.as_ref().is_some_and(|c| c.questions.len() == 1) {
+                    return self.update(Message::Answer(i));
+                }
+            }
             Message::Choice(n) => {
                 let Page::Request(i) = self.page else { return Task::none() };
-                let Some(o) = self.entries[i].asks.as_ref().and_then(|a| a.1.get(n)).cloned() else { return Task::none() };
-                return self.update(Message::Answer(i, o));
+                // Of several questions, the first without an answer.
+                let Some(c) = &self.entries[i].asks else { return Task::none() };
+                let k = c.questions.iter().position(|q| q.picked.is_none() && q.reply.trim().is_empty()).unwrap_or(0);
+                let Some(o) = c.questions.get(k).and_then(|q| q.options.get(n)).cloned() else { return Task::none() };
+                return self.update(Message::Pick(i, k, o));
             }
-            Message::Answer(i, t) => {
-                let Some(id) = self.entries[i].id.filter(|_| self.entries[i].asks.is_some()) else { return Task::none() };
-                return self.call(move |a| async move { a.answer(id, &t).await }, move |r| Message::Answered(i, r));
+            Message::Answer(i) => {
+                let e = &self.entries[i];
+                let (Some(id), Some(answers)) = (e.id, e.asks.as_ref().and_then(Card::answers)) else { return Task::none() };
+                return self.call(move |a| async move { a.answer(id, answers).await }, move |r| Message::Answered(i, r));
             }
             Message::Answered(i, r) => {
                 let e = &mut self.entries[i];
                 match r {
-                    Ok(()) => (e.asks, e.reply, e.problem) = (None, String::new(), None),
+                    Ok(()) => (e.asks, e.problem) = (None, None),
                     Err(why) => e.problem = Some(format!("The answer was not sent: {why}")),
                 }
                 return self.focus();
@@ -699,7 +746,11 @@ impl cosmic::Application for App {
             }
             Message::Marked(i, r) => {
                 self.entries[i].problem = match r {
-                    Ok(true) => None,
+                    // It may have paused a workflow.
+                    Ok(true) => {
+                        self.entries[i].problem = None;
+                        return self.read_whole(i);
+                    }
                     Ok(false) => Some("The mark was not saved.".into()),
                     Err(e) => Some(format!("The mark was not saved: {e}")),
                 }

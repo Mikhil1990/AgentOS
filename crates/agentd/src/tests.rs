@@ -210,7 +210,7 @@ fn record_keeps_everything_and_is_private() {
     assert!(r.rate(q, "wrong", "it was in Documents").unwrap());
     let open = r.request(s, "never finished", "python3").unwrap();
     let asked = r.question(q, c, "Which day?", "Friday | Saturday").unwrap();
-    r.question_end(asked, "Friday").unwrap();
+    r.question_end(asked, "Friday", true).unwrap();
     drop(r);
     assert_eq!(fs::metadata(&db).unwrap().permissions().mode() & 0o777, 0o600);
     assert_eq!(fs::metadata(h.0.join("data")).unwrap().permissions().mode() & 0o777, 0o700);
@@ -279,6 +279,12 @@ fn past_requests_are_listed_and_opened() {
     r.change_end(c, "done", "wrote x.txt", None).unwrap();
     assert_eq!((r.changes_of(9, None, Some(b)).unwrap().len(), r.changes_of(9, None, Some(a)).unwrap().len()), (1, 0));
     assert_eq!(r.whole(b).unwrap().unwrap().answer, "no model");
+    // Claude can only help where the web was enough. A mark finds the workflow again.
+    assert_eq!([a, b].map(|x| r.whole(x).unwrap().unwrap().web_only), [false, true]);
+    r.workflow(b, "travel").unwrap();
+    r.rate(b, "wrong", "").unwrap();
+    assert_eq!((r.workflow_of(b).unwrap(), r.workflow_of(a).unwrap()), (Some(("travel".into(), false)), None));
+    assert_eq!((r.last_wrong("travel").unwrap().as_str(), r.last_wrong("x").unwrap().as_str(), r.whole(b).unwrap().unwrap().workflow.as_str()), ("two", "", "travel"));
     assert!(r.whole(99).unwrap().is_none());
 }
 

@@ -77,6 +77,10 @@ pub struct Whole {
     pub note: String,
     /// Number, kind and text.
     pub steps: Vec<(u32, String, String)>,
+    /// The saved workflow that was used or written; may be empty.
+    pub workflow: String,
+    /// Claude could do it: it needed nothing but the web.
+    pub web_only: bool,
 }
 
 type R<T> = Result<T, String>;
@@ -103,11 +107,12 @@ impl Record {
         c.query_row("pragma journal_mode=wal", [], |_| Ok(())).map_err(e)?;
         c.execute_batch("pragma synchronous=full; pragma foreign_keys=on;").map_err(e)?;
         c.execute_batch(SCHEMA).map_err(e)?;
-        // Columns that an older file does not have (D68, D70, D85).
-        for col in ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text"] {
+        // Columns that an older file does not have (D68, D70, D85, D89).
+        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text"].map(|c| ("requests", c));
+        for (table, col) in old.into_iter().chain([("questions", "kept integer")]) {
             let name = col.split(' ').next().unwrap_or_default();
-            if c.query_row("select count(*) from pragma_table_info('requests') where name = ?1", [name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
-                c.execute(&format!("alter table requests add column {col}"), []).map_err(e)?;
+            if c.query_row("select count(*) from pragma_table_info(?1) where name = ?2", [table, name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
+                c.execute(&format!("alter table {table} add column {col}"), []).map_err(e)?;
             }
         }
         // Requests that a crash or a stop left open. In old files the answer to a question is a request that makes no sense alone. An undo is asked for in the history.
@@ -210,9 +215,22 @@ impl Record {
         Ok(self.0.last_insert_rowid())
     }
 
-    /// An empty answer = the user said "You decide".
-    pub fn question_end(&self, id: i64, answer: &str) -> R<()> {
-        self.0.execute("update questions set answered_ms=?2, answer=?3 where id=?1", params![id, now_ms(), answer]).map(|_| ()).map_err(e)
+    /// An empty answer = the user said "You decide", or "It is in my request". `kept` = always use it.
+    pub fn question_end(&self, id: i64, answer: &str, kept: bool) -> R<()> {
+        self.0.execute("update questions set answered_ms=?2, answer=?3, kept=?4 where id=?1", params![id, now_ms(), answer, kept]).map(|_| ()).map_err(e)
+    }
+
+    /// The workflow of a request, and whether Claude did it.
+    pub fn workflow_of(&self, request: i64) -> R<Option<(String, bool)>> {
+        use rusqlite::OptionalExtension;
+        self.0.query_row("select workflow, teacher is not null from requests where id = ?1 and workflow is not null", [request], |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(e)
+    }
+
+    /// The last request of the window that a workflow got wrong. Claude can do it again.
+    pub fn last_wrong(&self, workflow: &str) -> R<String> {
+        use rusqlite::OptionalExtension;
+        let r = self.0.query_row("select request from requests where workflow = ?1 and rating = 'wrong' and program = ?2 order by id desc limit 1", params![workflow, crate::WINDOW], |r| r.get(0)).optional().map_err(e)?;
+        Ok(r.unwrap_or_default())
     }
 
     /// A step as the window showed it.
@@ -231,8 +249,8 @@ impl Record {
     /// One finished request of the window.
     pub fn whole(&self, id: i64) -> R<Option<Whole>> {
         use rusqlite::OptionalExtension;
-        let sql = format!("select {PAST}, ifnull(error, ifnull(answer, '')), max(0, ifnull(ended_ms, started_ms) - ifnull(run_ms, started_ms)) / 1000.0, ifnull(rating, ''), ifnull(rating_note, '') from requests where id = ?1 and program = ?2 and end_kind is not null");
-        let w = self.0.query_row(&sql, params![id, crate::WINDOW], |r| Ok(Whole { past: past(r)?, answer: r.get(5)?, seconds: r.get(6)?, rating: r.get(7)?, note: r.get(8)?, steps: vec![] })).optional().map_err(e)?;
+        let sql = format!("select {PAST}, ifnull(error, ifnull(answer, '')), max(0, ifnull(ended_ms, started_ms) - ifnull(run_ms, started_ms)) / 1000.0, ifnull(rating, ''), ifnull(rating_note, ''), ifnull(workflow, ''), not exists (select 1 from calls c join turns t on t.id = c.turn_id where t.request_id = requests.id and c.action not in ('ask', 'reply', 'suggest', 'tools.find') and c.action not like 'web.%' and c.action not like 'tabs.%') from requests where id = ?1 and program = ?2 and end_kind is not null");
+        let w = self.0.query_row(&sql, params![id, crate::WINDOW], |r| Ok(Whole { past: past(r)?, answer: r.get(5)?, seconds: r.get(6)?, rating: r.get(7)?, note: r.get(8)?, steps: vec![], workflow: r.get(9)?, web_only: r.get(10)? })).optional().map_err(e)?;
         let Some(mut w) = w else { return Ok(None) };
         let read = |sql: &str| -> R<Vec<(u32, String, String)>> { self.0.prepare(sql).and_then(|mut s| s.query_map([id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect()).map_err(e) };
         w.steps = read("select n, kind, text from steps where request_id = ?1 order by id")?;

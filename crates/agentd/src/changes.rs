@@ -23,6 +23,8 @@ use crate::clock;
 use crate::convert::{Doc, MAX_DOC, picture_names};
 use crate::guard::{Refused, holds_private_key};
 
+/// Pages of a search that its yes covers (D89).
+pub const OPEN_FOUND: usize = 3;
 const MAX_EDIT: u64 = 2_000_000;
 const MAX_APPEND: u64 = 20_000_000;
 const MAX_ENTRIES: u64 = 100_000;
@@ -645,7 +647,7 @@ impl Actions {
                     return Err(bad("query must be one of: the words to search for, at most 300 characters."));
                 }
                 let limit = a("limit").parse().unwrap_or(5).clamp(1, crate::actions::MAX_ROWS);
-                let rows = vec![row("Search words", visible(&words, false)), row("Site", visible(&self.search_host(), false)), row("Why asked", "The words leave this computer, and the search site sees them.")];
+                let rows = vec![row("Search words", visible(&words, false)), row("Site", visible(&self.search_host(), false)), row("Why asked", "The words leave this computer, and the search site sees them."), row("Then", format!("Up to {OPEN_FOUND} of the pages that this search finds may be opened for this request, without another question."))];
                 Ok(Plan { op: Op::Web(Web::Find { words: words.clone(), limit }), title: "Search the web".into(), rows, texts: vec![], seen: vec![], target: format!("“{words}”"), changed: String::new(), note: None })
             }
             "page.click" | "page.type" => self.plan_act(action, args),

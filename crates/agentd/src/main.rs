@@ -81,8 +81,15 @@ struct Service {
     vocab: agentos_core::vocab::Vocab,
 }
 
-/// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked wrong.
-type Saved = (String, String, String, String, u32, u32, u32);
+/// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked
+/// wrong, state (`new`, `checked`, `paused`), its questions, the last request that it got wrong.
+type Saved = (String, String, String, String, u32, u32, u32, String, Vec<SavedAsk>, String);
+
+/// Name, question, choices, and the answer that is always used, or nothing.
+type SavedAsk = (String, String, Vec<String>, String);
+
+/// What a request asks: request, who asks (see `Card`), each question with its choices.
+type Asking = (i64, String, Vec<(String, Vec<String>)>);
 
 /// A change: number, time, action, what, state, result, can be undone, request.
 type Row = (i64, i64, String, String, String, String, bool, String);
@@ -90,8 +97,9 @@ type Row = (i64, i64, String, String, String, String, bool, String);
 /// A finished request: number, time, text, how it ended, Claude did it.
 type Past = (i64, i64, String, String, bool);
 
-/// The rest of it: answer or error, seconds, mark, note, steps, changes.
-type Rest = (String, f64, String, String, Vec<(u32, String, String)>, Vec<Row>);
+/// The rest of it: answer or error, seconds, mark, note, steps, changes, the saved workflow, and whether
+/// Claude could do it (it needed only the web).
+type Rest = (String, f64, String, String, Vec<(u32, String, String)>, Vec<Row>, String, bool);
 
 fn row(c: record::Change) -> Row {
     (c.id, c.t, c.action, c.target, if c.undone { "undone".into() } else { c.state }, c.result, c.can_undo, c.request)
@@ -175,12 +183,13 @@ impl Service {
         Ok(id)
     }
 
-    /// Answers what a request asks with the signal `Asks`; an empty text = "You decide". The answer goes to
-    /// the model that asked, as text. It is never a yes to a change: only the question window can give
+    /// Answers what a request asks with the signal `Asks`, one answer for each question: the text, and
+    /// whether to use it always. An empty text = "You decide", or "It is in my request" for a saved
+    /// question. The answer goes to the model that asked, as text. It is never a yes to a change: only the question window can give
     /// that (D70). Taken only from the program that made the request.
-    async fn answer(&self, request: i64, text: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<()> {
-        let text = text.trim();
-        if text.len() > MAX_REQUEST {
+    async fn answer(&self, request: i64, answers: Vec<(String, bool)>, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<()> {
+        let answers: Vec<_> = answers.into_iter().map(|(t, keep)| (t.trim().to_string(), keep)).collect();
+        if answers.iter().any(|a| a.0.len() > MAX_REQUEST) {
             return Err(fdo::Error::InvalidArgs(format!("an answer has at most {MAX_REQUEST} characters")));
         }
         let over = || oops("This question is no longer open.");
@@ -194,12 +203,12 @@ impl Service {
                 return Err(fdo::Error::AccessDenied("Only the program that made the request can answer.".into()));
             }
         }
-        if self.hub.answer(request, text).map_err(oops)? { Ok(()) } else { Err(over()) }
+        if self.hub.answer(request, answers).map_err(oops)? { Ok(()) } else { Err(over()) }
     }
 
     /// What requests ask the user now, as in the signal `Asks`.
-    fn asking(&self) -> Vec<(i64, String, Vec<String>)> {
-        self.hub.asks.list()
+    fn asking(&self) -> Vec<Asking> {
+        self.hub.asks.list().into_iter().map(|(id, c)| (id, c.kind.to_string(), c.questions)).collect()
     }
 
     /// Can Claude be asked?
@@ -210,8 +219,10 @@ impl Service {
     /// The saved workflows.
     fn workflows(&self) -> fdo::Result<Vec<Saved>> {
         let row = |w: workflows::Workflow| {
-            let (n, good, wrong) = lock(&self.hub.record).uses(&w.name)?;
-            Ok((w.name.clone(), w.title.clone(), w.when.clone(), w.steps_text(), n, good, wrong))
+            let rec = lock(&self.hub.record);
+            let ((n, good, wrong), again, steps) = (rec.uses(&w.name)?, rec.last_wrong(&w.name)?, w.steps_text());
+            let asks = w.asks.into_iter().map(|a| (a.kept().unwrap_or_default().to_string(), a)).map(|(kept, a)| (a.name, a.question, a.options, kept)).collect();
+            Ok((w.name, w.title, w.when, steps, n, good, wrong, w.state.word().into(), asks, again))
         };
         self.hub.workflows.all(&self.vocab, &claude::MAY).into_iter().map(row).collect::<Result<_, String>>().map_err(oops)
     }
@@ -219,6 +230,20 @@ impl Service {
     /// The local model no longer uses this workflow. The file goes to the folder `old`.
     fn forget_workflow(&self, name: &str) -> fdo::Result<bool> {
         self.hub.workflows.remove(name, clock::now()).map_err(oops)
+    }
+
+    /// `new`, `checked` or `paused`; the local model does not get a paused one. False when there is none.
+    fn set_workflow(&self, name: &str, state: &str) -> fdo::Result<bool> {
+        let s = workflows::State::from_word(state).ok_or_else(|| fdo::Error::InvalidArgs("state must be new, checked or paused".into()))?;
+        self.hub.workflows.update(name, |w| w.state = s).map_err(oops)
+    }
+
+    /// Always use this answer to a question of a saved workflow; an empty one = ask each time.
+    fn keep_answer(&self, name: &str, question: &str, answer: &str) -> fdo::Result<bool> {
+        if answer.chars().count() > 300 {
+            return Err(fdo::Error::InvalidArgs("the answer is too long".into()));
+        }
+        self.hub.workflows.update(name, |w| w.asks.iter_mut().filter(|a| a.name == question).for_each(|a| a.set(answer))).map_err(oops)
     }
 
     /// Stops a request or takes it out of the queue; 0 stops whatever runs, or else the one whose
@@ -327,7 +352,7 @@ impl Service {
         let w = rec.whole(request).map_err(oops)?.ok_or_else(|| oops("There is no such finished request."))?;
         let changes = rec.changes_of(100, None, Some(request)).map_err(oops)?.into_iter().rev().map(row).collect();
         let p = w.past;
-        Ok(((p.id, p.t, p.text, p.kind, p.claude), (w.answer, w.seconds, w.rating, w.note, w.steps, changes)))
+        Ok(((p.id, p.t, p.text, p.kind, p.claude), (w.answer, w.seconds, w.rating, w.note, w.steps, changes, w.workflow, w.web_only)))
     }
 
     /// What is switched on: `files`, `documents`, `web`, `email`, `calendar`.
@@ -366,11 +391,19 @@ impl Service {
     }
 
     /// `rating` is `good`, `wrong` or empty (takes the mark back); `note` says what it should have done.
+    /// The mark also counts for the saved workflow of this request: wrong pauses it.
     fn rate(&self, request: i64, rating: &str, note: &str) -> fdo::Result<bool> {
         if !["good", "wrong", ""].contains(&rating) {
             return Err(fdo::Error::InvalidArgs("rating must be good, wrong or empty".into()));
         }
-        lock(&self.hub.record).rate(request, rating, note).map_err(oops)
+        let rec = lock(&self.hub.record);
+        let ok = rec.rate(request, rating, note).map_err(oops)?;
+        let used = rec.workflow_of(request).map_err(oops)?.filter(|_| ok);
+        drop(rec);
+        if let Some((name, claude)) = used {
+            self.hub.workflows.marked(&name, request, rating, claude).map_err(oops)?;
+        }
+        Ok(ok)
     }
 
     #[zbus(signal)]
@@ -383,9 +416,10 @@ impl Service {
     /// `waiting` (another question is open), `open`, `closed` (no window shows it), `answered`.
     #[zbus(signal)]
     async fn approval(emitter: &SignalEmitter<'_>, request: i64, state: &str, text: &str) -> zbus::Result<()>;
-    /// The model of a request asks the user: the question, and up to 4 choices. See `Answer`.
+    /// A request asks the user: who asks (`model`, `claude`, `saved`), and the questions, each with up to
+    /// 4 choices. See `Answer`.
     #[zbus(signal)]
-    async fn asks(emitter: &SignalEmitter<'_>, request: i64, question: &str, options: Vec<String>) -> zbus::Result<()>;
+    async fn asks(emitter: &SignalEmitter<'_>, request: i64, kind: &str, questions: Vec<(String, Vec<String>)>) -> zbus::Result<()>;
     /// Sent when the queue changes: how many requests are before this one; 0 = it runs now.
     #[zbus(signal)]
     async fn queued(emitter: &SignalEmitter<'_>, request: i64, before: u32) -> zbus::Result<()>;
@@ -538,7 +572,7 @@ fn run() -> Result<(), String> {
                 }
                 Event::Step(id, n, k, t) => Service::step(&emitter, *id, *n, k, t).await,
                 Event::Approval(id, s, t) => Service::approval(&emitter, *id, s, t).await,
-                Event::Asks(id, q, o) => Service::asks(&emitter, *id, q, o.clone()).await,
+                Event::Asks(id, c) => Service::asks(&emitter, *id, c.kind, c.questions.clone()).await,
                 Event::Queued(id, n) => Service::queued(&emitter, *id, *n).await,
                 Event::Finished(id, k, t) => Service::finished(&emitter, *id, k, t).await,
             }

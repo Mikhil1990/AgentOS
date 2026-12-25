@@ -14,8 +14,11 @@ pub trait Agent {
     fn forget_workflow(&self, name: &str) -> zbus::Result<bool>;
     fn cancel(&self, request: i64) -> zbus::Result<bool>;
     fn load(&self) -> zbus::Result<()>;
-    /// An empty text = "You decide".
-    fn answer(&self, request: i64, text: &str) -> zbus::Result<()>;
+    /// One answer for each question; true = always use it.
+    fn answer(&self, request: i64, answers: Vec<(String, bool)>) -> zbus::Result<()>;
+    fn set_workflow(&self, name: &str, state: &str) -> zbus::Result<bool>;
+    /// An empty answer = ask each time.
+    fn keep_answer(&self, name: &str, question: &str, answer: &str) -> zbus::Result<bool>;
     fn asking(&self) -> zbus::Result<Vec<Asking>>;
     fn status(&self) -> zbus::Result<(String, String)>;
     fn lost(&self) -> zbus::Result<Vec<(i64, String)>>;
@@ -46,21 +49,27 @@ trait Desktop {
 /// A finished request: number, time, text, how it ended, Claude did it.
 pub type Past = (i64, i64, String, String, bool);
 
-/// The rest of it: answer or error, seconds, mark, note, steps (number, kind, text), changes.
-pub type Rest = (String, f64, String, String, Vec<(u32, String, String)>, Vec<Row>);
+/// The rest of it: answer or error, seconds, mark, note, steps (number, kind, text), changes,
+/// the saved workflow, and whether Claude could do it.
+pub type Rest = (String, f64, String, String, Vec<(u32, String, String)>, Vec<Row>, String, bool);
 
 /// A change: number, time, action, what, state, result, can be undone, request.
 pub type Row = (i64, i64, String, String, String, String, bool, String);
 
-/// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked wrong.
-pub type Saved = (String, String, String, String, u32, u32, u32);
+/// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked wrong,
+/// state (`new`, `checked`, `paused`), its questions, the last request that it got wrong.
+pub type Saved = (String, String, String, String, u32, u32, u32, String, Vec<SavedAsk>, String);
+
+/// Name, question, choices, and the answer that is always used, or nothing.
+pub type SavedAsk = (String, String, Vec<String>, String);
 
 /// A request that waits: number, state (`open`, `closed`, `waiting` = another question is open,
 /// `locked` = another change to the same file is not over), and what the user is asked.
 pub type Asked = (i64, String, String);
 
-/// What a model asks the user in words: request, question, up to 4 choices.
-pub type Asking = (i64, String, Vec<String>);
+/// What a request asks the user in words: request, who asks (`model`, `claude`, `saved` = a saved workflow
+/// needs it), and the questions, each with up to 4 choices.
+pub type Asking = (i64, String, Vec<(String, Vec<String>)>);
 
 /// What the service knows when a window opens.
 #[derive(Clone, Debug, Default)]
@@ -91,15 +100,14 @@ pub enum Update {
     Queued(i64, u32),
     /// Request, state (as in `Asked`, or `answered`) and what the user is asked.
     Approval(i64, String, String),
-    /// The model asks the user: request, question, choices.
-    Asks(i64, String, Vec<String>),
+    Asks(Asking),
 }
 
 impl Update {
     /// The request that a signal is about.
     pub fn request(&self) -> Option<i64> {
         match self {
-            Update::Step(id, ..) | Update::Finished(id, ..) | Update::Queued(id, _) | Update::Asks(id, ..) => Some(*id),
+            Update::Step(id, ..) | Update::Finished(id, ..) | Update::Queued(id, _) | Update::Asks((id, ..)) => Some(*id),
             _ => None,
         }
     }
@@ -191,7 +199,7 @@ async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
                     Some("Step") => body.deserialize().map(|(id, n, k, t)| Update::Step(id, n, k, t))?,
                     Some("Queued") => body.deserialize().map(|(id, n)| Update::Queued(id, n))?,
                     Some("Approval") => body.deserialize().map(|(id, s, t)| Update::Approval(id, s, t))?,
-                    Some("Asks") => body.deserialize().map(|(id, q, o)| Update::Asks(id, q, o))?,
+                    Some("Asks") => body.deserialize().map(|(id, k, q)| Update::Asks((id, k, q)))?,
                     Some("Finished") => body.deserialize().map(|(id, k, t)| Update::Finished(id, k, t))?,
                     _ => continue,
                 }

@@ -171,18 +171,30 @@ pub struct Asks(Mutex<Vec<Ask>>);
 
 struct Ask {
     request: i64,
-    /// Its number in the record.
-    row: i64,
-    text: String,
-    options: Vec<String>,
+    /// The numbers of its questions in the record.
+    rows: Vec<i64>,
+    card: Card,
     /// Leads to the request that asked, so to the same model.
-    out: Sender<String>,
+    out: Sender<Vec<Answer>>,
 }
 
+/// What stands on one card.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Card {
+    /// `model` = the local model asks, `claude` = Claude asks, `saved` = the service asks what a saved
+    /// workflow needs (D89). Answers to the last two can be kept.
+    pub kind: &'static str,
+    /// Each with its choices.
+    pub questions: Vec<(String, Vec<String>)>,
+}
+
+/// The user's words, and whether to use them always. Empty = "You decide"; on a `saved` card "It is in
+/// my request".
+pub type Answer = (String, bool);
+
 impl Asks {
-    /// Request, question, choices.
-    pub fn list(&self) -> Vec<(i64, String, Vec<String>)> {
-        guard(&self.0).iter().map(|a| (a.request, a.text.clone(), a.options.clone())).collect()
+    pub fn list(&self) -> Vec<(i64, Card)> {
+        guard(&self.0).iter().map(|a| (a.request, a.card.clone())).collect()
     }
 }
 
@@ -227,29 +239,34 @@ impl Hub {
     }
 
     /// The running request asks the user and steps aside. The answer comes through the channel.
-    pub fn ask(&self, job: &Job, call: i64, text: &str, options: Vec<String>) -> Result<Receiver<String>, Stop> {
+    pub fn ask(&self, job: &Job, call: i64, card: Card) -> Result<Receiver<Vec<Answer>>, Stop> {
         let (out, answer) = channel();
         let mut q = guard(&self.queue);
         // A stop that came just now would find no one who looks at its sign.
         if job.cancel.load(Ordering::Relaxed) {
             return Err(Stop::Cancelled);
         }
-        let row = self.rec().question(job.id, call, text, &options.join(" | "))?;
+        let rows = card.questions.iter().map(|(t, o)| self.rec().question(job.id, call, t, &o.join(" | "))).collect::<Result<_, _>>()?;
         q.step_aside();
-        guard(&self.asks.0).push(Ask { request: job.id, row, text: text.into(), options: options.clone(), out });
+        guard(&self.asks.0).push(Ask { request: job.id, rows, card: card.clone(), out });
         self.tell(&q);
-        self.emit(Event::Asks(job.id, text.into(), options));
+        self.emit(Event::Asks(job.id, card));
         Ok(answer)
     }
 
-    /// The user's answer; an empty one = "You decide". False when this request asks nothing.
-    pub fn answer(&self, request: i64, text: &str) -> Result<bool, String> {
+    /// One answer to each question of the card. False when this request asks nothing.
+    pub fn answer(&self, request: i64, answers: Vec<Answer>) -> Result<bool, String> {
         {
             let mut q = guard(&self.queue);
             let mut l = guard(&self.asks.0);
             let Some(i) = l.iter().position(|a| a.request == request) else { return Ok(false) };
-            self.rec().question_end(l[i].row, text)?;
-            let _ = l.remove(i).out.send(text.to_string());
+            if answers.len() != l[i].rows.len() {
+                return Err(format!("this card has {} questions", l[i].rows.len()));
+            }
+            for (row, (text, kept)) in l[i].rows.iter().zip(&answers) {
+                self.rec().question_end(*row, text, *kept && !text.is_empty() && l[i].card.kind != "model")?;
+            }
+            let _ = l.remove(i).out.send(answers);
             q.back(request);
             // Try the model again, if it failed before.
             q.go_on();

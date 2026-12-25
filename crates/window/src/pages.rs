@@ -5,7 +5,7 @@ use cosmic::prelude::*;
 use cosmic::theme::{self, Button};
 use cosmic::widget::{self, button, radio, selectable_text, settings, text};
 
-use crate::{App, Message, TO_CLAUDE, service, time};
+use crate::{App, Message, TO_CLAUDE, claude_button, service, time};
 
 /// One example for each area: what it is called, and a request.
 const EXAMPLES: [(&str, &str, &str); 5] = [
@@ -41,16 +41,38 @@ impl App {
         } else if list.is_empty() {
             c = c.push(text::body("Nothing is saved yet. When Claude does a web lookup for you, it writes down how, and the local model can repeat it."));
         }
-        for (name, title, when, steps, used, good, wrong) in list {
-            let about = widget::column::with_capacity(4)
-                .spacing(s.space_xxs)
-                .width(Length::Fill)
+        for (name, title, when, steps, used, good, wrong, state, asks, again) in list {
+            let paused = state == "paused";
+            let (icon, words) = match state.as_str() {
+                "checked" => ("object-select-symbolic", "Checked: you marked an answer good."),
+                "paused" => ("media-playback-pause-symbolic", "Paused: you marked an answer wrong, or switched it off. I do not use it."),
+                _ => ("dialog-information-symbolic", "New: please check its first answers."),
+            };
+            let mut about = widget::column::with_capacity(8)
+                .spacing(s.space_xs)
                 .push(text::heading(title))
+                .push(widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(widget::icon::from_name(icon).size(16).icon()).push(text::body(words)))
                 .push(text::caption(when))
-                .push(selectable_text(steps).size(12.0))
-                .push(text::caption(format!("Used {used} times by the local model. You marked {good} good and {wrong} wrong.")));
-            let row = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(about);
-            c = c.push(row.push(button::standard("Remove").on_press(Message::Forget(name.clone()))));
+                .push(selectable_text(steps).size(12.0));
+            for (id, question, _, kept) in asks {
+                let row = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center);
+                about = about.push(if kept.is_empty() {
+                    row.push(text::body(format!("{question} I ask you each time.")).width(Length::Fill))
+                } else {
+                    row.push(text::body(format!("{question} Always: {kept}")).width(Length::Fill)).push(button::text("Ask me each time").on_press(Message::AskAgain(name.clone(), id.clone())))
+                });
+            }
+            about = about.push(text::caption(format!("Used {used} time{} by the local model. You marked {good} good and {wrong} wrong.", if *used == 1 { "" } else { "s" })));
+            let mut buttons: Vec<Element<'a, Message>> = Vec::new();
+            if paused && self.claude && !again.is_empty() {
+                let b = button::standard("Let Claude improve it").on_press(Message::Improve(again.clone()));
+                about = about.push(text::caption(format!("Claude does this request again: {again}")));
+                buttons.push(claude_button(b));
+            }
+            buttons.push(if paused { button::standard("Use it again").on_press(Message::State(name.clone(), "new")) } else { button::standard("Pause").on_press(Message::State(name.clone(), "paused")) }.into());
+            buttons.push(button::standard("Remove").on_press(Message::Forget(name.clone())).into());
+            about = about.push(widget::flex_row(buttons).row_spacing(s.space_xxs).column_spacing(s.space_xs));
+            c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(theme::Container::Card));
         }
         c.into()
     }

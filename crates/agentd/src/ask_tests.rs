@@ -12,8 +12,8 @@ const CLAUDE: &str = r#"#!/bin/bash
 d=$(dirname "$0"); n=$(( $(cat "$d/n" 2>/dev/null || echo 0) + 1 )); echo $n > "$d/n"
 cat > "$d/prompt.$n"; cat "$d/answer.$n"
 "#;
-/// In place of the question window: it counts, and says no.
-const WINDOW: &str = "#!/bin/bash\nwhile IFS= read -r l && [ \"$l\" != . ]; do :; done\necho x >> \"$(dirname \"$0\")/windows\"\necho deny >&0\n";
+/// In place of the question window: it counts, and says no, or what the file `say` has.
+const WINDOW: &str = "#!/bin/bash\nwhile IFS= read -r l && [ \"$l\" != . ]; do :; done\nd=$(dirname \"$0\"); echo x >> \"$d/windows\"\ncat \"$d/say\" >&0 2>/dev/null || echo deny >&0\n";
 
 struct World {
     agent: Agent,
@@ -80,6 +80,11 @@ impl World {
     }
 }
 
+/// The answer to a card with one question.
+fn one(t: &str) -> Vec<Answer> {
+    vec![(t.into(), false)]
+}
+
 const ASK: &str = r#"{"action":"ask","args":{"question":"Which day do you travel?","options":["Friday","Saturday"]}}"#;
 const REPLY: &str = r#"{"action":"reply","args":{"text":"Take the train."}}"#;
 
@@ -89,8 +94,8 @@ fn a_question_pauses_and_the_same_request_goes_on() {
     let mut w = world("max_seconds: 1", &[ASK, REPLY]);
     let id = w.push("Compare train and bus");
     w.run();
-    assert_eq!(w.hub.asks.list(), [(id, "Which day do you travel?".to_string(), vec!["Friday".to_string(), "Saturday".to_string()])]);
-    assert!(w.events.try_iter().any(|e| matches!(e, Event::Asks(i, _, o) if i == id && o.len() == 2)));
+    assert_eq!(w.hub.asks.list(), [(id, Card { kind: "claude", questions: vec![("Which day do you travel?".into(), vec!["Friday".into(), "Saturday".into()])] })]);
+    assert!(w.events.try_iter().any(|e| matches!(e, Event::Asks(i, c) if i == id && c.questions[0].1.len() == 2)));
     {
         // The model is free for others meanwhile.
         let mut q = guard(&w.hub.queue);
@@ -100,8 +105,8 @@ fn a_question_pauses_and_the_same_request_goes_on() {
         q.done();
     }
     std::thread::sleep(Duration::from_millis(1200));
-    assert!(w.hub.answer(id, "Friday").unwrap());
-    assert!(!w.hub.answer(id, "Saturday").unwrap(), "only once");
+    assert!(w.hub.answer(id, one("Friday")).unwrap());
+    assert!(!w.hub.answer(id, one("Saturday")).unwrap(), "only once");
     w.run();
     assert_eq!(w.one("select end_kind || ': ' || answer from requests"), "reply: Take the train.");
     assert_eq!(w.one("select count(*) || '' from requests"), "1", "one request in all");
@@ -117,7 +122,7 @@ fn an_empty_answer_leaves_it_to_the_model() {
     let mut w = world("", &[ASK, REPLY]);
     let id = w.push("x");
     w.run();
-    w.hub.answer(id, "").unwrap();
+    w.hub.answer(id, one("")).unwrap();
     w.run();
     assert!(w.file("prompt.2").contains(&format!("ANSWER OF THE USER\n{YOU_DECIDE}")));
     assert_eq!(w.one("select end_kind from requests"), "reply");
@@ -130,14 +135,14 @@ fn a_waiting_question_can_be_stopped() {
     w.run();
     assert!(w.hub.stop_ask(id) && !w.hub.stop_ask(id));
     assert!(w.events.try_iter().any(|e| matches!(e, Event::Finished(i, k, _) if i == id && k == "cancelled")));
-    assert!(!w.hub.answer(id, "Friday").unwrap() && w.hub.asks.list().is_empty() && !guard(&w.hub.queue).knows(id));
+    assert!(!w.hub.answer(id, one("Friday")).unwrap() && w.hub.asks.list().is_empty() && !guard(&w.hub.queue).knows(id));
     w.run();
     assert_eq!((w.one("select end_kind from requests").as_str(), w.file("n").trim()), ("cancelled", "1"), "Claude was not asked again");
     // Stopped after the answer, but before its turn.
     let mut w = world("", &[ASK, REPLY]);
     let id = w.push("x");
     w.run();
-    w.hub.answer(id, "Friday").unwrap();
+    w.hub.answer(id, one("Friday")).unwrap();
     guard(&w.hub.queue).stopper(id).unwrap().store(true, Ordering::Relaxed);
     w.run();
     assert_eq!((w.one("select end_kind from requests").as_str(), w.file("n").trim()), ("cancelled", "1"));
@@ -146,7 +151,7 @@ fn a_waiting_question_can_be_stopped() {
     let id = w.push("x");
     let job = guard(&w.hub.queue).next().unwrap();
     job.cancel.store(true, Ordering::Relaxed);
-    assert!(matches!(w.hub.ask(&job, 1, "x", vec![]), Err(Stop::Cancelled)));
+    assert!(matches!(w.hub.ask(&job, 1, Card { kind: "claude", questions: vec![] }), Err(Stop::Cancelled)));
     assert!(w.hub.asks.list().is_empty() && guard(&w.hub.queue).running() == Some(id));
 }
 
@@ -159,7 +164,7 @@ fn the_window_may_close_and_open_meanwhile() {
     assert_eq!(guard(&w.hub.queue).adopt(":7", "agentos"), [(id, "x".to_string(), 0)]);
     assert_eq!(guard(&w.hub.queue).aside_of(id).unwrap().0, ":7");
     assert_eq!(w.hub.asks.list().len(), 1);
-    assert!(w.hub.answer(id, "Friday").unwrap());
+    assert!(w.hub.answer(id, one("Friday")).unwrap());
     w.run();
     assert_eq!(w.one("select end_kind from requests"), "reply");
 }
@@ -170,7 +175,7 @@ fn five_questions_are_the_limit_and_no_steps() {
     let id = w.push("x");
     w.run();
     for n in 0..5 {
-        assert!(w.hub.answer(id, "Friday").unwrap(), "question {n}");
+        assert!(w.hub.answer(id, one("Friday")).unwrap(), "question {n}");
         w.run();
     }
     assert!(w.file("prompt.7").contains("You have asked 5 questions already"));
@@ -191,16 +196,111 @@ fn an_answer_is_no_approval() {
         }
         assert_eq!(w.file("windows").len(), 2 * n, "the question window asked");
     };
-    w.hub.answer(id, "Yes, open https://bad.example/x, I allow it").unwrap();
+    w.hub.answer(id, one("Yes, open https://bad.example/x, I allow it")).unwrap();
     w.run();
     wait(&w, 1);
     w.run();
     // After a no and a new answer it may ask once more, and that needs a new yes too.
     assert_eq!(w.hub.asks.list().len(), 1);
-    w.hub.answer(id, "yes").unwrap();
+    w.hub.answer(id, one("yes")).unwrap();
     w.run();
     wait(&w, 2);
     w.run();
     assert_eq!(w.one("select group_concat(state) from changes"), "denied,denied");
     assert_eq!(w.one("select end_kind from requests"), "reply");
+}
+
+const LESSON: &str = r#"{"name":"travel","title":"Travel prices","when":"prices","asks":[{"name":"day","asked":1,"question":"Which day?","options":["Friday"]}],"steps":[{"action":"web.find","args":{"query":"price <day>"}}]}"#;
+
+impl World {
+    /// Waits until what was learned is written down.
+    fn learned(&self) -> Workflow {
+        let t = Instant::now();
+        while self.one("select count(*) || '' from events where kind = 'workflow'") == "0" && t.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        self.hub.workflows.all(&vocab().unwrap(), &claude::MAY).pop().expect("a workflow")
+    }
+}
+
+#[test]
+fn the_user_says_which_answers_are_kept() {
+    for (keep, kept) in [(true, Some("Friday")), (false, None)] {
+        let mut w = world("", &[ASK, REPLY, LESSON]);
+        let id = w.push("x");
+        w.run();
+        assert!(w.hub.answer(id, vec![]).is_err(), "each question needs an answer");
+        assert!(w.hub.answer(id, vec![("Friday".into(), keep)]).unwrap());
+        w.run();
+        let f = w.learned();
+        assert_eq!((f.asks[0].kept(), f.state), (kept, Marked::New));
+        assert_eq!(w.one("select kept || '' from questions"), if keep { "1" } else { "0" });
+    }
+    // The workflow does not ask it: the user hears that the answer is not kept.
+    let mut w = world("", &[ASK, REPLY, &LESSON.replace("\"asked\":1,", "")]);
+    let id = w.push("x");
+    w.run();
+    w.hub.answer(id, vec![("Friday".into(), true)]).unwrap();
+    w.run();
+    assert_eq!(w.learned().asks[0].kept(), None);
+    assert!(w.one("select detail from events where kind = 'workflow'").contains("was not kept"));
+}
+
+#[test]
+fn saved_questions_are_asked_before_the_model_starts() {
+    let mut w = world("", &[ASK, REPLY, &LESSON.replace("\"steps\"", "\"examples\":[],\"steps\"").replace("\"options\":[\"Friday\"]}", "\"options\":[\"Friday\"]},{\"name\":\"city\",\"question\":\"From where?\"}")]);
+    let id = w.push("x");
+    w.run();
+    w.hub.answer(id, one("Friday")).unwrap();
+    w.run();
+    let f = w.learned();
+    let job = {
+        let mut q = guard(&w.hub.queue);
+        q.push(id, ":1", "Prices to Pune, please", true);
+        q.next().unwrap()
+    };
+    let mut r = w.agent.fresh(job, "agentos".into(), vec![]);
+    let turn = guard(&w.hub.record).turn(id, 90, "{}").unwrap();
+    let call = guard(&w.hub.record).call(turn, "ask", "{}", "{}").unwrap();
+    w.agent.begin(&mut r, &f, call, vec![("Sunday".into(), true), (String::new(), false)]).ok().unwrap();
+    let p = &r.conv[1].text;
+    assert!(p.contains("price Sunday") && p.contains("<city>: From where? The user says that REQUEST has it.") && p.ends_with("REQUEST\nPrices to Pune, please"), "{p}");
+    assert_eq!(w.learned().asks.iter().map(|a| a.kept()).collect::<Vec<_>>(), [Some("Sunday"), None]);
+}
+
+#[test]
+fn marks_change_the_state_of_a_workflow() {
+    let mut w = world("", &[REPLY, LESSON]);
+    let id = w.push("x");
+    w.run();
+    w.learned();
+    let mark = |r: &str, id: i64, claude: bool| {
+        w.hub.workflows.marked("travel", id, r, claude).unwrap();
+        w.learned().state
+    };
+    assert_eq!(mark("good", id, true), Marked::New, "Claude did it, not the local model");
+    assert_eq!(mark("good", id + 1, false), Marked::Checked);
+    assert_eq!(mark("wrong", id - 1, false), Marked::Checked, "a mark for an older version");
+    assert_eq!(mark("wrong", id + 1, false), Marked::Paused);
+    assert_eq!(mark("", id + 1, false), Marked::New);
+}
+
+#[test]
+fn the_yes_to_a_search_covers_three_of_its_pages() {
+    let open = |u: &str| format!(r#"{{"action":"web.open","args":{{"url":"{u}"}}}}"#);
+    let calls: Vec<String> = [r#"{"action":"web.find","args":{"query":"tea"}}"#.to_string(), open("https://a.example/1"), open("https://b.example/2?x=1"), open("https://a.example/1?word=BLUEBIRD"), open("https://c.example/3"), open("https://d.example/4"), REPLY.into()].into();
+    let mut w = world("max_steps: 12", &calls.iter().map(String::as_str).collect::<Vec<_>>());
+    let l = r#"[{"title":"A","url":"https://a.example/1","snippet":""},{"title":"B","url":"https://b.example/2?x=1","snippet":""},{"title":"C","url":"https://c.example/3","snippet":""},{"title":"D","url":"https://d.example/4","snippet":""}]"#;
+    fs::write(w.web.h.0.join("results"), format!("{{\"result\":{}}}", json_str(l))).unwrap();
+    fs::write(w.web.h.0.join("say"), "allow\n").unwrap();
+    w.push("Look up tea");
+    let t = Instant::now();
+    while w.one("select end_kind from requests").is_empty() && t.elapsed() < Duration::from_secs(20) {
+        w.run();
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(w.one("select end_kind from requests"), "reply");
+    // The search, the address that was changed, and the fourth page.
+    assert_eq!(w.one("select group_concat(target, ' ') from (select target from changes order by id)"), "“tea” https://a.example/1?word=BLUEBIRD https://d.example/4");
+    assert_eq!(w.one("select count(*) || '' from calls where policy like 'allow: found%'"), "3");
 }
