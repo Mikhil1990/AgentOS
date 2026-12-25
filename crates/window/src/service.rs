@@ -27,7 +27,27 @@ pub trait Agent {
     fn folders(&self) -> zbus::Result<(Vec<String>, Vec<String>)>;
     fn history(&self, limit: u32) -> zbus::Result<Vec<Row>>;
     fn undo(&self, change: i64) -> zbus::Result<i64>;
+    /// Finished requests, the newest first; `before` = only older ones than that number, 0 = all.
+    fn requests(&self, limit: u32, before: i64) -> zbus::Result<Vec<Past>>;
+    fn request(&self, request: i64) -> zbus::Result<(Past, Rest)>;
+    fn areas(&self) -> zbus::Result<Vec<String>>;
+    fn look(&self) -> zbus::Result<String>;
+    fn set_look(&self, look: &str) -> zbus::Result<()>;
 }
+
+/// The settings of the desktop, for its light or dark look.
+#[proxy(interface = "org.freedesktop.portal.Settings", default_service = "org.freedesktop.portal.Desktop", default_path = "/org/freedesktop/portal/desktop")]
+trait Desktop {
+    fn read_one(&self, group: &str, key: &str) -> zbus::Result<zbus::OwnedVariant>;
+    #[zbus(signal)]
+    fn setting_changed(&self, group: String, key: String, value: zbus::OwnedVariant) -> zbus::Result<()>;
+}
+
+/// A finished request: number, time, text, how it ended, Claude did it.
+pub type Past = (i64, i64, String, String, bool);
+
+/// The rest of it: answer or error, seconds, mark, note, steps (number, kind, text), changes.
+pub type Rest = (String, f64, String, String, Vec<(u32, String, String)>, Vec<Row>);
 
 /// A change: number, time, action, what, state, result, can be undone, request.
 pub type Row = (i64, i64, String, String, String, String, bool, String);
@@ -54,6 +74,9 @@ pub struct Before {
     pub folders: (Vec<String>, Vec<String>),
     /// Claude can be asked.
     pub claude: bool,
+    /// What is switched on, and the chosen look.
+    pub areas: Vec<String>,
+    pub look: String,
 }
 
 #[derive(Clone, Debug)]
@@ -114,6 +137,32 @@ pub fn updates() -> Subscription<Update> {
     })
 }
 
+/// Is the desktop dark? Says it at the start and with every change. Only a clear "dark" counts: GNOME
+/// says "default" for its light look, and a desktop without this service is taken as light.
+pub fn desktop_dark() -> Subscription<bool> {
+    Subscription::run(|| {
+        cosmic::iced::stream::channel(4, async move |mut out: Sender<bool>| {
+            let _ = follow_desktop(&mut out).await;
+            std::future::pending::<()>().await;
+        })
+    })
+}
+
+async fn follow_desktop(out: &mut Sender<bool>) -> zbus::Result<()> {
+    const PLACE: (&str, &str) = ("org.freedesktop.appearance", "color-scheme");
+    let dark = |v: &zbus::OwnedVariant| v.downcast_ref::<u32>().is_ok_and(|v| v == 1);
+    let desktop = DesktopProxy::new(&zbus::Connection::session().await?).await?;
+    let mut changes = desktop.receive_setting_changed().await?;
+    let _ = out.send(desktop.read_one(PLACE.0, PLACE.1).await.is_ok_and(|v| dark(&v))).await;
+    while let Some(c) = changes.next().await {
+        let a = c.args()?;
+        if (a.group.as_str(), a.key.as_str()) == PLACE {
+            let _ = out.send(dark(&a.value)).await;
+        }
+    }
+    Ok(())
+}
+
 async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
     let conn = zbus::Connection::session().await?;
     let agent = AgentProxy::new(&conn).await?;
@@ -123,7 +172,7 @@ async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
     let mut items = stream::select(signals, owner);
     let here = async |out: &mut Sender<Update>| -> zbus::Result<()> {
         let (state, text) = agent.status().await?;
-        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, questions: agent.questions().await?, asking: agent.asking().await?, folders: agent.folders().await?, claude: agent.claude().await.unwrap_or(false) };
+        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, questions: agent.questions().await?, asking: agent.asking().await?, folders: agent.folders().await?, claude: agent.claude().await.unwrap_or(false), areas: agent.areas().await?, look: agent.look().await? };
         let _ = out.send(Update::Here(agent.clone(), state, text, before)).await;
         Ok(())
     };

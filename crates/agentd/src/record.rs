@@ -31,6 +31,8 @@ create table if not exists changes (
 create table if not exists questions (
   id integer primary key, request_id integer not null references requests(id), call_id integer not null references calls(id), t_ms integer not null,
   text text not null, options text not null, answered_ms integer, answer text);
+create table if not exists steps (id integer primary key, request_id integer not null references requests(id), n integer not null, kind text not null, text text not null);
+create index if not exists steps_request on steps(request_id);
 create index if not exists turns_request on turns(request_id);
 create index if not exists calls_turn on calls(turn_id);
 ";
@@ -55,7 +57,35 @@ pub struct Change {
     pub request: String,
 }
 
+/// A finished request of the window, for its list.
+pub struct Past {
+    pub id: i64,
+    /// Seconds since 1970.
+    pub t: i64,
+    pub text: String,
+    pub kind: String,
+    pub claude: bool,
+}
+
+/// All that the window shows of a finished request.
+pub struct Whole {
+    pub past: Past,
+    /// The answer, or what went wrong.
+    pub answer: String,
+    pub seconds: f64,
+    pub rating: String,
+    pub note: String,
+    /// Number, kind and text.
+    pub steps: Vec<(u32, String, String)>,
+}
+
 type R<T> = Result<T, String>;
+
+const PAST: &str = "id, started_ms / 1000, request, end_kind, teacher is not null";
+
+fn past(r: &rusqlite::Row) -> rusqlite::Result<Past> {
+    Ok(Past { id: r.get(0)?, t: r.get(1)?, text: r.get(2)?, kind: r.get(3)?, claude: r.get(4)? })
+}
 
 fn e(x: rusqlite::Error) -> String {
     format!("record: {x}")
@@ -185,6 +215,38 @@ impl Record {
         self.0.execute("update questions set answered_ms=?2, answer=?3 where id=?1", params![id, now_ms(), answer]).map(|_| ()).map_err(e)
     }
 
+    /// A step as the window showed it.
+    pub fn step(&self, request: i64, n: u32, kind: &str, text: &str) -> R<()> {
+        self.0.execute("insert into steps (request_id, n, kind, text) values (?1, ?2, ?3, ?4)", params![request, n, kind, text]).map(|_| ()).map_err(e)
+    }
+
+    /// Finished requests of the window, the newest first; only those before `before`, if it is not 0.
+    /// Undos are left out: they stand in the history of changes.
+    pub fn past(&self, limit: u32, before: i64) -> R<Vec<Past>> {
+        let mut q = self.0.prepare(&format!("select {PAST} from requests where program = ?1 and end_kind is not null and undo is null and (?2 = 0 or id < ?2) order by id desc limit ?3")).map_err(e)?;
+        let rows = q.query_map(params![crate::WINDOW, before, limit], past).map_err(e)?;
+        rows.collect::<Result<_, _>>().map_err(e)
+    }
+
+    /// One finished request of the window.
+    pub fn whole(&self, id: i64) -> R<Option<Whole>> {
+        use rusqlite::OptionalExtension;
+        let sql = format!("select {PAST}, ifnull(error, ifnull(answer, '')), max(0, ifnull(ended_ms, started_ms) - ifnull(run_ms, started_ms)) / 1000.0, ifnull(rating, ''), ifnull(rating_note, '') from requests where id = ?1 and program = ?2 and end_kind is not null");
+        let w = self.0.query_row(&sql, params![id, crate::WINDOW], |r| Ok(Whole { past: past(r)?, answer: r.get(5)?, seconds: r.get(6)?, rating: r.get(7)?, note: r.get(8)?, steps: vec![] })).optional().map_err(e)?;
+        let Some(mut w) = w else { return Ok(None) };
+        let read = |sql: &str| -> R<Vec<(u32, String, String)>> { self.0.prepare(sql).and_then(|mut s| s.query_map([id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect()).map_err(e) };
+        w.steps = read("select n, kind, text from steps where request_id = ?1 order by id")?;
+        if w.steps.is_empty() {
+            // From before the steps were kept: the bare calls.
+            w.steps = read("select t.n, c.action, c.args_used from calls c join turns t on t.id = c.turn_id where t.request_id = ?1 and c.action not in ('reply', 'ask', 'suggest') order by c.id")?;
+            for s in &mut w.steps {
+                s.2 = crate::agent::old_step(&s.1, &s.2);
+                s.1 = "call".into();
+            }
+        }
+        Ok(Some(w))
+    }
+
     // ---------- the history of changes (D70) ----------
 
     /// Before the user is asked. `call` is empty for an undo from the history.
@@ -242,12 +304,17 @@ impl Record {
 
     /// The newest changes first, of all programs or of one.
     pub fn changes(&self, limit: u32, program: Option<&str>) -> R<Vec<Change>> {
+        self.changes_of(limit, program, None)
+    }
+
+    /// The same, of one request only.
+    pub fn changes_of(&self, limit: u32, program: Option<&str>, request: Option<i64>) -> R<Vec<Change>> {
         let mut q = self
             .0
-            .prepare("select c.id, c.t_ms, c.action, c.target, c.state, ifnull(c.result, ''), c.undo is not null and c.state='done' and c.undone_by is null, c.undone_by is not null, r.request from changes c join requests r on r.id=c.request_id where ?2 is null or r.program = ?2 order by c.id desc limit ?1")
+            .prepare("select c.id, c.t_ms, c.action, c.target, c.state, ifnull(c.result, ''), c.undo is not null and c.state='done' and c.undone_by is null, c.undone_by is not null, r.request from changes c join requests r on r.id=c.request_id where (?2 is null or r.program = ?2) and (?3 is null or r.id = ?3) order by c.id desc limit ?1")
             .map_err(e)?;
         let rows = q
-            .query_map(params![limit, program], |r| Ok(Change { id: r.get(0)?, t: r.get::<_, i64>(1)? / 1000, action: r.get(2)?, target: r.get(3)?, state: r.get(4)?, result: r.get(5)?, can_undo: r.get(6)?, undone: r.get(7)?, request: r.get(8)? }))
+            .query_map(params![limit, program, request], |r| Ok(Change { id: r.get(0)?, t: r.get::<_, i64>(1)? / 1000, action: r.get(2)?, target: r.get(3)?, state: r.get(4)?, result: r.get(5)?, can_undo: r.get(6)?, undone: r.get(7)?, request: r.get(8)? }))
             .map_err(e)?;
         rows.collect::<Result<_, _>>().map_err(e)
     }

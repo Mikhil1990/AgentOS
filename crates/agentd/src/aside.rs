@@ -16,6 +16,7 @@ use crate::agent::{End, Event, Stop, args_json};
 use crate::approval::{self, Question, Said};
 use crate::changes::{Op, Plan, Undo, failed};
 use crate::locks::Locks;
+use crate::look::Look;
 use crate::queue::{Job, Queue};
 use crate::record::Record;
 use crate::workflows::Store;
@@ -41,6 +42,7 @@ pub struct Hub {
     pub backups: PathBuf,
     /// What Claude has taught (D85).
     pub workflows: Store,
+    pub style: Look,
 }
 
 /// The files that a request has read, each as it was then.
@@ -509,7 +511,7 @@ impl Hub {
                 q.close();
             }
             match turn {
-                Turn::Open(token) => match q.open(&token) {
+                Turn::Open(token) => match { q.dark = self.style.dark(); q.open(&token) } {
                     Ok(()) => {
                         opened = true;
                         place("open");

@@ -10,6 +10,8 @@ name = "agentos"
 path = "src/main.rs"
 
 [dependencies]
+# Already in the service and the question window: the local time zone.
+libc = "0.2"
 futures-util = "0.3"
 tokio = { version = "1", features = ["time"] }
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy"] }

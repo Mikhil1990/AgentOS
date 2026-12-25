@@ -21,6 +21,7 @@ mod guard;
 mod html;
 mod llama;
 mod locks;
+mod look;
 mod mail;
 mod queue;
 mod record;
@@ -74,12 +75,27 @@ struct Service {
     folders: (Vec<String>, Vec<String>),
     /// Claude can be asked.
     claude: bool,
+    /// What is switched on.
+    areas: Vec<String>,
     /// The actions that a saved workflow may use now.
     vocab: agentos_core::vocab::Vocab,
 }
 
 /// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked wrong.
 type Saved = (String, String, String, String, u32, u32, u32);
+
+/// A change: number, time, action, what, state, result, can be undone, request.
+type Row = (i64, i64, String, String, String, String, bool, String);
+
+/// A finished request: number, time, text, how it ended, Claude did it.
+type Past = (i64, i64, String, String, bool);
+
+/// The rest of it: answer or error, seconds, mark, note, steps, changes.
+type Rest = (String, f64, String, String, Vec<(u32, String, String)>, Vec<Row>);
+
+fn row(c: record::Change) -> Row {
+    (c.id, c.t, c.action, c.target, if c.undone { "undone".into() } else { c.state }, c.result, c.can_undo, c.request)
+}
 
 /// The steps so far of the requests that are not over, for a window that opens meanwhile.
 type Steps = Vec<(i64, u32, String, String)>;
@@ -294,9 +310,38 @@ impl Service {
 
     /// The newest changes first: number, time, action, what, state (`done`, `undone`, `denied`,
     /// `stopped`, `failed`, `asked`, `running`, `not answered`, `unknown`), result, can be undone, request.
-    fn history(&self, limit: u32) -> fdo::Result<Vec<(i64, i64, String, String, String, String, bool, String)>> {
+    fn history(&self, limit: u32) -> fdo::Result<Vec<Row>> {
         let rows = lock(&self.hub.record).changes(limit.min(500), None).map_err(oops)?;
-        Ok(rows.into_iter().map(|c| (c.id, c.t, c.action, c.target, if c.undone { "undone".into() } else { c.state }, c.result, c.can_undo, c.request)).collect())
+        Ok(rows.into_iter().map(row).collect())
+    }
+
+    /// Finished requests of the window, the newest first; with `before`, only older ones than that number.
+    fn requests(&self, limit: u32, before: i64) -> fdo::Result<Vec<Past>> {
+        let rows = lock(&self.hub.record).past(limit.min(500), before).map_err(oops)?;
+        Ok(rows.into_iter().map(|p| (p.id, p.t, p.text, p.kind, p.claude)).collect())
+    }
+
+    /// One finished request of the window with its answer, steps and changes.
+    fn request(&self, request: i64) -> fdo::Result<(Past, Rest)> {
+        let rec = lock(&self.hub.record);
+        let w = rec.whole(request).map_err(oops)?.ok_or_else(|| oops("There is no such finished request."))?;
+        let changes = rec.changes_of(100, None, Some(request)).map_err(oops)?.into_iter().rev().map(row).collect();
+        let p = w.past;
+        Ok(((p.id, p.t, p.text, p.kind, p.claude), (w.answer, w.seconds, w.rating, w.note, w.steps, changes)))
+    }
+
+    /// What is switched on: `files`, `documents`, `web`, `email`, `calendar`.
+    fn areas(&self) -> Vec<String> {
+        self.areas.clone()
+    }
+
+    /// `system`, `light` or `dark`, for both windows.
+    fn look(&self) -> String {
+        self.hub.style.get().into()
+    }
+
+    fn set_look(&self, look: &str) -> fdo::Result<()> {
+        self.hub.style.set(look).map_err(oops)
     }
 
     /// Asks the user whether to undo a change of the history. Returns the number of the request.
@@ -416,7 +461,8 @@ fn run() -> Result<(), String> {
     }
     let list = |v: &[std::path::PathBuf]| v.iter().map(|p| acts.shown(p, true)).collect::<Vec<_>>();
     let shown_folders = (list(&acts.guard.roots), list(&acts.guard.change_roots));
-    let record = Arc::new(Mutex::new(record));
+    let shared = Arc::new(Mutex::new(record));
+    let record = shared.clone();
     let (wake, inbox) = channel::<Wake>();
     let (out, events) = channel::<Event>();
     let state = Arc::new(Mutex::new(("off".to_string(), String::new())));
@@ -424,7 +470,7 @@ fn run() -> Result<(), String> {
     let look = Mutex::new(wake.clone());
     let hub = Arc::new(Hub {
         queue: Arc::default(),
-        record,
+        record: shared,
         events: out,
         look: Box::new(move || {
             let _ = lock(&look).send(Wake::Look);
@@ -435,9 +481,10 @@ fn run() -> Result<(), String> {
         question_program,
         backups,
         workflows: workflows::Store::new(data.join("workflows")),
+        style: look::Look::new(cfg_path.with_file_name("look")),
     });
     let agent = Agent::new(cfg, acts, hub.clone())?;
-    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders: shown_folders, claude: agent.has_claude(), vocab: agent::vocab()? };
+    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders: shown_folders, claude: agent.has_claude(), areas: agent.areas(), vocab: agent::vocab()? };
     let conn = zbus::block_on(async { zbus::connection::Builder::session().allow_name_replacements(false).replace_existing_names(false).name("org.agentos.Agent1").serve_at(PATH, service).build().await }).map_err(|e| format!("D-Bus: {e}"))?;
 
     std::thread::spawn(move || {
@@ -474,6 +521,13 @@ fn run() -> Result<(), String> {
     let emitter = SignalEmitter::new(&conn, PATH).map_err(|e| e.to_string())?;
     for e in events {
         note(&mut lock(&steps), &e);
+        // Kept for the list of past requests. Thinking is in the record of its turn.
+        if let Event::Step(id, n, k, t) = &e
+            && *k != "thinking"
+            && let Err(e) = lock(&record).step(*id, *n, k, t)
+        {
+            eprintln!("{e}");
+        }
         let sent = zbus::block_on(async {
             match &e {
                 Event::State(s, t) => {

@@ -1,0 +1,44 @@
+//! Times in words. The local time zone comes from the C library, so no crate for it is needed.
+
+fn now() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
+}
+
+/// Year, day of the year, month (0 to 11), day of the month.
+fn date(t: i64) -> (i32, i32, i32, i32) {
+    // SAFETY: both pointers lead to valid values of this function.
+    let d = unsafe {
+        let mut d: libc::tm = std::mem::zeroed();
+        libc::localtime_r(&t, &mut d);
+        d
+    };
+    (d.tm_year + 1900, d.tm_yday, d.tm_mon, d.tm_mday)
+}
+
+/// The heading of a day in the list of requests.
+pub fn day(t: i64) -> String {
+    day_at(t, now())
+}
+
+fn day_at(t: i64, now: i64) -> String {
+    const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    let (d, today) = (date(t), date(now));
+    let month = MONTHS[d.2.clamp(0, 11) as usize];
+    match () {
+        _ if d == today => "Today".into(),
+        _ if d == date(now - 86_400) => "Yesterday".into(),
+        _ if d.0 == today.0 => format!("{} {month}", d.3),
+        _ => format!("{} {month} {}", d.3, d.0),
+    }
+}
+
+/// How long ago, in words.
+pub fn ago(t: i64) -> String {
+    let (n, unit) = match (now() - t).max(0) {
+        0..60 => return "Just now".into(),
+        s @ 60..3600 => (s / 60, "minute"),
+        s @ 3600..86_400 => (s / 3600, "hour"),
+        s => (s / 86_400, "day"),
+    };
+    format!("{n} {unit}{} ago", if n == 1 { "" } else { "s" })
+}

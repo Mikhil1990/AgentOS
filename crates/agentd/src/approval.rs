@@ -32,6 +32,8 @@ pub enum Said {
 pub struct Question {
     program: PathBuf,
     text: String,
+    /// Its look.
+    pub dark: bool,
     window: Option<(Child, UnixStream, Vec<u8>)>,
 }
 
@@ -61,7 +63,7 @@ pub fn text(plan: &Plan, request: &str, program: &str) -> String {
 
 impl Question {
     pub fn new(program: PathBuf, text: String) -> Question {
-        Question { program, text, window: None }
+        Question { program, text, dark: false, window: None }
     }
 
     /// Opens the window; `token` lets the desktop give it the focus.
@@ -78,7 +80,7 @@ impl Question {
         drop(c);
         let _ = ours.set_read_timeout(Some(POLL));
         let _ = ours.set_write_timeout(Some(Duration::from_secs(5)));
-        let sent = ours.write_all(self.text.as_bytes());
+        let sent = ours.write_all(format!("S\t{}\n{}", if self.dark { "dark" } else { "light" }, self.text).as_bytes());
         self.window = Some((child, ours, Vec::new()));
         sent.map_err(say)
     }

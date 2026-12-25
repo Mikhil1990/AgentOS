@@ -204,6 +204,12 @@ impl Agent {
         self.claude.is_some()
     }
 
+    /// What is switched on, for the examples in the window.
+    pub fn areas(&self) -> Vec<String> {
+        let has = |a: &str| self.offered.iter().any(|o| o.starts_with(a));
+        [("files", "files.find"), ("documents", "docs."), ("web", "web.open"), ("email", "email."), ("calendar", "calendar.")].into_iter().filter(|(_, a)| has(a)).map(|(n, _)| n.to_string()).collect()
+    }
+
     fn rec(&self) -> MutexGuard<'_, Record> {
         guard(&self.hub.record)
     }
@@ -496,7 +502,12 @@ impl Agent {
                 let lesson = workflows::lesson(&conv, &there);
                 let try_it = |n: u32, prompt: &str| -> Result<Result<Workflow, String>, String> {
                     let (_, r) = said(&hub, &c, id, n, workflows::WRITE, prompt, CLAUDE_STEP, &AtomicBool::new(false))?;
-                    let t = r.map_err(|e| format!("{e:?}"))?;
+                    let t = r.map_err(|e| match e {
+                        Broken::Cancelled => "it was stopped".to_string(),
+                        Broken::Late => "Claude took too long.".into(),
+                        Broken::TooMuch => "Claude wrote too much.".into(),
+                        Broken::Failed(e) => e,
+                    })?;
                     Ok(Workflow::from_answer(&t.content, &vocab, &claude::MAY))
                 };
                 let mut w = match try_it(step + 1, &lesson)? {
@@ -947,6 +958,13 @@ fn clear_old(conv: &mut [Msg]) {
 
 pub fn args_json(args: &[(String, String)]) -> String {
     format!("{{{}}}", args.iter().map(|(k, v)| format!("{}:{}", json_str(k), json_str(v))).collect::<Vec<_>>().join(","))
+}
+
+/// A call of an older record in plain words. A handle such as f2 says nothing any more.
+pub fn old_step(action: &str, args: &str) -> String {
+    let handle = |v: &str| v.len() < 6 && v.starts_with(|c: char| c.is_ascii_lowercase()) && v.len() > 1 && v[1..].bytes().all(|b| b.is_ascii_digit());
+    let args = parse::parse(&format!("<call>{{\"action\":\"x\",\"args\":{args}}}</call>"), Format::B).map(|c| c.args).unwrap_or_default();
+    describe(action, &args.into_iter().filter(|(_, v)| !handle(v)).collect::<Vec<_>>())
 }
 
 /// The call in plain words, from its real arguments.

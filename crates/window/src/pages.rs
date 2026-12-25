@@ -1,0 +1,140 @@
+//! The pages beside a request: the first screen, workflows, changes, settings.
+
+use cosmic::iced::{Alignment, Length};
+use cosmic::prelude::*;
+use cosmic::theme::{self, Button};
+use cosmic::widget::{self, button, radio, selectable_text, settings, text};
+
+use crate::{App, Message, TO_CLAUDE, service, time};
+
+/// One example for each area: what it is called, and a request.
+const EXAMPLES: [(&str, &str, &str); 5] = [
+    ("files", "Files", "Find the newest PDF in my Downloads"),
+    ("documents", "Documents", "Find the newest document in Documents and sum it up in three lines"),
+    ("web", "Web", "How high is the Matterhorn? Look it up on the web"),
+    ("email", "Email", "Which unread mails came today?"),
+    ("calendar", "Calendar", "What is in my calendar tomorrow?"),
+];
+
+impl App {
+    /// "What should I do?", with an example for each area that is switched on.
+    pub fn view_new(&self) -> Element<'_, Message> {
+        let s = theme::spacing();
+        let mut c = widget::column::with_capacity(9).spacing(s.space_xs).push(text::title4("What should I do?"));
+        for (_, name, example) in EXAMPLES.iter().filter(|e| self.areas.iter().any(|a| a == e.0)) {
+            let words = widget::column::with_capacity(2).push(text::caption(*name)).push(text::body(*example));
+            let radius = theme::active().cosmic().radius_s();
+            c = c.push(button::custom(words).name(format!("{name}: {example}")).class(Button::ListItem(radius)).padding([s.space_xs, s.space_s]).width(Length::Fill).on_press(Message::Example(example)));
+        }
+        c = c.push(text::caption(match self.folders.1.as_slice() {
+            [] => "I only read your files: no folder is allowed for changes.".to_string(),
+            f => format!("I ask you before every change. I can change files in {}.", f.join(", ")),
+        }));
+        c.push_maybe(self.claude.then(|| text::caption(format!("\"Ask Claude\" is for web lookups that I cannot do yet. Claude does it once, and then I can repeat it. {TO_CLAUDE}")))).into()
+    }
+
+    pub fn view_workflows<'a>(&'a self, list: &'a [service::Saved]) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let mut c = widget::column::with_capacity(list.len() + 2).spacing(s.space_m).push(text::title4("Workflows"));
+        if !self.workflows_problem.is_empty() {
+            c = c.push(text::body(format!("The workflows cannot be read: {}", self.workflows_problem)));
+        } else if list.is_empty() {
+            c = c.push(text::body("Nothing is saved yet. When Claude does a web lookup for you, it writes down how, and the local model can repeat it."));
+        }
+        for (name, title, when, steps, used, good, wrong) in list {
+            let about = widget::column::with_capacity(4)
+                .spacing(s.space_xxs)
+                .width(Length::Fill)
+                .push(text::heading(title))
+                .push(text::caption(when))
+                .push(selectable_text(steps).size(12.0))
+                .push(text::caption(format!("Used {used} times by the local model. You marked {good} good and {wrong} wrong.")));
+            let row = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(about);
+            c = c.push(row.push(button::standard("Remove").on_press(Message::Forget(name.clone()))));
+        }
+        c.into()
+    }
+
+    pub fn view_changes<'a>(&'a self, rows: &'a [service::Row]) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let mut c = widget::column::with_capacity(rows.len() + 2).spacing(s.space_m).push(text::title4("Changes"));
+        if !self.history_problem.is_empty() {
+            c = c.push(text::body(format!("The history cannot be read: {}", self.history_problem)));
+        } else if rows.is_empty() {
+            c = c.push(text::body("No file was changed yet."));
+        }
+        for (id, t, action, target, state, result, can_undo, request) in rows {
+            let words = match state.as_str() {
+                "done" => "Done",
+                "undone" => "Done, then undone",
+                "denied" => "You said no",
+                "stopped" => "Stopped before an answer",
+                "asked" => "Waits for your answer",
+                "running" => "Running",
+                "failed" => "Failed",
+                "not answered" => "Not answered",
+                _ => "Not sure if it was done",
+            };
+            let head = if state == "done" || state == "undone" { result.clone() } else { format!("{}: {target}", action_word(action)) };
+            let mut about = widget::column::with_capacity(3).spacing(s.space_xxxs).width(Length::Fill).push(selectable_text(head)).push(text::caption(format!("{}. {words}.", time::ago(*t))));
+            if ["failed", "not answered", "unknown"].contains(&state.as_str()) {
+                about = about.push(text::caption(result));
+            }
+            if !request.starts_with("Undo: ") {
+                about = about.push(text::caption(format!("Request: {request}")));
+            }
+            let row = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(about);
+            c = c.push(row.push_maybe(can_undo.then(|| button::standard("Undo").on_press(Message::Undo(*id)))));
+        }
+        c.into()
+    }
+
+    pub fn view_settings(&self) -> Element<'_, Message> {
+        let s = theme::spacing();
+        let mut look = settings::section().title("Look");
+        for (i, name) in ["Like the desktop", "Light", "Dark"].into_iter().enumerate() {
+            look = look.add(radio(text::body(name), i, crate::LOOKS.iter().position(|l| *l == self.look), Message::Look));
+        }
+        let list = |l: &[String]| if l.is_empty() { "None".to_string() } else { l.join("\n") };
+        let row = |name: &'static str, value: String| settings::item(name, text::body(value));
+        let on: Vec<String> = EXAMPLES.iter().filter(|e| self.areas.iter().any(|a| a == e.0)).map(|e| e.1.to_string()).collect();
+        widget::column::with_capacity(5)
+            .spacing(s.space_m)
+            .push(text::title4("Settings"))
+            .push(look)
+            .push_maybe((!self.look_problem.is_empty()).then(|| text::caption(&self.look_problem)))
+            .push(settings::section().title("Folders").add(row("I may read", list(&self.folders.0))).add(row("I may change files, after your OK", list(&self.folders.1))))
+            .push(settings::section().title("Switched on").add(row("Areas", list(&on))).add(row("Ask Claude", if self.claude { "On" } else { "Off" }.into())))
+            .into()
+    }
+}
+
+pub fn action_word(action: &str) -> &str {
+    match action {
+        "files.create" => "Create",
+        "files.write" => "Write",
+        "files.edit" => "Edit",
+        "files.move" => "Move",
+        "files.copy" => "Copy",
+        "files.compress" => "Pack",
+        "files.extract" => "Unpack",
+        "files.delete" => "Move to the trash",
+        "undo.apply" => "Undo",
+        "docs.create" => "Create a document",
+        "docs.export" => "Export",
+        "docs.edit" => "Edit a document",
+        "docs.write" => "Add to a document",
+        "docs.set" => "Change the look",
+        "sheets.set" => "Change a cell",
+        "web.find" => "Search the web",
+        "web.open" => "Open a web page",
+        "tabs.close" => "Close a web page",
+        "page.click" => "Click in a web page",
+        "page.type" => "Type into a web page",
+        "email.create" => "Write an email draft",
+        "email.send" => "Send a mail",
+        "calendar.create" => "Add an event",
+        "calendar.delete" => "Delete an event",
+        a => a,
+    }
+}

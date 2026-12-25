@@ -251,6 +251,38 @@ fn a_record_from_before_the_queue_still_opens() {
 }
 
 #[test]
+fn past_requests_are_listed_and_opened() {
+    let h = home();
+    let r = crate::record::Record::open(&h.0.join("past.db")).unwrap();
+    let s = r.setup("m").unwrap();
+    let add = |text: &str, program: &str, kind: &str| {
+        let id = r.request(s, text, program).unwrap();
+        r.run(id).unwrap();
+        r.end(id, kind, "the answer", (kind == "error").then_some("no model")).unwrap();
+        id
+    };
+    let (a, _, b, u) = (add("one", crate::WINDOW, "reply"), add("a test", "python3", "reply"), add("two", crate::WINDOW, "error"), add("Undo: x", crate::WINDOW, "undo"));
+    r.undo_request(u, 1).unwrap();
+    r.request(s, "still running", crate::WINDOW).unwrap();
+    let list = |limit, before| r.past(limit, before).unwrap().into_iter().map(|p| p.id).collect::<Vec<_>>();
+    assert_eq!((list(9, 0), list(1, 0), list(9, b)), (vec![b, a], vec![b], vec![a]));
+    // One from before the steps were kept shows its calls; a handle says nothing any more.
+    let t = r.turn(a, 1, "{}").unwrap();
+    r.call(t, "files.read", "{}", "{\"file\":\"f2\"}").unwrap();
+    r.call(t, "web.find", "{}", "{\"query\":\"K2 height\"}").unwrap();
+    r.call(t, "reply", "{}", "{}").unwrap();
+    let texts = |id| r.whole(id).unwrap().unwrap().steps.into_iter().map(|s| format!("{} {}", s.1, s.2)).collect::<Vec<_>>();
+    assert_eq!(texts(a), ["call Read file", "call Search the web: query K2 height"]);
+    r.step(a, 1, "note", "kept").unwrap();
+    assert_eq!(texts(a), ["note kept"]);
+    let c = r.change(b, None, "files.write", "{}", "x.txt", "q").unwrap();
+    r.change_end(c, "done", "wrote x.txt", None).unwrap();
+    assert_eq!((r.changes_of(9, None, Some(b)).unwrap().len(), r.changes_of(9, None, Some(a)).unwrap().len()), (1, 0));
+    assert_eq!(r.whole(b).unwrap().unwrap().answer, "no model");
+    assert!(r.whole(99).unwrap().is_none());
+}
+
+#[test]
 fn lost_requests_of_the_window_are_offered_once() {
     let h = home();
     let db = h.0.join("lost.db");

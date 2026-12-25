@@ -47,6 +47,7 @@ fn world(more: &str, answers: &[&str]) -> World {
         question_program: at("window"),
         backups: at("data/old"),
         workflows: crate::workflows::Store::new(at("data/workflows")),
+        style: crate::look::Look::new(at("look")),
     });
     let cfg: Config = serde_saphyr::from_str(&format!("server: none\nmodel: none\nfolders: []\n{more}")).unwrap();
     let mut agent = Agent::new(cfg, web.a.twin().unwrap(), hub.clone()).unwrap();

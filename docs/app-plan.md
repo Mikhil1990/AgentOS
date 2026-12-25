@@ -4,7 +4,7 @@
 
 AgentOS should be the one place where the owner works. Claude does a new kind of task once, and the local model repeats it. The app of 2026-12-25 (D85) is safe and works, but it falls short in four ways: Claude cannot ask anything during a run, it teaches only web lookups, past requests cannot be found, and the first screen hides most of what the app can do.
 
-Status: approved by the owner on 2026-12-25 (README D86). Built: part 1 (D87). Build prompt: [prompts/track-2-step-9-app-build.md](prompts/track-2-step-9-app-build.md).
+Status: approved by the owner on 2026-12-25 (README D86). Built: part 1 (D87), part 2 (D88). Build prompt: [prompts/track-2-step-9-app-build.md](prompts/track-2-step-9-app-build.md).
 
 ## The goals against the app of 2026-12-25
 
@@ -168,7 +168,7 @@ Narrow:  +---------------------------+     Release window:
 | Text | libcosmic's sizes only: title 20, heading and body 14, caption 12. Nothing smaller |
 | Spacing | Only `theme::spacing()`. Text at most 760 px wide |
 | Colour | Theme colours only. One highlighted button for each view. State is never shown by colour alone |
-| Light and dark | New setting `look: system, light, dark`, preset `system`. The window reads the desktop's choice over D-Bus with the `zbus` crate it already has. **GNOME's "default" counts as light**; the service tells the question window the look |
+| Light and dark | New setting `system`, `light` or `dark`, preset `system`, kept in its own file `~/.config/agentos/look` (D88). The window reads the desktop's choice over D-Bus with the `zbus` crate it already has. **GNOME's "default" counts as light**; the service tells the question window the look |
 | Keyboard | Tab reaches everything, Enter sends, Escape stops, Ctrl+N new request, 1 to 4 pick a choice while no text field is active. In the question window Enter still does nothing |
 | Screen reader | Every button without text gets a name; the question card is named "Question". The question window stays closed to the accessibility bus (D70) |
 | Widgets | libcosmic's sidebar, `settings::section`, `radio`, `button`, `text_input` before anything of our own |

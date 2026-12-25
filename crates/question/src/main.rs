@@ -25,6 +25,7 @@ enum Part {
 }
 
 struct Question {
+    dark: bool,
     title: String,
     parts: Vec<Part>,
     request: String,
@@ -45,14 +46,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let _ = lines.read(&mut [0; 1]);
         std::process::exit(0);
     });
-    let settings = Settings::default().size(Size::new(700.0, 560.0)).default_icon_theme("Adwaita");
+    let settings = Settings::default().size(Size::new(700.0, 560.0)).default_icon_theme("Adwaita").theme(if q.dark { cosmic::Theme::dark() } else { cosmic::Theme::light() });
     cosmic::app::run::<App>(settings, Flags { q, socket })?;
     Ok(())
 }
 
 /// Lines of a letter, a tab and a text, up to a line with a dot.
 fn read(from: &mut impl BufRead) -> Result<Question, Box<dyn std::error::Error>> {
-    let mut q = Question { title: String::new(), parts: vec![], request: String::new() };
+    let mut q = Question { dark: false, title: String::new(), parts: vec![], request: String::new() };
     let mut label = String::new();
     loop {
         let mut line = String::new();
@@ -66,6 +67,7 @@ fn read(from: &mut impl BufRead) -> Result<Question, Box<dyn std::error::Error>>
         let (kind, value) = line.split_once('\t').ok_or("the question cannot be read")?;
         let value = unescape(value);
         match kind {
+            "S" => q.dark = value == "dark",
             "T" => q.title = value,
             "R" => q.request = value,
             "K" | "L" => label = value,
