@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
-use crate::changes::{Plan, escape, visible};
+use crate::changes::{escape, visible};
 
 /// More of a text than this is not shown, and the question says so.
 const MAX_TEXT: usize = 20_000;
@@ -38,12 +38,12 @@ pub struct Question {
 }
 
 /// The lines the window reads: a letter, a tab, the text. `.` ends it.
-pub fn text(plan: &Plan, request: &str, program: &str) -> String {
-    let mut out = format!("T\t{}\n", escape(&plan.title));
-    for (k, v) in &plan.rows {
+pub fn text(title: &str, rows: &[(String, String)], texts: &[(String, String)], request: &str, program: &str) -> String {
+    let mut out = format!("T\t{}\n", escape(title));
+    for (k, v) in rows {
         out += &format!("K\t{}\nV\t{}\n", escape(k), escape(v));
     }
-    for (k, v) in &plan.texts {
+    for (k, v) in texts {
         let mut t: String = visible(v, true).chars().take(MAX_TEXT).collect();
         let more = visible(v, true).chars().count().saturating_sub(MAX_TEXT);
         if v.is_empty() {

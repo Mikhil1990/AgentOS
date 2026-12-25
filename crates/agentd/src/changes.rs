@@ -578,21 +578,29 @@ pub fn row(k: &str, v: impl Into<String>) -> (String, String) {
 impl Actions {
     /// The real place a changing action names. It must lie in a folder where changes are allowed.
     pub fn place(&self, v: &str, what: &str) -> Result<PathBuf, Done> {
-        self.guard.place(&self.resolve(v), true).map_err(|r| self.no(r, what))
+        self.put(&self.resolve(v), true, what)
     }
 
     /// The real place of something that is only read.
     fn source(&self, v: &str, what: &str) -> Result<PathBuf, Done> {
-        let p = self.guard.place(&self.resolve(v), false).map_err(|r| self.no(r, what))?;
+        let p = self.put(&self.resolve(v), false, what)?;
         self.exists(&p, what)?;
         Ok(p)
+    }
+
+    fn put(&self, p: &Path, change: bool, what: &str) -> Result<PathBuf, Done> {
+        self.guard.place(p, change).map_err(|r| {
+            let wish = if matches!(r, Refused::Outside | Refused::NoChange) { self.guard.wish(p, change) } else { None };
+            Done { wish, ..self.no(r, what) }
+        })
     }
 
     fn no(&self, r: Refused, what: &str) -> Done {
         match r {
             Refused::NoChange => {
-                let f: Vec<String> = self.guard.change_roots.iter().map(|r| self.shown(r, true)).collect();
-                Done { policy: "blocked: changes are not allowed there", ..plain(err("blocked", Some(&format!("Files can be changed only inside {}. Tell the user.", f.join(" and "))))) }
+                let f: Vec<String> = self.guard.change_roots().iter().map(|r| self.shown(r, true)).collect();
+                let hint = if f.is_empty() { "Files cannot be changed there. Tell the user.".to_string() } else { format!("Files can be changed only inside {}. Tell the user.", f.join(" and ")) };
+                Done { policy: "blocked: changes are not allowed there", ..plain(err("blocked", Some(&hint))) }
             }
             r => refused(r, what),
         }
@@ -611,7 +619,7 @@ impl Actions {
     pub fn existing(&self, v: &str, what: &str) -> Result<PathBuf, Done> {
         let p = self.place(v, what)?;
         self.exists(&p, what)?;
-        if self.guard.change_roots.iter().any(|r| r.starts_with(&p)) {
+        if self.guard.change_roots().iter().any(|r| r.starts_with(&p)) {
             return Err(Done { policy: "blocked: the allowed folder itself", ..plain(err("blocked", Some("This is the folder that holds the changes. It cannot be changed itself. Tell the user."))) });
         }
         Ok(p)
@@ -921,7 +929,7 @@ impl Actions {
             Ok(q) if q == p => Ok(()),
             Ok(_) => Err(other(p)),
             Err(Refused::NotFound) => Err(gone(p.parent().unwrap_or(p))),
-            Err(r) => Err(self.no(r, "undo_id")),
+            Err(_) => self.put(p, true, "undo_id").map(|_| ()),
         };
         let same = |p: &Path, s: &str| match stamp(p) {
             Err(_) if !there(p) => Err(gone(p)),

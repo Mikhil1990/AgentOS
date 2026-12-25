@@ -28,6 +28,8 @@ pub trait Agent {
     fn questions(&self) -> zbus::Result<Vec<Asked>>;
     fn show_question_of(&self, request: i64, token: &str) -> zbus::Result<bool>;
     fn folders(&self) -> zbus::Result<(Vec<String>, Vec<String>)>;
+    /// Named as `folders` names it; `change` = it may still be read.
+    fn remove_folder(&self, folder: &str, change: bool) -> zbus::Result<bool>;
     fn history(&self, limit: u32) -> zbus::Result<Vec<Row>>;
     fn undo(&self, change: i64) -> zbus::Result<i64>;
     /// Finished requests, the newest first; `before` = only older ones than that number, 0 = all.

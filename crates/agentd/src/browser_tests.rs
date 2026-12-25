@@ -91,9 +91,9 @@ fn without_a_browser_the_list_is_as_before() {
         "ask", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "files.compress", "files.copy", "files.create", "files.delete", "files.edit", "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write",
         "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tools.find", "undo.apply", "undo.find",
     ];
-    assert_eq!(offered(Has { changes: true, office: true, ..Has::default() }), old);
-    assert_eq!(offered(Has::default()), ["ask", "files.find", "files.get", "files.read", "processes.find", "reply", "suggest", "system.get", "tools.find"]);
-    assert_eq!(offered(Has { changes: true, office: true, browser: true, ..Has::default() }).len(), old.len() + 8);
+    assert_eq!(offered(Has { office: true, ..Has::default() }), old);
+    assert_eq!(offered(Has::default()), old.into_iter().filter(|a| !["docs.edit", "docs.export", "docs.set", "docs.write", "sheets.get", "sheets.set"].contains(a)).collect::<Vec<_>>());
+    assert_eq!(offered(Has { office: true, browser: true, ..Has::default() }).len(), old.len() + 8);
 }
 
 #[test]

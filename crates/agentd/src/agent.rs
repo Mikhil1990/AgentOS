@@ -64,8 +64,6 @@ const THINKING_EVERY: Duration = Duration::from_millis(150);
 /// Added to the system text when the settings allow no changes (D67). Without it the model may ask "should
 /// I do it?" first, or offer to do it.
 /// Web pages, mail or the calendar can be changed, but files cannot.
-const NO_FILES: &str = "You cannot change files: you cannot delete, move, rename, create or edit them, or change settings or programs. When the user asks for such a change, your next call is reply: say that you cannot do it.";
-const READ_ONLY: &str = "You cannot change anything yet: you cannot delete, move, trash, rename, create or edit files, or change settings or programs. When the user asks for a change, your next call is reply: say that you cannot do it. Do not ask which one or whether to do it, and do not offer to make the change in another way.";
 
 /// What the window is told.
 #[derive(Debug, Clone)]
@@ -138,6 +136,8 @@ struct Running {
     /// Of the time limit. Waiting does not count.
     left: Duration,
     reads: Reads,
+    /// The user did not allow a folder: this request may not ask for another one.
+    no_folder: Arc<AtomicBool>,
     /// Something was read, so text of strangers may stand in the conversation.
     read: bool,
     wait: Option<Wait>,
@@ -198,7 +198,7 @@ impl From<String> for Stop {
 impl Agent {
     pub fn new(cfg: Config, actions: Actions, hub: Arc<Hub>) -> Result<Agent, String> {
         let vocab = vocab()?;
-        let offered = offered(Has { changes: !actions.guard.change_roots.is_empty(), office: actions.office.is_some(), browser: actions.browser.is_some(), mail: actions.mail.is_some(), calendar: actions.calendar.is_some() });
+        let offered = offered(Has { office: actions.office.is_some(), browser: actions.browser.is_some(), mail: actions.mail.is_some(), calendar: actions.calendar.is_some() });
         let tools = offered.iter().map(|n| render::tool_schema(n, &vocab).ok_or(format!("`{n}` is not in the vocabulary"))).collect::<Result<_, _>>()?;
         let llama = Llama::new(cfg.port);
         let claude = match Claude::new(&cfg).filter(|_| actions.browser.is_some()) {
@@ -492,7 +492,7 @@ impl Agent {
 
     fn fresh(&self, job: Job, program: String, conv: Vec<Msg>) -> Running {
         let left = Duration::from_secs(self.cfg.max_seconds);
-        Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new() }
+        Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new() }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -650,6 +650,7 @@ impl Agent {
         self.rec().call_end(call_id, ASKED, &text, "")?;
         r.conv.push(Msg { role: Role::User, text });
         // After a "no" the user has now said what is wanted, so another change may be asked for again.
+        r.no_folder.store(false, Ordering::Relaxed);
         if std::mem::take(&mut r.denied) {
             let conv = &r.conv;
             r.made.retain(|m| !(m.3 && conv[m.2].text.contains("\"error\":\"denied\"")));
@@ -688,13 +689,13 @@ impl Agent {
         Ok(())
     }
 
-    /// Starts a change. Most refusals come at once; else the request steps aside. Gives the request
+    /// Starts a change, or a reading that needs a yes to its folder. Most refusals come at once; else the request steps aside. Gives the request
     /// back when it can go on.
     fn change(&mut self, mut r: Running, call: parse::Call, call_id: i64, tokens: i64) -> Result<Option<Running>, Stop> {
         let (out, news) = channel();
         let id = r.job.id;
         self.actions.cancel = r.job.cancel.clone();
-        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions: self.actions.twin()?, reads: r.reads.clone() };
+        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions: self.actions.twin()?, reads: r.reads.clone(), no_folder: r.no_folder.clone() };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
             Ok(News::Done(d)) => Some(d),
@@ -815,7 +816,8 @@ impl Agent {
                 not_run("not run: a tab that Claude did not open", err("not_found", Some("You may only read tabs that you opened with web.open for this request.")))
             } else if same == 1 {
                 not_run("not run: repeated call", err("failed", Some("You already made this call. Use its result above and answer the user.")))
-            } else if change {
+            } else if change || (!r.job.claude && !r.no_folder.load(Ordering::Relaxed) && self.actions.wanted(&call.args).is_some()) {
+                // Reading in a folder that is not allowed yet asks too (D90).
                 let start = Instant::now();
                 r.left = until.saturating_duration_since(start);
                 match self.change(r, call, call_id, tokens)? {
@@ -833,6 +835,13 @@ impl Agent {
                 let file = if call.action == "files.read" { self.actions.guard.check(&self.actions.resolve(arg(&call.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
                 self.actions.cancel = cancel.clone();
                 let mut d = self.actions.run(&call.action, &call.args);
+                if call.action == "files.find" && !r.no_folder.load(Ordering::Relaxed) {
+                    match self.actions.named(&r.job.text, arg(&call.args, "query").unwrap_or("")) {
+                        Some((true, hint)) => d.shown = err("not_found", Some(&hint)),
+                        Some((_, hint)) => d.shown.hint = Some(hint),
+                        None => {}
+                    }
+                }
                 if let Some(i) = found {
                     r.found[i].1 -= 1;
                     if !d.policy.starts_with("blocked") {
@@ -875,11 +884,7 @@ impl Agent {
     /// One model turn. The exact body is recorded before it is sent.
     fn turn(&mut self, id: i64, n: u32, conv: &[Msg], cancel: &AtomicBool, until: Instant) -> Result<(i64, Turn), Stop> {
         let mut messages = native_messages(conv, &[]).0;
-        messages[0] = format!("{{\"role\":\"system\",\"content\":{}}}", json_str(&match (self.actions.guard.change_roots.is_empty(), self.offered.iter().any(|a| is_change(a))) {
-            (true, false) => format!("{SYSTEM_TEXT_NATIVE}\n{READ_ONLY}"),
-            (true, true) => format!("{SYSTEM_TEXT_NATIVE}\n{NO_FILES}"),
-            _ => SYSTEM_TEXT_NATIVE.to_string(),
-        }));
+        messages[0] = format!("{{\"role\":\"system\",\"content\":{}}}", json_str(SYSTEM_TEXT_NATIVE));
         let body = format!(
             "{{\"messages\":[{}],\"tools\":[{}],\"parallel_tool_calls\":false,\"temperature\":0,\"seed\":{SEED},\"max_tokens\":{MAX_TOKENS},\"cache_prompt\":true,\"stream\":true}}",
             messages.join(","),
@@ -1148,7 +1153,7 @@ fn summary(o: &Outcome) -> String {
 
 #[cfg(test)]
 #[path = "ask_tests.rs"]
-mod ask_tests;
+pub mod ask_tests;
 
 #[cfg(test)]
 mod tests {
@@ -1210,12 +1215,13 @@ mod tests {
     #[test]
     fn offered_tools_exist() {
         let v = vocab().unwrap();
-        let all = Has { changes: true, office: true, browser: true, mail: true, calendar: true };
+        let all = Has { office: true, browser: true, mail: true, calendar: true };
         assert!(offered(all).iter().all(|n| v.actions.contains_key(*n)));
         assert!(offered(all).is_sorted() && offered(all).len() == 41);
         // Without the new parts the list is as before.
-        assert_eq!(offered(Has { changes: true, office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "email", "calendar"].contains(&n.split('.').next().unwrap())).count(), 0);
-        assert!(!offered(Has { browser: true, ..Has::default() }).iter().any(|n| n.starts_with("undo") || n.starts_with("files.move")));
+        assert_eq!(offered(Has { office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "email", "calendar"].contains(&n.split('.').next().unwrap())).count(), 0);
+        // The folder for a change is asked for, so changes are always there (D90).
+        assert!(["undo.apply", "files.move"].iter().all(|n| offered(Has::default()).contains(n)));
         // What the list calls a change is what 01 calls one.
         for n in offered(all).into_iter().filter(|n| !["tabs.focus", "web.find"].contains(n)) {
             let k = v.actions[n].kind.as_str();

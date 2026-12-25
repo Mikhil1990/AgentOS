@@ -36,6 +36,8 @@ mod convert_tests;
 #[cfg(test)]
 mod edit_tests;
 #[cfg(test)]
+mod folder_tests;
+#[cfg(test)]
 mod pim_tests;
 #[cfg(test)]
 mod tests;
@@ -71,8 +73,8 @@ struct Service {
     setup: i64,
     state: Arc<Mutex<(String, String)>>,
     steps: Arc<Mutex<Steps>>,
-    /// Folders that may be read, and that may be changed.
-    folders: (Vec<String>, Vec<String>),
+    /// It knows the folders that may be read, and where files may be changed.
+    folders: guard::Guard,
     /// Claude can be asked.
     claude: bool,
     /// What is switched on.
@@ -330,7 +332,19 @@ impl Service {
 
     /// The folders that may be read, and the ones where files may be changed.
     fn folders(&self) -> (Vec<String>, Vec<String>) {
-        self.folders.clone()
+        let list = |v: Vec<std::path::PathBuf>| v.iter().map(|p| self.folders.shown(p, true)).collect();
+        (list(self.folders.roots()), list(self.folders.change_roots()))
+    }
+
+    /// Takes a folder away, named as `folders` names it; it works at once. `change` = files in it may no
+    /// longer be changed, but still be read. There is no call that adds one: only the user's yes in the
+    /// question window does (D70).
+    fn remove_folder(&self, folder: &str, change: bool) -> fdo::Result<bool> {
+        let gone = self.folders.remove(&self.folders.expand(folder), change).map_err(oops)?;
+        if gone {
+            lock(&self.hub.record).event(None, if change { "folder removed: change" } else { "folder removed: read" }, folder).map_err(oops)?;
+        }
+        Ok(gone)
     }
 
     /// The newest changes first: number, time, action, what, state (`done`, `undone`, `denied`,
@@ -440,16 +454,16 @@ fn run() -> Result<(), String> {
     let record = Record::open(&data.join("history.db"))?;
     let setup = record.setup(&setup_text(&cfg, &cfg_text))?;
     let folders: Vec<_> = cfg.folders.iter().map(|f| config::tilde(f)).collect();
-    let mut guard = guard::Guard::new(&config::home(), &folders, &cfg.secret_names);
-    if guard.roots.is_empty() {
-        return Err("none of the `folders` in the settings exists".into());
-    }
+    let guard = guard::Guard::new(&config::home(), &folders, &cfg.secret_names);
     let changes: Vec<_> = cfg.change_folders.iter().map(|f| config::tilde(f)).collect();
     if let Err(e) = guard.allow_changes(&changes) {
         // Reading still works, so go on without changes.
         eprintln!("change_folders: {e}. Files cannot be changed.");
         record.event(None, "changes off", &e)?;
-        guard.change_roots.clear();
+    }
+    if let Err(e) = guard.keep_in(&cfg_path.with_file_name("folders.yaml")) {
+        eprintln!("Allowed folders: {e}. The assistant asks for each folder again.");
+        record.event(None, "folders unreadable", &e)?;
     }
     let backups = data.join("old-versions");
     std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&backups).map_err(|e| format!("{}: {e}", backups.display()))?;
@@ -493,8 +507,7 @@ fn run() -> Result<(), String> {
             None => {}
         }
     }
-    let list = |v: &[std::path::PathBuf]| v.iter().map(|p| acts.shown(p, true)).collect::<Vec<_>>();
-    let shown_folders = (list(&acts.guard.roots), list(&acts.guard.change_roots));
+    let folders = acts.guard.clone();
     let shared = Arc::new(Mutex::new(record));
     let record = shared.clone();
     let (wake, inbox) = channel::<Wake>();
@@ -518,7 +531,7 @@ fn run() -> Result<(), String> {
         style: look::Look::new(cfg_path.with_file_name("look")),
     });
     let agent = Agent::new(cfg, acts, hub.clone())?;
-    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders: shown_folders, claude: agent.has_claude(), areas: agent.areas(), vocab: agent::vocab()? };
+    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders, claude: agent.has_claude(), areas: agent.areas(), vocab: agent::vocab()? };
     let conn = zbus::block_on(async { zbus::connection::Builder::session().allow_name_replacements(false).replace_existing_names(false).name("org.agentos.Agent1").serve_at(PATH, service).build().await }).map_err(|e| format!("D-Bus: {e}"))?;
 
     std::thread::spawn(move || {

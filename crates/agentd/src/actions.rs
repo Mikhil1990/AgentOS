@@ -18,7 +18,7 @@ use crate::browser::{self, Act, Address, Aim, Fail, Spot};
 use crate::changes::Web;
 use crate::clock::{self, Clock};
 use crate::convert::{Converters, Doc, MAX_DOC};
-use crate::guard::{Guard, Refused, holds_private_key};
+use crate::guard::{Guard, Refused, Wish, holds_private_key};
 use crate::search;
 use crate::tool::{Broken, Helper};
 
@@ -39,8 +39,6 @@ const OFFICE: [&str; 6] = ["docs.edit", "docs.export", "docs.set", "docs.write",
 /// What this computer has and the settings allow.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Has {
-    /// Changes to files.
-    pub changes: bool,
     pub office: bool,
     pub browser: bool,
     pub mail: bool,
@@ -52,9 +50,7 @@ pub fn offered(has: Has) -> Vec<&'static str> {
         "page" | "tabs" | "web" => has.browser,
         "email" => has.mail,
         "calendar" => has.calendar,
-        // A draft and an event can be undone too.
-        "undo" => has.changes || has.mail || has.calendar,
-        _ => (has.changes || READS.contains(&a)) && (has.office || !OFFICE.contains(&a)),
+        _ => has.office || !OFFICE.contains(&a),
     };
     ALL.into_iter().filter(|a| on(a)).collect()
 }
@@ -92,6 +88,8 @@ pub struct Done {
     pub full: String,
     /// `allow` or why the policy refused.
     pub policy: &'static str,
+    /// The place was refused, but the user can be asked to allow this folder (D90).
+    pub wish: Option<Wish>,
 }
 
 #[derive(Clone)]
@@ -143,7 +141,7 @@ pub fn arg<'a>(args: &'a [(String, String)], k: &str) -> Option<&'a str> {
 }
 
 pub fn plain(o: Outcome) -> Done {
-    Done { shown: o, full: String::new(), policy: "allow" }
+    Done { shown: o, full: String::new(), policy: "allow", wish: None }
 }
 
 pub fn refused(r: Refused, what: &str) -> Done {
@@ -242,6 +240,37 @@ impl Actions {
         }
     }
 
+    /// The folder that a reading call needs and that is not allowed yet.
+    pub fn wanted(&self, args: &[(String, String)]) -> Option<Wish> {
+        let p = self.resolve(arg(args, "file").or(arg(args, "folder"))?);
+        matches!(self.guard.check(&p), Err(Refused::Outside)).then(|| self.guard.wish(&p, false))?
+    }
+
+    /// The user's request names a place that is there, but not allowed yet. The model looks for names in
+    /// the allowed folders first, and would say that there is no such file (D90). True = `query` looks for
+    /// exactly this file, so one of the same name elsewhere is not the one that is meant.
+    pub fn named(&self, request: &str, query: &str) -> Option<(bool, String)> {
+        let quote = |c: char| "\"'`“”‘’".contains(c);
+        let words: Vec<&str> = request.split(|c: char| c.is_whitespace() || quote(c)).map(|w| w.trim_end_matches(|c| ".,;:!?)".contains(c))).filter(|w| !w.is_empty()).collect();
+        let new = |p: PathBuf| (matches!(self.guard.check(&p), Err(Refused::Outside)) && self.guard.wish(&p, false).is_some()).then_some(p);
+        let paths = request.split(quote).map(str::trim).chain(words.iter().copied()).filter(|w| w.starts_with("~/") || w.starts_with('/'));
+        if let Some(p) = paths.map(|w| self.guard.expand(w)).find_map(new) {
+            let at = self.shown(&p, p.is_dir());
+            let name = p.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+            let mut words = query.split(|c: char| c.is_whitespace() || "*/".contains(c)).filter(|w| !w.is_empty()).peekable();
+            let same = p.is_file() && words.peek().is_some() && words.all(|w| name.contains(&w.to_lowercase()));
+            return Some((same, format!("The request names {at}, which is there, but not in the folders searched here. Use this path in your next call; the user is then asked to allow it.")));
+        }
+        // "my Music folder": a folder of the home folder by its name, not just any word.
+        let folder = |(i, w): (usize, &&str)| {
+            let next = words.get(i + 1).is_some_and(|n| ["folder", "directory"].contains(n));
+            let same = |n: &str| n == *w || (next && n.eq_ignore_ascii_case(w));
+            fs::read_dir(&self.guard.home).ok()?.flatten().find(|e| e.file_name().to_str().is_some_and(same)).and_then(|e| new(e.path()).filter(|p| p.is_dir()))
+        };
+        let at = self.shown(&words.iter().enumerate().find_map(folder)?, true);
+        Some((false, format!("The request may mean the folder {at}, which was not searched here. Call files.find with folder={at}; the user is then asked to allow it.")))
+    }
+
     /// The arguments as a person reads them: the path in place of a handle.
     pub fn with_paths(&self, args: &[(String, String)]) -> Vec<(String, String)> {
         args.iter()
@@ -260,13 +289,7 @@ impl Actions {
 
     /// `~/…` in the home folder, a trailing `/` for a folder.
     pub fn shown(&self, p: &Path, dir: bool) -> String {
-        let s = match p.strip_prefix(&self.guard.home) {
-            Ok(r) if r.as_os_str().is_empty() => "~".to_string(),
-            Ok(r) => format!("~/{}", r.display()),
-            Err(_) => p.display().to_string(),
-        };
-        let s: String = s.chars().map(|c| if c.is_control() { '?' } else { c }).collect();
-        if dir && !s.ends_with('/') { s + "/" } else { s }
+        self.guard.shown(p, dir)
     }
 
     // ---------- files ----------
@@ -369,7 +392,7 @@ impl Actions {
                 Ok(_) => return not_found("folder", "files"),
                 Err(r) => return refused(r, "folder"),
             },
-            _ => (self.guard.roots.clone(), true),
+            _ => (self.guard.roots(), true),
         };
         let kind = arg(args, "type").unwrap_or("any").to_string();
         // "Everything" lists one level (01). Asked for one type of file, or for the biggest or newest
@@ -425,7 +448,7 @@ impl Actions {
         }
         let more = total - es.len();
         let rows = self.rows(&es);
-        Done { shown: Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow" }
+        Done { shown: Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow", wish: None }
     }
 
     fn files_get(&mut self, args: &[(String, String)]) -> Done {
@@ -476,7 +499,7 @@ impl Actions {
             return refused(Refused::Secret, "file");
         }
         let Some((shown, more)) = part(&text, args) else { return not_found("match", "files") };
-        Done { shown: Outcome { text: Some(shown), more, hint, ..blank(true) }, full: text, policy: "allow" }
+        Done { shown: Outcome { text: Some(shown), more, hint, ..blank(true) }, full: text, policy: "allow", wish: None }
     }
 
     // ---------- the browser ----------
@@ -524,7 +547,7 @@ impl Actions {
         let more = tabs.len().saturating_sub(MAX_ROWS);
         let full = record(&tabs, |t| format!("{}\t{}", t.title, t.url), false);
         tabs.truncate(MAX_ROWS);
-        Done { shown: Outcome { data: Some(self.tab_rows(&tabs)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow" }
+        Done { shown: Outcome { data: Some(self.tab_rows(&tabs)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow", wish: None }
     }
 
     fn tabs_get(&mut self, args: &[(String, String)]) -> Done {
@@ -543,7 +566,7 @@ impl Actions {
                 return plain(err("unavailable", Some(&format!("The page shows no text, also after a wait. It may have only pictures. {HINT_OWN}"))));
             }
             if let Some((shown, more)) = part(&text, args) {
-                return Done { shown: Outcome { data: page, text: Some(shown), more, ..blank(true) }, full: text, policy: "allow" };
+                return Done { shown: Outcome { data: page, text: Some(shown), more, ..blank(true) }, full: text, policy: "allow", wish: None };
             }
             // "Section 90" where the page says "Part 90": the model took the empty answer for proof.
             return match near(&text, arg(args, "match").unwrap_or("")) {
@@ -551,6 +574,7 @@ impl Actions {
                     shown: Outcome { data: page, text: Some(shown), more, hint: Some("No line has exactly these words. These lines have some of them.".into()), ..blank(true) },
                     full: text,
                     policy: "allow",
+                    wish: None,
                 },
                 None => plain(err("not_found", Some("No line of the page has any of these words. Try another word, or read it without match."))),
             };
@@ -634,7 +658,7 @@ impl Actions {
                 };
                 let full = format!("{}\n{}", tab.url, tab.title);
                 let data = self.tab_rows(std::slice::from_ref(&tab));
-                Done { shown: Outcome { changed: Some(changed.into()), data: Some(data), hint: hint.map(str::to_string), ..blank(true) }, full, policy: "allow" }
+                Done { shown: Outcome { changed: Some(changed.into()), data: Some(data), hint: hint.map(str::to_string), ..blank(true) }, full, policy: "allow", wish: None }
             }
             // It may have happened all the same.
             Err(d) if d.shown.error.as_deref() == Some("unavailable") => Done { shown: err("failed", Some("The browser did not say whether it worked. Read the page with tabs.get, and tell the user.")), ..d },
@@ -678,7 +702,7 @@ impl Actions {
                 _ => "The search page shows no list of results. Read its tab (see data) with tabs.get, or try other words.".into(),
             };
             let data = self.tab_rows(std::slice::from_ref(&page.tab));
-            return Done { shown: Outcome { data: Some(data), ..err("not_found", Some(&hint)) }, full: String::new(), policy: "allow" };
+            return Done { shown: Outcome { data: Some(data), ..err("not_found", Some(&hint)) }, full: String::new(), policy: "allow", wish: None };
         }
         self.hits(&hits, limit)
     }
@@ -688,7 +712,7 @@ impl Actions {
         let cell = |k: &str, v: &str| (k.to_string(), Scalar::Text(cut(v)));
         // An address that is cut would lead to another page.
         let rows = hits.iter().take(limit).map(|h| Ordered(vec![cell("title", &h.title), ("url".into(), Scalar::Text(h.url.clone())), cell("snippet", &h.snippet)])).collect();
-        Done { shown: Outcome { data: Some(Data::Rows(rows)), ..blank(true) }, full, policy: "allow" }
+        Done { shown: Outcome { data: Some(Data::Rows(rows)), ..blank(true) }, full, policy: "allow", wish: None }
     }
 
     /// Opens a page. Whether the user has to be asked before is decided by the caller.
@@ -705,13 +729,13 @@ impl Actions {
         };
         let data = self.tab_rows(std::slice::from_ref(&p.tab));
         let full = format!("{} {}\n{}", p.status.unwrap_or(0), p.tab.url, p.tab.title);
-        Done { shown: Outcome { changed: Some(format!("opened {url}")), data: Some(data), hint, ..blank(true) }, full, policy: "allow: the address is in the request" }
+        Done { shown: Outcome { changed: Some(format!("opened {url}")), data: Some(data), hint, ..blank(true) }, full, policy: "allow: the address is in the request", wish: None }
     }
 
     /// The newest files in the allowed folders, for the state summary: handle, path, time.
     pub fn recent(&mut self, n: usize) -> Vec<(String, String, String)> {
         let mut es: Vec<Entry> = Vec::new();
-        for b in self.guard.roots.clone() {
+        for b in self.guard.roots() {
             es.extend(self.walk(&b, true, |e| !e.dir).0);
         }
         es.sort_by(|a, b| b.modified.cmp(&a.modified).then(a.path.cmp(&b.path)));
@@ -829,7 +853,7 @@ impl Actions {
                 ])
             })
             .collect();
-        Done { shown: Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow" }
+        Done { shown: Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow", wish: None }
     }
 }
 

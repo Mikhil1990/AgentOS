@@ -11,10 +11,11 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use crate::actions::{Actions, Done, arg, err, plain};
+use crate::actions::{Actions, Done, arg, err, is_change, plain};
 use crate::agent::{End, Event, Stop, args_json};
+use crate::guard::Wish;
 use crate::approval::{self, Question, Said};
-use crate::changes::{Op, Plan, Undo, failed};
+use crate::changes::{Op, Plan, Undo, failed, full, row};
 use crate::locks::Locks;
 use crate::look::Look;
 use crate::queue::{Job, Queue};
@@ -65,6 +66,8 @@ pub struct Work {
     pub cancel: Arc<AtomicBool>,
     pub actions: Actions,
     pub reads: Reads,
+    /// Shared with the request: after a "no" to a folder it may not ask for another one.
+    pub no_folder: Arc<AtomicBool>,
 }
 
 pub enum News {
@@ -346,7 +349,7 @@ impl Hub {
             self.tell(&q);
         }
         let args = vec![("undo_id".to_string(), format!("u{change}"))];
-        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default() };
+        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default() };
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
@@ -363,12 +366,90 @@ impl Hub {
         });
     }
 
+    /// Asks the user for a folder (D90). `Err` holds the answer to the model when it is not allowed.
+    fn let_in(&self, w: &Work, wish: &Wish, waits: &dyn Fn()) -> Result<Result<(), Done>, Stop> {
+        let (id, place) = (w.request, w.actions.shown(&wish.folder, true));
+        let no = |policy, hint: &str| Ok(Err(Done { policy, ..plain(err("denied", Some(hint))) }));
+        let (title, means) = if wish.change {
+            ("Let AgentOS change files in this folder?", "AgentOS may read all files in it and in its subfolders. Before each change it still asks you.")
+        } else {
+            ("Let AgentOS read this folder?", "AgentOS may read all files in it and in its subfolders, without another question. It may not change them.")
+        };
+        let rows = [row("Folder", full(&wish.folder)), row("This means", means), row("Not included", "Hidden files, and what looks like a password or a key."), row("How long", "Until you remove the folder in Settings.")];
+        // Before the request, so that no text in it can take this line's place.
+        let question = format!("Q\tAllow this folder? Closing the window is not an answer.\n{}", approval::text(title, &rows, &[], &w.text, &w.program));
+        let kind = if wish.change { "change" } else { "read" };
+        self.rec().event(Some(id), &format!("folder asked: {kind}"), &question)?;
+        waits();
+        let what = format!("{} {place}", if wish.change { "Change files in" } else { "Read" });
+        let said = match self.ask_user(id, &what, question, &w.cancel) {
+            Err(e) => {
+                self.rec().event(Some(id), "folder not asked", &e)?;
+                return no("ask: no question window", "The user could not be asked for this folder. Tell the user.");
+            }
+            Ok(None) => return Err(Stop::Cancelled),
+            Ok(Some(yes)) => yes,
+        };
+        self.rec().event(Some(id), &format!("folder {}: {kind}", if said { "allowed" } else { "denied" }), &place)?;
+        if !said {
+            w.no_folder.store(true, Ordering::Relaxed);
+            self.emit(Event::Step(id, 0, "note", format!("You did not allow the folder {place}")));
+            return no("ask: no to the folder", if wish.change { "The user did not allow changes in this folder. Nothing was changed. Tell the user." } else { "The user did not allow reading this folder. Tell the user." });
+        }
+        if let Err(e) = w.actions.guard.allow(wish) {
+            self.rec().event(Some(id), "folder not kept", &e)?;
+            self.emit(Event::Step(id, 0, "note", format!("The folder {place} could not be saved: {e}")));
+            return Ok(Ok(()));
+        }
+        self.emit(Event::Step(id, 0, "note", format!("You allowed the folder {place}: {}", if wish.change { "I may read and change files there" } else { "I may read files there" })));
+        Ok(Ok(()))
+    }
+
+    /// The plan of a change. A folder that it needs is asked for first, each once.
+    fn first_plan(&self, w: &Work, waits: &dyn Fn()) -> Result<Result<Plan, Done>, Stop> {
+        let mut asked = Vec::new();
+        loop {
+            match self.plan(w) {
+                Err(Done { wish: Some(wish), .. }) if !asked.contains(&wish) && !w.no_folder.load(Ordering::Relaxed) => {
+                    if let Err(no) = self.let_in(w, &wish, waits)? {
+                        return Ok(Err(no));
+                    }
+                    asked.push(wish);
+                }
+                r => return Ok(r),
+            }
+        }
+    }
+
+    /// A reading call in a folder that is not allowed yet.
+    fn read(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
+        let mut a = w.actions.twin()?;
+        if let Some(wish) = a.wanted(&w.args)
+            && let Err(no) = self.let_in(w, &wish, waits)?
+        {
+            return Ok(no);
+        }
+        // As it is before the reading: a change during it counts as later.
+        let file = if w.action == "files.read" { a.guard.check(&a.resolve(arg(&w.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
+        let mut d = a.run(&w.action, &w.args);
+        if d.policy == "allow" {
+            d.policy = "ask: yes to the folder";
+        }
+        if let Some((v, p)) = file.filter(|_| d.shown.ok) {
+            guard(&w.reads).insert(p, v);
+        }
+        Ok(d)
+    }
+
     /// Lines up, plans, asks the user, does it, and writes it into the history.
     fn change(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
+        if !is_change(&w.action) {
+            return self.read(w, waits);
+        }
         let id = w.request;
         let (plan, _held) = loop {
             let over = self.locks.over();
-            let plan = match self.plan(w) {
+            let plan = match self.first_plan(w, waits)? {
                 Ok(p) => p,
                 Err(d) => return Ok(d),
             };
@@ -402,7 +483,7 @@ impl Hub {
         {
             return Ok(Done { policy: STALE, ..plain(err("conflict", Some("The file was changed after you read it. Read it again with files.read, then write the new text."))) });
         }
-        let question = approval::text(&plan, &w.text, &w.program);
+        let question = approval::text(&plan.title, &plan.rows, &plan.texts, &w.text, &w.program);
         let row = self.rec().change(id, w.call, &w.action, &args_json(&w.args), &plan.target, &question)?;
         waits();
         match self.ask_user(id, &format!("{}: {}", plan.title, plan.target), question, &w.cancel) {

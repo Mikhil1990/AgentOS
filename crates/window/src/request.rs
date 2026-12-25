@@ -253,7 +253,7 @@ impl App {
         // From the service, not from the model.
         c = match self.view_changes_of(e) {
             Some(changes) => c.push(changes),
-            None => c.push_maybe(e.steps.iter().find(|s| s.kind == "files" && !self.folders.1.is_empty()).map(|f| text::caption(&f.text))),
+            None => c.push_maybe(e.steps.iter().find(|s| s.kind == "files").map(|f| text::caption(&f.text))),
         };
         c = c.push_maybe(e.steps.iter().rev().find(|s| s.kind == "workflow").map(|w| text::caption(&w.text)));
         let mut buttons: Vec<Element<'a, Message>> = Vec::new();

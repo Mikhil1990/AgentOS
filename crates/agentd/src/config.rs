@@ -34,9 +34,9 @@ pub struct Config {
     /// The longest a request may work, in seconds, without the wait and the loading.
     #[serde(default = "seconds")]
     pub max_seconds: u64,
-    /// The folders the assistant may read.
+    /// The folders the assistant may read from the start. The user adds and removes others in the windows (D90).
     pub folders: Vec<String>,
-    /// The folders where files may be changed, each inside one of `folders`. None = read only.
+    /// The folders where files may be changed, each inside one of `folders`, from the start.
     #[serde(default)]
     pub change_folders: Vec<String>,
     /// The folder that `scripts/build-converters.sh` made. Default: `converters` in our data folder.

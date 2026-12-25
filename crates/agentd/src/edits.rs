@@ -285,7 +285,7 @@ impl Actions {
             text.push(format!("Notes on cells: {}.", notes.join("; ")));
         }
         let hint = hidden.then(|| "Long rows are cut. Ask for fewer columns with range to see all of a cell.".to_string());
-        Ok(Done { shown: Outcome { data: Some(Data::Rows(out)), text: Some(visible(&text.join("\n"), true)), more: (more > 0).then_some(more as u32), hint, ..blank(true) }, full, policy: "allow" })
+        Ok(Done { shown: Outcome { data: Some(Data::Rows(out)), text: Some(visible(&text.join("\n"), true)), more: (more > 0).then_some(more as u32), hint, ..blank(true) }, full, policy: "allow", wish: None })
     }
 }
 

@@ -103,6 +103,9 @@ pub enum Message {
     Undo(i64),
     Saved(Result<Vec<service::Saved>, String>),
     Forget(String),
+    Folders(Result<(Vec<String>, Vec<String>), String>),
+    /// The folder, and whether only changes in it end.
+    RemoveFolder(String, bool),
     /// A workflow is `new` (used again) or `paused`.
     State(String, &'static str),
     /// Workflow and question: ask it each time again.
@@ -143,6 +146,7 @@ pub struct App {
     asked: Vec<service::Asked>,
     /// Folders that may be read, and that may be changed.
     folders: (Vec<String>, Vec<String>),
+    folders_problem: String,
     /// What is switched on.
     areas: Vec<String>,
     /// The chosen look; what the desktop has.
@@ -244,7 +248,8 @@ impl App {
             Page::Workflows => self.call(|a| async move { a.workflows().await }, Message::Saved),
             Page::Changes => self.read_changes(),
             Page::Request(i) => self.read_whole(i),
-            _ => Task::none(),
+            // A yes in the question window may have added one.
+            Page::New | Page::Settings => self.call(|a| async move { a.folders().await }, Message::Folders),
         };
         Task::batch([top, read])
     }
@@ -507,6 +512,7 @@ impl cosmic::Application for App {
             early: Vec::new(),
             asked: Vec::new(),
             folders: Default::default(),
+            folders_problem: String::new(),
             areas: Vec::new(),
             look: LOOKS[0].into(),
             look_problem: String::new(),
@@ -649,6 +655,17 @@ impl cosmic::Application for App {
             Message::Token(id, t) => return self.call(move |a| async move { a.show_question_of(id, &t.unwrap_or_default()).await }, |_| Message::Nothing),
             Message::Rows(Ok(rows)) => (self.history, self.history_problem) = (rows, String::new()),
             Message::Rows(Err(e)) => self.history_problem = e,
+            Message::Folders(Ok(f)) => (self.folders, self.folders_problem) = (f, String::new()),
+            Message::Folders(Err(e)) => self.folders_problem = e,
+            Message::RemoveFolder(f, change) => {
+                return self.call(
+                    move |a| async move {
+                        a.remove_folder(&f, change).await?;
+                        a.folders().await
+                    },
+                    Message::Folders,
+                );
+            }
             Message::Saved(Ok(list)) => (self.workflows, self.workflows_problem) = (list, String::new()),
             Message::Saved(Err(e)) => self.workflows_problem = e,
             Message::Forget(name) => {

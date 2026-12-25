@@ -15,15 +15,15 @@ cat > "$d/prompt.$n"; cat "$d/answer.$n"
 /// In place of the question window: it counts, and says no, or what the file `say` has.
 const WINDOW: &str = "#!/bin/bash\nwhile IFS= read -r l && [ \"$l\" != . ]; do :; done\nd=$(dirname \"$0\"); echo x >> \"$d/windows\"\ncat \"$d/say\" >&0 2>/dev/null || echo deny >&0\n";
 
-struct World {
+pub struct World {
     agent: Agent,
-    hub: Arc<Hub>,
+    pub hub: Arc<Hub>,
     events: Receiver<Event>,
     /// Kept: its folder goes when it does.
-    web: Web,
+    pub web: Web,
 }
 
-fn world(more: &str, answers: &[&str]) -> World {
+pub fn world(more: &str, answers: &[&str]) -> World {
     let web = web();
     let at = |n: &str| web.h.0.join(n);
     for (n, t) in [("claude", CLAUDE), ("window", WINDOW)] {
@@ -72,10 +72,10 @@ impl World {
             self.agent.handle(j, "agentos".into());
         }
     }
-    fn one(&self, sql: &str) -> String {
+    pub fn one(&self, sql: &str) -> String {
         rusqlite::Connection::open(self.web.h.0.join("data/history.db")).unwrap().query_row(sql, [], |r| r.get::<_, Option<String>>(0)).unwrap().unwrap_or_default()
     }
-    fn file(&self, n: &str) -> String {
+    pub fn file(&self, n: &str) -> String {
         fs::read_to_string(PathBuf::from(&self.web.h.0).join(n)).unwrap_or_default()
     }
 }

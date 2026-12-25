@@ -12,8 +12,10 @@ unload_after_minutes: 15
 # needs_ram_mib: 3000
 # The longest a request may work.
 max_seconds: 300
+# The folders at the start. For another one the assistant asks in a window; Settings can remove each. What was allowed
+# or removed there stands in folders.yaml beside this file.
 folders: [~/Documents, ~/Downloads, ~/Desktop, ~/Pictures]
-# Files may be changed only here; every change asks first. Leave it out for read only.
+# Files may be changed here; every change asks first.
 change_folders: [~/Documents/AgentOS-Test]
 # The programs that open office files and PDF, made by scripts/build-converters.sh.
 # converters: ~/.local/share/agentos/converters

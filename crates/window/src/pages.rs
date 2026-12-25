@@ -27,8 +27,8 @@ impl App {
             c = c.push(button::custom(words).name(format!("{name}: {example}")).class(Button::ListItem(radius)).padding([s.space_xs, s.space_s]).width(Length::Fill).on_press(Message::Example(example)));
         }
         c = c.push(text::caption(match self.folders.1.as_slice() {
-            [] => "I only read your files: no folder is allowed for changes.".to_string(),
-            f => format!("I ask you before every change. I can change files in {}.", f.join(", ")),
+            [] => "I ask you before every change, and before I use a new folder.".to_string(),
+            f => format!("I ask you before every change, and before I use a new folder. I can change files in {}.", f.join(", ")),
         }));
         c.push_maybe(self.claude.then(|| text::caption(format!("\"Ask Claude\" is for web lookups that I cannot do yet. Claude does it once, and then I can repeat it. {TO_CLAUDE}")))).into()
     }
@@ -117,16 +117,30 @@ impl App {
         for (i, name) in ["Like the desktop", "Light", "Dark"].into_iter().enumerate() {
             look = look.add(radio(text::body(name), i, crate::LOOKS.iter().position(|l| *l == self.look), Message::Look));
         }
-        let list = |l: &[String]| if l.is_empty() { "None".to_string() } else { l.join("\n") };
+        let folders = |title: &'static str, l: &'_ [String], change: bool| {
+            let mut c = settings::section().title(title);
+            if l.is_empty() {
+                c = c.add(text::body("None"));
+            }
+            for f in l {
+                // Several buttons with the same word: the name says which.
+                let b = button::standard("Remove").name(format!("Remove {f}")).on_press(Message::RemoveFolder(f.clone(), change));
+                c = c.add(widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(text::body(f.clone()).width(Length::Fill)).push(b));
+            }
+            c
+        };
         let row = |name: &'static str, value: String| settings::item(name, text::body(value));
         let on: Vec<String> = EXAMPLES.iter().filter(|e| self.areas.iter().any(|a| a == e.0)).map(|e| e.1.to_string()).collect();
-        widget::column::with_capacity(5)
+        widget::column::with_capacity(8)
             .spacing(s.space_m)
             .push(text::title4("Settings"))
             .push(look)
             .push_maybe((!self.look_problem.is_empty()).then(|| text::caption(&self.look_problem)))
-            .push(settings::section().title("Folders").add(row("I may read", list(&self.folders.0))).add(row("I may change files, after your OK", list(&self.folders.1))))
-            .push(settings::section().title("Switched on").add(row("Areas", list(&on))).add(row("Ask Claude", if self.claude { "On" } else { "Off" }.into())))
+            .push(folders("Folders that I may read", &self.folders.0, false))
+            .push(folders("Folders where I may change files, after your OK", &self.folders.1, true))
+            .push(text::caption("When a request needs another folder, I ask you for it."))
+            .push_maybe((!self.folders_problem.is_empty()).then(|| text::caption(&self.folders_problem)))
+            .push(settings::section().title("Switched on").add(row("Areas", if on.is_empty() { "None".into() } else { on.join("\n") })).add(row("Ask Claude", if self.claude { "On" } else { "Off" }.into())))
             .into()
     }
 }
