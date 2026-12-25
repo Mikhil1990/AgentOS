@@ -178,7 +178,7 @@ fn a_sent_draft_cannot_be_undone() {
     use crate::changes::{Op, Undo};
     let h = home();
     let r = crate::record::Record::open(&h.0.join("data/history.db")).unwrap();
-    let q = r.request(r.setup("s").unwrap(), "x", None, "me").unwrap();
+    let q = r.request(r.setup("s").unwrap(), "x", "me").unwrap();
     let mut made = Vec::new();
     for id in ["1", "12"] {
         let c = r.change(q, None, "email.create", "{}", "t", "?").unwrap();
@@ -198,7 +198,7 @@ fn record_keeps_everything_and_is_private() {
     let r = crate::record::Record::open(&db).unwrap();
     let s = r.setup("model a").unwrap();
     assert_eq!((r.setup("model a").unwrap(), r.setup("model b").unwrap() != s), (s, true));
-    let q = r.request(s, "find it", None, "agentos").unwrap();
+    let q = r.request(s, "find it", "agentos").unwrap();
     r.input(q, "STATE", "[]").unwrap();
     let body = "{\"messages\":[\"é \\n\"]}";
     let t = r.turn(q, 1, body).unwrap();
@@ -208,11 +208,13 @@ fn record_keeps_everything_and_is_private() {
     assert!(!r.rate(q, "good", "").unwrap(), "not finished yet");
     r.end(q, "reply", "here", None).unwrap();
     assert!(r.rate(q, "wrong", "it was in Documents").unwrap());
-    let open = r.request(s, "never finished", Some(q), "agentos").unwrap();
+    let open = r.request(s, "never finished", "python3").unwrap();
+    let asked = r.question(q, c, "Which day?", "Friday | Saturday").unwrap();
+    r.question_end(asked, "Friday").unwrap();
     drop(r);
     assert_eq!(fs::metadata(&db).unwrap().permissions().mode() & 0o777, 0o600);
     assert_eq!(fs::metadata(h.0.join("data")).unwrap().permissions().mode() & 0o777, 0o700);
-    // After a restart everything is there, and the open request is marked. It was an answer, so it is not offered again.
+    // After a restart everything is there, and the open request is marked. It was not of the window, so it is not offered again.
     let mut r = crate::record::Record::open(&db).unwrap();
     assert!(r.lost().is_empty());
     let db = rusqlite::Connection::open(&db).unwrap();
@@ -220,6 +222,7 @@ fn record_keeps_everything_and_is_private() {
     assert_eq!(one("select body from turns"), body);
     assert_eq!(one("select args || args_used || result_shown || result_full from calls"), "{}{\"query\":\"*\"}shortlong");
     assert_eq!(one("select thinking || raw_reply from turns"), "hmdata: x");
+    assert_eq!(one("select text || options || answer from questions where answered_ms >= t_ms"), "Which day?Friday | SaturdayFriday");
     assert_eq!(one(&format!("select end_kind from requests where id={open}")), "interrupted");
     assert_eq!(one(&format!("select rating || rating_note from requests where id={q}")), "wrongit was in Documents");
 }
@@ -240,7 +243,7 @@ fn a_record_from_before_the_queue_still_opens() {
         .unwrap();
     for _ in 0..2 {
         let r = crate::record::Record::open(&db).unwrap();
-        let q = r.request(1, "new", None, "python3").unwrap();
+        let q = r.request(1, "new", "python3").unwrap();
         r.run(q).unwrap();
     }
     let got: String = rusqlite::Connection::open(&db).unwrap().query_row("select group_concat(request || ifnull(program, '-') || (run_ms is not null)) from requests", [], |r| r.get(0)).unwrap();
@@ -253,8 +256,8 @@ fn lost_requests_of_the_window_are_offered_once() {
     let db = h.0.join("lost.db");
     let r = crate::record::Record::open(&db).unwrap();
     let s = r.setup("m").unwrap();
-    let id = r.request(s, "find it", None, crate::WINDOW).unwrap();
-    r.request(s, "a test", None, "python3").unwrap();
+    let id = r.request(s, "find it", crate::WINDOW).unwrap();
+    r.request(s, "a test", "python3").unwrap();
     drop(r);
     let mut r = crate::record::Record::open(&db).unwrap();
     assert_eq!((r.lost(), r.lost()), (vec![(id, "find it".to_string())], vec![]));
@@ -452,7 +455,7 @@ pub mod changes {
         let db = t.h.0.join("h.db");
         let r = crate::record::Record::open(&db).unwrap();
         let s = r.setup("x").unwrap();
-        let q = r.request(s, "x", None, "agentos").unwrap();
+        let q = r.request(s, "x", "agentos").unwrap();
         // The file itself is very old; the changes are not.
         fs::File::options().write(true).open(t.p("a.txt")).unwrap().set_modified(std::time::UNIX_EPOCH).unwrap();
         let mut ids = vec![];
@@ -815,7 +818,7 @@ pub mod changes {
         let u = t.act("files.write", &[("file", "~/Documents/T/a.txt"), ("content", "agent")]);
         let r = Record::open(&db).unwrap();
         let s = r.setup("m").unwrap();
-        let q = r.request(s, "write it", None, "agentos").unwrap();
+        let q = r.request(s, "write it", "agentos").unwrap();
         let add = |state: &str| {
             let c = r.change(q, None, "files.write", "{}", "~/a", "T\tx").unwrap();
             match state {
@@ -846,7 +849,7 @@ pub mod changes {
         let r = Record::open(&t.h.0.join("data/history.db")).unwrap();
         let s = r.setup("m").unwrap();
         let add = |program: &str, state: &str| {
-            let q = r.request(s, "x", None, program).unwrap();
+            let q = r.request(s, "x", program).unwrap();
             let c = r.change(q, None, "files.write", "{}", "~/a", "").unwrap();
             r.change_end(c, state, "", None).unwrap();
             (q, c)
@@ -856,7 +859,7 @@ pub mod changes {
         assert_eq!((ids(None).len(), ids(Some("other"))), (4, vec![b]));
         assert_eq!((r.program_of(a).unwrap(), r.program_of(b).unwrap()), ("agentos".into(), "other".into()));
         assert!(r.program_of(99).is_err());
-        let none = r.request(s, "only reads", None, "agentos").unwrap();
+        let none = r.request(s, "only reads", "agentos").unwrap();
         // One that failed may have broken off in the middle, so nothing is promised.
         assert_eq!([q1, q3, q4, none].map(|q| r.changed_nothing(q).unwrap()), [false, true, false, true]);
     }

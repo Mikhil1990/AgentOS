@@ -111,7 +111,7 @@ async fn program(conn: &Connection, client: &str) -> String {
 #[interface(name = "org.agentos.Agent1")]
 impl Service {
     /// Puts a request in the queue and returns its number. Where it stands, its steps and the
-    /// answer come as signals. After a question, the next request of the same program answers it.
+    /// answer come as signals. It never answers a question: `Answer` does.
     async fn ask(&self, text: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
         let text = text.trim();
         if text.is_empty() || text.len() > MAX_REQUEST {
@@ -125,9 +125,8 @@ impl Service {
         if q.full(&client, front) {
             return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
         }
-        let question = q.question(&client);
-        let id = lock(&self.hub.record).request(self.setup, text, question, &program).map_err(oops)?;
-        q.push(id, &client, text, question, front);
+        let id = lock(&self.hub.record).request(self.setup, text, &program).map_err(oops)?;
+        q.push(id, &client, text, front);
         // Try the model again, if it failed before.
         q.go_on();
         self.hub.tell(&q);
@@ -136,7 +135,7 @@ impl Service {
     }
 
     /// Like `Ask`, but Claude does it with the web actions of this service, and then writes a workflow
-    /// for the local model (D85). The request and the pages it reads go to Anthropic. It never answers an open question.
+    /// for the local model (D85). The request and the pages it reads go to Anthropic.
     async fn ask_claude(&self, text: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
         if !self.claude {
             return Err(fdo::Error::NotSupported("Claude is not set up in the settings.".into()));
@@ -153,12 +152,38 @@ impl Service {
         if q.full(&client, front) {
             return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
         }
-        q.forget_question(&client);
-        let id = lock(&self.hub.record).request(self.setup, text, None, &program).map_err(oops)?;
+        let id = lock(&self.hub.record).request(self.setup, text, &program).map_err(oops)?;
         q.push_claude(id, &client, text, front);
         self.hub.tell(&q);
         self.wake.send(Wake::Look).map_err(oops)?;
         Ok(id)
+    }
+
+    /// Answers what a request asks with the signal `Asks`; an empty text = "You decide". The answer goes to
+    /// the model that asked, as text. It is never a yes to a change: only the question window can give
+    /// that (D70). Taken only from the program that made the request.
+    async fn answer(&self, request: i64, text: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<()> {
+        let text = text.trim();
+        if text.len() > MAX_REQUEST {
+            return Err(fdo::Error::InvalidArgs(format!("an answer has at most {MAX_REQUEST} characters")));
+        }
+        let over = || oops("This question is no longer open.");
+        let client = sender(&header)?;
+        let owner = lock(&self.hub.queue).aside_of(request);
+        let (owner, its_program) = owner.ok_or_else(over)?;
+        // A program that was started again has a new name on D-Bus; the old one is then gone.
+        if owner != client {
+            let there = fdo::DBusProxy::new(conn).await.map_err(oops)?.name_has_owner(owner.as_str().try_into().map_err(oops)?).await?;
+            if there || its_program.is_empty() || its_program != program(conn, &client).await {
+                return Err(fdo::Error::AccessDenied("Only the program that made the request can answer.".into()));
+            }
+        }
+        if self.hub.answer(request, text).map_err(oops)? { Ok(()) } else { Err(over()) }
+    }
+
+    /// What requests ask the user now, as in the signal `Asks`.
+    fn asking(&self) -> Vec<(i64, String, Vec<String>)> {
+        self.hub.asks.list()
     }
 
     /// Can Claude be asked?
@@ -183,11 +208,15 @@ impl Service {
     /// Stops a request or takes it out of the queue; 0 stops whatever runs, or else the one whose
     /// question is open.
     fn cancel(&self, request: i64) -> fdo::Result<bool> {
-        let mut q = lock(&self.hub.queue);
+        let running = lock(&self.hub.queue).running();
         let request = match request {
-            0 => q.running().or_else(|| self.hub.desk.list().first().map(|l| l.0)).unwrap_or(0),
+            0 => running.or_else(|| self.hub.desk.list().first().map(|l| l.0)).or_else(|| self.hub.asks.list().first().map(|l| l.0)).unwrap_or(0),
             r => r,
         };
+        if self.hub.stop_ask(request) {
+            return Ok(true);
+        }
+        let mut q = lock(&self.hub.queue);
         if let Some(stop) = q.stopper(request) {
             stop.store(true, Ordering::Relaxed);
             return Ok(true);
@@ -216,12 +245,6 @@ impl Service {
     /// Loads the model ahead of a request (the window calls it when it opens).
     fn load(&self) -> fdo::Result<()> {
         self.wake.send(Wake::Load).map_err(oops)
-    }
-
-    /// The next request of this program does not answer its open question.
-    fn new_topic(&self, #[zbus(header)] header: Header<'_>) -> fdo::Result<()> {
-        lock(&self.hub.queue).forget_question(&sender(&header)?);
-        Ok(())
     }
 
     /// State and text, as in the `StateChanged` signal.
@@ -289,7 +312,7 @@ impl Service {
         let rec = lock(&self.hub.record);
         let row = rec.changes(u32::MAX, None).map_err(oops)?.into_iter().find(|c| c.id == change && c.can_undo).ok_or_else(|| oops("This change cannot be undone."))?;
         let text = format!("Undo: {}", row.result);
-        let id = rec.request(self.setup, &text, None, &program).map_err(oops)?;
+        let id = rec.request(self.setup, &text, &program).map_err(oops)?;
         rec.undo_request(id, change).map_err(oops)?;
         q.push_undo(id, &client, &text, change, front);
         self.hub.tell(&q);
@@ -315,6 +338,9 @@ impl Service {
     /// `waiting` (another question is open), `open`, `closed` (no window shows it), `answered`.
     #[zbus(signal)]
     async fn approval(emitter: &SignalEmitter<'_>, request: i64, state: &str, text: &str) -> zbus::Result<()>;
+    /// The model of a request asks the user: the question, and up to 4 choices. See `Answer`.
+    #[zbus(signal)]
+    async fn asks(emitter: &SignalEmitter<'_>, request: i64, question: &str, options: Vec<String>) -> zbus::Result<()>;
     /// Sent when the queue changes: how many requests are before this one; 0 = it runs now.
     #[zbus(signal)]
     async fn queued(emitter: &SignalEmitter<'_>, request: i64, before: u32) -> zbus::Result<()>;
@@ -404,6 +430,7 @@ fn run() -> Result<(), String> {
             let _ = lock(&look).send(Wake::Look);
         }),
         desk: Default::default(),
+        asks: Default::default(),
         locks: Default::default(),
         question_program,
         backups,
@@ -457,6 +484,7 @@ fn run() -> Result<(), String> {
                 }
                 Event::Step(id, n, k, t) => Service::step(&emitter, *id, *n, k, t).await,
                 Event::Approval(id, s, t) => Service::approval(&emitter, *id, s, t).await,
+                Event::Asks(id, q, o) => Service::asks(&emitter, *id, q, o.clone()).await,
                 Event::Queued(id, n) => Service::queued(&emitter, *id, *n).await,
                 Event::Finished(id, k, t) => Service::finished(&emitter, *id, k, t).await,
             }

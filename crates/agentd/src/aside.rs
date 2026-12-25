@@ -7,7 +7,7 @@ use std::os::unix::fs::MetadataExt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::Sender;
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
@@ -34,6 +34,7 @@ pub struct Hub {
     /// Tells the agent thread to look into the queue.
     pub look: Box<dyn Fn() + Send + Sync>,
     pub desk: Desk,
+    pub asks: Asks,
     pub locks: Locks,
     /// The question window, and where old versions of files are kept.
     pub question_program: PathBuf,
@@ -159,6 +160,30 @@ impl Desk {
     }
 }
 
+// ---------- what a model asks the user in words (D87) ----------
+
+/// The open questions, one at most of each request. They are answered in the main window, and an
+/// answer only goes to the model as text: it allows nothing. A yes to a change comes from `Desk` alone.
+#[derive(Default)]
+pub struct Asks(Mutex<Vec<Ask>>);
+
+struct Ask {
+    request: i64,
+    /// Its number in the record.
+    row: i64,
+    text: String,
+    options: Vec<String>,
+    /// Leads to the request that asked, so to the same model.
+    out: Sender<String>,
+}
+
+impl Asks {
+    /// Request, question, choices.
+    pub fn list(&self) -> Vec<(i64, String, Vec<String>)> {
+        guard(&self.0).iter().map(|a| (a.request, a.text.clone(), a.options.clone())).collect()
+    }
+}
+
 // ---------- the changes ----------
 
 impl Hub {
@@ -187,8 +212,8 @@ impl Hub {
         };
         let saved = self.rec().end(id, &kind, &answer, error.as_deref());
         // Said by us from the record, because the model may say that it did something when it did
-        // not. An `ask` is not over yet, and an undo from the history says it itself.
-        if !["ask", "undo"].contains(&kind.as_str()) && self.rec().changed_nothing(id).unwrap_or(false) {
+        // not. An undo from the history says it itself.
+        if kind != "undo" && self.rec().changed_nothing(id).unwrap_or(false) {
             self.emit(Event::Step(id, 0, "files", "No file was changed.".into()));
         }
         let shown = match (error, saved) {
@@ -197,6 +222,53 @@ impl Hub {
             (None, Ok(())) => answer,
         };
         (kind, shown)
+    }
+
+    /// The running request asks the user and steps aside. The answer comes through the channel.
+    pub fn ask(&self, job: &Job, call: i64, text: &str, options: Vec<String>) -> Result<Receiver<String>, Stop> {
+        let (out, answer) = channel();
+        let mut q = guard(&self.queue);
+        // A stop that came just now would find no one who looks at its sign.
+        if job.cancel.load(Ordering::Relaxed) {
+            return Err(Stop::Cancelled);
+        }
+        let row = self.rec().question(job.id, call, text, &options.join(" | "))?;
+        q.step_aside();
+        guard(&self.asks.0).push(Ask { request: job.id, row, text: text.into(), options: options.clone(), out });
+        self.tell(&q);
+        self.emit(Event::Asks(job.id, text.into(), options));
+        Ok(answer)
+    }
+
+    /// The user's answer; an empty one = "You decide". False when this request asks nothing.
+    pub fn answer(&self, request: i64, text: &str) -> Result<bool, String> {
+        {
+            let mut q = guard(&self.queue);
+            let mut l = guard(&self.asks.0);
+            let Some(i) = l.iter().position(|a| a.request == request) else { return Ok(false) };
+            self.rec().question_end(l[i].row, text)?;
+            let _ = l.remove(i).out.send(text.to_string());
+            q.back(request);
+            // Try the model again, if it failed before.
+            q.go_on();
+            self.tell(&q);
+        }
+        (self.look)();
+        Ok(true)
+    }
+
+    /// Stops a request that waits for an answer. False when it does not.
+    pub fn stop_ask(&self, request: i64) -> bool {
+        let found = {
+            // With the queue, as in `answer`: only one of the two gets the question.
+            let _q = guard(&self.queue);
+            let mut l = guard(&self.asks.0);
+            l.iter().position(|a| a.request == request).map(|i| l.remove(i)).is_some()
+        };
+        if found {
+            self.end_aside(request, Err(Stop::Cancelled));
+        }
+        found
     }
 
     /// Ends a request that stepped aside, without the agent thread.

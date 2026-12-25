@@ -41,12 +41,12 @@ while [ $# -gt 0 ]; do [ "$1" = --profile ] && P=$2; shift; done
 echo '{"ws_port": 9}' > "$P/WebDriverBiDiServer.json"; exec sleep 100
 "#;
 
-struct Web {
-    a: Actions,
-    h: Home,
+pub struct Web {
+    pub a: Actions,
+    pub h: Home,
 }
 
-fn web() -> Web {
+pub fn web() -> Web {
     let h = home();
     let put = |n: &str, t: &str| {
         fs::write(h.0.join(n), t).unwrap();

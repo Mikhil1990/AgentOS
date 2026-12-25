@@ -19,6 +19,7 @@ const LOST: &str = "interrupted";
 const AFTER: [&str; 2] = ["files", "workflow"];
 /// Said before the click, because the click is the yes.
 const TO_CLAUDE: &str = "Your request, and the web pages that Claude reads for it, go to Anthropic. Your files, mail and calendar do not.";
+const ANSWER_TO_CLAUDE: &str = "Your answer goes to Anthropic.";
 const WIDTH: f32 = 760.0;
 
 fn main() -> cosmic::iced::Result {
@@ -48,7 +49,10 @@ pub enum Message {
     Lost(Vec<(i64, String)>),
     /// Sends such a request again.
     Again(usize),
-    NewTopic,
+    /// The text field of a question, and its answer; an empty one = "You decide".
+    Reply(usize, String),
+    Answer(usize, String),
+    Answered(usize, Result<(), String>),
     Fold(usize),
     Mark(usize, &'static str),
     Note(usize, String),
@@ -82,8 +86,8 @@ struct Entry {
     /// Known when the service has answered `Ask`.
     id: Option<i64>,
     request: String,
-    /// It answers a question or undoes something, so it cannot be sent again.
-    answer: bool,
+    /// It undoes something, so it cannot be sent again.
+    undo: bool,
     /// Claude does it.
     claude: bool,
     /// How many requests are before it; `None` = it runs or is over.
@@ -98,17 +102,22 @@ struct Entry {
     note: String,
     note_open: bool,
     problem: Option<String>,
+    /// The model asks the user: question and choices. The request waits.
+    asks: Option<(String, Vec<String>)>,
+    /// What stands in the field for the answer.
+    reply: String,
 }
 
 impl Entry {
-    fn new(id: Option<i64>, request: String, answer: bool) -> Entry {
-        Entry { id, request, answer, claude: false, before: None, started: Instant::now(), steps: Vec::new(), end: None, seconds: 0.0, folded: false, rating: "", note: String::new(), note_open: false, problem: None }
+    fn new(id: Option<i64>, request: String, undo: bool) -> Entry {
+        Entry { id, request, undo, claude: false, before: None, started: Instant::now(), steps: Vec::new(), end: None, seconds: 0.0, folded: false, rating: "", note: String::new(), note_open: false, problem: None, asks: None, reply: String::new() }
     }
 
     fn finish(&mut self, kind: &str, text: String) {
         self.seconds = self.started.elapsed().as_secs_f32();
         self.folded = true;
         self.before = None;
+        self.asks = None;
         self.end = Some((kind.to_string(), text));
     }
 }
@@ -141,8 +150,8 @@ pub struct App {
 }
 
 impl App {
-    fn add(&mut self, id: Option<i64>, request: String, answer: bool) -> usize {
-        self.entries.push(Entry::new(id, request, answer));
+    fn add(&mut self, id: Option<i64>, request: String, undo: bool) -> usize {
+        self.entries.push(Entry::new(id, request, undo));
         self.entries.len() - 1
     }
 
@@ -157,7 +166,7 @@ impl App {
     /// The entry that the model works on now, or else the first one that waits for the user.
     fn running(&self) -> Option<&Entry> {
         let mut l = self.entries.iter().filter(|e| e.end.is_none() && e.before.is_none());
-        l.clone().find(|e| self.waits(e).is_none()).or_else(|| l.next())
+        l.clone().find(|e| self.waits(e).is_none() && e.asks.is_none()).or_else(|| l.next())
     }
 
     /// Why an entry waits, if it stepped aside.
@@ -173,20 +182,6 @@ impl App {
     /// One of our requests runs or waits.
     fn unfinished(&self) -> bool {
         self.entries.iter().any(|e| e.end.is_none())
-    }
-
-    /// The entry whose question the next request answers: the newest one, as in the service.
-    fn question(&self) -> Option<usize> {
-        self.entries.iter().rposition(|e| e.end.as_ref().is_some_and(|(k, _)| k == "ask"))
-    }
-
-    /// The open question is answered or dropped. The service keeps one per window, so all go.
-    fn close_question(&mut self) {
-        for (k, _) in self.entries.iter_mut().filter_map(|e| e.end.as_mut()) {
-            if k == "ask" {
-                *k = "reply".into();
-            }
-        }
     }
 
     fn can_stop(&self) -> bool {
@@ -221,17 +216,13 @@ impl App {
     }
 
     fn send(&mut self, request: String) -> Task<Message> {
-        let answer = self.question().is_some();
-        self.close_question();
-        let i = self.add(None, request.clone(), answer);
+        let i = self.add(None, request.clone(), false);
         let ask = self.call(move |a| async move { a.ask(&request).await }, move |r| Message::Asked(i, r));
         // A click on the button took the focus away.
         Task::batch([ask, self.to_end(), text_input::focus(self.input_id.clone())])
     }
 
     fn send_claude(&mut self, request: String) -> Task<Message> {
-        // It is never the answer to a question.
-        self.close_question();
         let i = self.add(None, request.clone(), false);
         self.entries[i].claude = true;
         let ask = self.call(move |a| async move { a.ask_claude(&request).await }, move |r| Message::Asked(i, r));
@@ -275,6 +266,7 @@ impl App {
                         None => self.add(Some(id), text, false),
                     };
                     self.entries[i].before = (n > 0).then_some(n);
+                    self.entries[i].asks = before.asking.iter().find(|a| a.0 == id).map(|a| (a.1.clone(), a.2.clone()));
                     self.entries[i].claude |= before.steps.iter().any(|s| s.0 == id && s.2 == "claude");
                     self.entries[i].steps = before.steps.iter().filter(|s| s.0 == id).map(|(_, n, kind, text)| Step { n: *n, kind: kind.clone(), text: text.clone() }).collect();
                 }
@@ -285,7 +277,6 @@ impl App {
                 (self.state, self.state_text) = ("none".into(), why);
                 self.early.clear();
                 self.asked.clear();
-                self.close_question();
                 for e in self.entries.iter_mut().filter(|e| e.end.is_none()) {
                     e.finish(LOST, String::new());
                 }
@@ -317,6 +308,12 @@ impl App {
                 }
                 Task::none()
             }
+            Update::Asks(id, question, options) => {
+                if let Some(e) = self.entry(id).filter(|e| e.end.is_none()) {
+                    (e.asks, e.reply, e.problem) = (Some((question, options)), String::new(), None);
+                }
+                self.to_end()
+            }
             Update::Approval(id, state, text) => {
                 match self.asked.iter_mut().find(|a| a.0 == id) {
                     Some(a) => (a.1, a.2) = (state, text),
@@ -338,10 +335,14 @@ impl App {
         let s = theme::spacing();
         let mut c = widget::column::with_capacity(6).spacing(s.space_xs).push(text::heading(&e.request));
         if !e.folded {
-            for step in e.steps.iter().filter(|s| !AFTER.contains(&s.kind.as_str())) {
+            // The question that is open stands in its card.
+            let open = e.asks.as_ref().and_then(|_| e.steps.iter().rposition(|s| s.kind == "question"));
+            for (_, step) in e.steps.iter().enumerate().filter(|(k, s)| !AFTER.contains(&s.kind.as_str()) && Some(*k) != open) {
                 c = c.push(match step.kind.as_str() {
                     "call" => widget::container(selectable_text(&step.text)).padding([0, 0, 0, s.space_s]),
                     "result" => widget::container(selectable_text(&step.text).size(12.0)).padding([0, 0, 0, s.space_l]),
+                    "question" => widget::container(selectable_text(format!("I asked: {}", step.text))).padding([0, 0, 0, s.space_s]),
+                    "answer" => widget::container(selectable_text(format!("You: {}", step.text))).padding([0, 0, 0, s.space_s]),
                     _ => widget::container(text::caption(&step.text)).padding([0, 0, 0, s.space_s]),
                 });
             }
@@ -353,6 +354,9 @@ impl App {
                 .push(text::caption(format!("Waiting, {n} before it")))
                 .push_maybe(e.id.map(|id| button::text("Cancel").on_press(Message::Drop(id))));
             return c.push(line).into();
+        }
+        if let Some((question, options)) = &e.asks {
+            return c.push(self.view_question(i, e, question, options)).into();
         }
         let Some((kind, answer)) = &e.end else {
             let waits = self.waits(e);
@@ -389,7 +393,7 @@ impl App {
             c = c.push(text::caption(&w.text));
         }
         let mut row = widget::row::with_capacity(5).spacing(s.space_xs).align_y(Alignment::Center);
-        if kind == LOST && !e.answer {
+        if kind == LOST && !e.undo {
             row = row.push(button::suggested("Send again").on_press(Message::Again(i)));
         } else if e.id.is_some() {
             for (name, value) in [("Good", "good"), ("Wrong", "wrong")] {
@@ -402,7 +406,7 @@ impl App {
             row = row.push(button::text(if e.folded { "Show steps" } else { "Hide steps" }).on_press(Message::Fold(i)));
         }
         // The local model did not manage: Claude shows how.
-        if self.claude && !e.claude && !e.answer && ["reply", "suggest", "stopped", "error"].contains(&kind.as_str()) {
+        if self.claude && !e.claude && !e.undo && ["reply", "suggest", "stopped", "error"].contains(&kind.as_str()) {
             row = row.push(claude_button(button::text("Let Claude do it").on_press(Message::AskClaude(Some(i)))));
         }
         c = c.push(row.push(text::caption(format!("{:.1} s", e.seconds))));
@@ -417,6 +421,37 @@ impl App {
             c = c.push(text::caption(p));
         }
         c.into()
+    }
+
+    /// The card of a question. It has a field of its own; the request box always starts a new request.
+    fn view_question<'a>(&'a self, i: usize, e: &'a Entry, question: &'a str, options: &'a [String]) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let choice = |o: &'a String| button::standard(short(o, 60)).on_press(Message::Answer(i, o.clone())).into();
+        let mut buttons: Vec<Element<'a, Message>> = options.iter().map(choice).collect();
+        buttons.push(button::text("You decide").on_press(Message::Answer(i, String::new())).into());
+        let reply = e.reply.trim();
+        let field = text_input(if options.is_empty() { "Your answer" } else { "Another answer" }, &e.reply)
+            .on_input(move |t| Message::Reply(i, t))
+            .on_submit(move |t| if t.trim().is_empty() { Message::Nothing } else { Message::Answer(i, t.trim().to_string()) })
+            .width(Length::Fill);
+        let send = button::suggested("OK").on_press_maybe((!reply.is_empty()).then(|| Message::Answer(i, reply.to_string())));
+        let card = widget::column::with_capacity(6)
+            .spacing(s.space_s)
+            .push(selectable_text(question))
+            .push(widget::flex_row(buttons).row_spacing(s.space_xs).column_spacing(s.space_xs))
+            .push(widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(field).push(send))
+            .push_maybe(e.claude.then(|| text::caption(ANSWER_TO_CLAUDE)))
+            .push_maybe(e.problem.as_ref().map(text::caption));
+        let foot = widget::row::with_capacity(2)
+            .spacing(s.space_xs)
+            .align_y(Alignment::Center)
+            .push(text::caption("This request waits for your answer."))
+            .push_maybe(e.id.map(|id| button::text("Cancel").on_press(Message::Drop(id))));
+        widget::column::with_capacity(2)
+            .spacing(s.space_xs)
+            .push(widget::container(card).padding(s.space_s).width(Length::Fill).class(theme::Container::Card))
+            .push(foot)
+            .into()
     }
 
     fn view_history<'a>(&'a self, rows: &'a [service::Row]) -> Element<'a, Message> {
@@ -488,7 +523,6 @@ impl App {
                 .into();
         }
         match self.state.as_str() {
-            "ready" if self.question().is_some() => row.push(text::caption("It waits for your answer.")).push(button::text("Ask something else").on_press(Message::NewTopic)),
             "ready" => row.push(text::caption("Ready")),
             "busy" => row.push(text::caption("Working")),
             "loading" => row.push(widget::progress_bar::indeterminate_circular().size(18.0)).push(text::caption("Loading the model. You can already type.")),
@@ -506,6 +540,10 @@ impl App {
 
 fn claude_button<'a>(b: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
     widget::tooltip(b, text::body(TO_CLAUDE), widget::tooltip::Position::Top).into()
+}
+
+fn short(t: &str, n: usize) -> String {
+    if t.chars().count() > n { t.chars().take(n - 1).chain(['…']).collect() } else { t.into() }
 }
 
 fn action_word(action: &str) -> &str {
@@ -725,10 +763,18 @@ impl cosmic::Application for App {
                 let request = self.entries[i].request.clone();
                 return if self.entries[i].claude { self.send_claude(request) } else { self.send(request) };
             }
-            Message::NewTopic => {
-                self.close_question();
-                let new = self.call(|a| async move { a.new_topic().await }, |_| Message::Nothing);
-                return Task::batch([new, text_input::focus(self.input_id.clone())]);
+            Message::Reply(i, t) => self.entries[i].reply = t,
+            Message::Answer(i, t) => {
+                let Some(id) = self.entries[i].id.filter(|_| self.entries[i].asks.is_some()) else { return Task::none() };
+                return self.call(move |a| async move { a.answer(id, &t).await }, move |r| Message::Answered(i, r));
+            }
+            Message::Answered(i, r) => {
+                let e = &mut self.entries[i];
+                match r {
+                    Ok(()) => (e.asks, e.reply, e.problem) = (None, String::new(), None),
+                    Err(why) => e.problem = Some(format!("The answer was not sent: {why}")),
+                }
+                return text_input::focus(self.input_id.clone());
             }
             Message::Fold(i) => {
                 self.entries[i].folded ^= true;
@@ -785,8 +831,7 @@ impl cosmic::Application for App {
         }
         let list = widget::scrollable(widget::container(widget::container(list).max_width(WIDTH)).padding(s.space_m).center_x(Length::Fill)).id(self.list_id.clone()).height(Length::Fill);
 
-        let hint = if self.question().is_some() { "Your answer" } else { "Type a request" };
-        let input = text_input(hint, &self.input).id(self.input_id.clone()).on_input(Message::Input).on_submit(|_| Message::Send).width(Length::Fill);
+        let input = text_input("Type a request", &self.input).id(self.input_id.clone()).on_input(Message::Input).on_submit(|_| Message::Send).width(Length::Fill);
         let ask = button::suggested("Ask").on_press_maybe((!self.input.trim().is_empty() && self.agent.is_some()).then_some(Message::Send));
         // One click = the yes to send this request to Anthropic.
         let claude = self.claude.then(|| claude_button(button::standard("Ask Claude").on_press_maybe((!self.input.trim().is_empty() && self.agent.is_some()).then_some(Message::AskClaude(None)))));

@@ -96,41 +96,48 @@ fn a_long_sheet_is_searched() {
 }
 
 #[test]
-fn one_cell_is_set() {
-    let Some(mut t) = with(&["book.ods", "book.xlsx"]) else { return };
-    for f in ["book.ods", "book.xlsx"] {
-        // A number, and the formulas that use it: in the file itself, for every reader.
-        let p = there_and_back(&mut t, "sheets.set", f, &[("cell", "B2"), ("value", "10")]);
-        assert_eq!(p.texts, [("Old value".to_string(), "3".to_string()), ("New value".into(), "10".into())]);
-        assert!(p.rows.iter().any(|r| r.0 == "New results" && r.1 == "B4: 8 → 15\nC4: 13.5 → 31"), "{:?}", p.rows);
-        assert_eq!(rows(&get(&mut t, f, &[("range", "A4:C4")])), "row=4 A=Sum B=15 C=31");
-        let read = t.a.run("files.read", &args(&[("file", &at(f))])).shown.text.unwrap();
-        assert!(read.contains("Sum | 15 | 31"), "{f}: {read}");
-        let e = t.plan("docs.export", &[("file", &at(f)), ("format", "pdf")]);
-        let Op::Write { data, .. } = &e.op else { panic!() };
-        let pdf = t.a.office.as_ref().unwrap().try_run(&[("f.pdf", data)], "pdftotext f.pdf /tmp/out/t").unwrap();
-        assert!(String::from_utf8_lossy(&pdf[0].1).contains("31"), "{f}: the PDF has the new result");
-        // Text stays text.
-        there_and_back(&mut t, "sheets.set", f, &[("cell", "A7"), ("value", "007")]);
-        there_and_back(&mut t, "sheets.set", f, &[("cell", "E9"), ("value", "a  <b> & \"c\"")]);
-        assert_eq!(rows(&get(&mut t, f, &[("range", "A5:F20")])), "row=7 A=007\nrow=9 E=a <b> & \"c\"");
-        // A formula, also over a formula, and a value over a formula.
-        let p = there_and_back(&mut t, "sheets.set", f, &[("cell", "D2"), ("value", "=B2*C2")]);
-        assert!(p.changed.contains("=B2*C2 (result: 25)"), "{}", p.changed);
-        there_and_back(&mut t, "sheets.set", f, &[("cell", "B4"), ("value", "=SUM(B2:B3)*2")]);
-        assert_eq!(rows(&get(&mut t, f, &[("range", "B4:D4")])).split(' ').nth(1), Some("B=30"));
-        there_and_back(&mut t, "sheets.set", f, &[("cell", "B4"), ("value", "1")]);
-        there_and_back(&mut t, "sheets.set", f, &[("cell", "B4"), ("value", "")]);
-        there_and_back(&mut t, "sheets.set", f, &[("cell", "C3"), ("value", "9"), ("sheet", "Notes")]);
-        assert!(t.plan("sheets.set", &[("file", &at(f)), ("cell", "F1"), ("value", "=1/0")]).changed.contains("#DIV/0!"));
-        for bad in ["=SUM(B2", "=NOSUCH(B2)", "=Total*2", "=F2", "=Nowhere!A1", "="] {
-            assert!(hint(&t, "sheets.set", f, &[("cell", "F2"), ("value", bad)]).starts_with("invalid_arg: The formula"), "{f} {bad}");
-        }
-        assert!(hint(&t, "sheets.set", f, &[("cell", "B2"), ("value", "10")]).contains("already"));
-        assert!(hint(&t, "sheets.set", f, &[("cell", "B200"), ("value", "1"), ("sheet", "2025")]).starts_with("not_found: There is no sheet"));
-        for bad in ["", "B", "A1:B2", "ZZZZ1"] {
-            assert!(hint(&t, "sheets.set", f, &[("cell", bad), ("value", "1")]).starts_with("invalid_arg"), "{bad}");
-        }
+fn one_cell_is_set_in_ods() {
+    one_cell_is_set("book.ods");
+}
+
+#[test]
+fn one_cell_is_set_in_xlsx() {
+    one_cell_is_set("book.xlsx");
+}
+
+fn one_cell_is_set(f: &str) {
+    let Some(mut t) = with(&[f]) else { return };
+    // A number, and the formulas that use it: in the file itself, for every reader.
+    let p = there_and_back(&mut t, "sheets.set", f, &[("cell", "B2"), ("value", "10")]);
+    assert_eq!(p.texts, [("Old value".to_string(), "3".to_string()), ("New value".into(), "10".into())]);
+    assert!(p.rows.iter().any(|r| r.0 == "New results" && r.1 == "B4: 8 → 15\nC4: 13.5 → 31"), "{:?}", p.rows);
+    assert_eq!(rows(&get(&mut t, f, &[("range", "A4:C4")])), "row=4 A=Sum B=15 C=31");
+    let read = t.a.run("files.read", &args(&[("file", &at(f))])).shown.text.unwrap();
+    assert!(read.contains("Sum | 15 | 31"), "{f}: {read}");
+    let e = t.plan("docs.export", &[("file", &at(f)), ("format", "pdf")]);
+    let Op::Write { data, .. } = &e.op else { panic!() };
+    let pdf = t.a.office.as_ref().unwrap().try_run(&[("f.pdf", data)], "pdftotext f.pdf /tmp/out/t").unwrap();
+    assert!(String::from_utf8_lossy(&pdf[0].1).contains("31"), "{f}: the PDF has the new result");
+    // Text stays text.
+    there_and_back(&mut t, "sheets.set", f, &[("cell", "A7"), ("value", "007")]);
+    there_and_back(&mut t, "sheets.set", f, &[("cell", "E9"), ("value", "a  <b> & \"c\"")]);
+    assert_eq!(rows(&get(&mut t, f, &[("range", "A5:F20")])), "row=7 A=007\nrow=9 E=a <b> & \"c\"");
+    // A formula, also over a formula, and a value over a formula.
+    let p = there_and_back(&mut t, "sheets.set", f, &[("cell", "D2"), ("value", "=B2*C2")]);
+    assert!(p.changed.contains("=B2*C2 (result: 25)"), "{}", p.changed);
+    there_and_back(&mut t, "sheets.set", f, &[("cell", "B4"), ("value", "=SUM(B2:B3)*2")]);
+    assert_eq!(rows(&get(&mut t, f, &[("range", "B4:D4")])).split(' ').nth(1), Some("B=30"));
+    there_and_back(&mut t, "sheets.set", f, &[("cell", "B4"), ("value", "1")]);
+    there_and_back(&mut t, "sheets.set", f, &[("cell", "B4"), ("value", "")]);
+    there_and_back(&mut t, "sheets.set", f, &[("cell", "C3"), ("value", "9"), ("sheet", "Notes")]);
+    assert!(t.plan("sheets.set", &[("file", &at(f)), ("cell", "F1"), ("value", "=1/0")]).changed.contains("#DIV/0!"));
+    for bad in ["=SUM(B2", "=NOSUCH(B2)", "=Total*2", "=F2", "=Nowhere!A1", "="] {
+        assert!(hint(&t, "sheets.set", f, &[("cell", "F2"), ("value", bad)]).starts_with("invalid_arg: The formula"), "{f} {bad}");
+    }
+    assert!(hint(&t, "sheets.set", f, &[("cell", "B2"), ("value", "10")]).contains("already"));
+    assert!(hint(&t, "sheets.set", f, &[("cell", "B200"), ("value", "1"), ("sheet", "2025")]).starts_with("not_found: There is no sheet"));
+    for bad in ["", "B", "A1:B2", "ZZZZ1"] {
+        assert!(hint(&t, "sheets.set", f, &[("cell", bad), ("value", "1")]).starts_with("invalid_arg"), "{bad}");
     }
 }
 

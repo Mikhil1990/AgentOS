@@ -45,8 +45,9 @@ const KEEP_BUSY: Duration = Duration::from_secs(30);
 const KEEP_IDLE: Duration = Duration::from_secs(3);
 /// How often we look again for free memory, and how long after a failed load we try once more.
 const LOOK_AGAIN: Duration = Duration::from_secs(2);
-/// Open questions that are kept, of all programs together.
-const MAX_OPEN: usize = 8;
+/// Questions to the user in one request (D87), and choices that become buttons.
+const MAX_QUESTIONS: u32 = 5;
+const MAX_CHOICES: usize = 4;
 /// So long a request waits for a change before it steps aside.
 const AT_ONCE: Duration = Duration::from_secs(2);
 /// Last actions that are kept of each program. The model sees the newest that still hold.
@@ -54,6 +55,9 @@ const KEEP_LAST: usize = 20;
 const SHOWN_LAST: usize = 5;
 /// One step of Claude, and the writing of a workflow.
 const CLAUDE_STEP: Duration = Duration::from_secs(120);
+/// In the record: the call was a question to the user.
+const ASKED: &str = "asked the user";
+const YOU_DECIDE: &str = "You decide. Take what fits best, and say in your answer what you took.";
 const THINKING_EVERY: Duration = Duration::from_millis(150);
 /// Added to the system text when the settings allow no changes (D67). Without it the model may ask "should
 /// I do it?" first, or offer to do it.
@@ -67,9 +71,10 @@ pub enum Event {
     /// `off`, `waiting` (another program has the model, or memory is short), `loading`, `ready`, `busy`, `failed` and a text.
     State(&'static str, String),
     /// Request, step number, kind (`thinking`, `call`, `result`, `files` = what happened to files in all,
-    /// `claude` = Claude does it, `note`, `workflow` = one was saved or not, after the end), text.
+    /// `claude` = Claude does it, `question` = to the user, `answer` = of the user, `note`, `workflow` =
+    /// one was saved or not, after the end), text.
     Step(i64, u32, &'static str, String),
-    /// Request, kind (`reply`, `ask`, `suggest`, `cancelled`, `error`, `stopped`), text.
+    /// Request, kind (`reply`, `suggest`, `cancelled`, `error`, `stopped`), text.
     Finished(i64, String, String),
     /// Request and how many are before it; 0 = it runs now.
     Queued(i64, u32),
@@ -77,12 +82,8 @@ pub enum Event {
     /// not over, `waiting` = another question is open, `open`, `closed` = no window shows it,
     /// `answered`), and what is asked.
     Approval(i64, &'static str, String),
-}
-
-/// A conversation that waits for the user's answer to `ask`.
-struct Open {
-    conv: Vec<Msg>,
-    request: i64,
+    /// The model asks the user something: request, question, choices. An answer is no approval.
+    Asks(i64, String, Vec<String>),
 }
 
 pub struct Agent {
@@ -99,8 +100,6 @@ pub struct Agent {
     claude: Option<Claude>,
     /// What Claude did, until a workflow is made of it: request, steps, conversation.
     lesson: Option<(i64, u32, Vec<Msg>)>,
-    /// The oldest first.
-    open: Vec<Open>,
     /// The requests that stepped aside.
     aside: Vec<Running>,
     /// The newest first.
@@ -138,9 +137,18 @@ struct Running {
     reads: Reads,
     /// Something was read, so text of strangers may stand in the conversation.
     read: bool,
-    change: Option<Change>,
+    wait: Option<Wait>,
+    /// Questions to the user so far.
+    asked: u32,
     /// The tabs that this request opened. Claude may read only these.
     tabs: Vec<String>,
+}
+
+/// What a request waits for while it stands aside.
+enum Wait {
+    Change(Change),
+    /// The user's answer to the question that this call asked.
+    Answer(i64, Receiver<String>),
 }
 
 /// The change that a request waits for.
@@ -189,7 +197,7 @@ impl Agent {
             }
             c => c.and_then(Result::ok),
         };
-        Ok(Agent { cfg, vocab, offered, tools, actions, hub, cleaned: None, clock: Clock::new()?, llama, claude, lesson: None, open: Vec::new(), aside: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
+        Ok(Agent { cfg, vocab, offered, tools, actions, hub, cleaned: None, clock: Clock::new()?, llama, claude, lesson: None, aside: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
     }
 
     pub fn has_claude(&self) -> bool {
@@ -368,7 +376,7 @@ impl Agent {
         // Free for the next request before the window hears that this one ended.
         {
             let mut q = guard(&self.hub.queue);
-            q.done(kind == "ask");
+            q.done();
             // Else every waiting request would fail for the same reason.
             if no_model {
                 q.pause();
@@ -411,31 +419,21 @@ impl Agent {
         let state = render::state_block(&self.state_summary(&program));
         self.rec().input(id, &state, &format!("[{}]", self.tools.join(",")))?;
         self.need_model(&job.cancel)?;
-        let conv = match job.continues {
-            Some(q) => {
-                let Some(i) = self.open.iter().position(|o| o.request == q) else {
-                    return Err(Stop::Error("That question is no longer open. Please ask again.".into()));
-                };
-                let mut c = self.open.remove(i).conv;
-                c.push(Msg { role: Role::User, text: format!("{text}\n{state}") });
-                c
+        let way = match self.choose(id, text, &job.cancel)? {
+            Some(w) => {
+                self.rec().workflow(id, &w.name)?;
+                self.emit(Event::Step(id, 0, "note", format!("Uses the saved workflow \"{}\"", w.title)));
+                w.block() + "\n\n"
             }
-            None => {
-                let way = match self.choose(id, text, &job.cancel)? {
-                    Some(w) => {
-                        self.rec().workflow(id, &w.name)?;
-                        self.emit(Event::Step(id, 0, "note", format!("Uses the saved workflow \"{}\"", w.title)));
-                        w.block() + "\n\n"
-                    }
-                    None => String::new(),
-                };
-                vec![Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: format!("{state}\n\n{way}REQUEST\n{text}") }]
-            }
+            None => String::new(),
         };
+        let conv = vec![Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: format!("{state}\n\n{way}REQUEST\n{text}") }];
+        self.start(job, program, conv)
+    }
+
+    fn start(&mut self, job: Job, program: String, conv: Vec<Msg>) -> Result<Flow, Stop> {
         let left = Duration::from_secs(self.cfg.max_seconds);
-        // What the question before it was about is not looked up again.
-        let read = job.continues.is_some();
-        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), read, change: None, tabs: Vec::new() })
+        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), read: false, wait: None, asked: 0, tabs: Vec::new() })
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -469,8 +467,7 @@ impl Agent {
         self.rec().input(id, &state, &claude::MAY.join(","))?;
         self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the web pages it reads go to Anthropic.".into()));
         let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &claude::MAY)? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
-        let left = Duration::from_secs(self.cfg.max_seconds);
-        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), read: false, change: None, tabs: Vec::new() })
+        self.start(job, program, conv)
     }
 
     /// One step of Claude, recorded like one of the local model.
@@ -521,14 +518,18 @@ impl Agent {
         });
     }
 
-    /// The change of a request that stepped aside is over: tell the model, and go on.
+    /// The change of a request that stepped aside is over, or the user answered: tell the model, and go on.
     fn go_on(&mut self, id: i64) -> Result<Flow, Stop> {
         let lost = || Stop::Error("The service lost track of this request. Please look into the history.".to_string());
         let i = self.aside.iter().position(|r| r.job.id == id).ok_or_else(lost)?;
         let mut r = self.aside.remove(i);
-        let c = r.change.take().ok_or_else(lost)?;
-        let done = ended(&c.news).ok_or_else(lost)??;
-        self.settle(&mut r, c, done)?;
+        match r.wait.take().ok_or_else(lost)? {
+            Wait::Change(c) => {
+                let done = ended(&c.news).ok_or_else(lost)??;
+                self.settle(&mut r, c, done)?;
+            }
+            Wait::Answer(call_id, answer) => self.answered(&mut r, call_id, &answer.try_recv().map_err(|_| lost())?)?,
+        }
         let cancel = r.job.cancel.clone();
         if cancel.load(Ordering::Relaxed) {
             return Err(Stop::Cancelled);
@@ -537,6 +538,33 @@ impl Agent {
             self.need_model(&cancel)?;
         }
         self.work(r)
+    }
+
+    /// The model asks the user: the request steps aside, and goes on with the same model after the answer.
+    fn ask(&mut self, mut r: Running, call: &parse::Call, call_id: i64) -> Result<Flow, Stop> {
+        let (text, options) = question(&call.args);
+        r.asked += 1;
+        self.rec().call_end(call_id, ASKED, "", "")?;
+        self.emit(Event::Step(r.job.id, r.step, "question", text.clone()));
+        r.wait = Some(Wait::Answer(call_id, self.hub.ask(&r.job, call_id, &text, options)?));
+        self.aside.push(r);
+        Ok(Flow::Aside)
+    }
+
+    /// The user's answer goes to the model. It is text and no yes: every change still asks.
+    fn answered(&mut self, r: &mut Running, call_id: i64, answer: &str) -> Result<(), Stop> {
+        let said = if answer.is_empty() { YOU_DECIDE } else { answer };
+        self.emit(Event::Step(r.job.id, r.step, "answer", if answer.is_empty() { "You decide".into() } else { answer.into() }));
+        // The local model was trained on this form. Claude gets nothing of this computer.
+        let text = if r.job.claude { format!("ANSWER OF THE USER\n{said}") } else { format!("{said}\n{}", render::state_block(&self.state_summary(&r.program))) };
+        self.rec().call_end(call_id, ASKED, &text, "")?;
+        r.conv.push(Msg { role: Role::User, text });
+        // After a "no" the user has now said what is wanted, so another change may be asked for again.
+        if std::mem::take(&mut r.denied) {
+            let conv = &r.conv;
+            r.made.retain(|m| !(m.3 && conv[m.2].text.contains("\"error\":\"denied\"")));
+        }
+        Ok(())
     }
 
     /// The result of a call goes to the model, the record and the window.
@@ -594,7 +622,7 @@ impl Agent {
             return Ok(Some(r));
         }
         let _ = self.rec().event(Some(id), "steps aside", &c.call.action);
-        r.change = Some(c);
+        r.wait = Some(Wait::Change(c));
         self.aside.push(r);
         Ok(None)
     }
@@ -603,7 +631,8 @@ impl Agent {
     fn work(&mut self, mut r: Running) -> Result<Flow, Stop> {
         let (id, cancel) = (r.job.id, r.job.cancel.clone());
         let mut until = Instant::now() + r.left;
-        while r.step < self.cfg.max_steps {
+        // A question is no step.
+        while r.step < self.cfg.max_steps + r.asked {
             r.step += 1;
             let n = r.step;
             let (turn_id, turn) = if r.job.claude { self.claude_turn(id, n, &r.conv, &cancel, until)? } else { self.turn(id, n, &r.conv, &cancel, until)? };
@@ -640,18 +669,28 @@ impl Agent {
                 self.emit(Event::Step(id, n, "result", format!("Not possible: {}", call.action)));
                 continue;
             }
+            if call.action == "ask" {
+                let no = match () {
+                    _ if question(&call.args).0.is_empty() => Some(("not run: an empty question", err("invalid_arg", Some("The question is empty.")))),
+                    _ if r.asked >= MAX_QUESTIONS => Some(("not run: too many questions", err("failed", Some("You have asked 5 questions already, and no more are possible. Go on with what you know, or call reply and say what is missing.")))),
+                    _ => None,
+                };
+                if let Some((policy, out)) = no {
+                    let shown = self.answer(&mut r.conv, &out)?;
+                    self.rec().call_end(call_id, policy, &shown, "")?;
+                    in_time(&cancel, until)?;
+                    continue;
+                }
+                r.left = until.saturating_duration_since(Instant::now());
+                return self.ask(r, &call, call_id);
+            }
             if render::META.contains(&call.action.as_str()) {
                 let mut say = call.args.iter().find(|(k, _)| k != "options").map(|(_, v)| v.trim().to_string()).unwrap_or_default();
                 if let Some((_, o)) = call.args.iter().find(|(k, _)| k == "options") {
                     say += &o.split('|').map(|x| format!("\n• {}", x.trim())).collect::<String>();
                 }
                 self.rec().call_end(call_id, "allow", "", "")?;
-                if call.action == "ask" {
-                    self.open.push(Open { conv: r.conv, request: id });
-                    if self.open.len() > MAX_OPEN {
-                        self.open.remove(0);
-                    }
-                } else if r.job.claude {
+                if r.job.claude {
                     self.lesson = Some((id, n, r.conv));
                 }
                 return Ok(Flow::End(End { kind: call.action, text: say }));
@@ -806,6 +845,17 @@ fn still_true(past: &[Past], program: &str, holds: impl Fn(i64) -> bool) -> Vec<
             }
     };
     past.iter().filter(shown).take(SHOWN_LAST).map(|p| LastAction::Agent(p.line.clone())).collect()
+}
+
+/// The question of an `ask` and its choices. What is more than the buttons stands in the question.
+fn question(args: &[(String, String)]) -> (String, Vec<String>) {
+    let mut text = arg(args, "question").unwrap_or("").trim().to_string();
+    let mut options: Vec<String> = arg(args, "options").unwrap_or("").split('|').map(|o| o.trim().to_string()).filter(|o| !o.is_empty()).collect();
+    if options.len() > MAX_CHOICES && !text.is_empty() {
+        text += &format!("\nAlso possible: {}", options[MAX_CHOICES..].join(", "));
+    }
+    options.truncate(MAX_CHOICES);
+    (text, options)
 }
 
 /// The result of a change, if it is there. The first news may be that it waits.
@@ -975,6 +1025,10 @@ fn summary(o: &Outcome) -> String {
 }
 
 #[cfg(test)]
+#[path = "ask_tests.rs"]
+mod ask_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -1020,6 +1074,15 @@ mod tests {
         let show = |f: &dyn Fn(i64) -> bool| still_true(&list, "me", f).iter().map(|a| if let LastAction::Agent(a) = a { format!("{} {}", a.action, a.result) } else { String::new() }).collect::<Vec<_>>();
         assert_eq!(show(&|_| true), ["files.delete ok", "files.edit ok", "files.read ok", "files.move error=denied", "files.copy ok"]);
         assert_eq!(show(&|i| i == 7), ["files.edit ok", "files.read ok", "files.move error=denied"]);
+    }
+
+    #[test]
+    fn a_question_has_up_to_four_buttons() {
+        let q = |t: &str, o: &str| question(&[("question".into(), t.into()), ("options".into(), o.into())]);
+        assert_eq!(q(" Which day? ", "Fri| Sat ||"), ("Which day?".into(), vec!["Fri".into(), "Sat".into()]));
+        let (t, o) = q("Which?", "a|b|c|d|e|f");
+        assert_eq!((t.as_str(), o.len()), ("Which?\nAlso possible: e, f", 4), "none is lost");
+        assert_eq!(question(&[]), (String::new(), vec![]));
     }
 
     #[test]

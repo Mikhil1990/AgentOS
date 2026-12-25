@@ -28,6 +28,9 @@ create table if not exists changes (
   id integer primary key, request_id integer not null references requests(id), call_id integer references calls(id), t_ms integer not null,
   action text not null, args text not null, target text not null, question text not null,
   state text not null, answered_ms integer, ended_ms integer, result text, undo text, undone_by integer references changes(id));
+create table if not exists questions (
+  id integer primary key, request_id integer not null references requests(id), call_id integer not null references calls(id), t_ms integer not null,
+  text text not null, options text not null, answered_ms integer, answer text);
 create index if not exists turns_request on turns(request_id);
 create index if not exists calls_turn on calls(turn_id);
 ";
@@ -77,7 +80,7 @@ impl Record {
                 c.execute(&format!("alter table requests add column {col}"), []).map_err(e)?;
             }
         }
-        // Requests that a crash or a stop left open. The answer to a question makes no sense alone, and an undo is asked for in the history.
+        // Requests that a crash or a stop left open. In old files the answer to a question is a request that makes no sense alone. An undo is asked for in the history.
         let lost = c
             .prepare("select id, request from requests where end_kind is null and continues is null and undo is null and program = ?1 order by id")
             .and_then(|mut s| s.query_map([crate::WINDOW], |r| Ok((r.get(0)?, r.get(1)?)))?.collect())
@@ -101,8 +104,8 @@ impl Record {
     }
 
     /// `program` is the name of the program that asked, so tests and own requests can be told apart.
-    pub fn request(&self, setup: i64, text: &str, continues: Option<i64>, program: &str) -> R<i64> {
-        self.0.execute("insert into requests (setup_id, started_ms, request, continues, program) values (?1, ?2, ?3, ?4, ?5)", params![setup, now_ms(), text, continues, program]).map_err(e)?;
+    pub fn request(&self, setup: i64, text: &str, program: &str) -> R<i64> {
+        self.0.execute("insert into requests (setup_id, started_ms, request, program) values (?1, ?2, ?3, ?4)", params![setup, now_ms(), text, program]).map_err(e)?;
         Ok(self.0.last_insert_rowid())
     }
 
@@ -169,6 +172,17 @@ impl Record {
     /// Returns false when there is no such finished request.
     pub fn rate(&self, request: i64, rating: &str, note: &str) -> R<bool> {
         self.0.execute("update requests set rating=?2, rating_note=?3, rated_ms=?4 where id=?1 and end_kind is not null", params![request, rating, note, now_ms()]).map(|n| n == 1).map_err(e)
+    }
+
+    /// A question of the model to the user (D87), before it is shown. Without an answer it stays empty.
+    pub fn question(&self, request: i64, call: i64, text: &str, options: &str) -> R<i64> {
+        self.0.execute("insert into questions (request_id, call_id, t_ms, text, options) values (?1, ?2, ?3, ?4, ?5)", params![request, call, now_ms(), text, options]).map_err(e)?;
+        Ok(self.0.last_insert_rowid())
+    }
+
+    /// An empty answer = the user said "You decide".
+    pub fn question_end(&self, id: i64, answer: &str) -> R<()> {
+        self.0.execute("update questions set answered_ms=?2, answer=?3 where id=?1", params![id, now_ms(), answer]).map(|_| ()).map_err(e)
     }
 
     // ---------- the history of changes (D70) ----------
