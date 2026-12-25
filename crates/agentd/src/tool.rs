@@ -13,7 +13,7 @@ use serde_json::Value;
 
 use crate::config::{tilde, xdg};
 
-const MAX_MEMORY: u64 = 1_500_000_000;
+pub const MAX_MEMORY: u64 = 1_500_000_000;
 const MAX_OUT: u64 = 20_000_000;
 /// A slow mail server, or a large mailbox.
 const HELPER_LIMIT: Duration = Duration::from_secs(60);
@@ -27,13 +27,13 @@ pub enum Broken {
 }
 
 /// Its exit code and what it wrote. `input` goes to its standard input.
-pub fn run(cmd: &mut Command, input: &[u8], limit: Duration, cancel: &AtomicBool) -> Result<(i32, Vec<u8>), Broken> {
+pub fn run(cmd: &mut Command, input: &[u8], memory: u64, limit: Duration, cancel: &AtomicBool) -> Result<(i32, Vec<u8>), Broken> {
     let say = |e: std::io::Error| Broken::Failed(e.to_string());
     cmd.stdin(if input.is_empty() { Stdio::null() } else { Stdio::piped() }).stdout(Stdio::piped()).stderr(Stdio::null());
     // SAFETY: setrlimit is async-signal-safe and gets a valid struct.
     unsafe {
-        cmd.pre_exec(|| {
-            let l = libc::rlimit { rlim_cur: MAX_MEMORY, rlim_max: MAX_MEMORY };
+        cmd.pre_exec(move || {
+            let l = libc::rlimit { rlim_cur: memory, rlim_max: memory };
             if libc::setrlimit(libc::RLIMIT_DATA, &l) == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) }
         });
     }
@@ -124,7 +124,7 @@ impl Helper {
     pub fn json(&self, args: &[&str], input: &[u8], cancel: &AtomicBool) -> Result<Value, Trouble> {
         let mut all = vec!["--json"];
         all.extend(args);
-        let (code, text) = run(&mut self.command(&all), input, HELPER_LIMIT, cancel).map_err(Trouble::Broken)?;
+        let (code, text) = run(&mut self.command(&all), input, MAX_MEMORY, HELPER_LIMIT, cancel).map_err(Trouble::Broken)?;
         let v: Value = serde_json::from_slice(&text).map_err(|e| Trouble::Broken(Broken::Failed(format!("no readable answer: {e}"))))?;
         if [0, 3].contains(&code) {
             return Ok(v);
@@ -136,7 +136,7 @@ impl Helper {
 
     /// The bytes it writes.
     pub fn bytes(&self, args: &[&str], input: &[u8], cancel: &AtomicBool) -> Result<Vec<u8>, Trouble> {
-        match run(&mut self.command(args), input, HELPER_LIMIT, cancel).map_err(Trouble::Broken)? {
+        match run(&mut self.command(args), input, MAX_MEMORY, HELPER_LIMIT, cancel).map_err(Trouble::Broken)? {
             (0, b) => Ok(b),
             (c, _) => Err(Trouble::Said { code: String::new(), text: format!("it ended with code {c}") }),
         }

@@ -17,11 +17,14 @@ use agentos_core::vocab::{Arg, Vocab};
 use crate::actions::{Actions, Done, Has, arg, err, is_change, offered, plain, web_address};
 use crate::aside::{FAILED, Hub, News, Reads, STALE, Work, guard, version};
 use crate::changes::Undo;
+use crate::claude::{self, Claude};
 use crate::clock::{self, Clock};
 use crate::config::Config;
 use crate::llama::{self, Llama, LoadError};
 use crate::queue::Job;
 use crate::record::Record;
+use crate::tool::Broken;
+use crate::workflows::{self, Workflow};
 
 const SEED: u32 = 1;
 const MAX_TOKENS: u32 = 2048;
@@ -49,6 +52,8 @@ const AT_ONCE: Duration = Duration::from_secs(2);
 /// Last actions that are kept of each program. The model sees the newest that still hold.
 const KEEP_LAST: usize = 20;
 const SHOWN_LAST: usize = 5;
+/// One step of Claude, and the writing of a workflow.
+const CLAUDE_STEP: Duration = Duration::from_secs(120);
 const THINKING_EVERY: Duration = Duration::from_millis(150);
 /// Added to the system text when the settings allow no changes (D67). Without it the model may ask "should
 /// I do it?" first, or offer to do it.
@@ -61,7 +66,8 @@ const READ_ONLY: &str = "You cannot change anything yet: you cannot delete, move
 pub enum Event {
     /// `off`, `waiting` (another program has the model, or memory is short), `loading`, `ready`, `busy`, `failed` and a text.
     State(&'static str, String),
-    /// Request, step number, kind (`thinking`, `call`, `result`, `files` = what happened to files in all), text.
+    /// Request, step number, kind (`thinking`, `call`, `result`, `files` = what happened to files in all,
+    /// `claude` = Claude does it, `note`, `workflow` = one was saved or not, after the end), text.
     Step(i64, u32, &'static str, String),
     /// Request, kind (`reply`, `ask`, `suggest`, `cancelled`, `error`, `stopped`), text.
     Finished(i64, String, String),
@@ -90,6 +96,9 @@ pub struct Agent {
     cleaned: Option<Instant>,
     clock: Clock,
     llama: Llama,
+    claude: Option<Claude>,
+    /// What Claude did, until a workflow is made of it: request, steps, conversation.
+    lesson: Option<(i64, u32, Vec<Msg>)>,
     /// The oldest first.
     open: Vec<Open>,
     /// The requests that stepped aside.
@@ -130,6 +139,8 @@ struct Running {
     /// Something was read, so text of strangers may stand in the conversation.
     read: bool,
     change: Option<Change>,
+    /// The tabs that this request opened. Claude may read only these.
+    tabs: Vec<String>,
 }
 
 /// The change that a request waits for.
@@ -171,7 +182,18 @@ impl Agent {
         let offered = offered(Has { changes: !actions.guard.change_roots.is_empty(), office: actions.office.is_some(), browser: actions.browser.is_some(), mail: actions.mail.is_some(), calendar: actions.calendar.is_some() });
         let tools = offered.iter().map(|n| render::tool_schema(n, &vocab).ok_or(format!("`{n}` is not in the vocabulary"))).collect::<Result<_, _>>()?;
         let llama = Llama::new(cfg.port);
-        Ok(Agent { cfg, vocab, offered, tools, actions, hub, cleaned: None, clock: Clock::new()?, llama, open: Vec::new(), aside: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
+        let claude = match Claude::new(&cfg).filter(|_| actions.browser.is_some()) {
+            Some(Err(e)) => {
+                eprintln!("Claude: {e}. It cannot be asked.");
+                None
+            }
+            c => c.and_then(Result::ok),
+        };
+        Ok(Agent { cfg, vocab, offered, tools, actions, hub, cleaned: None, clock: Clock::new()?, llama, claude, lesson: None, open: Vec::new(), aside: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
+    }
+
+    pub fn has_claude(&self) -> bool {
+        self.claude.is_some()
     }
 
     fn rec(&self) -> MutexGuard<'_, Record> {
@@ -318,14 +340,18 @@ impl Agent {
                 Err(e) => self.end(id, Err(Stop::Error(e)), false),
             };
         }
-        let r = if job.back { self.go_on(id) } else { self.request(job, program) };
+        let claude = job.claude;
+        let r = if job.back { self.go_on(id) } else if claude { self.ask_claude(job, program) } else { self.request(job, program) };
         self.last_used = Instant::now();
         let r = match r {
             Ok(Flow::Aside) => return self.rest(),
             Ok(Flow::End(e)) => Ok(e),
             Err(e) => Err(e),
         };
-        self.end(id, r, self.state == "failed");
+        self.end(id, r, self.state == "failed" && !claude);
+        if let Some((id, step, conv)) = self.lesson.take() {
+            self.learn(id, step, conv);
+        }
     }
 
     /// The model has nothing to do now.
@@ -394,12 +420,105 @@ impl Agent {
                 c.push(Msg { role: Role::User, text: format!("{text}\n{state}") });
                 c
             }
-            None => vec![Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{text}") }],
+            None => {
+                let way = match self.choose(id, text, &job.cancel)? {
+                    Some(w) => {
+                        self.rec().workflow(id, &w.name)?;
+                        self.emit(Event::Step(id, 0, "note", format!("Uses the saved workflow \"{}\"", w.title)));
+                        w.block() + "\n\n"
+                    }
+                    None => String::new(),
+                };
+                vec![Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: format!("{state}\n\n{way}REQUEST\n{text}") }]
+            }
         };
         let left = Duration::from_secs(self.cfg.max_seconds);
         // What the question before it was about is not looked up again.
         let read = job.continues.is_some();
-        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), read, change: None })
+        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), read, change: None, tabs: Vec::new() })
+    }
+
+    /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
+    /// always, so the server can reuse that. No clear answer = none.
+    fn choose(&mut self, id: i64, text: &str, cancel: &AtomicBool) -> Result<Option<Workflow>, Stop> {
+        let mut list = self.workflows();
+        if list.is_empty() {
+            return Ok(None);
+        }
+        let conv = [Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: workflows::choice(&list, text) }];
+        let (_, turn) = self.turn(id, 0, &conv, cancel, Instant::now() + Duration::from_secs(self.cfg.max_seconds))?;
+        let answer = parse::parse(&turn.call_text(), Format::B).filter(|c| c.action == "reply").and_then(|c| arg(&c.args, "text").map(str::to_string));
+        Ok(answer.and_then(|a| workflows::chosen(&a, &list)).map(|i| list.swap_remove(i)))
+    }
+
+    /// The saved ones whose actions are there now.
+    fn workflows(&self) -> Vec<Workflow> {
+        let may: Vec<&str> = claude::MAY.into_iter().filter(|a| self.offered.contains(a)).collect();
+        self.hub.workflows.all(&self.vocab, &may)
+    }
+
+    /// Claude does the request with our actions. It gets the request and the time, nothing else of this computer.
+    fn ask_claude(&mut self, job: Job, program: String) -> Result<Flow, Stop> {
+        let id = job.id;
+        self.rec().run(id)?;
+        if self.claude.is_none() {
+            return Err(Stop::Error("Claude is not set up. Name its program with `claude:` in the settings; the browser must be on too.".into()));
+        }
+        let state = render::state_block(&claude::state(self.clock.state_time(clock::now())));
+        self.rec().teacher(id)?;
+        self.rec().input(id, &state, &claude::MAY.join(","))?;
+        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the web pages it reads go to Anthropic.".into()));
+        let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &claude::MAY)? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
+        let left = Duration::from_secs(self.cfg.max_seconds);
+        self.work(Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), read: false, change: None, tabs: Vec::new() })
+    }
+
+    /// One step of Claude, recorded like one of the local model.
+    fn claude_turn(&self, id: i64, n: u32, conv: &[Msg], cancel: &AtomicBool, until: Instant) -> Result<(i64, Turn), Stop> {
+        let c = self.claude.as_ref().ok_or_else(|| Stop::Error("Claude is not set up.".into()))?;
+        let limit = CLAUDE_STEP.min(until.saturating_duration_since(Instant::now()));
+        let (turn_id, r) = said(&self.hub, c, id, n, &conv[0].text, &claude::prompt(conv), limit, cancel)?;
+        r.map(|t| (turn_id, claude::as_call(t))).map_err(|e| match e {
+            Broken::Cancelled => Stop::Cancelled,
+            Broken::Late if Instant::now() >= until => Stop::Late,
+            Broken::Late => Stop::Error("Claude took too long.".into()),
+            Broken::TooMuch => Stop::Error("Claude wrote too much.".into()),
+            Broken::Failed(e) => Stop::Error(e),
+        })
+    }
+
+    /// Claude writes down how it did the request. The user has the answer already, so this runs beside
+    /// the next request.
+    fn learn(&self, id: i64, step: u32, conv: Vec<Msg>) {
+        let Some(c) = self.claude.clone() else { return };
+        let (hub, there, now) = (self.hub.clone(), self.workflows(), clock::now());
+        let day = self.clock.minute(now);
+        std::thread::spawn(move || {
+            let write = || -> Result<Workflow, String> {
+                let vocab = vocab()?;
+                let lesson = workflows::lesson(&conv, &there);
+                let try_it = |n: u32, prompt: &str| -> Result<Result<Workflow, String>, String> {
+                    let (_, r) = said(&hub, &c, id, n, workflows::WRITE, prompt, CLAUDE_STEP, &AtomicBool::new(false))?;
+                    let t = r.map_err(|e| format!("{e:?}"))?;
+                    Ok(Workflow::from_answer(&t.content, &vocab, &claude::MAY))
+                };
+                let mut w = match try_it(step + 1, &lesson)? {
+                    Ok(w) => w,
+                    // Once more, with the reason.
+                    Err(why) => try_it(step + 2, &format!("{lesson}\n\nYour last answer was not taken: {why}. Write it again, or give the same reason as \"none\"."))??,
+                };
+                w.learned = format!("from Claude, request {id}, {day}");
+                hub.workflows.save(&w, now)?;
+                guard(&hub.record).workflow(id, &w.name)?;
+                Ok(w)
+            };
+            let text = match write() {
+                Ok(w) => format!("Saved the workflow \"{}\". The local model uses it from now on for requests like this.", w.title),
+                Err(e) => format!("No workflow was saved: {e}"),
+            };
+            let _ = guard(&hub.record).event(Some(id), "workflow", &text);
+            let _ = hub.events.send(Event::Step(id, 0, "workflow", text));
+        });
     }
 
     /// The change of a request that stepped aside is over: tell the model, and go on.
@@ -414,7 +533,9 @@ impl Agent {
         if cancel.load(Ordering::Relaxed) {
             return Err(Stop::Cancelled);
         }
-        self.need_model(&cancel)?;
+        if !r.job.claude {
+            self.need_model(&cancel)?;
+        }
         self.work(r)
     }
 
@@ -425,6 +546,9 @@ impl Agent {
         let (out, full, policy) = (d.shown, d.full, d.policy);
         r.denied |= change && out.error.as_deref() == Some("denied");
         r.read |= out.ok;
+        if let ("web.open", Some(Data::Rows(rows))) = (call.action.as_str(), &out.data) {
+            r.tabs.extend(rows.iter().filter_map(|x| x.get("h").map(ToString::to_string)));
+        }
         // After a change, what was read before may be different, and a change that could not even be
         // asked for may be possible now. One that the user was asked about never comes back.
         if change && (out.ok || policy == STALE || policy == FAILED) {
@@ -482,7 +606,7 @@ impl Agent {
         while r.step < self.cfg.max_steps {
             r.step += 1;
             let n = r.step;
-            let (turn_id, turn) = self.turn(id, n, &r.conv, &cancel, until)?;
+            let (turn_id, turn) = if r.job.claude { self.claude_turn(id, n, &r.conv, &cancel, until)? } else { self.turn(id, n, &r.conv, &cancel, until)? };
             // The same question again would only be cut again, so end here.
             if turn.finish == "length" {
                 return match cut_reply(&turn) {
@@ -507,7 +631,7 @@ impl Agent {
                 call.args.push(("query".into(), "*".into()));
             }
             let call_id = self.rec().call(turn_id, &call.action, &written, &args_json(&call.args))?;
-            let offered: Vec<String> = self.offered.iter().map(|s| s.to_string()).collect();
+            let offered: Vec<String> = if r.job.claude { &claude::MAY[..] } else { &self.offered[..] }.iter().map(|s| s.to_string()).collect();
             if let Err(e) = parse::check(&call, &self.vocab, &offered) {
                 let hint = if e.error == "unknown_tool" { Some(format!("{} is not in your tool list. Use a listed tool, or tell the user it is not possible yet.", call.action)) } else { e.hint };
                 let out = err(e.error, hint.as_deref());
@@ -527,6 +651,8 @@ impl Agent {
                     if self.open.len() > MAX_OPEN {
                         self.open.remove(0);
                     }
+                } else if r.job.claude {
+                    self.lesson = Some((id, n, r.conv));
                 }
                 return Ok(Flow::End(End { kind: call.action, text: say }));
             }
@@ -547,6 +673,8 @@ impl Agent {
             } else if call.action == "undo.apply" && !was_shown(&r.conv, arg(&call.args, "undo_id").unwrap_or("")) {
                 // A guessed number is often a real one, of another change.
                 not_run("not run: a guessed undo number", err("not_found", Some("You did not look yet which changes there are. Call undo.find, then use the handle of the right one.")))
+            } else if r.job.claude && call.action == "tabs.get" && !r.tabs.iter().any(|t| Some(t.as_str()) == arg(&call.args, "tab").map(str::trim)) {
+                not_run("not run: a tab that Claude did not open", err("not_found", Some("You may only read tabs that you opened with web.open for this request.")))
             } else if same == 1 {
                 not_run("not run: repeated call", err("failed", Some("You already made this call. Use its result above and answer the user.")))
             } else if change {
@@ -717,6 +845,16 @@ pub fn vocab() -> Result<Vocab, String> {
         a.about = "Add a calendar event. Times are YYYY-MM-DD HH:MM, or YYYY-MM-DD for a whole day. Changes state; undo available.".into();
     }
     Ok(v)
+}
+
+/// One answer of Claude with its record: the number of the turn, and what came.
+#[allow(clippy::too_many_arguments)]
+fn said(hub: &Hub, c: &Claude, id: i64, n: u32, system: &str, prompt: &str, limit: Duration, cancel: &AtomicBool) -> Result<(i64, Result<Turn, Broken>), String> {
+    let turn_id = guard(&hub.record).turn(id, n, &format!("{{\"system\":{},\"prompt\":{}}}", json_str(system), json_str(prompt)))?;
+    let r = c.ask(system, prompt, limit, cancel);
+    let (none, why) = (Turn::default(), r.as_ref().err().map(|e| format!("{e:?}")));
+    guard(&hub.record).turn_end(turn_id, r.as_ref().unwrap_or(&none), r.as_ref().map_or("", |t| &t.content), why.as_deref())?;
+    Ok((turn_id, r))
 }
 
 /// What was written of a `reply`, `ask` or `suggest` that hit the length limit.

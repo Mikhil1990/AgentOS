@@ -15,6 +15,10 @@ use service::{AgentProxy, Update};
 
 /// How an entry ended that the service did not finish.
 const LOST: &str = "interrupted";
+/// Kinds of steps that stand under the answer, not among the steps.
+const AFTER: [&str; 2] = ["files", "workflow"];
+/// Said before the click, because the click is the yes.
+const TO_CLAUDE: &str = "Your request, and the web pages that Claude reads for it, go to Anthropic. Your files, mail and calendar do not.";
 const WIDTH: f32 = 760.0;
 
 fn main() -> cosmic::iced::Result {
@@ -33,6 +37,8 @@ impl CosmicFlags for Flags {
 pub enum Message {
     Input(String),
     Send,
+    /// Claude does what stands in the text box, or the request of an entry again.
+    AskClaude(Option<usize>),
     Asked(usize, Result<i64, String>),
     Stop,
     /// Takes a waiting request out of the queue.
@@ -56,6 +62,10 @@ pub enum Message {
     History,
     Rows(Result<Vec<service::Row>, String>),
     Undo(i64),
+    /// Shows or hides the saved workflows.
+    Workflows,
+    Saved(Result<Vec<service::Saved>, String>),
+    Forget(String),
     Opened,
     Tick,
     Nothing,
@@ -74,6 +84,8 @@ struct Entry {
     request: String,
     /// It answers a question or undoes something, so it cannot be sent again.
     answer: bool,
+    /// Claude does it.
+    claude: bool,
     /// How many requests are before it; `None` = it runs or is over.
     before: Option<u32>,
     started: Instant,
@@ -90,7 +102,7 @@ struct Entry {
 
 impl Entry {
     fn new(id: Option<i64>, request: String, answer: bool) -> Entry {
-        Entry { id, request, answer, before: None, started: Instant::now(), steps: Vec::new(), end: None, seconds: 0.0, folded: false, rating: "", note: String::new(), note_open: false, problem: None }
+        Entry { id, request, answer, claude: false, before: None, started: Instant::now(), steps: Vec::new(), end: None, seconds: 0.0, folded: false, rating: "", note: String::new(), note_open: false, problem: None }
     }
 
     fn finish(&mut self, kind: &str, text: String) {
@@ -121,6 +133,11 @@ pub struct App {
     /// The history, while it is shown.
     history: Option<Vec<service::Row>>,
     history_problem: String,
+    /// The service can ask Claude.
+    claude: bool,
+    /// The saved workflows, while they are shown.
+    workflows: Option<Vec<service::Saved>>,
+    workflows_problem: String,
 }
 
 impl App {
@@ -212,6 +229,22 @@ impl App {
         Task::batch([ask, self.to_end(), text_input::focus(self.input_id.clone())])
     }
 
+    fn send_claude(&mut self, request: String) -> Task<Message> {
+        // It is never the answer to a question.
+        self.close_question();
+        let i = self.add(None, request.clone(), false);
+        self.entries[i].claude = true;
+        let ask = self.call(move |a| async move { a.ask_claude(&request).await }, move |r| Message::Asked(i, r));
+        Task::batch([ask, self.to_end(), text_input::focus(self.input_id.clone())])
+    }
+
+    fn read_workflows(&self) -> Task<Message> {
+        if self.workflows.is_none() {
+            return Task::none();
+        }
+        self.call(|a| async move { a.workflows().await }, Message::Saved)
+    }
+
     fn save_mark(&mut self, i: usize) -> Task<Message> {
         let e = &self.entries[i];
         let (Some(id), rating, note) = (e.id, e.rating, e.note.clone()) else { return Task::none() };
@@ -233,6 +266,7 @@ impl App {
                 self.agent = Some(a);
                 (self.state, self.state_text) = (state, text);
                 self.folders = before.folders;
+                self.claude = before.claude;
                 self.asked = before.questions;
                 // The requests of a window that was closed go on here.
                 for (id, text, n) in before.requests {
@@ -241,6 +275,7 @@ impl App {
                         None => self.add(Some(id), text, false),
                     };
                     self.entries[i].before = (n > 0).then_some(n);
+                    self.entries[i].claude |= before.steps.iter().any(|s| s.0 == id && s.2 == "claude");
                     self.entries[i].steps = before.steps.iter().filter(|s| s.0 == id).map(|(_, n, kind, text)| Step { n: *n, kind: kind.clone(), text: text.clone() }).collect();
                 }
                 let load = if self.state == "off" { self.load() } else { Task::none() };
@@ -303,7 +338,7 @@ impl App {
         let s = theme::spacing();
         let mut c = widget::column::with_capacity(6).spacing(s.space_xs).push(text::heading(&e.request));
         if !e.folded {
-            for step in e.steps.iter().filter(|s| s.kind != "files") {
+            for step in e.steps.iter().filter(|s| !AFTER.contains(&s.kind.as_str())) {
                 c = c.push(match step.kind.as_str() {
                     "call" => widget::container(selectable_text(&step.text)).padding([0, 0, 0, s.space_s]),
                     "result" => widget::container(selectable_text(&step.text).size(12.0)).padding([0, 0, 0, s.space_l]),
@@ -326,6 +361,7 @@ impl App {
                 _ if waits == Some("waiting") => "Waiting for your answer, after the question that is open now",
                 _ if waits == Some("open") => "Waiting for your answer in the question window",
                 _ if waits.is_some() => "Waiting for your answer",
+                _ if e.claude => "Claude is working",
                 "loading" => "Loading the model",
                 "waiting" | "failed" | "off" => "Waiting for the model",
                 _ => "Working",
@@ -349,7 +385,10 @@ impl App {
         if let Some(f) = e.steps.iter().find(|s| s.kind == "files" && !self.folders.1.is_empty()) {
             c = c.push(text::caption(&f.text));
         }
-        let mut row = widget::row::with_capacity(4).spacing(s.space_xs).align_y(Alignment::Center);
+        if let Some(w) = e.steps.iter().rev().find(|s| s.kind == "workflow") {
+            c = c.push(text::caption(&w.text));
+        }
+        let mut row = widget::row::with_capacity(5).spacing(s.space_xs).align_y(Alignment::Center);
         if kind == LOST && !e.answer {
             row = row.push(button::suggested("Send again").on_press(Message::Again(i)));
         } else if e.id.is_some() {
@@ -359,8 +398,12 @@ impl App {
                 row = row.push(b.on_press(Message::Mark(i, if on { "" } else { value })));
             }
         }
-        if e.steps.iter().any(|s| s.kind != "files") {
+        if e.steps.iter().any(|s| !AFTER.contains(&s.kind.as_str())) {
             row = row.push(button::text(if e.folded { "Show steps" } else { "Hide steps" }).on_press(Message::Fold(i)));
+        }
+        // The local model did not manage: Claude shows how.
+        if self.claude && !e.claude && !e.answer && ["reply", "suggest", "stopped", "error"].contains(&kind.as_str()) {
+            row = row.push(claude_button(button::text("Let Claude do it").on_press(Message::AskClaude(Some(i)))));
         }
         c = c.push(row.push(text::caption(format!("{:.1} s", e.seconds))));
         if e.note_open {
@@ -410,6 +453,28 @@ impl App {
         c.into()
     }
 
+    fn view_workflows<'a>(&'a self, list: &'a [service::Saved]) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let mut c = widget::column::with_capacity(list.len() + 2).spacing(s.space_m).push(text::title4("Workflows"));
+        if !self.workflows_problem.is_empty() {
+            c = c.push(text::body(format!("The workflows cannot be read: {}", self.workflows_problem)));
+        } else if list.is_empty() {
+            c = c.push(text::body("Nothing is saved yet. When Claude does a web lookup for you, it writes down how, and the local model can repeat it."));
+        }
+        for (name, title, when, steps, used, good, wrong) in list {
+            let about = widget::column::with_capacity(4)
+                .spacing(s.space_xxs)
+                .width(Length::Fill)
+                .push(text::heading(title))
+                .push(text::caption(when))
+                .push(selectable_text(steps).size(12.0))
+                .push(text::caption(format!("Used {used} times by the local model. You marked {good} good and {wrong} wrong.")));
+            let row = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(about);
+            c = c.push(row.push(button::standard("Remove").on_press(Message::Forget(name.clone()))));
+        }
+        c.into()
+    }
+
     fn view_state(&self) -> Element<'_, Message> {
         let s = theme::spacing();
         let row = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center);
@@ -437,6 +502,10 @@ impl App {
         }
         .into()
     }
+}
+
+fn claude_button<'a>(b: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
+    widget::tooltip(b, text::body(TO_CLAUDE), widget::tooltip::Position::Top).into()
 }
 
 fn action_word(action: &str) -> &str {
@@ -511,6 +580,9 @@ impl cosmic::Application for App {
             folders: Default::default(),
             history: None,
             history_problem: String::new(),
+            claude: false,
+            workflows: None,
+            workflows_problem: String::new(),
         };
         app.set_header_title("AgentOS".into());
         let title = match app.core.main_window_id() {
@@ -531,7 +603,8 @@ impl cosmic::Application for App {
     }
 
     fn header_end(&self) -> Vec<Element<'_, Message>> {
-        vec![button::text(if self.history.is_some() { "Back" } else { "History" }).on_press_maybe(self.agent.is_some().then_some(Message::History)).into()]
+        let w = button::text(if self.workflows.is_some() { "Back" } else { "Workflows" }).on_press_maybe(self.agent.is_some().then_some(Message::Workflows));
+        vec![w.into(), button::text(if self.history.is_some() { "Back" } else { "History" }).on_press_maybe(self.agent.is_some().then_some(Message::History)).into()]
     }
 
     /// Escape stops the running request.
@@ -564,8 +637,33 @@ impl cosmic::Application for App {
                     return Task::none();
                 }
                 self.input.clear();
-                self.history = None;
+                (self.history, self.workflows) = (None, None);
                 return self.send(request);
+            }
+            Message::AskClaude(from) => {
+                let request = from.map_or(self.input.trim(), |i| &self.entries[i].request).to_string();
+                if request.is_empty() || self.agent.is_none() {
+                    return Task::none();
+                }
+                if from.is_none() {
+                    self.input.clear();
+                }
+                (self.history, self.workflows) = (None, None);
+                return self.send_claude(request);
+            }
+            Message::Workflows => {
+                self.workflows = if self.workflows.is_some() { None } else { Some(Vec::new()) };
+                self.history = None;
+                return self.read_workflows();
+            }
+            Message::Saved(r) => match r {
+                Ok(list) if self.workflows.is_some() => (self.workflows, self.workflows_problem) = (Some(list), String::new()),
+                Ok(_) => {}
+                Err(e) => self.workflows_problem = e,
+            },
+            Message::Forget(name) => {
+                let gone = self.call(move |a| async move { a.forget_workflow(&name).await?; a.workflows().await }, Message::Saved);
+                return gone;
             }
             Message::Asked(i, r) => {
                 match r {
@@ -594,6 +692,7 @@ impl cosmic::Application for App {
             Message::Token(id, t) => return self.call(move |a| async move { a.show_question_of(id, &t.unwrap_or_default()).await }, |_| Message::Nothing),
             Message::History => {
                 self.history = if self.history.is_some() { None } else { Some(Vec::new()) };
+                self.workflows = None;
                 return self.read_history();
             }
             Message::Rows(r) => match r {
@@ -624,7 +723,7 @@ impl cosmic::Application for App {
                     (*k, *t) = ("error".into(), "the service stopped. It was sent again.".into());
                 }
                 let request = self.entries[i].request.clone();
-                return self.send(request);
+                return if self.entries[i].claude { self.send_claude(request) } else { self.send(request) };
             }
             Message::NewTopic => {
                 self.close_question();
@@ -669,6 +768,8 @@ impl cosmic::Application for App {
         let mut list = widget::column::with_capacity(self.entries.len() + 1).spacing(s.space_l).width(Length::Fill);
         if let Some(rows) = &self.history {
             list = list.push(self.view_history(rows));
+        } else if let Some(saved) = &self.workflows {
+            list = list.push(self.view_workflows(saved));
         } else if self.entries.is_empty() {
             list = list
                 .push(text::title4("What do you want to know?"))
@@ -676,9 +777,10 @@ impl cosmic::Application for App {
                 .push(text::body(match self.folders.1.as_slice() {
                     [] => "I cannot change files: no folder is allowed for it.".to_string(),
                     f => format!("I can change files only in {}. I ask you before every change, and you can undo it.", f.join(", ")),
-                }));
+                }))
+                .push_maybe(self.claude.then(|| text::body(format!("\"Ask Claude\" is for web lookups that I cannot do yet. Claude does it here once and writes down how, and then I can repeat it. {TO_CLAUDE}"))));
         }
-        for (i, e) in self.entries.iter().enumerate().filter(|_| self.history.is_none()) {
+        for (i, e) in self.entries.iter().enumerate().filter(|_| self.history.is_none() && self.workflows.is_none()) {
             list = list.push(self.view_entry(i, e));
         }
         let list = widget::scrollable(widget::container(widget::container(list).max_width(WIDTH)).padding(s.space_m).center_x(Length::Fill)).id(self.list_id.clone()).height(Length::Fill);
@@ -686,12 +788,14 @@ impl cosmic::Application for App {
         let hint = if self.question().is_some() { "Your answer" } else { "Type a request" };
         let input = text_input(hint, &self.input).id(self.input_id.clone()).on_input(Message::Input).on_submit(|_| Message::Send).width(Length::Fill);
         let ask = button::suggested("Ask").on_press_maybe((!self.input.trim().is_empty() && self.agent.is_some()).then_some(Message::Send));
+        // One click = the yes to send this request to Anthropic.
+        let claude = self.claude.then(|| claude_button(button::standard("Ask Claude").on_press_maybe((!self.input.trim().is_empty() && self.agent.is_some()).then_some(Message::AskClaude(None)))));
         let stop = self.can_stop().then(|| button::destructive("Stop").on_press(Message::Stop));
         let bar = widget::column::with_capacity(2)
             .spacing(s.space_xs)
             .max_width(WIDTH)
             .push(self.view_state())
-            .push(widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center).push(input).push(ask).push_maybe(stop));
+            .push(widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center).push(input).push(ask).push_maybe(claude).push_maybe(stop));
         widget::column::with_capacity(2).push(list).push(widget::container(bar).padding(s.space_m).center_x(Length::Fill)).into()
     }
 }

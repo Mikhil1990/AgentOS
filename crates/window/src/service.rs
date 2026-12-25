@@ -8,6 +8,10 @@ use zbus::proxy;
 #[proxy(interface = "org.agentos.Agent1", default_service = "org.agentos.Agent1", default_path = "/org/agentos/Agent1")]
 pub trait Agent {
     fn ask(&self, text: &str) -> zbus::Result<i64>;
+    fn ask_claude(&self, text: &str) -> zbus::Result<i64>;
+    fn claude(&self) -> zbus::Result<bool>;
+    fn workflows(&self) -> zbus::Result<Vec<Saved>>;
+    fn forget_workflow(&self, name: &str) -> zbus::Result<bool>;
     fn cancel(&self, request: i64) -> zbus::Result<bool>;
     fn load(&self) -> zbus::Result<()>;
     fn new_topic(&self) -> zbus::Result<()>;
@@ -26,6 +30,9 @@ pub trait Agent {
 /// A change: number, time, action, what, state, result, can be undone, request.
 pub type Row = (i64, i64, String, String, String, String, bool, String);
 
+/// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked wrong.
+pub type Saved = (String, String, String, String, u32, u32, u32);
+
 /// A request that waits: number, state (`open`, `closed`, `waiting` = another question is open,
 /// `locked` = another change to the same file is not over), and what the user is asked.
 pub type Asked = (i64, String, String);
@@ -39,6 +46,8 @@ pub struct Before {
     pub questions: Vec<Asked>,
     /// Folders that may be read, and that may be changed.
     pub folders: (Vec<String>, Vec<String>),
+    /// Claude can be asked.
+    pub claude: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -106,7 +115,7 @@ async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
     let mut items = stream::select(signals, owner);
     let here = async |out: &mut Sender<Update>| -> zbus::Result<()> {
         let (state, text) = agent.status().await?;
-        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, questions: agent.questions().await?, folders: agent.folders().await? };
+        let before = Before { requests: agent.unfinished().await?, steps: agent.steps().await?, questions: agent.questions().await?, folders: agent.folders().await?, claude: agent.claude().await.unwrap_or(false) };
         let _ = out.send(Update::Here(agent.clone(), state, text, before)).await;
         Ok(())
     };

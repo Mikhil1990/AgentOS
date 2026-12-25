@@ -18,6 +18,7 @@ use crate::changes::{Op, Plan, Undo, failed};
 use crate::locks::Locks;
 use crate::queue::{Job, Queue};
 use crate::record::Record;
+use crate::workflows::Store;
 
 /// The model wrote a new text from an old reading of the file.
 pub const STALE: &str = "not run: the file changed after it was read";
@@ -37,6 +38,8 @@ pub struct Hub {
     /// The question window, and where old versions of files are kept.
     pub question_program: PathBuf,
     pub backups: PathBuf,
+    /// What Claude has taught (D85).
+    pub workflows: Store,
 }
 
 /// The files that a request has read, each as it was then.

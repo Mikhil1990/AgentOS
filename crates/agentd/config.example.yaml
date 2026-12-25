@@ -49,5 +49,10 @@ change_folders: [~/Documents/AgentOS-Test]
 # Calendar: the Calendula program and its settings file.
 # calendar: ~/.local/share/agentos/calendula
 # calendar_settings: ~/.config/agentos/calendula.toml
+# Claude as a teacher: the window then has "Ask Claude". It does a web lookup that the local model cannot do yet, with
+# the same questions to you, and writes a workflow into ~/.local/share/agentos/workflows. It needs `browser`, and Claude
+# Code, signed in by you. Your request and the web pages it reads go to Anthropic; files, mail and calendar do not.
+# claude: ~/.local/bin/claude
+# claude_model: sonnet
 secret_names: []
 skip_folders: [target, node_modules, __pycache__, venv]

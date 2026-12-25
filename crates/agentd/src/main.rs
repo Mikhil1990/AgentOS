@@ -10,6 +10,7 @@ mod calendar;
 #[cfg(test)]
 mod browser_tests;
 mod changes;
+mod claude;
 mod clock;
 mod config;
 mod convert;
@@ -27,6 +28,7 @@ mod search;
 mod shape;
 mod sheets;
 mod tool;
+mod workflows;
 mod xml;
 #[cfg(test)]
 mod convert_tests;
@@ -70,7 +72,14 @@ struct Service {
     steps: Arc<Mutex<Steps>>,
     /// Folders that may be read, and that may be changed.
     folders: (Vec<String>, Vec<String>),
+    /// Claude can be asked.
+    claude: bool,
+    /// The actions that a saved workflow may use now.
+    vocab: agentos_core::vocab::Vocab,
 }
+
+/// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked wrong.
+type Saved = (String, String, String, String, u32, u32, u32);
 
 /// The steps so far of the requests that are not over, for a window that opens meanwhile.
 type Steps = Vec<(i64, u32, String, String)>;
@@ -124,6 +133,51 @@ impl Service {
         self.hub.tell(&q);
         self.wake.send(Wake::Look).map_err(oops)?;
         Ok(id)
+    }
+
+    /// Like `Ask`, but Claude does it with the web actions of this service, and then writes a workflow
+    /// for the local model (D85). The request and the pages it reads go to Anthropic. It never answers an open question.
+    async fn ask_claude(&self, text: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
+        if !self.claude {
+            return Err(fdo::Error::NotSupported("Claude is not set up in the settings.".into()));
+        }
+        let text = text.trim();
+        if text.is_empty() || text.len() > MAX_REQUEST {
+            return Err(fdo::Error::InvalidArgs(format!("a request has 1 to {MAX_REQUEST} characters")));
+        }
+        let client = sender(&header)?;
+        let program = program(conn, &client).await;
+        let mut q = lock(&self.hub.queue);
+        q.seen(&client, &program);
+        let front = program == WINDOW;
+        if q.full(&client, front) {
+            return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
+        }
+        q.forget_question(&client);
+        let id = lock(&self.hub.record).request(self.setup, text, None, &program).map_err(oops)?;
+        q.push_claude(id, &client, text, front);
+        self.hub.tell(&q);
+        self.wake.send(Wake::Look).map_err(oops)?;
+        Ok(id)
+    }
+
+    /// Can Claude be asked?
+    fn claude(&self) -> bool {
+        self.claude
+    }
+
+    /// The saved workflows.
+    fn workflows(&self) -> fdo::Result<Vec<Saved>> {
+        let row = |w: workflows::Workflow| {
+            let (n, good, wrong) = lock(&self.hub.record).uses(&w.name)?;
+            Ok((w.name.clone(), w.title.clone(), w.when.clone(), w.steps_text(), n, good, wrong))
+        };
+        self.hub.workflows.all(&self.vocab, &claude::MAY).into_iter().map(row).collect::<Result<_, String>>().map_err(oops)
+    }
+
+    /// The local model no longer uses this workflow. The file goes to the folder `old`.
+    fn forget_workflow(&self, name: &str) -> fdo::Result<bool> {
+        self.hub.workflows.remove(name, clock::now()).map_err(oops)
     }
 
     /// Stops a request or takes it out of the queue; 0 stops whatever runs, or else the one whose
@@ -353,9 +407,10 @@ fn run() -> Result<(), String> {
         locks: Default::default(),
         question_program,
         backups,
+        workflows: workflows::Store::new(data.join("workflows")),
     });
     let agent = Agent::new(cfg, acts, hub.clone())?;
-    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders: shown_folders };
+    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders: shown_folders, claude: agent.has_claude(), vocab: agent::vocab()? };
     let conn = zbus::block_on(async { zbus::connection::Builder::session().allow_name_replacements(false).replace_existing_names(false).name("org.agentos.Agent1").serve_at(PATH, service).build().await }).map_err(|e| format!("D-Bus: {e}"))?;
 
     std::thread::spawn(move || {
@@ -449,6 +504,8 @@ fn close_at_the_end(b: browser::Shared) -> Result<(), String> {
 
 fn note(steps: &mut Steps, e: &Event) {
     match e {
+        // It comes after the end of its request.
+        Event::Step(_, _, "workflow", _) => {}
         Event::Step(id, n, k, t) => {
             // Thinking grows; the newest text replaces the older one.
             steps.retain(|s| !(*k == "thinking" && (s.0, s.1, s.2.as_str()) == (*id, *n, *k)));

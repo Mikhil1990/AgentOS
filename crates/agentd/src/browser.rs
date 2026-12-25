@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 
 use crate::config::{Config, tilde, xdg};
-use crate::tool::{Broken, run};
+use crate::tool::{Broken, MAX_MEMORY, run};
 
 /// One command, and the start of Firefox.
 const LIMIT: Duration = Duration::from_secs(30);
@@ -285,7 +285,7 @@ impl Browser {
         cmd.env("AGENT_BROWSER_SOCKET_DIR", &self.sockets).env("AGENT_BROWSER_SESSION", "agentos").env("AGENT_BROWSER_JSON", "true");
         // With an address it never starts or looks for a browser itself.
         cmd.env("AGENT_BROWSER_CDP", format!("ws://127.0.0.1:{port}")).env("AGENT_BROWSER_DEFAULT_TIMEOUT", PAGE_LIMIT_MS).env("AGENT_BROWSER_IDLE_TIMEOUT_MS", "0");
-        let text = run(&mut cmd, &[], limit, cancel)
+        let text = run(&mut cmd, &[], MAX_MEMORY, limit, cancel)
             .map_err(|e| match e {
                 Broken::Late => Fail::Late,
                 Broken::Cancelled => Fail::Cancelled,
@@ -380,7 +380,7 @@ impl Browser {
     /// Hands an address to the user's own browser, which we neither see nor run.
     pub fn hand_over(&self, url: &str, cancel: &AtomicBool) -> Result<(), Fail> {
         let Some((first, rest)) = self.own.split_first() else { return Err(Fail::Tool("the setting `own_browser` is empty".into())) };
-        let (code, out) = run(Command::new(tilde(first)).args(rest).arg(url), &[], LIMIT, cancel).map_err(|e| Fail::Tool(format!("{first}: {e:?}")))?;
+        let (code, out) = run(Command::new(tilde(first)).args(rest).arg(url), &[], MAX_MEMORY, LIMIT, cancel).map_err(|e| Fail::Tool(format!("{first}: {e:?}")))?;
         if code == 0 { Ok(()) } else { Err(Fail::Tool(format!("{first} ended with {code}: {}", String::from_utf8_lossy(&out)))) }
     }
 

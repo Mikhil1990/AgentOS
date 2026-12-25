@@ -14,7 +14,7 @@ use serde_json::Value;
 
 use crate::browser::{Hit, address};
 use crate::config::{Config, xdg};
-use crate::tool::{Broken, run};
+use crate::tool::{Broken, MAX_MEMORY, run};
 
 const START_LIMIT: Duration = Duration::from_secs(40);
 const LIMIT: Duration = Duration::from_secs(30);
@@ -52,7 +52,7 @@ impl Search {
     fn ask(&self, path: &str, args: &[&str], input: &[u8], cancel: &AtomicBool) -> Result<Vec<u8>, Broken> {
         let mut c = Command::new("/usr/bin/curl");
         c.args(["-q", "-s", "-f", "--noproxy", "*", "--max-time", "28"]).args(args).arg(format!("http://127.0.0.1:{}{path}", self.port));
-        match run(&mut c, input, LIMIT, cancel)? {
+        match run(&mut c, input, MAX_MEMORY, LIMIT, cancel)? {
             (0, b) => Ok(b),
             (n, _) => Err(Broken::Failed(format!("curl ended with {n}"))),
         }
@@ -80,7 +80,7 @@ impl Search {
         c.args(["--user", "--quiet", "--collect", "--unit", UNIT, "-p", "BindsTo=agentos-agentd.service", "-p", "After=agentos-agentd.service", "-p", "TimeoutStopSec=8"]);
         c.args(["/usr/bin/podman", "run", "--rm", "--replace", "--name", UNIT, "--pull", "never", "--memory", "400m", "--memory-swap", "400m", "--security-opt", "no-new-privileges", "--log-driver", "none", "-e", "GRANIAN_WORKERS=1"]);
         c.args(["-p", &format!("127.0.0.1:{}:8080", self.port), "-v", &format!("{}:/etc/searxng:Z", self.home.display()), &self.image]);
-        match run(&mut c, &[], LIMIT, cancel)? {
+        match run(&mut c, &[], MAX_MEMORY, LIMIT, cancel)? {
             (0, _) => {}
             (n, _) => return Err(Broken::Failed(format!("systemd-run ended with {n}"))),
         }
@@ -125,5 +125,5 @@ pub fn stop_when_quiet(s: &Shared) {
 }
 
 fn stop() {
-    let _ = run(Command::new("/usr/bin/systemctl").args(["--user", "--quiet", "stop", UNIT]), &[], LIMIT, &AtomicBool::new(false));
+    let _ = run(Command::new("/usr/bin/systemctl").args(["--user", "--quiet", "stop", UNIT]), &[], MAX_MEMORY, LIMIT, &AtomicBool::new(false));
 }

@@ -28,6 +28,8 @@ pub struct Job {
     pub continues: Option<i64>,
     /// Not a request to the model: undo this change of the history (D70).
     pub undo: Option<i64>,
+    /// Claude does it, not the local model (D85).
+    pub claude: bool,
     /// From the window: a person waits for it.
     front: bool,
     round: u64,
@@ -79,7 +81,7 @@ impl Queue {
             self.last.insert(client.to_string(), r);
             r
         };
-        self.waiting.push(Job { id, client: client.to_string(), text: text.to_string(), continues, undo: None, front, round, back: false, cancel: Arc::default() });
+        self.waiting.push(Job { id, client: client.to_string(), text: text.to_string(), continues, undo: None, claude: false, front, round, back: false, cancel: Arc::default() });
         self.waiting.sort_by_key(|j| (j.round, j.continues.is_none(), j.id));
     }
 
@@ -88,6 +90,14 @@ impl Queue {
         self.push(id, client, text, None, front);
         if let Some(j) = self.waiting.iter_mut().find(|j| j.id == id) {
             j.undo = Some(change);
+        }
+    }
+
+    /// A request for Claude waits its turn like the others.
+    pub fn push_claude(&mut self, id: i64, client: &str, text: &str, front: bool) {
+        self.push(id, client, text, None, front);
+        if let Some(j) = self.waiting.iter_mut().find(|j| j.id == id) {
+            j.claude = true;
         }
     }
 
@@ -124,10 +134,10 @@ impl Queue {
         if self.running.is_some() {
             return None;
         }
-        // An undo needs no model, and neither does the end of a stopped request.
+        // An undo and Claude need no local model, and neither does the end of a stopped request.
         let first = self.turns().into_iter().find(|i| {
             let j = &self.waiting[*i];
-            (!self.paused || j.undo.is_some() || j.cancel.load(Ordering::Relaxed)) && self.room(j)
+            (!self.paused || j.undo.is_some() || j.claude || j.cancel.load(Ordering::Relaxed)) && self.room(j)
         })?;
         let job = self.waiting.remove(first);
         if !job.back {
@@ -312,8 +322,9 @@ mod tests {
         let mut q = Queue::default();
         q.push(1, "a", "x", None, false);
         q.push_undo(2, "a", "Undo", 7, false);
+        q.push_claude(3, "a", "x", false);
         q.pause();
-        assert_eq!(run(&mut q), [2]);
+        assert_eq!(run(&mut q), [2, 3]);
         q.go_on();
         assert_eq!(run(&mut q), [1]);
     }

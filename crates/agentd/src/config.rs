@@ -81,6 +81,12 @@ pub struct Config {
     pub calendar: Option<String>,
     #[serde(default)]
     pub calendar_settings: Option<String>,
+    /// The `claude` program (Claude Code), signed in by the user. With it the window offers "Ask Claude" (D85).
+    #[serde(default)]
+    pub claude: Option<String>,
+    /// None = the usual model of that program.
+    #[serde(default)]
+    pub claude_model: Option<String>,
     #[serde(default = "steps")]
     pub max_steps: u32,
     /// Above this prompt size, old results are taken out of the prompt (not out of the record).

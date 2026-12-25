@@ -70,8 +70,8 @@ impl Record {
         c.query_row("pragma journal_mode=wal", [], |_| Ok(())).map_err(e)?;
         c.execute_batch("pragma synchronous=full; pragma foreign_keys=on;").map_err(e)?;
         c.execute_batch(SCHEMA).map_err(e)?;
-        // Columns that an older file does not have (D68, D70).
-        for col in ["program text", "run_ms integer", "undo integer"] {
+        // Columns that an older file does not have (D68, D70, D85).
+        for col in ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text"] {
             let name = col.split(' ').next().unwrap_or_default();
             if c.query_row("select count(*) from pragma_table_info('requests') where name = ?1", [name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
                 c.execute(&format!("alter table requests add column {col}"), []).map_err(e)?;
@@ -109,6 +109,21 @@ impl Record {
     /// The request is not for the model: it undoes this change.
     pub fn undo_request(&self, request: i64, change: i64) -> R<()> {
         self.0.execute("update requests set undo = ?2 where id = ?1", params![request, change]).map(|_| ()).map_err(e)
+    }
+
+    /// Claude does this request, not the local model.
+    pub fn teacher(&self, request: i64) -> R<()> {
+        self.0.execute("update requests set teacher = 'claude' where id = ?1", [request]).map(|_| ()).map_err(e)
+    }
+
+    /// The saved workflow that the local model got, or that Claude wrote from this request.
+    pub fn workflow(&self, request: i64, name: &str) -> R<()> {
+        self.0.execute("update requests set workflow = ?2 where id = ?1", params![request, name]).map(|_| ()).map_err(e)
+    }
+
+    /// How often the local model used a workflow, and how often the user marked that good and wrong.
+    pub fn uses(&self, name: &str) -> R<(u32, u32, u32)> {
+        self.0.query_row("select count(*), count(case when rating='good' then 1 end), count(case when rating='wrong' then 1 end) from requests where workflow = ?1 and teacher is null", [name], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map_err(e)
     }
 
     /// The request left the queue. The time before it is waiting time.
