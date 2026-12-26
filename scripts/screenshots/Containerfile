@@ -1,0 +1,5 @@
+# A small desktop for scripts/screenshots.sh; nothing from here ships.
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf -y -q install --setopt=install_weak_deps=False sway grim xorg-x11-server-Xvfb xdotool dbus-daemon systemd python3 \
+    libxkbcommon libxkbcommon-x11 libwayland-client fontconfig open-sans-fonts google-noto-sans-fonts mesa-libEGL mesa-dri-drivers \
+    adwaita-icon-theme procps-ng && dnf clean all

@@ -57,7 +57,7 @@ impl App {
         }
         let new = button::standard("New request").leading_icon(icon::from_name("list-add-symbolic").size(16)).width(Length::Fill).on_press(Message::New);
         let pages = [("Workflows", Page::Workflows), ("Changes", Page::Changes), ("My data", Page::Data), ("Settings", Page::Settings)].into_iter();
-        let pages = pages.fold(widget::column::with_capacity(4).spacing(s.space_xxxs), |c, (name, p)| c.push(item(name.into(), None, self.page == p, Message::Go(p))));
+        let pages = pages.fold(widget::column::with_capacity(4).spacing(s.space_xxxs), |c, (name, p)| c.push(item(name.into(), None, self.page == p || p == Page::Workflows && self.page == Page::Runs, Message::Go(p))));
         let all = widget::column::with_capacity(4)
             .spacing(s.space_xs)
             .push(new)

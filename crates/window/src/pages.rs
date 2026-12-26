@@ -64,7 +64,7 @@ impl App {
                 });
             }
             about = about.push(text::caption(format!("Used {used} time{} by the local model. You marked {good} good and {wrong} wrong.", if *used == 1 { "" } else { "s" })));
-            let mut buttons: Vec<Element<'a, Message>> = Vec::new();
+            let mut buttons: Vec<Element<'a, Message>> = vec![button::standard("Runs").name(format!("Runs of {title}")).on_press(Message::Runs(name.clone(), title.clone())).into()];
             if paused && self.claude && !again.is_empty() {
                 let b = button::standard("Let Claude improve it").on_press(Message::Improve(again.clone()));
                 about = about.push(text::caption(format!("Claude does this request again: {again}")));
@@ -73,14 +73,14 @@ impl App {
             buttons.push(if paused { button::standard("Use it again").on_press(Message::State(name.clone(), "new")) } else { button::standard("Pause").on_press(Message::State(name.clone(), "paused")) }.into());
             buttons.push(button::standard("Remove").on_press(Message::Forget(name.clone())).into());
             about = about.push(widget::flex_row(buttons).row_spacing(s.space_xxs).column_spacing(s.space_xs));
-            c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(theme::Container::Card));
+            c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None)));
         }
         if !self.sites.is_empty() {
             c = c.push(text::title4("Web sites")).push(text::caption("What I learned about forms while I filled them. No value of yours stands here."));
         }
         for (host, what) in &self.sites {
             let about = widget::column::with_capacity(3).spacing(s.space_xs).push(text::heading(host)).push(selectable_text(what).size(12.0)).push(button::standard("Remove").on_press(Message::ForgetSite(host.clone())));
-            c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(theme::Container::Card));
+            c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None)));
         }
         c.into()
     }

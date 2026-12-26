@@ -38,6 +38,13 @@ struct Question {
     all: String,
 }
 
+/// The light look of libcosmic, with a whiter background (D108).
+fn light() -> cosmic::Theme {
+    use cosmic::cosmic_theme::{ThemeBuilder, palette::Srgba};
+    let grey = |v: f32| Srgba::new(v, v, v, 1.0);
+    cosmic::Theme::custom(std::sync::Arc::new(ThemeBuilder::light().bg_color(grey(0.965)).primary_container_bg(grey(1.0)).build()))
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Other programs of this user cannot look into this process or take its socket.
     // SAFETY: plain integer arguments, no memory is touched.
@@ -53,7 +60,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let _ = lines.read(&mut [0; 1]);
         std::process::exit(0);
     });
-    let settings = Settings::default().size(Size::new(700.0, 560.0)).default_icon_theme("Adwaita").theme(if q.dark { cosmic::Theme::dark() } else { cosmic::Theme::light() });
+    let settings = Settings::default().size(Size::new(700.0, 560.0)).default_icon_theme("Adwaita").theme(if q.dark { cosmic::Theme::dark() } else { light() });
     cosmic::app::run::<App>(settings, Flags { q, socket })?;
     Ok(())
 }

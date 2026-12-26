@@ -15,6 +15,16 @@ fn date(t: i64) -> (i32, i32, i32, i32) {
     (d.tm_year + 1900, d.tm_yday, d.tm_mon, d.tm_mday)
 }
 
+/// Seconds in words: "38 s", "2 min 10 s".
+pub fn span(s: f64) -> String {
+    let n = s.max(0.0).round() as i64;
+    match n {
+        0..60 => format!("{n} s"),
+        60..3600 => format!("{} min {} s", n / 60, n % 60),
+        _ => format!("{} h {} min", n / 3600, n % 3600 / 60),
+    }
+}
+
 /// The heading of a day in the list of requests.
 pub fn day(t: i64) -> String {
     day_at(t, now())

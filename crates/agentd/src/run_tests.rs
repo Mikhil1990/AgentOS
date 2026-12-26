@@ -58,6 +58,11 @@ fn a_run_that_goes_on_is_one_run_and_says_where_it_stuck() {
     let r = w.whole(id);
     let s = r.stuck.unwrap();
     assert_eq!((s.why.as_str(), s.page.as_str(), s.call), (why::STEPS, "Personal data", r.steps.last().unwrap().call));
+    // The pages that it did not reach, from the workflow; the last one sends.
+    let mut f = forms::new("jobs.example", ["Personal data", "Papers", "Review"].map(crate::sites::mark).to_vec(), &[]);
+    f.form.as_mut().unwrap().finished = true;
+    let ahead: Vec<bool> = w.whole(id).with(&f, None).ahead.iter().map(|a| a.sends).collect();
+    assert_eq!(ahead, [false, true]);
     // Another request goes on from it. Asked for either one, it is the same run.
     let rec = guard(&w.hub.record);
     let next = rec.request(1, FORM, "agentos").unwrap();
@@ -67,6 +72,22 @@ fn a_run_that_goes_on_is_one_run_and_says_where_it_stuck() {
     drop(rec);
     let (a, b) = (w.whole(id), w.whole(next));
     assert_eq!(a, b);
+    // A model that still thinks did nothing wrong.
+    let rec = guard(&w.hub.record);
+    let now = rec.request(1, "x", "agentos").unwrap();
+    rec.turn(now, 1, "{}").unwrap();
+    let r = rec.whole_run(now).unwrap().unwrap();
+    assert_eq!((r.steps.len(), r.steps[0].call, r.steps[0].error.as_str(), r.stuck), (1, 0, "", None));
+    drop(rec);
+    // In the history of its workflow it is one line.
+    let rec = guard(&w.hub.record);
+    rec.workflow(id, "f").unwrap();
+    rec.workflow(next, "f").unwrap();
+    let h = rec.history_of("f", 10).unwrap();
+    assert_eq!((h.runs.len(), h.runs[0].request, h.runs[0].stuck.is_none()), (1, next, true));
+    assert!(rec.history_of("other", 10).unwrap().runs.is_empty());
+    assert_eq!(rec.whole_run(next).unwrap().unwrap().nth, 1);
+    drop(rec);
     assert_eq!((a.id, a.requests.as_slice(), a.kind.as_str(), a.stuck.is_none(), a.workflow.is_empty()), (id, &[id, next][..], "reply", true, false));
 }
 

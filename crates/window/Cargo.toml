@@ -13,6 +13,9 @@ path = "src/main.rs"
 # Already in the service and the question window: the local time zone.
 libc = "0.2"
 futures-util = "0.3"
+# The data of a run comes as JSON; the service has both already.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 tokio = { version = "1", features = ["rt", "time"] }
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy"] }
 

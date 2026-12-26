@@ -240,7 +240,7 @@ impl App {
         let s = theme::spacing();
         let d = &self.data;
         let row = |n| widget::row::with_capacity(n).spacing(s.space_xs).align_y(Alignment::Center);
-        let card = |c| widget::container(c).padding(s.space_s).width(Length::Fill).class(theme::Container::Card);
+        let card = |c| widget::container(c).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None));
         let part = |n| widget::column::with_capacity(n).spacing(s.space_xs);
         let mut c = widget::column::with_capacity(d.rows.len() + 7).spacing(s.space_m).push(text::title4("My data"));
         c = c.push(text::caption("What you tell me once I use again in web pages. It stands in the keyring of your desktop. The models get the names, not the values: a normal value goes to Claude only after your yes, a secret one never goes to a model, and to a site only after your yes for that site."));
@@ -260,7 +260,7 @@ impl App {
             c = c.push(card(about));
         }
         match &d.form {
-            Some(f) if f.old.is_none() => c = c.push(widget::container(self.view_form(f)).padding(s.space_s).width(Length::Fill).class(theme::Container::Card)),
+            Some(f) if f.old.is_none() => c = c.push(widget::container(self.view_form(f)).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None))),
             _ => c = c.push(button::standard("Add a value").on_press(say(Say::New))),
         }
         if d.rows.is_empty() && d.problem.is_empty() {
@@ -268,7 +268,7 @@ impl App {
         }
         for (key, secret, value, sites) in &d.rows {
             if let Some(f) = d.form.as_ref().filter(|f| f.old.as_ref() == Some(key)) {
-                c = c.push(widget::container(self.view_form(f)).padding(s.space_s).width(Length::Fill).class(theme::Container::Card));
+                c = c.push(widget::container(self.view_form(f)).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None)));
                 continue;
             }
             let seen = d.seen.as_ref().filter(|x| x.0 == *key).map(|x| x.1.as_str());

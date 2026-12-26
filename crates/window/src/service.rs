@@ -51,6 +51,10 @@ pub trait Agent {
     /// Finished requests, the newest first; `before` = only older ones than that number, 0 = all.
     fn requests(&self, limit: u32, before: i64) -> zbus::Result<Vec<Past>>;
     fn request(&self, request: i64) -> zbus::Result<(Past, Rest)>;
+    /// The whole run that a request belongs to, as JSON (see `process::Run`).
+    fn run(&self, request: i64) -> zbus::Result<String>;
+    /// The runs and versions of a workflow, as JSON (see `history::History`).
+    fn runs(&self, workflow: &str) -> zbus::Result<String>;
     fn areas(&self) -> zbus::Result<Vec<String>>;
     fn look(&self) -> zbus::Result<String>;
     fn set_look(&self, look: &str) -> zbus::Result<()>;

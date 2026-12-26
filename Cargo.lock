@@ -143,6 +143,8 @@ dependencies = [
  "futures-util",
  "libc",
  "libcosmic",
+ "serde",
+ "serde_json",
  "tokio",
  "zbus 6.8.0",
 ]

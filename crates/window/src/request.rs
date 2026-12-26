@@ -55,6 +55,11 @@ pub struct Entry {
     pub for_claude: bool,
     /// What it had done before it broke off. Empty = it cannot go on.
     pub stopped: String,
+    /// The Process tab is shown; its data, and the cards that the user opened or closed.
+    pub process: bool,
+    pub run: Option<crate::process::Run>,
+    pub run_problem: String,
+    pub parts: std::collections::HashSet<usize>,
 }
 
 /// One or more questions, and what the user has picked or typed so far.
@@ -105,6 +110,7 @@ impl Entry {
         Entry {
             id, request, undo: false, claude: false, before: None, started: now, since: now, steps: Vec::new(), end: None, seconds: 0.0, changes: Vec::new(),
             show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, workflow: String::new(), for_claude: false, stopped: String::new(),
+            process: false, run: None, run_problem: String::new(), parts: Default::default(),
         }
     }
 
@@ -233,12 +239,16 @@ impl App {
             let row = widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(selectable_text(line).width(Length::Fill));
             c = c.push(row.push_maybe(can_undo.then(|| button::standard("Undo").on_press(Message::Undo(*id)))));
         }
-        (n > 0).then(|| widget::container(c).padding(s.space_s).width(Length::Fill).class(theme::Container::Card).into())
+        (n > 0).then(|| widget::container(c).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None)).into())
     }
 
     pub fn view_request<'a>(&'a self, i: usize, e: &'a Entry) -> Element<'a, Message> {
         let s = theme::spacing();
-        let c = widget::column::with_capacity(8).spacing(s.space_s).push(text::heading(&e.request));
+        let c = widget::column::with_capacity(8).spacing(s.space_s).push(text::title4(&e.request)).push_maybe((e.id.is_some() && !e.undo).then(|| crate::process::tabs(i, e.process)));
+        if e.process {
+            // A question can be answered from both tabs.
+            return c.push(self.view_process(i, e, e.end.is_none().then(|| self.view_now(i, e)))).into();
+        }
         let Some((kind, answer)) = &e.end else {
             return c.push_maybe((!e.steps.is_empty()).then(|| self.view_steps(e))).push(self.view_now(i, e)).into();
         };
@@ -260,7 +270,7 @@ impl App {
         // Above the list of steps, which can be long.
         c = c.push_maybe((!e.stopped.is_empty()).then(|| {
             let go = button::suggested("Continue").on_press(Message::Continue(i));
-            widget::container(widget::column::with_capacity(2).spacing(s.space_s).push(text::body(&e.stopped)).push(go)).padding(s.space_s).width(Length::Fill).class(theme::Container::Card)
+            widget::container(widget::column::with_capacity(2).spacing(s.space_s).push(text::body(&e.stopped)).push(go)).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None))
         }));
         // From the service, not from the model.
         c = match self.view_changes_of(e) {
@@ -353,7 +363,7 @@ impl App {
             .push_maybe(e.id.map(|id| button::text("Cancel").on_press(Message::Stop(id))));
         widget::column::with_capacity(2)
             .spacing(s.space_xs)
-            .push(widget::container(c).padding(s.space_s).width(Length::Fill).class(theme::Container::Card))
+            .push(widget::container(c).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None)))
             .push(foot)
             .into()
     }

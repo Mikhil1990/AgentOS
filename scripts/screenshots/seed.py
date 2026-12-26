@@ -1,0 +1,87 @@
+# A made-up history: one form that got stuck. All names and values are invented.
+import json, os, sqlite3, sys, time
+D = "/home/demo/.local/share/agentos"; now = int(time.time() * 1000)
+def mark(t):
+    h = 0xcbf29ce484222325
+    for b in " ".join(t.split()).rstrip(" *:").lower().encode(): h = ((h ^ b) * 0x100000001b3) & (2**64 - 1)
+    return f"{h:016x}"
+PAGES = ["Sign in", "Personal data", "Address", "Education and work", "Documents", "Review"]
+SITE = "jobs.example"; NAME = "form-jobs-example"
+os.makedirs(D + "/workflows/web", exist_ok=True); os.makedirs(D + "/workflows/sites", exist_ok=True)
+open(f"{D}/workflows/web/{NAME}.yaml", "w").write(f'''name: {NAME}
+title: "Apply on jobs.example"
+when: "For requests to fill in and send the application form on jobs.example."
+examples: ["Apply for the job on jobs.example for me"]
+inputs:
+  - name: "address"
+    about: "the web address in REQUEST"
+steps:
+  - action: web.open
+    args: {{url: "<address>"}}
+    note: ""
+  - action: tabs.get
+    args: {{what: "elements"}}
+    note: "only when the fields did not come with the last result"
+  - action: page.fill
+    note: "all fields that are required and empty"
+  - action: page.click
+    note: "the button that leads on"
+  - action: reply
+    note: "say what the last page says"
+check: ""
+learned: "from Claude"
+state: checked
+form:
+  site: "{SITE}"
+  finished: true
+  pages: {json.dumps([mark(p) for p in PAGES])}
+''')
+open(f"{D}/workflows/sites/{SITE}.yaml", "w").write(f'site: "{SITE}"\npages:\n' + "".join(f'  - finished: 2\n    headings: [{{label: "{p}", mark: "{mark(p)}"}}]\n    next_failed: 0\n    fields: []\n' for p in PAGES))
+c = sqlite3.connect(D + "/history.db")
+c.execute("insert or ignore into setups values (1, 0, 'demo')")
+def req(text, kind, answer, ago, secs, wf=None, ver=None, claude=False, why=None):
+    b = now - ago
+    return c.execute("insert into requests (setup_id, started_ms, run_ms, ended_ms, request, end_kind, answer, program, workflow, version, teacher, why) values (1,?,?,?,?,?,?,'agentos',?,?,?,?)", (b, b, b + int(secs * 1000), text, kind, answer, wf, ver, "claude" if claude else None, why)).lastrowid, b
+R = "Apply for the gardener job on jobs.example"
+DAY = 86400000
+req("Find the newest invoice in Documents and tell me the total", "reply", "The newest invoice has a total of 35 EUR.", 9 * DAY, 9)
+# Earlier runs of the form: age in days, seconds, version, with Claude, the page where it stopped.
+OLD = [("florist", 8, 262, 1, True, None), ("baker", 7, 238, 1, False, "Education and work"), ("cook", 6, 214, 1, False, None), ("driver", 5, 171, 2, False, "Address"), ("painter", 4, 186, 2, False, None), ("tailor", 3, 190, 2, False, None), ("miller", 2, 122, 2, False, "Education and work"), ("carpenter", 1, 158, 3, False, None), ("potter", .15, 149, 3, False, None)]
+for job, age, secs, ver, claude, stop in OLD:
+    i, t = req(f"Apply for the {job} job on jobs.example", "stopped" if stop else "reply", "" if stop else "The application was sent.", int(age * DAY), secs, NAME, ver, claude, "error on the page" if stop else None)
+    pages = PAGES[:PAGES.index(stop) + 1] if stop else PAGES
+    for n, p in enumerate(pages, 1):
+        bad = p == stop; o = {"ok": not bad, **({"error": "failed", "data": [{"handle": "e1", "label": "Start date", "problem": "the page shows an error"}]} if bad else {})}
+        a, b = t + int(secs * 1000 * (n - 1) / len(pages)), t + int(secs * 1000 * n / len(pages))
+        tt = c.execute("insert into turns (request_id, n, started_ms, ended_ms, body) values (?,?,?,?,'{}')", (i, n, a, a + 1000)).lastrowid
+        c.execute("insert into calls (turn_id, started_ms, ended_ms, action, args, args_used, policy, result_shown, page) values (?,?,?,'page.fill','{}',?,'ask: yes',?,?)", (tt, a + 1000, b, json.dumps({"fields": "e1 = x"}), "<result>" + json.dumps(o) + "</result>", p))
+    if job == "miller": req("How deep is Lake Baikal? Look it up on the web", "reply", "Lake Baikal is 1,642 m deep.", int(1.5 * DAY), 14)
+for n, age, by, what in [(1, 8, "claude", "Claude did this form and found the words for it"), (2, 5.5, "app", "6 pages known"), (3, 1.2, "owner", "Shorter question about the start date")]:
+    c.execute("insert into versions (name, n, t_ms, made_by, what, text) values (?,?,?,?,?,'demo')", (NAME, n, now - int(age * DAY), by, what))
+req("Which unread mails came today?", "reply", "Two mails.", 7300000, 11)
+i, t = req(R, "stopped", "I had to stop at the page \"Education and work\": the start date was not taken.", 400000, 141, NAME, 3, False, "error on the page")
+n = 0
+def step(action, args, secs, page=None, rows=None, err=None, hint=None, policy="allow", said=None, think="", q=None):
+    global n, t; n += 1; ok = err is None
+    tt = c.execute("insert into turns (request_id, n, started_ms, ended_ms, body, thinking) values (?,?,?,?,'{}',?)", (i, n, t, t + int(secs * 600), think)).lastrowid
+    o = {"ok": ok}
+    if err: o["error"] = err
+    if rows: o["data"] = rows
+    if hint: o["hint"] = hint
+    k = c.execute("insert into calls (turn_id, started_ms, ended_ms, action, args, args_used, policy, user_answer, result_shown, page) values (?,?,?,?,?,?,?,?,?,?)", (tt, t + int(secs * 600), t + int(secs * 1000), action, "{}", json.dumps(args), policy, said, q if q else "<result>" + json.dumps(o) + "</result>", page)).lastrowid
+    if q: c.execute("insert into questions (request_id, call_id, t_ms, text, options, answered_ms, answer) values (?,?,?,?,'',?,?)", (i, k, t + int(secs * 600), args["question"], t + int(secs * 900), q))
+    t += int(secs * 1000)
+F = lambda l: [{"handle": h, "role": "field", "label": x} for h, x in l]
+Y = dict(policy="ask: yes", said="yes")
+step("web.open", {"url": "https://jobs.example/gardener"}, 6, "Sign in", F([("e1", "Email *"), ("e2", "Password *"), ("e3", "Sign in")]), think="The request names jobs.example, so I open the address and sign in first.")
+step("page.fill", {"fields": "e1 = vault:email\ne2 = saved password"}, 9, "Sign in", **Y)
+step("page.click", {"element": "e3"}, 4, "Sign in", F([("e4", "First name *"), ("e5", "Last name *"), ("e6", "Mobile number *"), ("e7", "Date of birth *"), ("e8", "Preferred name"), ("e9", "Next")]), **Y)
+step("page.fill", {"fields": "e4 = vault:first_name\ne5 = vault:last_name\ne6 = vault:mobile\ne7 = vault:date_of_birth"}, 17, "Personal data", **Y)
+step("page.click", {"element": "e9"}, 4, "Personal data", F([("e10", "Country *"), ("e11", "City *"), ("e12", "Postal code *"), ("e9", "Next")]), **Y)
+step("page.fill", {"fields": "e10 = vault:country\ne11 = vault:city\ne12 = 1234"}, 15, "Address", [{"handle": "e12", "label": "Postal code *", "problem": "the page wants 5 digits"}], "failed", policy="ask: yes, but it failed", said="yes")
+step("page.fill", {"fields": "e12 = vault:postal_code"}, 8, "Address", **Y)
+step("page.click", {"element": "e9"}, 4, "Address", F([("e14", "Highest level of education *"), ("e15", "Years of experience *"), ("e16", "Start date *"), ("e9", "Next")]), **Y)
+step("ask", {"question": "When can you start?"}, 21, "Education and work", policy="asked the user", q="In two weeks", think="The start date is not in My data, so I ask for it.")
+step("page.fill", {"fields": "e14 = Vocational training\ne15 = 6\ne16 = In two weeks"}, 22, "Education and work", [{"handle": "e16", "label": "Start date *", "problem": "the page shows an error, it wants a date such as 31/12/2026"}], "failed", policy="ask: yes, but it failed", said="yes", think="All three fields are required. I fill in the answer of the user as the start date.")
+step("page.fill", {"fields": "e16 = 2 weeks"}, 13, "Education and work", [{"handle": "e16", "label": "Start date *", "problem": "the page shows an error, it wants a date such as 31/12/2026"}], "failed", policy="ask: yes, but it failed", said="yes")
+c.commit()

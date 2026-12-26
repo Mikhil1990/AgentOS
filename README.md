@@ -11,6 +11,24 @@ An operating system that understands your context, manages your attention, and a
 - **Safe:** every action goes through a fixed list of known actions. Every change can be undone.
 - **Built on Linux:** a Fedora bootc image, a COSMIC-based desktop, and Rust for everything that ships.
 
+## Screenshots
+
+All names, sites and values are made up (`scripts/screenshots.sh`).
+
+**What a request did, page by page, and where it got stuck**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/process-dark.png">
+  <img src="docs/screenshots/process-light.png" alt="The Process tab: four pages of a web form as a timeline; the last one is marked as stuck, with its steps and the error" width="800">
+</picture>
+
+**All runs of a saved workflow, and the numbers of each version**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/runs-dark.png">
+  <img src="docs/screenshots/runs-light.png" alt="The runs of a workflow: share that finished, usual time, a bar chart, the versions, and a list of runs" width="800">
+</picture>
+
 ## What is in this repo
 
 | Folder | What it holds |

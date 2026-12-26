@@ -3,7 +3,9 @@
 //! an action itself.
 
 mod data;
+mod history;
 mod pages;
+mod process;
 mod request;
 mod service;
 mod sidebar;
@@ -31,8 +33,15 @@ const WIDTH: f32 = 760.0;
 const PAST: u32 = 60;
 const LOOKS: [&str; 3] = ["system", "light", "dark"];
 
+/// The light look of libcosmic, with a whiter background (D108).
+fn light() -> cosmic::Theme {
+    use cosmic::cosmic_theme::{ThemeBuilder, palette::Srgba};
+    let grey = |v: f32| Srgba::new(v, v, v, 1.0);
+    cosmic::Theme::custom(std::sync::Arc::new(ThemeBuilder::light().bg_color(grey(0.965)).primary_container_bg(grey(1.0)).build()))
+}
+
 fn main() -> cosmic::iced::Result {
-    let settings = Settings::default().size(Size::new(1000.0, 680.0)).size_limits(cosmic::iced::Limits::NONE.min_width(360.0).min_height(360.0)).default_icon_theme("Adwaita").theme(cosmic::Theme::light());
+    let settings = Settings::default().size(Size::new(1000.0, 680.0)).size_limits(cosmic::iced::Limits::NONE.min_width(360.0).min_height(360.0)).default_icon_theme("Adwaita").theme(light());
     cosmic::app::run_single_instance::<App>(settings, Flags)
 }
 
@@ -49,6 +58,8 @@ pub enum Page {
     New,
     Request(usize),
     Workflows,
+    /// The runs of the workflow in `runs_of`.
+    Runs,
     Changes,
     Data,
     Settings,
@@ -95,6 +106,14 @@ pub enum Message {
     /// A key from 1 to 4 while no text field is active.
     Choice(usize),
     Steps(usize),
+    /// Answer or Process; the data of the run; a card of it opens or closes.
+    Tab(usize, bool),
+    Run(usize, Result<String, String>),
+    Part(usize, usize),
+    /// The run history of a workflow: name and title; its data; one run of it (request, text, end, Claude).
+    Runs(String, String),
+    History(Result<String, String>),
+    OpenRun(i64, String, String, bool),
     ShowAll(usize),
     Mark(usize, &'static str),
     Note(usize, String),
@@ -177,6 +196,10 @@ pub struct App {
     workflows: Vec<service::Saved>,
     workflows_problem: String,
     sites: Vec<(String, String)>,
+    /// The workflow whose runs are shown: name, title, and the runs when they are read.
+    runs_of: (String, String),
+    runs: Option<history::History>,
+    runs_problem: String,
     data: data::Data,
 }
 
@@ -267,16 +290,22 @@ impl App {
         let top = self.to_start();
         let read = match page {
             Page::Workflows => Task::batch([self.call(|a| async move { a.workflows().await }, Message::Saved), self.call(|a| async move { a.sites().await }, Message::Sites)]),
+            Page::Runs => self.read_runs(),
             Page::Changes => self.read_changes(),
             Page::Data => {
                 data::lock();
                 self.read_data()
             }
-            Page::Request(i) => self.read_whole(i),
+            Page::Request(i) => Task::batch([self.read_whole(i), self.read_run(i)]),
             // A yes in the question window may have added one.
             Page::New | Page::Settings => self.call(|a| async move { a.folders().await }, Message::Folders),
         };
         Task::batch([top, read])
+    }
+
+    fn read_runs(&self) -> Task<Message> {
+        let name = self.runs_of.0.clone();
+        self.call(move |a| async move { a.runs(&name).await }, Message::History)
     }
 
     fn read_changes(&self) -> Task<Message> {
@@ -293,6 +322,17 @@ impl App {
             Entry { id: Some(id), end: Some(_), undo: false, .. } => {
                 let id = *id;
                 Task::batch([self.call(move |a| async move { a.request(id).await }, move |r| Message::Whole(i, r)), self.call(move |a| async move { a.stopped(id).await }, move |r| Message::Stopped(i, r))])
+            }
+            _ => Task::none(),
+        }
+    }
+
+    /// The run of a request, when its Process tab is open.
+    fn read_run(&self, i: usize) -> Task<Message> {
+        match self.entries.get(i) {
+            Some(Entry { id: Some(id), process: true, .. }) => {
+                let id = *id;
+                self.call(move |a| async move { a.run(id).await }, move |r| Message::Run(i, r))
             }
             _ => Task::none(),
         }
@@ -318,7 +358,7 @@ impl App {
             "light" => false,
             _ => self.desktop_dark,
         };
-        cosmic::command::set_theme(if dark { cosmic::Theme::dark() } else { cosmic::Theme::light() })
+        cosmic::command::set_theme(if dark { cosmic::Theme::dark() } else { light() })
     }
 
     fn on_service(&mut self, u: Update) -> Task<Message> {
@@ -386,7 +426,9 @@ impl App {
                 Task::none()
             }
             Update::Step(id, n, kind, text) => {
-                let Some(e) = self.entry(id) else { return Task::none() };
+                let Some(i) = self.entries.iter().position(|e| e.id == Some(id)) else { return Task::none() };
+                let run = if kind == "thinking" { Task::none() } else { self.read_run(i) };
+                let e = &mut self.entries[i];
                 // Thinking grows; the newest text replaces the older one.
                 let known = e.steps.iter().any(|s| s.n == n && s.kind == kind && s.text == text);
                 match e.steps.iter_mut().find(|s| s.n == n && s.kind == kind && kind == "thinking") {
@@ -395,7 +437,8 @@ impl App {
                     None if known => {}
                     None => e.steps.push(Step { n, kind, text }),
                 }
-                if self.shown().is_some_and(|e| e.id == Some(id) && e.end.is_none()) { self.to_end() } else { Task::none() }
+                // The timeline stays where the user reads it.
+                if self.shown().is_some_and(|e| e.id == Some(id) && e.end.is_none() && !e.process) { self.to_end() } else { run }
             }
             Update::Queued(id, n) => {
                 if let Some(e) = self.entry(id).filter(|e| e.end.is_none()) {
@@ -429,10 +472,14 @@ impl App {
                 if let Some(i) = i {
                     self.entries[i].finish(&kind, text);
                 }
-                let whole = i.map_or(Task::none(), |i| self.read_whole(i));
+                let whole = i.map_or(Task::none(), |i| Task::batch([self.read_whole(i), self.read_run(i)]));
                 // The answer is read from its start.
                 let top = if i.is_some_and(|i| self.page == Page::Request(i)) { self.to_start() } else { Task::none() };
-                Task::batch([whole, top, self.read_past(), if self.page == Page::Changes { self.read_changes() } else { Task::none() }])
+                Task::batch([whole, top, self.read_past(), match self.page {
+                    Page::Changes => self.read_changes(),
+                    Page::Runs => self.read_runs(),
+                    _ => Task::none(),
+                }])
             }
         }
     }
@@ -489,7 +536,7 @@ impl App {
         let n = 1 + l.count();
         let s = theme::spacing();
         let row = widget::row::with_capacity(2).align_y(Alignment::Center).push(text::body(format!("{n} question{} for you", if n == 1 { "" } else { "s" })).width(Length::Fill)).push(button::standard("Show").on_press(Message::Show(i)));
-        Some(widget::container(row).padding([s.space_xxs, s.space_s]).width(Length::Fill).max_width(WIDTH).class(theme::Container::Card).into())
+        Some(widget::container(row).padding([s.space_xxs, s.space_s]).width(Length::Fill).max_width(WIDTH).class(crate::process::surface(None)).into())
     }
 }
 
@@ -559,6 +606,9 @@ impl cosmic::Application for App {
             workflows: Vec::new(),
             workflows_problem: String::new(),
             sites: Vec::new(),
+            runs_of: Default::default(),
+            runs: None,
+            runs_problem: String::new(),
             data: Default::default(),
         };
         app.set_header_title("AgentOS".into());
@@ -814,6 +864,41 @@ impl cosmic::Application for App {
                 self.entries[i].show_steps ^= true;
                 return self.focus();
             }
+            Message::Tab(i, process) => {
+                self.entries[i].process = process;
+                return self.read_run(i);
+            }
+            Message::Run(i, r) => match r.and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string())) {
+                Ok(run) => (self.entries[i].run, self.entries[i].run_problem) = (Some(run), String::new()),
+                Err(why) => self.entries[i].run_problem = why,
+            },
+            Message::Part(i, k) => {
+                let e = &mut self.entries[i];
+                if !e.parts.remove(&k) {
+                    e.parts.insert(k);
+                }
+            }
+            Message::Runs(name, title) => {
+                (self.runs_of, self.runs, self.runs_problem) = ((name, title), None, String::new());
+                return self.go(Page::Runs);
+            }
+            Message::History(r) => match r.and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string())) {
+                Ok(h) => (self.runs, self.runs_problem) = (Some(h), String::new()),
+                Err(why) => self.runs_problem = why,
+            },
+            Message::OpenRun(id, request, kind, claude) => {
+                let i = match self.entries.iter().position(|e| e.id == Some(id)) {
+                    Some(i) => i,
+                    None => {
+                        let i = self.add(Some(id), request);
+                        self.entries[i].claude = claude;
+                        self.entries[i].end = Some((kind, String::new()));
+                        i
+                    }
+                };
+                self.entries[i].process = true;
+                return self.go(Page::Request(i));
+            }
             Message::ShowAll(i) => self.entries[i].show_all = true,
             Message::Mark(i, rating) => {
                 let e = &mut self.entries[i];
@@ -853,6 +938,7 @@ impl cosmic::Application for App {
             Page::New => self.view_new(),
             Page::Request(i) => self.view_request(i, &self.entries[i]),
             Page::Workflows => self.view_workflows(&self.workflows),
+            Page::Runs => self.view_runs(),
             Page::Changes => self.view_changes(&self.history),
             Page::Data => self.view_data(),
             Page::Settings => self.view_settings(),

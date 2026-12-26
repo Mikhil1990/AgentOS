@@ -167,6 +167,11 @@ pub fn same_page(a: &Outline, b: &Outline) -> bool {
 }
 
 impl Site {
+    /// The heading of the page with this mark; empty = it is not known, or it may be private.
+    pub fn heading(&self, mark: &str) -> &str {
+        self.pages.iter().flat_map(|p| &p.headings).find(|h| h.mark == mark && h.label != HIDDEN).map_or("", |h| h.label.as_str())
+    }
+
     fn page(&self, o: &Outline) -> Option<usize> {
         let (m, h): (_, HashSet<String>) = (marks(o), o.headings.iter().map(|h| mark(h)).collect());
         // Without fields, as the last page of a form, only its heading says which one it is.

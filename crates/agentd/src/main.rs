@@ -555,7 +555,19 @@ impl Service {
     /// another, each step with its page and who decided it, and where and why it got stuck.
     fn run(&self, request: i64) -> fdo::Result<String> {
         let r = lock(&self.hub.record).whole_run(request).map_err(oops)?.ok_or_else(|| oops("There is no such request."))?;
+        // Also one that is paused or was changed by hand.
+        let w = self.hub.workflows.all(&self.vocab, &claude::MAY).into_iter().find(|w| w.name == r.workflow);
+        let r = match &w {
+            Some(w) => r.with(w, w.form.as_ref().and_then(|f| self.sites.read(&f.site)).as_ref()),
+            None => r,
+        };
         serde_json::to_string(&r).map_err(oops)
+    }
+
+    /// The last 100 runs of a workflow and its versions, as JSON (see `runs::History`).
+    fn runs(&self, workflow: &str) -> fdo::Result<String> {
+        let h = lock(&self.hub.record).history_of(workflow, 100).map_err(oops)?;
+        serde_json::to_string(&h).map_err(oops)
     }
 
     /// What is switched on: `files`, `documents`, `web`, `email`, `calendar`.

@@ -1,0 +1,521 @@
+//! The Process tab: what a run did, page by page, where it is now, and where it got stuck (part 2 of
+//! docs/ui-plan.md). The service gives the run as JSON (D107); nothing is worked out twice.
+
+use std::collections::HashMap;
+
+use cosmic::iced::{Alignment, Background, Border, Color, Length};
+use cosmic::prelude::*;
+use cosmic::theme::{self, Button, Container};
+use cosmic::widget::{self, button, container, icon, selectable_text, text};
+use serde::Deserialize;
+
+use crate::pages::action_word;
+use crate::request::Entry;
+use crate::{App, Message, short, time};
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Run {
+    pub version: i64,
+    pub claude: bool,
+    pub start: i64,
+    pub end: i64,
+    pub seconds: f64,
+    pub waited: f64,
+    pub questions: i64,
+    pub approvals: i64,
+    pub refusals: i64,
+    pub kind: String,
+    pub stuck: Option<Stuck>,
+    pub steps: Vec<Step>,
+    pub corrections: Vec<Correction>,
+    pub title: String,
+    pub nth: i64,
+    pub ahead: Vec<Ahead>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Stuck {
+    pub call: i64,
+    pub page: String,
+    pub why: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Step {
+    pub call: i64,
+    pub seconds: f64,
+    pub page: String,
+    pub action: String,
+    pub args: String,
+    pub result: String,
+    pub error: String,
+    pub who: String,
+    pub policy: String,
+    pub thinking: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Correction {
+    pub kind: String,
+    pub what: String,
+    pub said: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Ahead {
+    pub page: String,
+    pub sends: bool,
+}
+
+/// How far a part of the run is. Always shown as icon and word, never by colour alone.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum State {
+    Done,
+    Running,
+    Waits,
+    Failed,
+    NotYet,
+}
+
+impl State {
+    fn word(self) -> &'static str {
+        match self {
+            State::Done => "Done",
+            State::Running => "Running",
+            State::Waits => "Waits for you",
+            State::Failed => "Stuck here",
+            State::NotYet => "Not yet",
+        }
+    }
+    fn icon(self) -> &'static str {
+        match self {
+            State::Done => "object-select-symbolic",
+            State::Running => "media-playback-start-symbolic",
+            State::Waits => "dialog-question-symbolic",
+            State::Failed => "dialog-warning-symbolic",
+            State::NotYet => "content-loading-symbolic",
+        }
+    }
+    /// The colour of its mark, and the colour on it.
+    pub fn colors(self, t: &cosmic::cosmic_theme::Theme) -> (Color, Color) {
+        let (a, b) = match self {
+            State::Done => (t.success_color(), t.on_success_color()),
+            State::Running => (t.accent_color(), t.on_accent_color()),
+            State::Waits => (t.warning_color(), t.on_warning_color()),
+            State::Failed => (t.destructive_color(), t.on_destructive_color()),
+            State::NotYet => return (faint(t, 0.18), faint(t, 0.7)),
+        };
+        (a.into(), b.into())
+    }
+}
+
+/// The text colour of the page, so strong.
+fn faint(t: &cosmic::cosmic_theme::Theme, a: f32) -> Color {
+    Color { a, ..Color::from(t.on_bg_color()) }
+}
+
+/// Steps that follow one another on the same page.
+struct Part {
+    title: String,
+    state: State,
+    /// From, to (not with it).
+    steps: (usize, usize),
+}
+
+fn parts(r: &Run, over: bool, waits: bool) -> Vec<Part> {
+    let pages = r.steps.iter().any(|s| !s.page.is_empty());
+    let mut l: Vec<Part> = Vec::new();
+    for (i, s) in r.steps.iter().enumerate() {
+        // Without web pages each step stands alone.
+        match l.last_mut() {
+            // A turn without a call, as one that still thinks, belongs to the page before it.
+            Some(p) if pages && (s.action.is_empty() || r.steps[p.steps.0].page == s.page) => p.steps.1 = i + 1,
+            _ => {
+                let title = match () {
+                    _ if !pages => did(s, &HashMap::new()),
+                    _ if !s.page.is_empty() => s.page.clone(),
+                    _ if l.is_empty() => "Get ready".into(),
+                    _ if s.action == "reply" => "Give the answer".into(),
+                    _ => "Between the pages".into(),
+                };
+                l.push(Part { title, state: State::Done, steps: (i, i + 1) });
+            }
+        }
+    }
+    let n = l.len();
+    for (k, p) in l.iter_mut().enumerate() {
+        let here = r.stuck.as_ref().is_some_and(|x| r.steps[p.steps.0..p.steps.1].iter().any(|s| s.call == x.call));
+        p.state = match () {
+            _ if here => State::Failed,
+            _ if !over && k + 1 == n => if waits { State::Waits } else { State::Running },
+            _ => State::Done,
+        };
+    }
+    l
+}
+
+/// The result of a call as data, if it is that.
+fn data(s: &Step) -> serde_json::Value {
+    let t = s.result.trim().trim_start_matches("<result>").trim_end_matches("</result>");
+    serde_json::from_str(t).unwrap_or_default()
+}
+
+/// What the elements of the pages are called: a model writes only their handles.
+fn labels(steps: &[Step]) -> HashMap<String, String> {
+    let mut l = HashMap::new();
+    for s in steps {
+        for row in data(s)["data"].as_array().into_iter().flatten() {
+            if let (Some(h), Some(t)) = (row["handle"].as_str(), row["label"].as_str()) {
+                l.insert(h.to_string(), t.trim_end_matches([' ', '*', ':']).to_string());
+            }
+        }
+    }
+    l
+}
+
+fn arg(s: &Step, name: &str) -> String {
+    let v: serde_json::Value = serde_json::from_str(&s.args).unwrap_or_default();
+    match &v[name] {
+        serde_json::Value::String(t) => t.clone(),
+        serde_json::Value::Null => String::new(),
+        v => v.to_string(),
+    }
+}
+
+/// The fields of one `page.fill`: label and value. A value of My data shows only its key.
+fn fields(s: &Step, names: &HashMap<String, String>) -> Vec<(String, String)> {
+    if s.action != "page.fill" {
+        return Vec::new();
+    }
+    let line = |l: &str| l.split_once('=').map(|(h, v)| (names.get(h.trim()).cloned().unwrap_or_else(|| "A field".into()), v.trim().to_string()));
+    arg(s, "fields").lines().filter_map(line).collect()
+}
+
+pub fn many(n: usize, one: &str) -> String {
+    format!("{n} {one}{}", if n == 1 { "" } else { "s" })
+}
+
+/// One step in words.
+fn did(s: &Step, names: &HashMap<String, String>) -> String {
+    let button = names.get(&arg(s, "element"));
+    match s.action.as_str() {
+        "" if s.error.is_empty() => "Think about the next step".into(),
+        "" => "No step that could be read".into(),
+        "web.open" => "Open the page".into(),
+        "tabs.get" => "Read the page".into(),
+        "page.fill" => format!("Fill {}", many(fields(s, names).len(), "field")),
+        "page.click" => button.map_or("Press a button".into(), |b| format!("Press \"{b}\"")),
+        "ask" => "Ask you".into(),
+        "vault.get" => "Look into My data".into(),
+        "reply" => "Give the answer".into(),
+        a => action_word(a).to_string(),
+    }
+}
+
+/// What a page came to, in one line.
+fn about(steps: &[Step], names: &HashMap<String, String>) -> String {
+    let good = |a: &str| steps.iter().filter(|s| s.action == a && s.error.is_empty()).collect::<Vec<_>>();
+    // Of a call that failed, the fields that it does not name are filled.
+    let mut filled = std::collections::HashSet::new();
+    for s in steps.iter().filter(|s| s.action == "page.fill" && !data(s)["data"].is_null() || s.error.is_empty()) {
+        let v = data(s);
+        let bad: Vec<&str> = v["data"].as_array().into_iter().flatten().filter(|r| r["problem"].is_string()).filter_map(|r| r["label"].as_str()).map(|l| l.trim_end_matches([' ', '*', ':'])).collect();
+        filled.extend(fields(s, names).into_iter().map(|f| f.0).filter(|l| !bad.contains(&l.as_str())));
+    }
+    let mut l = Vec::new();
+    if !filled.is_empty() {
+        l.push(format!("{} filled", many(filled.len(), "field")));
+    }
+    let asked = good("ask").len();
+    if asked > 0 {
+        l.push(many(asked, "question"));
+    }
+    if let Some(b) = good("page.click").last().and_then(|s| names.get(&arg(s, "element"))) {
+        l.push(format!("pressed \"{b}\""));
+    }
+    if l.is_empty() {
+        l.push(many(steps.len(), "step"));
+    }
+    l.join("  ·  ")
+}
+
+/// Why a step did not work, in the words of the service.
+fn trouble(s: &Step) -> String {
+    let v = data(s);
+    let l: Vec<String> = v["data"].as_array().into_iter().flatten().filter_map(|r| Some(format!("{}: {}", r["label"].as_str().unwrap_or("A field").trim_end_matches([' ', '*', ':']), r["problem"].as_str()?))).collect();
+    match (l.is_empty(), v["hint"].as_str()) {
+        (false, _) => l.join("\n"),
+        (_, Some(h)) => h.to_string(),
+        _ => s.error.clone(),
+    }
+}
+
+/// Who decided a step, when it was not the model alone.
+fn who(s: &Step) -> Option<&'static str> {
+    match s.who.as_str() {
+        "owner" if s.policy.starts_with("ask: yes") => Some("you said yes"),
+        "owner" if s.action == "ask" => Some("you answered"),
+        "owner" => Some("you said no"),
+        "app" => Some("held back by the app"),
+        _ => None,
+    }
+}
+
+pub fn word<'a>(t: impl Into<std::borrow::Cow<'a, str>> + 'a) -> Element<'a, Message> {
+    text::caption(t).class(theme::Text::Custom(|t| cosmic::iced::widget::text::Style { color: Some(faint(t.cosmic(), 0.72)), ..Default::default() })).into()
+}
+
+/// A round mark with the icon of the state.
+fn dot<'a>(state: State, size: u16) -> Element<'a, Message> {
+    let style = Container::custom(move |t| {
+        let (bg, on) = state.colors(t.cosmic());
+        container::Style { icon_color: Some(on), text_color: Some(on), background: Some(Background::Color(bg)), border: Border { radius: 99.0.into(), ..Default::default() }, ..Default::default() }
+    });
+    container(icon::from_name(state.icon()).size(size / 2 + 2).icon()).center(Length::Fixed(f32::from(size))).class(style).into()
+}
+
+/// The state as a small label, tinted with its colour.
+pub fn badge<'a>(state: State, name: &'a str) -> Element<'a, Message> {
+    let s = theme::spacing();
+    let style = Container::custom(move |t| {
+        let c = state.colors(t.cosmic()).0;
+        let on = Color::from(t.cosmic().on_bg_color());
+        let a = if state == State::NotYet { 0.1 } else { 0.22 };
+        container::Style { icon_color: Some(on), text_color: Some(on), background: Some(Background::Color(Color { a, ..c })), border: Border { radius: 99.0.into(), width: 1.0, color: Color { a: a * 2.0, ..c } }, ..Default::default() }
+    });
+    let row = widget::row::with_capacity(2).spacing(s.space_xxs).align_y(Alignment::Center).push(icon::from_name(state.icon()).size(12).icon()).push(text::caption_heading(name));
+    container(row).padding([s.space_xxxs, s.space_xs]).class(style).into()
+}
+
+/// The look of a card; a state gives it a frame of its colour.
+pub fn surface<'a>(frame: Option<State>) -> Container<'a> {
+    Container::custom(move |t| {
+        let c = t.cosmic();
+        let (color, width) = match frame {
+            Some(s) => (Color { a: 0.75, ..s.colors(c).0 }, 1.5),
+            None => (faint(c, 0.1), 1.0),
+        };
+        let back = if c.is_dark { c.primary_component_color() } else { c.primary_container_color() };
+        container::Style { text_color: Some(c.on_primary_component_color().into()), icon_color: Some(c.on_primary_component_color().into()), background: Some(Background::Color(back.into())), border: Border { radius: c.corner_radii.radius_m.into(), width, color }, ..Default::default() }
+    })
+}
+
+pub fn card<'a>(c: impl Into<Element<'a, Message>>, frame: Option<State>) -> Element<'a, Message> {
+    container(c).width(Length::Fill).class(surface(frame)).into()
+}
+
+/// The two tabs of a request.
+pub fn tabs<'a>(i: usize, process: bool) -> Element<'a, Message> {
+    let s = theme::spacing();
+    let tab = |name: &'static str, on: bool, to: bool| {
+        let line = container(widget::space()).width(Length::Fill).height(3.0).class(Container::custom(move |t| container::Style {
+            background: on.then(|| Background::Color(t.cosmic().accent_color().into())),
+            border: Border { radius: 2.0.into(), ..Default::default() },
+            ..Default::default()
+        }));
+        let c = widget::column::with_capacity(2).spacing(s.space_xxs).align_x(Alignment::Center).push(if on { text::heading(name) } else { text::body(name) }).push(line).width(84.0);
+        button::custom(c).name(if on { format!("{name}, shown") } else { name.to_string() }).class(Button::ListItem(theme::active().cosmic().radius_s())).padding([s.space_xxs, 0, 0, 0]).on_press(Message::Tab(i, to))
+    };
+    widget::column::with_capacity(2).push(widget::row::with_capacity(2).spacing(s.space_xs).push(tab("Answer", !process, false)).push(tab("Process", process, true))).push(widget::divider::horizontal::default()).into()
+}
+
+impl App {
+    pub fn view_process<'a>(&'a self, i: usize, e: &'a Entry, now: Option<Element<'a, Message>>) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let Some(r) = &e.run else {
+            let t = text::body(if e.run_problem.is_empty() { "Reading the steps".into() } else { format!("The steps cannot be read: {}", e.run_problem) });
+            return widget::column::with_capacity(2).spacing(s.space_s).push(t).push_maybe(now).into();
+        };
+        let (over, names) = (e.end.is_some(), labels(&r.steps));
+        let list = parts(r, over, self.needs_user(e));
+        let mut c = widget::column::with_capacity(list.len() + r.ahead.len() + 2).push(self.view_sum(r, e, &list)).push_maybe(now.map(|n| container(n).padding([s.space_s, 0, 0, 0]))).push(widget::space::vertical().height(s.space_m));
+        let last = list.len() + r.ahead.len();
+        for (k, p) in list.iter().enumerate() {
+            c = c.push(rail(p.state, k.checked_sub(1).map(|b| list[b].state), k + 1 == last, view_part(i, k, r, p, &names, e.parts.contains(&k))));
+        }
+        for (k, a) in r.ahead.iter().enumerate() {
+            let t = widget::row::with_capacity(2).align_y(Alignment::Center).push(widget::column::with_capacity(2).width(Length::Fill).push(faded(if a.page.is_empty() { "One more page" } else { &a.page })).push(word(if a.sends { "Asks you before it sends" } else { "Known from last time" }))).push(badge(State::NotYet, State::NotYet.word()));
+            c = c.push(rail(State::NotYet, if k > 0 { Some(State::NotYet) } else { list.last().map(|p| p.state) }, list.len() + k + 1 == last, container(t).padding([s.space_xs, s.space_s]).width(Length::Fill).into()));
+        }
+        c.into()
+    }
+
+    /// The run in numbers, and where it got stuck.
+    fn view_sum<'a>(&'a self, r: &'a Run, e: &'a Entry, list: &[Part]) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let state = match () {
+            _ if e.end.is_none() => if self.needs_user(e) { State::Waits } else { State::Running },
+            _ if r.stuck.is_some() => State::Failed,
+            _ => State::Done,
+        };
+        let mut l = Vec::new();
+        if r.nth > 0 {
+            l.push(format!("Run {}", r.nth));
+        }
+        if r.version > 0 {
+            l.push(format!("Version {}", r.version));
+        }
+        l.push(if r.claude { "With Claude" } else { "On this computer" }.into());
+        l.push(time::ago(r.start));
+        let title = widget::column::with_capacity(2).spacing(s.space_xxxs).width(Length::Fill).push(text::heading(if r.title.is_empty() { "Without a saved workflow" } else { &r.title })).push(word(l.join("  ·  ")));
+        let head = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(title).push(badge(state, if state == State::Failed { "Stuck" } else { state.word() }));
+        // One piece for each page, so that the length of the way is seen at once.
+        let mut bar = widget::row::with_capacity(list.len() + r.ahead.len()).spacing(4);
+        for p in list.iter().map(|p| p.state).chain(r.ahead.iter().map(|_| State::NotYet)) {
+            bar = bar.push(container(widget::space()).width(Length::Fill).height(6.0).class(Container::custom(move |t| container::Style { background: Some(Background::Color(p.colors(t.cosmic()).0)), border: Border { radius: 3.0.into(), ..Default::default() }, ..Default::default() })));
+        }
+        let pages = list.iter().filter(|p| !r.steps[p.steps.0].page.is_empty()).count();
+        let done = list.iter().filter(|p| p.state == State::Done && !r.steps[p.steps.0].page.is_empty()).count();
+        let mut tiles: Vec<Element<'a, Message>> = Vec::new();
+        if pages > 0 {
+            tiles.push(tile(format!("{done} of {}", pages + r.ahead.len()), "pages done"));
+        }
+        tiles.push(tile(r.steps.len().to_string(), if r.steps.len() == 1 { "step" } else { "steps" }));
+        tiles.push(tile(time::span(if e.end.is_some() { r.seconds } else { e.started.elapsed().as_secs_f64() }), "time"));
+        tiles.push(tile(r.questions.to_string(), if r.questions == 1 { "question" } else { "questions" }));
+        tiles.push(tile(r.approvals.to_string(), if r.approvals == 1 { "approval" } else { "approvals" }));
+        let stuck = r.stuck.as_ref().map(|x| {
+            let at = if x.page.is_empty() { String::new() } else { format!(" at \"{}\"", x.page) };
+            let why = r.steps.iter().find(|s| s.call == x.call && !s.error.is_empty()).map(trouble);
+            let words = widget::column::with_capacity(2).spacing(s.space_xxxs).push(text::heading(format!("Stopped{at}: {}", x.why))).push_maybe(why.map(|w| selectable_text(w).size(14.0)));
+            widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(dot(State::Failed, 28)).push(words.width(Length::Fill))
+        });
+        let tiles = widget::flex_row(tiles).row_spacing(s.space_xs).column_spacing(s.space_l);
+        card(container(widget::column::with_capacity(5).spacing(s.space_s).push(head).push(bar).push(tiles).push_maybe(stuck.is_some().then(widget::divider::horizontal::default)).push_maybe(stuck)).padding(s.space_s), None)
+    }
+}
+
+pub fn tile<'a>(n: String, what: &'a str) -> Element<'a, Message> {
+    widget::column::with_capacity(2).push(text::title3(n)).push(word(what)).into()
+}
+
+fn faded<'a>(t: &'a str) -> Element<'a, Message> {
+    text::body(t).class(theme::Text::Custom(|t| cosmic::iced::widget::text::Style { color: Some(faint(t.cosmic(), 0.6)), ..Default::default() })).into()
+}
+
+/// The mark and the line to the next one, beside a card.
+fn rail<'a>(state: State, before: Option<State>, last: bool, c: Element<'a, Message>) -> Element<'a, Message> {
+    let s = theme::spacing();
+    // Each piece of the line has the colour of the mark above it.
+    let line = |from: Option<State>, height: Length| {
+        container(widget::space()).width(2.0).height(height).class(Container::custom(move |t| {
+            let color = from.map(|f| if f == State::Done { Color { a: 0.55, ..f.colors(t.cosmic()).0 } } else { faint(t.cosmic(), 0.18) });
+            container::Style { background: color.map(Background::Color), ..Default::default() }
+        }))
+    };
+    let side = widget::column::with_capacity(3).align_x(Alignment::Center).width(28.0).push(line(before, Length::Fixed(10.0))).push(dot(state, 28)).push(line((!last).then_some(state), Length::Fill)).height(Length::Fill);
+    // As high as the card beside it.
+    widget::row::with_capacity(2).spacing(s.space_s).push(side).push(container(c).padding([0, 0, s.space_xs, 0]).width(Length::Fill)).height(Length::Shrink).into()
+}
+
+/// One page of the run. It opens to each step.
+fn view_part<'a>(i: usize, k: usize, r: &'a Run, p: &Part, names: &HashMap<String, String>, turned: bool) -> Element<'a, Message> {
+    let s = theme::spacing();
+    let steps = &r.steps[p.steps.0..p.steps.1];
+    // What needs a look is open from the start.
+    let open = turned != (p.state == State::Failed);
+    let secs: f64 = steps.iter().map(|s| s.seconds.max(0.0)).sum();
+    let tried = steps.iter().filter(|s| !s.error.is_empty()).count();
+    let mut line = about(steps, names);
+    if tried > 0 && p.state != State::Failed {
+        line += &format!("  ·  {} did not work at first", many(tried, "step"));
+    }
+    let head = widget::row::with_capacity(4)
+        .spacing(s.space_s)
+        .align_y(Alignment::Center)
+        .push(widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(text::heading(p.title.clone())).push(word(line)))
+        .push_maybe((secs > 0.0 || p.state == State::Done).then(|| word(time::span(secs))))
+        .push_maybe((p.state != State::Done).then(|| badge(p.state, p.state.word())))
+        .push(icon::from_name(if open { "go-up-symbolic" } else { "go-down-symbolic" }).size(16).icon());
+    let name = format!("{}: {}. {}", p.title, p.state.word(), if open { "Hide the steps" } else { "Show the steps" });
+    let head = button::custom(head).name(name).class(Button::ListItem(theme::active().cosmic().corner_radii.radius_m)).padding([s.space_xs, s.space_s]).width(Length::Fill).on_press(Message::Part(i, k));
+    let mut c = widget::column::with_capacity(2).push(head);
+    if open {
+        let mut l = widget::column::with_capacity(steps.len()).spacing(s.space_s);
+        for step in steps {
+            l = l.push(view_step(r, step, names));
+        }
+        c = c.push(widget::divider::horizontal::light()).push(container(l).padding(s.space_s));
+    }
+    card(c, (p.state != State::Done).then_some(p.state))
+}
+
+fn view_step<'a>(r: &'a Run, step: &'a Step, names: &HashMap<String, String>) -> Element<'a, Message> {
+    let s = theme::spacing();
+    let bad = !step.error.is_empty();
+    let state = if bad { State::Failed } else if step.seconds < 0.0 { State::Running } else { State::Done };
+    let mut head = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center).push(text::body(did(step, names)));
+    head = head.push(container(word(who(step).unwrap_or_default())).width(Length::Fill)).push_maybe((step.seconds >= 0.0).then(|| word(time::span(step.seconds))));
+    let mut c = widget::column::with_capacity(5).spacing(s.space_xxs).width(Length::Fill).push(head);
+    let l = fields(step, names);
+    if !l.is_empty() {
+        let mut t = widget::column::with_capacity(l.len()).spacing(2);
+        for (label, value) in l {
+            let value: Element<'a, Message> = match value.strip_prefix("vault:") {
+                Some(k) => chip(format!("My data: {}", k.replace('_', " "))),
+                None => selectable_text(value).size(13.0).into(),
+            };
+            t = t.push(widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(container(word(label)).width(Length::FillPortion(2))).push(container(value).width(Length::FillPortion(3))));
+        }
+        c = c.push(t);
+    }
+    if step.action == "ask" {
+        let q = arg(step, "question");
+        let a = r.corrections.iter().find(|c| c.kind == "answer" && c.what.trim() == q.trim()).map(|c| format!("You: {}", if c.said.is_empty() { "You decide" } else { &c.said }));
+        c = c.push(word(q)).push_maybe(a.map(|a| selectable_text(a).size(13.0)));
+    }
+    if bad {
+        c = c.push(selectable_text(trouble(step)).size(13.0));
+    }
+    if !step.thinking.trim().is_empty() {
+        c = c.push(word(format!("Thought: {}", short(&step.thinking.split_whitespace().collect::<Vec<_>>().join(" "), 260))));
+    }
+    widget::row::with_capacity(2).spacing(s.space_xs).push(dot(state, 18)).push(c).into()
+}
+
+/// A value that stays in My data: only its name.
+fn chip<'a>(t: String) -> Element<'a, Message> {
+    let s = theme::spacing();
+    let style = Container::custom(|t| container::Style { background: Some(Background::Color(Color { a: 0.16, ..Color::from(t.cosmic().accent_color()) })), border: Border { radius: 99.0.into(), ..Default::default() }, ..Default::default() });
+    container(text::caption(t)).padding([1, s.space_xs]).class(style).into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn step(call: i64, page: &str, action: &str, args: &str, result: &str, error: &str) -> Step {
+        Step { call, page: page.into(), action: action.into(), args: args.into(), result: format!("<result>{result}</result>"), error: error.into(), ..Step::default() }
+    }
+
+    #[test]
+    fn a_run_is_cut_into_its_pages() {
+        let steps = vec![
+            step(1, "", "vault.get", "{}", "{}", ""),
+            step(2, "One", "web.open", "{}", r#"{"data":[{"handle":"e1","label":"City *"},{"handle":"e2","label":"Code *"},{"handle":"e3","label":"Next"}]}"#, ""),
+            step(3, "One", "page.fill", r#"{"fields":"e1 = vault:city\ne2 = 12"}"#, r#"{"data":[{"label":"Code *","problem":"too short"}]}"#, "failed"),
+            step(4, "One", "page.click", r#"{"element":"e3"}"#, "{}", ""),
+            step(5, "Two", "page.click", r#"{"element":"e3"}"#, "{}", "failed"),
+        ];
+        let names = labels(&steps);
+        assert_eq!(about(&steps[1..4], &names), "1 field filled  ·  pressed \"Next\"");
+        assert_eq!((fields(&steps[2], &names)[0].clone(), trouble(&steps[2])), (("City".into(), "vault:city".into()), "Code: too short".into()));
+        let mut r = Run { steps, stuck: Some(Stuck { call: 5, ..Stuck::default() }), ..Run::default() };
+        let l = |r: &Run, over, waits| parts(r, over, waits).into_iter().map(|p| (p.title, p.state)).collect::<Vec<_>>();
+        assert_eq!(l(&r, true, false), [("Get ready".into(), State::Done), ("One".into(), State::Done), ("Two".into(), State::Failed)]);
+        r.stuck = None;
+        assert_eq!((l(&r, false, false)[2].1, l(&r, false, true)[2].1, l(&r, true, false)[2].1), (State::Running, State::Waits, State::Done));
+        // While the model thinks, the run is still on its page.
+        r.steps.push(Step { seconds: -1.0, ..Step::default() });
+        assert_eq!((l(&r, false, false).len(), did(&r.steps[5], &names).as_str()), (3, "Think about the next step"));
+        r.steps.pop();
+        // Without pages, each step stands alone.
+        r.steps.iter_mut().for_each(|s| s.page.clear());
+        assert_eq!(l(&r, true, false).len(), 5);
+    }
+}

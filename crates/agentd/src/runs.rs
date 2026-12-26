@@ -5,6 +5,8 @@ use rusqlite::{OptionalExtension, params};
 use serde::Serialize;
 
 use crate::record::{Record, e};
+use crate::sites::Site;
+use crate::workflows::Workflow;
 
 type R<T> = Result<T, String>;
 
@@ -51,6 +53,33 @@ pub struct Run {
     pub stuck: Option<Stuck>,
     pub steps: Vec<Step>,
     pub corrections: Vec<Correction>,
+    /// The words for the workflow, and the how manieth run of it this is; 0 = no workflow.
+    pub title: String,
+    pub nth: i64,
+    /// Pages that are only known from the workflow and were not reached.
+    pub ahead: Vec<Ahead>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Ahead {
+    /// Empty = its name is not known.
+    pub page: String,
+    /// The button there sends the form.
+    pub sends: bool,
+}
+
+impl Run {
+    /// What the workflow of this run says beyond the record.
+    pub fn with(mut self, w: &Workflow, site: Option<&Site>) -> Run {
+        self.title = w.title.clone();
+        // A run that came to its end has nothing before it.
+        if let Some(f) = w.form.as_ref().filter(|_| self.end == 0 || self.stuck.is_some()) {
+            let at = self.steps.iter().rev().find_map(|s| f.pages.iter().position(|p| *p == s.mark)).map_or(0, |i| i + 1);
+            let name = |m: &String| site.map_or("", |s| s.heading(m)).to_string();
+            self.ahead = f.pages.iter().enumerate().skip(at).filter(|(_, m)| !self.steps.iter().any(|s| s.mark == **m)).map(|(i, m)| Ahead { page: name(m), sends: f.finished && i + 1 == f.pages.len() }).collect();
+        }
+        self
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -63,7 +92,7 @@ pub struct Stuck {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Step {
-    /// The number of the call; 0 = the model gave no readable call in this turn.
+    /// The number of the call; 0 = the model gave no readable call in this turn, or, without an error, it still thinks.
     pub call: i64,
     pub request: i64,
     /// Milliseconds since 1970.
@@ -96,6 +125,38 @@ pub struct Correction {
     pub said: String,
 }
 
+/// One line of the run history of a workflow.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Brief {
+    /// The last request of the run, which shows all of it.
+    pub request: i64,
+    pub text: String,
+    pub kind: String,
+    pub version: i64,
+    pub claude: bool,
+    pub start: i64,
+    pub end: i64,
+    pub seconds: f64,
+    pub waited: f64,
+    pub questions: i64,
+    pub stuck: Option<Stuck>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Version {
+    pub n: i64,
+    pub t: i64,
+    pub by: String,
+    pub what: String,
+}
+
+/// The runs and versions of a workflow, the newest first.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct History {
+    pub runs: Vec<Brief>,
+    pub versions: Vec<Version>,
+}
+
 /// The requests of the run that ?1 belongs to.
 const RUN: &str = "with recursive up(id) as (select ?1 union select r.goes_on from requests r join up on r.id = up.id where r.goes_on is not null),
   run(id) as (select min(id) from up union select r.id from requests r join run on r.goes_on = run.id)";
@@ -105,7 +166,7 @@ const STEPS: &str = "select ifnull(c.id, 0), t.request_id, t.started_ms,
     case when c.id is null then ifnull(t.ended_ms - t.started_ms, -1000) else ifnull(c.ended_ms - t.started_ms, -1000) end / 1000.0,
     c.page, ifnull(c.step, 0), ifnull(c.action, ''), ifnull(c.args_used, ''), case when length(ifnull(c.result_full, '')) > length(ifnull(c.result_shown, '')) then c.result_full else ifnull(c.result_shown, '') end,
     coalesce(case when c.result_shown like '<result>%' and json_valid(replace(replace(c.result_shown, '<result>', ''), '</result>', '')) then json_extract(replace(replace(c.result_shown, '<result>', ''), '</result>', ''), '$.error') end,
-      t.error, case when c.id is null then 'bad_call' end, ''),
+      t.error, case when c.id is null and (t.ended_ms is not null or r.ended_ms is not null) then 'bad_call' end, ''),
     case when c.policy in ('asked the user', 'asked by the service for the saved workflow') or c.user_answer = 'no' or c.policy like 'ask: yes%' or c.policy like 'ask: no to%' then 'owner'
       when c.policy like 'blocked%' or c.policy like 'not %' or c.policy like 'stopped%' or c.policy = 'ask: no question window' then 'app' else 'model' end,
     ifnull(c.policy, ''), ifnull(t.thinking, ''), ifnull(c.result_shown, ''),
@@ -141,6 +202,25 @@ impl Record {
     /// The first request of its run.
     pub fn root(&self, request: i64) -> R<i64> {
         self.db().query_row(&format!("{RUN} select min(id) from run"), [request], |r| r.get(0)).map_err(e)
+    }
+
+    /// The last runs of a workflow, and its versions.
+    pub fn history_of(&self, workflow: &str, limit: usize) -> R<History> {
+        let list = |sql: &str| -> R<Vec<i64>> { self.db().prepare(sql).and_then(|mut q| q.query_map([workflow], |r| r.get(0))?.collect()).map_err(e) };
+        let (mut runs, mut seen) = (Vec::new(), std::collections::HashSet::new());
+        for id in list("select id from requests where workflow = ?1 order by id desc")? {
+            if runs.len() == limit {
+                break;
+            }
+            if seen.contains(&id) {
+                continue;
+            }
+            let Some(r) = self.whole_run(id)? else { continue };
+            seen.extend(r.requests.iter().copied());
+            runs.push(Brief { request: r.requests.last().copied().unwrap_or(id), text: r.text, kind: r.kind, version: r.version, claude: r.claude, start: r.start, end: r.end, seconds: r.seconds, waited: r.waited, questions: r.questions, stuck: r.stuck });
+        }
+        let versions = self.db().prepare("select n, t_ms / 1000, made_by, what from versions where name = ?1 order by n desc").and_then(|mut q| q.query_map([workflow], |r| Ok(Version { n: r.get(0)?, t: r.get(1)?, by: r.get(2)?, what: r.get(3)? }))?.collect()).map_err(e)?;
+        Ok(History { runs, versions })
     }
 
     /// The whole run that a request belongs to. `None` = there is no such request.
@@ -180,12 +260,16 @@ impl Record {
                 Ok(Run {
                     id: first, requests: vec![], text: r.get(0)?, workflow: String::new(), version: 0, claude: r.get(7)?, start: r.get(1)?, end: r.get(6)?,
                     seconds: r.get::<_, Option<f64>>(2)?.unwrap_or(0.0), waited: waited as f64 / 1000.0, questions: 0, approvals: 0, refusals: 0,
-                    kind: r.get(3)?, answer: r.get(4)?, rating: r.get(5)?, stuck: Some(stuck), steps: vec![], corrections: vec![],
+                    kind: r.get(3)?, answer: r.get(4)?, rating: r.get(5)?, stuck: Some(stuck), steps: vec![], corrections: vec![], title: String::new(), nth: 0, ahead: vec![],
                 })
             })
             .map_err(e)?;
         let used = db.query_row(&format!("{RUN} select workflow, ifnull(version, 0) from requests join run using (id) where workflow is not null order by id desc limit 1"), [request], |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(e)?;
         (run.workflow, run.version) = used.unwrap_or_default();
+        if !run.workflow.is_empty() {
+            // A request that went on from one with the same workflow is no run of its own.
+            run.nth = db.query_row("select count(*) from requests r where workflow = ?1 and id <= ?2 and not exists (select 1 from requests o where o.id = r.goes_on and o.workflow = r.workflow)", params![run.workflow, last], |r| r.get(0)).map_err(e)?;
+        }
         run.questions = n("count(*) from questions join run on run.id = request_id")?;
         run.approvals = (allowed + released(1)? + events("folder allowed%")? - events("not asked: all allowed")?).max(0);
         run.refusals = refused + released(0)? + events("folder denied%")?;
