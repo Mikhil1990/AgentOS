@@ -8,6 +8,7 @@ use cosmic::theme;
 use cosmic::widget::{self, button, icon, radio, selectable_text, text, text_input};
 
 use crate::pages::action_word;
+use crate::process::{State, badge, word};
 use crate::{ANSWER_TO_CLAUDE, App, LOST, Message, claude_button, claude_too, service, short};
 
 /// Kinds of steps that stand under the answer, not among the steps.
@@ -260,13 +261,19 @@ impl App {
             _ => answer,
         };
         let part = if e.show_all { None } else { cut(whole) };
-        let mut c = c
-            .push_maybe(failed.then(|| widget::row::with_capacity(2).spacing(s.space_xs).push(icon::from_name("dialog-warning-symbolic").size(16).icon()).push(text::body("This did not work."))))
-            .push(match &part {
-                Some(p) => selectable_text(p.clone()),
-                None => selectable_text(whole),
-            })
-            .push_maybe(part.is_some().then(|| button::text("Show all").on_press(Message::ShowAll(i))));
+        // Who did it and how it ended, then the answer itself.
+        let (state, how) = match kind.as_str() {
+            "error" => (State::Failed, "Did not work"),
+            LOST => (State::Failed, "Broke off"),
+            "cancelled" => (State::NotYet, "Stopped"),
+            "stopped" => (State::Waits, "Not finished"),
+            _ => (State::Done, "Done"),
+        };
+        let by = format!("{}  ·  {}", if e.claude { "With Claude" } else { "On this computer" }, crate::time::span(e.seconds));
+        let top = widget::row::with_capacity(3).spacing(s.space_s).align_y(Alignment::Center).push(crate::art::tile(if e.claude { "claude_logs" } else { "reply" }, 32.0)).push(widget::column::with_capacity(2).width(Length::Fill).push(text::heading("Answer")).push(word(by))).push(badge(state, how));
+        let said = selectable_text(part.clone().unwrap_or_else(|| whole.to_string())).size(15.0);
+        let answer = widget::column::with_capacity(3).spacing(s.space_s).push(top).push(said).push_maybe(part.is_some().then(|| button::text("Show all").on_press(Message::ShowAll(i))));
+        let mut c = c.push(crate::process::card(widget::container(answer).padding(s.space_s), None));
         // Above the list of steps, which can be long.
         c = c.push_maybe((!e.stopped.is_empty()).then(|| {
             let go = button::suggested("Continue").on_press(Message::Continue(i));
@@ -306,7 +313,6 @@ impl App {
         if e.steps.iter().any(|s| !AFTER.contains(&s.kind.as_str())) {
             buttons.push(button::text(if e.show_steps { "Hide steps" } else { "Show steps" }).on_press(Message::Steps(i)).into());
         }
-        buttons.push(widget::container(text::caption(format!("{:.0} s", e.seconds))).padding(s.space_xxs).into());
         c = c.push(widget::flex_row(buttons).row_spacing(s.space_xxs).column_spacing(s.space_xs));
         if improve {
             c = c.push(text::caption("The saved workflow of this request is paused. I do not use it until it is written again, or until you switch it on under Workflows."));

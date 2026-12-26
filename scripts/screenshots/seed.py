@@ -83,6 +83,44 @@ own: ["Give the unit with each number."]
 learned: "from Claude"
 state: new
 ''')
+# One with as many steps as there can be, long examples and notes: the hardest one to draw.
+save("web", "open-an-application", '''name: open-an-application
+title: "Open the application of a job"
+when: "For requests to apply for a job from the link of its page, where the button leads to the site of the company. It goes as far as the first page of the form. Not for looking for jobs."
+examples: ["Apply for this job for me: open the link, press the button and go on at the site of the company", "Start my application for the baker job on this page, and stop when it wants a sign-in", "Open this job page and take me to the application form"]
+inputs:
+  - name: "job_url"
+    about: "The full address of the job page. It stands in the request as a link."
+asks:
+  - name: "profile_sharing"
+    question: "If the job board wants to send your profile to the company first, what should I do?"
+    options: ["Turn it off, then go on", "Leave it on and go on", "Stop there"]
+    keep: each
+steps:
+  - action: web.open
+    args: {url: "<job_url>"}
+    note: "If the page says that the job is closed, go to the last step and say so."
+  - action: tabs.get
+    args: {tab: "<from step 1: the handle of the tab>", what: "elements", match: "Apply"}
+    note: "Look for the button that leads to the site of the company. Do not take links to other jobs that only have Apply in their name."
+  - action: page.click
+    args: {element: "<from step 2: the handle of the button that leads to the company>"}
+    note: "Click only once. If a new tab opens, skip steps 4 and 5."
+  - action: tabs.get
+    args: {tab: "<from step 1: the handle of the tab>", what: "text"}
+    note: "A question about your profile may be open."
+  - action: page.click
+    args: {element: "<from step 4: the handle of Continue>"}
+    note: "Follow <profile_sharing>. To stop, do not click and go to the last step."
+  - action: tabs.get
+    args: {tab: "<from step 5: the handle of the new tab>", what: "elements", match: "Apply"}
+    note: ""
+  - action: reply
+    args: {text: "where it stopped, the address of that page, and that nothing was sent"}
+    note: "Copy the address and the name of the job as they stand on the page."
+learned: "from Claude"
+state: new
+''')
 save("web", "form-permits-example", f'''name: form-permits-example
 title: "Fill in the form on permits.example"
 when: "For requests to fill in the parking permit form on permits.example."
@@ -156,6 +194,9 @@ for n, age, by, what in [(1, 8, "claude", "Claude did this form and found the wo
     c.execute("insert into versions (name, n, t_ms, made_by, what, text) values (?,?,?,?,?,?)", (NAME, n, now - int(age * DAY), by, what, TEXTS[n - 1]))
 m, _ = req("Which unread mails came today?", "reply", "Two mails.", 7300000, 11, "unread-today")
 c.execute("update requests set rating = 'wrong' where id = ?", (m,))
+for ago, action, target, state, res in [(7200000, "docs.create", "~/Documents/recipe.md", "done", "Created ~/Documents/recipe.md"), (7100000, "calendar.create", "Dentist", "denied", ""), (6000000, "files.move", "~/Documents/old plan.txt", "undone", "Moved old plan.txt to ~/Documents/Archive"), (5000000, "email.create", "Mail to the garden club", "done", "Saved a draft to the garden club"), (3000000, "sheets.set", "~/Documents/budget.ods", "failed", "The file is open in another program")]:
+    q, _ = req({"docs.create": "Write my soup recipe into a document", "calendar.create": "Put the dentist into my calendar", "files.move": "Move the old plan into the archive", "email.create": "Write to the garden club that I come on Friday", "sheets.set": "Put 35 into the budget for seeds"}[action], "reply", "Done.", ago, 12)
+    c.execute("insert into changes (request_id, t_ms, action, args, target, question, state, ended_ms, result, undo) values (?,?,?,'{}',?,'',?,?,?,?)", (q, now - ago, action, target, state, now - ago, res, "{}" if state == "done" and action == "docs.create" else None))
 i, t = req(R, "stopped", "I had to stop at the page \"Education and work\": the start date was not taken.", 400000, 141, NAME, 3, False, "error on the page")
 n = 0
 def step(action, args, secs, page=None, rows=None, err=None, hint=None, policy="allow", said=None, think="", q=None):

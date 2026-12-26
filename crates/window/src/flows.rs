@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use crate::edit::{Say, state_of};
 use crate::process::{State, badge, card, faint, many, word};
-use crate::{App, Message, art, claude_button, start, time};
+use crate::{App, Message, art, flow, claude_button, start, time};
 
 /// A workflow as the service gives it (`editor::Card`).
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -98,12 +98,11 @@ fn kinds(l: &[Flow]) -> Vec<(&'static str, usize)> {
 impl App {
     pub fn view_workflows(&self) -> Element<'_, Message> {
         let s = theme::spacing();
-        let mut c = widget::column::with_capacity(self.workflows.len() + self.sites.len() + 5).spacing(s.space_s).push(text::title4("Workflows"));
+        let mut c = widget::column::with_capacity(self.workflows.len() + self.sites.len() + 5).spacing(s.space_s).push(flow::top(art::tile("workflows", 48.0), "Workflows", "What I learned to do. Ask for one in your own words, or press Run.", None));
         if !self.workflows_problem.is_empty() {
             c = c.push(text::body(format!("The workflows cannot be read: {}", self.workflows_problem)));
         } else if self.workflows.is_empty() {
-            let words = widget::column::with_capacity(3).spacing(s.space_xs).align_x(Alignment::Center).push(icon::from_name("view-list-symbolic").size(48).icon()).push(text::heading("No workflows yet")).push(word("When Claude does something for you, it writes down how. The model on this computer can then do it again."));
-            c = c.push(card(container(words).padding(s.space_l).center_x(Length::Fill), None));
+            c = c.push(flow::empty("workflows", "No workflows yet", "When Claude does something for you, it writes down how. The model on this computer can then do it again.", None));
         }
         let kinds = kinds(&self.workflows);
         // One kind only: nothing to choose.
@@ -123,7 +122,7 @@ impl App {
             c = c.push(text::heading("Web sites")).push(word("What I learned about forms while I filled them. No value of yours stands here."));
         }
         for (host, what) in &self.sites {
-            let head = widget::row::with_capacity(2).align_y(Alignment::Center).push(text::heading(host).width(Length::Fill)).push(button::text("Remove").name(format!("Remove what I learned about {host}")).on_press(Message::ForgetSite(host.clone())));
+            let head = widget::row::with_capacity(2).align_y(Alignment::Center).spacing(s.space_s).push(art::tile("web", 32.0)).push(text::heading(host).width(Length::Fill)).push(button::text("Remove").name(format!("Remove what I learned about {host}")).on_press(Message::ForgetSite(host.clone())));
             c = c.push(card(container(widget::column::with_capacity(2).spacing(s.space_xs).push(head).push(selectable_text(what).size(12.0))).padding(s.space_s), None));
         }
         c.into()
@@ -133,7 +132,7 @@ impl App {
         let s = theme::spacing();
         let (state, name) = f.state();
         let (paused, right) = (f.state == "paused", f.trouble.is_empty());
-        let head = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(art::tile(f.sign(), 32.0)).push(text::heading(&f.title).width(Length::Fill)).push(badge(state, name));
+        let head = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(art::tile(f.sign(), 40.0)).push(text::heading(&f.title).width(Length::Fill)).push(badge(state, name));
         let mut about = widget::column::with_capacity(4).spacing(s.space_xxs).width(Length::Fill);
         about = if right { about.push(text::body(&f.when)) } else { about.push(text::body(format!("The file is not right, so I do not use it: {}", f.trouble))) };
         about = about.push(word(f.about()));

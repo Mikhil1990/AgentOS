@@ -5,6 +5,7 @@
 mod art;
 mod data;
 mod edit;
+mod flow;
 mod flows;
 mod history;
 mod home;

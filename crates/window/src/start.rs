@@ -8,7 +8,7 @@ use cosmic::widget::{self, button, container, icon, text, text_input};
 
 use crate::edit::{Shown, ShownAsk, choice, labelled, part};
 use crate::process::{badge, chip, word};
-use crate::{App, Message, Page, Task, edit};
+use crate::{App, Message, Page, Task, art, edit};
 
 pub struct Start {
     from: Shown,
@@ -70,7 +70,7 @@ impl Start {
 }
 
 /// `web_address` as a person writes it.
-fn words(name: &str) -> String {
+pub fn words(name: &str) -> String {
     let t = name.replace('_', " ");
     let mut c = t.chars();
     c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
@@ -128,8 +128,8 @@ impl App {
         };
         let (state, name) = edit::state_of(&f.from.state, f.from.finished);
         let about = format!("{}  ·  Version {}", if f.from.site.is_empty() { crate::flows::area(&f.from.area) } else { &f.from.site }, f.from.version);
-        let title = widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(text::title4(format!("Run \"{}\"", f.from.title))).push(word(about));
-        let c = c.push(widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(title).push(badge(state, name)));
+        let sign = art::tile(if f.from.site.is_empty() { &f.from.area } else { "web" }, 48.0);
+        let c = c.push(crate::flow::top(sign, format!("Run \"{}\"", f.from.title), about, Some(badge(state, name))));
         c.push_maybe((!f.inputs.is_empty()).then(|| f.view_inputs())).push_maybe((!f.answers.is_empty()).then(|| f.view_answers())).push(f.view_who(self.claude)).into()
     }
 

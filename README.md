@@ -107,7 +107,7 @@ All names, websites, and values shown below are synthetic demo data.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/process-dark.png">
-  <img src="docs/screenshots/process-light.png" alt="The Process tab: four pages of a web form as a timeline; the last one is marked as stuck, with its steps and the error" width="820">
+  <img src="docs/screenshots/process-light.png" alt="The Process tab: the six pages of a web form as marks on a line, the fourth one marked as stuck, and below it each page with its steps and the error" width="820">
 </picture>
 
 **Workflow run history — track completion rates, timing, and performance across versions**
@@ -121,14 +121,21 @@ All names, websites, and values shown below are synthetic demo data.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/workflows-dark.png">
-  <img src="docs/screenshots/workflows-light.png" alt="Six workflows as cards with the states new, checked, not finished, paused and not right, and buttons to run and edit them" width="820">
+  <img src="docs/screenshots/workflows-light.png" alt="Workflows as cards with the states new, checked, not finished, paused and not right, and buttons to run and edit them" width="820">
+</picture>
+
+**Workflow steps — what it does from top to bottom in plain words; press a step to change it, or + to add one**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/steps-dark.png">
+  <img src="docs/screenshots/steps-light.png" alt="A workflow as a line of cards: the request, a question, seven steps with a sign and a sentence each, and the answer" width="820">
 </picture>
 
 **Workflow editor — your own instructions for the whole workflow or for a single page of a form**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png">
-  <img src="docs/screenshots/editor-light.png" alt="The editor of a web form workflow: title, examples, own instructions, the pages of the form with their instructions, and the questions" width="820">
+  <img src="docs/screenshots/editor-light.png" alt="The editor of a web form workflow: the request, the questions, and each page of the form on a line, two of them with an own instruction" width="820">
 </picture>
 
 **Versions — see what changed and go back at any time**
@@ -143,6 +150,13 @@ All names, websites, and values shown below are synthetic demo data.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/run-dark.png">
   <img src="docs/screenshots/run-light.png" alt="The form that starts a workflow: address, questions with choices, and who does it" width="820">
+</picture>
+
+**Settings — the look, the folders, and what the assistant can use**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-dark.png">
+  <img src="docs/screenshots/settings-light.png" alt="The settings: three small pictures of the looks, the folders, the name under mails, and the areas that are switched on" width="820">
 </picture>
 
 ---

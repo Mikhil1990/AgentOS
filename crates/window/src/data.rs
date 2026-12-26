@@ -10,7 +10,7 @@ use cosmic::prelude::*;
 use cosmic::theme;
 use cosmic::widget::{self, button, checkbox, selectable_text, text, text_input};
 
-use crate::{App, Message, service};
+use crate::{App, Message, art, flow, service};
 
 /// As in the service.
 const SERVICE: &str = "agentos-vault";
@@ -242,8 +242,9 @@ impl App {
         let row = |n| widget::row::with_capacity(n).spacing(s.space_xs).align_y(Alignment::Center);
         let card = |c| widget::container(c).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None));
         let part = |n| widget::column::with_capacity(n).spacing(s.space_xs);
-        let mut c = widget::column::with_capacity(d.rows.len() + 7).spacing(s.space_m).push(text::title4("My data"));
-        c = c.push(text::caption("What you tell me once I use again in web pages. It stands in the keyring of your desktop. The models get the names, not the values: a normal value goes to Claude only after your yes, a secret one never goes to a model, and to a site only after your yes for that site."));
+        let mut c = widget::column::with_capacity(d.rows.len() + 7).spacing(s.space_m).push(flow::top(art::tile("vault", 48.0), "My data", "What you tell me once, I use again in web pages.", (d.form.is_none() && !d.rows.is_empty()).then(|| button::standard("Add a value").leading_icon(widget::icon::from_name("list-add-symbolic").size(16)).on_press(say(Say::New)).into())));
+        let safe = widget::column::with_capacity(3).spacing(s.space_xxs).push(text::body("It stands in the keyring of your desktop.")).push(text::body("The models get the names, not the values: a normal value goes to Claude only after your yes.")).push(text::body("A secret one never goes to a model, and to a site only after your yes for that site."));
+        c = c.push(widget::container(row(2).push(widget::icon::from_name("channel-secure-symbolic").size(20).icon()).push(safe.width(Length::Fill))).padding(s.space_s).width(Length::Fill).class(flow::ground()));
         c = c.push_maybe((!d.problem.is_empty()).then(|| text::body(&d.problem))).push_maybe((!d.note.is_empty()).then(|| text::body(&d.note)));
         if let Some((path, keys)) = &d.offer {
             let n = wanted(keys, &d.left_out).len();
@@ -261,14 +262,18 @@ impl App {
         }
         match &d.form {
             Some(f) if f.old.is_none() => c = c.push(widget::container(self.view_form(f)).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None))),
-            _ => c = c.push(button::standard("Add a value").on_press(say(Say::New))),
+            _ if d.rows.is_empty() => {
+                let add = button::standard("Add a value").leading_icon(widget::icon::from_name("list-add-symbolic").size(16)).on_press(say(Say::New));
+                c = c.push(flow::empty("vault", "Nothing is saved yet", "Save your city, your phone number or your notice period here, and I fill them into forms for you.", Some(add.into())));
+            }
+            _ => {}
         }
-        if d.rows.is_empty() && d.problem.is_empty() {
-            c = c.push(text::body("Nothing is saved yet."));
-        }
-        for (key, secret, value, sites) in &d.rows {
+        // One list: the name and the value on the left, what can be done on the right.
+        let mut l = widget::column::with_capacity(d.rows.len() * 2);
+        for (i, (key, secret, value, sites)) in d.rows.iter().enumerate() {
+            l = l.push_maybe((i > 0).then(widget::divider::horizontal::light));
             if let Some(f) = d.form.as_ref().filter(|f| f.old.as_ref() == Some(key)) {
-                c = c.push(widget::container(self.view_form(f)).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None)));
+                l = l.push(widget::container(self.view_form(f)).padding(s.space_s));
                 continue;
             }
             let seen = d.seen.as_ref().filter(|x| x.0 == *key).map(|x| x.1.as_str());
@@ -276,29 +281,32 @@ impl App {
             // Several buttons with the same word: the name says which.
             let b = |word: &'static str, to| button::text(word).name(format!("{word} {key}")).on_press(say(to));
             let see = secret.then(|| if seen.is_some() { b("Hide", Say::Hide) } else { b("Show", Say::See(key.clone())) });
-            let mut about = part(4).push(text::heading(key)).push(selectable_text(shown));
+            let name = row(2).push(text::caption_heading(crate::start::words(key))).push_maybe(secret.then(|| widget::icon::from_name("channel-secure-symbolic").size(14).icon()));
+            let mut about = widget::column::with_capacity(4).spacing(s.space_xxxs).width(Length::Fill).push(name).push(selectable_text(shown));
             if *secret {
                 about = about.push(if sites.is_empty() {
-                    row(1).push(text::caption("No site may get it yet."))
+                    crate::process::word("No site may get it yet.")
                 } else {
-                    row(2).push(text::caption(format!("May go to: {}", sites.join(", "))).width(Length::Fill)).push(b("Ask me again", Say::AskSites(key.clone())))
+                    row(2).push(widget::container(crate::process::word(format!("May go to: {}", sites.join(", ")))).width(Length::Fill)).push(b("Ask me again", Say::AskSites(key.clone()))).into()
                 });
             }
-            about = about.push(if d.removing == *key {
-                row(3).push(text::body(format!("Remove {key}? It cannot be undone."))).push(button::destructive("Remove").on_press(say(Say::Remove(key.clone())))).push(button::text("Keep").on_press(say(Say::Cancel)))
+            let line: Element<'_, Message> = if d.removing == *key {
+                let ask = row(3).push(text::body(format!("Remove {}? It cannot be undone.", crate::start::words(key))).width(Length::Fill)).push(button::destructive("Remove").on_press(say(Say::Remove(key.clone())))).push(button::text("Keep").on_press(say(Say::Cancel)));
+                part(2).push(about).push(ask).into()
             } else {
-                row(3).push_maybe(see).push(b("Change", Say::Change(key.clone()))).push(b("Remove", Say::Remove(key.clone())))
-            });
-            c = c.push(card(about));
+                let buttons = row(3).push_maybe(see).push(b("Change", Say::Change(key.clone()))).push(b("Remove", Say::Remove(key.clone())));
+                if self.core.is_condensed() { part(2).push(about).push(buttons).into() } else { row(2).push(about).push(buttons).into() }
+            };
+            l = l.push(widget::container(line).padding([s.space_xs, s.space_s]));
         }
-        c.into()
+        c.push_maybe((!d.rows.is_empty()).then(|| crate::process::card(l, None))).into()
     }
 
     fn view_form<'a>(&'a self, f: &'a Form) -> Element<'a, Message> {
         let s = theme::spacing();
         let mut c = widget::column::with_capacity(5).spacing(s.space_xs);
         c = match &f.old {
-            Some(k) => c.push(text::heading(k)),
+            Some(k) => c.push(text::heading(crate::start::words(k))),
             None => c.push(text_input("Name, such as notice period", &f.key).on_input(|t| say(Say::Key(t))).width(Length::Fill)),
         };
         let value = if f.secret { text_input::secure_input("Value", &f.value, None, true) } else { text_input("Value", &f.value) };

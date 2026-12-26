@@ -23,7 +23,7 @@ fn white(a: f32) -> Color {
 }
 
 /// A card that can be pressed as a whole.
-fn press<'a>(c: impl Into<Element<'a, Message>>, name: String, high: Length, to: Message) -> Element<'a, Message> {
+pub fn press<'a>(c: impl Into<Element<'a, Message>>, name: String, high: Length, to: Message) -> Element<'a, Message> {
     let s = theme::spacing();
     let look = |over: f32, frame: f32| {
         move |focus: bool, t: &cosmic::Theme| {
@@ -53,7 +53,7 @@ fn lines<'a>(t: &'a str, n: usize) -> widget::Text<'a, cosmic::Theme> {
 }
 
 /// The cards in rows; one below the other in a narrow window.
-fn grid(cards: Vec<Element<'_, Message>>, columns: usize) -> Element<'_, Message> {
+pub fn grid(cards: Vec<Element<'_, Message>>, columns: usize) -> Element<'_, Message> {
     let s = theme::spacing();
     let mut c = widget::column::with_capacity(cards.len().div_ceil(columns)).spacing(s.space_s);
     let mut cards = cards.into_iter().peekable();

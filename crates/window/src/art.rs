@@ -19,6 +19,13 @@ fn area(a: &str) -> ([&'static str; 2], &'static str) {
         "web" => (["#2cbccb", "#0d7590"], r#"<circle cx="12" cy="12" r="7.500"/><path d="M4.500 12h15M12 4.500c2.600 2.200 3.500 4.800 3.500 7.500s-.9 5.300-3.500 7.500c-2.600-2.200-3.500-4.800-3.500-7.500s.9-5.300 3.500-7.500z"/>"#),
         "email" => (["#f77f72", "#c83d61"], r#"<rect x="4" y="6.300" width="16" height="11.700" rx="2"/><path d="M4.600 7.600 12 13l7.400-5.400"/>"#),
         "calendar" => (["#a68af5", "#6545c9"], r#"<rect x="4.500" y="6" width="15" height="13" rx="2"/><path d="M4.500 10.300h15M8.600 4.200v3.400M15.400 4.200v3.400M8.500 14.500h2.500"/>"#),
+        "ask" => (["#f0b94a", "#c27a12"], r#"<path d="M6 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-4 3.500V16H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M10.300 8.800a1.800 1.800 0 1 1 2.600 1.600c-.6.3-.9.7-.9 1.300M12 13.700v.1"/>"#),
+        "reply" => (["#5cc48a", "#1c7f58"], r#"<path d="M6.500 19.500v-15M6.500 5.200h11.200l-2.300 3.700 2.300 3.700H6.500"/>"#),
+        "start" => (["#7b8cf7", "#4450cf"], r#"<path d="M9 6.500v11l8.500-5.500z"/>"#),
+        "vault" => (["#4fb7a4", "#1b6f73"], r#"<rect x="5.800" y="10.800" width="12.400" height="8.400" rx="2"/><path d="M8.500 10.800V8.400a3.500 3.500 0 0 1 7 0v2.400M12 14.200v1.800"/>"#),
+        "workflows" => (["#7b8cf7", "#4450cf"], r#"<circle cx="7" cy="6.800" r="2.300"/><circle cx="17" cy="12" r="2.300"/><circle cx="7" cy="17.200" r="2.300"/><path d="M9.200 7.900l5.600 3M9.200 16.100l5.600-3"/>"#),
+        "changes" => (["#f2ab3c", "#d8662a"], r#"<path d="M5 12a7 7 0 1 0 2.300-5.200L5 9M5 5v4h4M12 8.300V12l2.700 1.800"/>"#),
+        "settings" => (["#8a9aa5", "#4e5f6b"], r#"<path d="M4.500 8.500h7.500M16.500 8.500h3M4.500 15.500h3M12 15.500h7.500"/><circle cx="14.200" cy="8.500" r="2.200"/><circle cx="9.800" cy="15.500" r="2.200"/>"#),
         "claude_logs" => (["#e09a70", "#ad5733"], r#"<path d="M6 5.500h12a2 2 0 0 1 2 2v6.500a2 2 0 0 1-2 2h-6.500L7.500 19.300V16H6a2 2 0 0 1-2-2V7.500a2 2 0 0 1 2-2z"/><path d="M8.300 9.200h7.400M8.300 12.300h4.700"/>"#),
         _ => (["#8595a8", "#4c5c70"], r#"<path d="M12 4.500 13.900 10.100 19.500 12 13.900 13.900 12 19.500 10.100 13.900 4.500 12 10.100 10.100z"/>"#),
     }
@@ -30,11 +37,47 @@ fn picture<'a>(t: String, w: impl Into<Length>, h: impl Into<Length>) -> widget:
 
 /// The sign of an area on its colours. It only repeats what words beside it say.
 pub fn tile<'a>(name: &str, size: f32) -> Element<'a, Message> {
-    let ([a, b], sign) = area(name);
+    let (colors, sign) = area(name);
+    draw(colors, sign, size)
+}
+
+/// The sign of what a step does, on the colours of the area where it does it.
+pub fn step<'a>(action: &str, size: f32) -> Element<'a, Message> {
+    let (at, verb) = action.split_once('.').unwrap_or((action, ""));
+    let (colors, own) = area(match at {
+        "tabs" | "page" => "web",
+        a => a,
+    });
+    let sign = match verb {
+        "find" => r#"<circle cx="11" cy="11" r="5.200"/><path d="M15 15l4 4"/>"#,
+        "get" | "read" => r#"<path d="M3.800 12S6.800 6.600 12 6.600 20.200 12 20.200 12 17.200 17.400 12 17.400 3.800 12 3.800 12z"/><circle cx="12" cy="12" r="2.500"/>"#,
+        "click" => r#"<path d="M6.500 5.500 18 10.300l-4.900 1.900-1.900 4.900z"/><path d="M14.300 13.500 18.500 17.700"/>"#,
+        "type" | "fill" | "edit" | "write" | "set" => r#"<path d="M5.200 18.800l.9-3.900 9.200-9.200a1.900 1.900 0 0 1 2.700 0l.3.3a1.900 1.900 0 0 1 0 2.700l-9.200 9.200z"/><path d="M13.700 7.300l3 3"/>"#,
+        "create" => r#"<path d="M12 6v12M6 12h12"/>"#,
+        "send" => r#"<path d="M19.500 4.500 4.500 10.500l6 3 3 6z"/><path d="M19.500 4.500l-9 9"/>"#,
+        "move" | "copy" | "export" => r#"<path d="M5 9h13.500l-3-3M19 15H5.500l3 3"/>"#,
+        _ => own,
+    };
+    draw(colors, sign, size)
+}
+
+fn draw<'a>([a, b]: [&str; 2], sign: &str, size: f32) -> Element<'a, Message> {
     let t = format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#g)"/><rect width="40" height="40" rx="11" fill="url(#h)"/><g transform="translate(8 8)" fill="none" stroke="#fff" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">{sign}</g></svg>"##
     );
     picture(t, size, size).into()
+}
+
+/// A small window in a look: "light", "dark", or half of each.
+pub fn look<'a>(name: &str) -> Element<'a, Message> {
+    let half = |back: &str, side: &str, card: &str, line: &str, clip: &str| format!(r##"<g clip-path="url(#{clip})"><rect width="150" height="84" fill="{back}"/><rect x="6" y="6" width="34" height="72" rx="5" fill="{side}"/><path d="M12 16h20M12 25h15M12 34h18" stroke="{line}" stroke-width="3" stroke-linecap="round"/><rect x="48" y="6" width="96" height="32" rx="6" fill="url(#s)"/><rect x="54" y="25" width="60" height="8" rx="4" fill="{card}"/><rect x="48" y="45" width="45" height="33" rx="5" fill="{card}"/><rect x="99" y="45" width="45" height="33" rx="5" fill="{card}"/><path d="M54 68h24M105 68h28" stroke="{line}" stroke-width="3" stroke-linecap="round"/><rect x="54" y="51" width="10" height="10" rx="3" fill="#2cbccb"/><rect x="105" y="51" width="10" height="10" rx="3" fill="#f2ab3c"/></g>"##);
+    let (light, dark) = (|c: &str| half("#eef0f0", "#ffffff", "#ffffff", "#c3cacb", c), |c: &str| half("#16191a", "#24292a", "#2b3132", "#5b6567", c));
+    let body = match name {
+        "light" => light("all"),
+        "dark" => dark("all"),
+        _ => light("all") + &dark("half"),
+    };
+    picture(format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 84"><defs><linearGradient id="s"><stop offset="0" stop-color="#07364d"/><stop offset="1" stop-color="#5cc0a6"/></linearGradient><clipPath id="all"><rect width="150" height="84" rx="8"/></clipPath><clipPath id="half"><path d="M92 0h50a8 8 0 0 1 8 8v68a8 8 0 0 1-8 8H58z"/></clipPath></defs>{body}</svg>"##), 150.0, 84.0).into()
 }
 
 fn hex(c: Color) -> String {

@@ -1,5 +1,5 @@
 //! The editor of a workflow (part 3 of docs/ui-plan.md). What is typed here stays here until it is saved:
-//! nothing that the service sends changes it.
+//! nothing that the service sends changes it. The steps are drawn as a way with stops (D111, `flow.rs`).
 
 use std::collections::HashSet;
 
@@ -9,9 +9,9 @@ use cosmic::theme::{self, Container};
 use cosmic::widget::{self, button, container, icon, text, text_editor, text_input};
 use serde::{Deserialize, Serialize};
 
-use crate::pages::action_word;
-use crate::process::{State, badge, card, chip, faint, rail_of, word};
-use crate::{App, Message, Page, Task};
+use crate::flow::{self, between, stop};
+use crate::process::{State, badge, card, chip, faint, word};
+use crate::{App, Message, Page, Task, art, short};
 
 /// As the service has them (`workflows::MAX_OWN`, `MAX_TEXT`, `MAX_OPTIONS`).
 const MAX_OWN: usize = 5;
@@ -100,6 +100,36 @@ pub struct Ask {
     answer: String,
 }
 
+/// A step while it is edited.
+pub struct Draft {
+    action: String,
+    args: Vec<(String, Text)>,
+    note: Text,
+    /// Its fields are shown.
+    open: bool,
+}
+
+impl Draft {
+    fn new(s: &Step) -> Draft {
+        Draft { action: s.action.clone(), args: s.args.iter().map(|(k, v)| (k.clone(), Text::with_text(v))).collect(), note: Text::with_text(&s.note), open: false }
+    }
+
+    /// As it is saved: without the arguments that are left empty.
+    fn step(&self) -> Step {
+        let args = self.args.iter().map(|(k, v)| (k.clone(), v.text().trim().to_string())).filter(|a| !a.1.is_empty()).collect();
+        Step { action: self.action.clone(), args, note: plain(&self.note) }
+    }
+}
+
+/// The parts of the editor.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Tab {
+    Steps,
+    When,
+    Rules,
+    Versions,
+}
+
 pub struct PagePart {
     from: ShownPage,
     text: Option<Text>,
@@ -114,7 +144,12 @@ pub struct Edit {
     own: Vec<Text>,
     asks: Vec<Ask>,
     pages: Vec<PagePart>,
-    steps: Vec<Step>,
+    steps: Vec<Draft>,
+    tab: Tab,
+    /// The questions show their fields.
+    asks_open: bool,
+    /// The field of a step where the cursor was last.
+    last: Option<Field>,
     /// The words for `from.actions`.
     actions: Vec<String>,
     /// Newest first; nothing until they are read. Then those that show their difference, and whether all are shown.
@@ -136,6 +171,9 @@ pub enum Field {
     When,
     Own(usize),
     Page(usize),
+    /// Of a step: its argument, and its note.
+    Arg(usize, usize),
+    Note(usize),
 }
 
 #[derive(Clone, Debug)]
@@ -163,10 +201,14 @@ pub enum Say {
     DropAsk(usize),
     /// A step of another workflow than a form.
     Action(usize, usize),
-    Arg(usize, usize, String),
     AddArg(usize, String),
-    Note(usize, String),
-    AddStep,
+    /// At this place.
+    AddStep(usize),
+    /// Shows or hides the fields of a step; nothing = of the questions.
+    Fields(Option<usize>),
+    /// Puts a text where the cursor is in this step.
+    Put(usize, String),
+    Show(Tab),
     DropStep(usize),
     /// Up is true.
     MoveStep(usize, bool),
@@ -193,8 +235,8 @@ impl Edit {
     pub fn new(from: Shown) -> Edit {
         let ask = |a: &ShownAsk| Ask { from: a.clone(), question: a.question.clone(), options: a.options.clone(), option: String::new(), always: !a.answer.is_empty(), answer: a.answer.clone() };
         let page = |p: &ShownPage| PagePart { from: p.clone(), text: (!p.text.is_empty()).then(|| Text::with_text(&p.text)) };
-        let actions = from.actions.iter().map(|(a, _)| if action_word(a) == a { a.clone() } else { format!("{} ({a})", action_word(a)) }).collect();
-        Edit { steps: from.steps.clone(), actions, versions: vec![], versions_problem: String::new(), open: HashSet::new(), all: false, faults: from.faults.clone(), saving: false, note: String::new(), title: from.title.clone(), when: Text::with_text(&from.when), examples: from.examples.clone(), example: String::new(), own: from.own.iter().map(|t| Text::with_text(t)).collect(), asks: from.asks.iter().map(ask).collect(), pages: from.pages.iter().map(page).collect(), from }
+        let actions = from.actions.iter().map(|(a, _)| flow::says(a, &[]).0).collect();
+        Edit { steps: from.steps.iter().map(Draft::new).collect(), tab: Tab::Steps, asks_open: false, last: None, actions, versions: vec![], versions_problem: String::new(), open: HashSet::new(), all: false, faults: from.faults.clone(), saving: false, note: String::new(), title: from.title.clone(), when: Text::with_text(&from.when), examples: from.examples.clone(), example: String::new(), own: from.own.iter().map(|t| Text::with_text(t)).collect(), asks: from.asks.iter().map(ask).collect(), pages: from.pages.iter().map(page).collect(), from }
     }
 
     fn text(&mut self, f: Field) -> Option<&mut Text> {
@@ -202,6 +244,8 @@ impl Edit {
             Field::When => Some(&mut self.when),
             Field::Own(i) => self.own.get_mut(i),
             Field::Page(i) => self.pages.get_mut(i)?.text.as_mut(),
+            Field::Arg(i, k) => self.steps.get_mut(i)?.args.get_mut(k).map(|a| &mut a.1),
+            Field::Note(i) => self.steps.get_mut(i).map(|s| &mut s.note),
         }
     }
 
@@ -210,14 +254,9 @@ impl Edit {
         let own: Vec<String> = self.own.iter().map(plain).filter(|t| !t.is_empty()).collect();
         let asks = self.asks.len() != self.from.asks.len() || self.asks.iter().any(|a| a.question != a.from.question || a.options != a.from.options || a.kept() != a.from.answer);
         let pages = self.pages.iter().any(|p| p.text.as_ref().map(plain).unwrap_or_default() != p.from.text);
-        let l = [(self.title.trim() != self.from.title, "title"), (plain(&self.when) != self.from.when, "when to use it"), (self.examples != self.from.examples, "examples"), (own != self.from.own, "instructions"), (pages, "pages"), (asks, "questions"), (steps(&self.steps) != steps(&self.from.steps), "steps")];
+        let l = [(self.title.trim() != self.from.title, "title"), (plain(&self.when) != self.from.when, "when to use it"), (self.examples != self.from.examples, "examples"), (own != self.from.own, "instructions"), (pages, "pages"), (asks, "questions"), (self.steps() != self.from.steps.iter().map(|s| Draft::new(s).step()).collect::<Vec<_>>(), "steps")];
         l.into_iter().filter(|x| x.0).map(|x| x.1).collect()
     }
-}
-
-/// Without the arguments that are left empty.
-fn steps(l: &[Step]) -> Vec<Step> {
-    l.iter().map(|s| Step { args: s.args.iter().filter(|a| !a.1.trim().is_empty()).map(|(k, v)| (k.clone(), v.trim().to_string())).collect(), note: s.note.trim().into(), ..s.clone() }).collect()
 }
 
 impl Edit {
@@ -234,11 +273,21 @@ impl Edit {
         }
     }
 
+    fn steps(&self) -> Vec<Step> {
+        self.steps.iter().map(Draft::step).collect()
+    }
+
+    /// A step that points to one that is gone cannot be done.
+    fn check(&mut self) -> bool {
+        self.faults = self.steps().iter().enumerate().filter(|(_, s)| s.args.iter().map(|a| a.1.as_str()).chain([s.note.as_str()]).any(flow::lost)).map(|(i, _)| (format!("steps.{i}"), "This points to a step that you removed. Write another number in place of the ?.".into())).collect();
+        self.faults.is_empty()
+    }
+
     /// For the service (`editor::Edited`).
     fn text_of(&self) -> String {
         let asks: Vec<_> = self.asks.iter().map(|a| serde_json::json!({"name": a.from.name, "question": a.question.trim(), "options": a.options, "answer": a.kept()})).collect();
         let pages: Vec<_> = self.pages.iter().filter_map(|p| Some((p.from.mark.clone(), plain(p.text.as_ref()?)))).collect();
-        serde_json::json!({"title": self.title.trim(), "when": plain(&self.when), "examples": self.examples, "asks": asks, "steps": steps(&self.steps), "own": self.own.iter().map(plain).collect::<Vec<_>>(), "pages": pages}).to_string()
+        serde_json::json!({"title": self.title.trim(), "when": plain(&self.when), "examples": self.examples, "asks": asks, "steps": self.steps(), "own": self.own.iter().map(plain).collect::<Vec<_>>(), "pages": pages}).to_string()
     }
 
     /// The line below a field that says what is wrong with it.
@@ -283,6 +332,7 @@ impl App {
                     let mut new = Edit::new(w);
                     // After a save the page stays as it was.
                     if let Some(old) = self.edit.take().filter(|e| e.from.name == new.from.name) {
+                        (new.tab, new.asks_open) = (old.tab, old.asks_open);
                         (new.versions, new.note, new.open, new.all) = (old.versions, old.note, old.open, old.all);
                     }
                     let name = new.from.name.clone();
@@ -294,6 +344,10 @@ impl App {
             Say::Save => {
                 let Some(e) = self.edit.as_mut().filter(|e| !e.saving) else { return Task::none() };
                 e.tidy();
+                if !e.check() {
+                    e.note = "Not saved. The marked steps are not right.".into();
+                    return Task::none();
+                }
                 (e.saving, e.note) = (true, String::new());
                 let (name, base, text) = (e.from.name.clone(), e.from.version, e.text_of());
                 return self.call(move |a| async move { a.save_workflow(&name, base, &text).await }, |r| say(Say::Saved(r)));
@@ -329,6 +383,10 @@ impl App {
                 }
             }
             Say::Next => return cosmic::iced::widget::operation::focus_next(),
+            Say::Show(tab) => {
+                self.edit.iter_mut().for_each(|e| e.tab = tab);
+                return cosmic::iced::widget::operation::snap_to(self.list_id.clone(), cosmic::iced::widget::scrollable::RelativeOffset::START);
+            }
             s => {
                 if let Some(e) = &mut self.edit {
                     e.on(s);
@@ -354,8 +412,8 @@ impl Edit {
             Say::AddPage(i) | Say::DropPage(i) => *i < self.pages.len(),
             Say::Question(i, _) | Say::Option(i, _) | Say::AddOption(i) | Say::Always(i, _) | Say::Answer(i, _) | Say::DropAsk(i) => *i < self.asks.len(),
             Say::DropOption(i, k) => self.asks.get(*i).is_some_and(|a| *k < a.options.len()),
-            Say::Action(i, _) | Say::AddArg(i, _) | Say::Note(i, _) | Say::DropStep(i) => *i < self.steps.len(),
-            Say::Arg(i, k, _) => self.steps.get(*i).is_some_and(|x| *k < x.args.len()),
+            Say::Action(i, _) | Say::AddArg(i, _) | Say::Fields(Some(i)) | Say::Put(i, _) | Say::DropStep(i) => *i < self.steps.len(),
+            Say::AddStep(i) => *i <= self.steps.len() && self.steps.len() < MAX_STEPS,
             Say::MoveStep(i, up) => *i < self.steps.len() && if *up { *i > 0 } else { i + 1 < self.steps.len() },
             _ => true,
         }
@@ -363,12 +421,14 @@ impl Edit {
 
     fn on(&mut self, s: Say) {
         // The places of what is wrong would no longer be right.
-        if matches!(s, Say::DropExample(_) | Say::DropOwn(_) | Say::DropAsk(_) | Say::DropStep(_) | Say::MoveStep(..) | Say::DropPage(_)) {
+        if matches!(s, Say::DropExample(_) | Say::DropOwn(_) | Say::DropAsk(_) | Say::DropStep(_) | Say::AddStep(_) | Say::MoveStep(..) | Say::DropPage(_)) {
             self.faults.clear();
+            self.last = None;
         }
         match s {
             // What is typed now would be lost when the saved text comes back.
             Say::Differs(_) | Say::AllVersions => {}
+            Say::Fields(_) if self.has(&s) => {}
             _ if self.saving => return,
             // A click that came from the page before it was read again: its place may be gone.
             _ if !self.has(&s) => return,
@@ -377,6 +437,7 @@ impl Edit {
         match s {
             Say::Title(t) => self.title = t,
             Say::Text(f, a) => {
+                self.last = Some(f);
                 if let Some(t) = self.text(f) {
                     t.perform(a);
                 }
@@ -408,23 +469,43 @@ impl Edit {
                     let s = &mut self.steps[i];
                     s.action.clone_from(a);
                     s.args.retain(|x| args.contains(&x.0));
+                    self.last = None;
                 }
             }
-            Say::Arg(i, k, t) => self.steps[i].args[k].1 = t,
-            Say::AddArg(i, name) => self.steps[i].args.push((name, String::new())),
-            Say::Note(i, t) => self.steps[i].note = t,
-            Say::AddStep => {
-                // Before the last one, which gives the answer.
-                let at = self.steps.len() - usize::from(self.steps.last().is_some_and(|s| s.action == "reply"));
-                let action = self.from.actions.iter().map(|a| a.0.as_str()).find(|a| !["ask", "reply"].contains(a)).unwrap_or("reply");
-                self.steps.insert(at, Step { action: action.into(), ..Step::default() });
+            Say::AddArg(i, name) => self.steps[i].args.push((name, Text::new())),
+            Say::Put(i, t) => {
+                let here = self.last.filter(|f| matches!(f, Field::Arg(k, _) | Field::Note(k) if *k == i));
+                let f = here.unwrap_or(if self.steps[i].args.is_empty() { Field::Note(i) } else { Field::Arg(i, 0) });
+                if let Some(x) = self.text(f) {
+                    x.perform(text_editor::Action::Edit(text_editor::Edit::Paste(std::sync::Arc::new(t))));
+                }
             }
-            Say::DropStep(i) => drop(self.steps.remove(i)),
-            Say::MoveStep(i, up) => self.steps.swap(i, if up { i - 1 } else { i + 1 }),
+            Say::Fields(None) => self.asks_open = !self.asks_open,
+            Say::Fields(Some(i)) => self.steps[i].open = !self.steps[i].open,
+            Say::AddStep(at) => {
+                let action = self.from.actions.iter().map(|a| a.0.as_str()).find(|a| !["ask", "reply"].contains(a)).unwrap_or("reply");
+                let new = Draft { open: true, ..Draft::new(&Step { action: action.into(), ..Step::default() }) };
+                self.renumber(|n| Some(if n > at { n + 1 } else { n }));
+                self.steps.insert(at, new);
+            }
+            Say::DropStep(i) => {
+                self.steps.remove(i);
+                self.renumber(|n| match n.cmp(&(i + 1)) {
+                    std::cmp::Ordering::Less => Some(n),
+                    std::cmp::Ordering::Equal => None,
+                    std::cmp::Ordering::Greater => Some(n - 1),
+                });
+                self.check();
+            }
+            Say::MoveStep(i, up) => {
+                let k = if up { i - 1 } else { i + 1 };
+                self.steps.swap(i, k);
+                self.renumber(|n| Some(if n == i + 1 { k + 1 } else if n == k + 1 { i + 1 } else { n }));
+            }
             Say::Reset => {
                 let new = Edit::new(self.from.clone());
                 let old = std::mem::replace(self, new);
-                (self.versions, self.open, self.all) = (old.versions, old.open, old.all);
+                (self.tab, self.versions, self.open, self.all) = (old.tab, old.versions, old.open, old.all);
             }
             Say::Differs(n) => {
                 if !self.open.remove(&n) {
@@ -432,7 +513,21 @@ impl Edit {
                 }
             }
             Say::AllVersions => self.all = true,
-            Say::Open(_) | Say::Read(_) | Say::Next | Say::Save | Say::Saved(_) | Say::Versions(_) | Say::Back(_) => {}
+            Say::Open(_) | Say::Read(_) | Say::Next | Say::Show(_) | Say::Save | Say::Saved(_) | Say::Versions(_) | Say::Back(_) => {}
+        }
+    }
+}
+
+impl Edit {
+    /// What points to a step gets its new number.
+    fn renumber(&mut self, to: impl Fn(usize) -> Option<usize>) {
+        for s in &mut self.steps {
+            for x in s.args.iter_mut().map(|a| &mut a.1).chain([&mut s.note]) {
+                let (old, new) = (x.text(), flow::moved(&x.text(), &to));
+                if old != new {
+                    *x = Text::with_text(&new);
+                }
+            }
         }
     }
 }
@@ -443,16 +538,31 @@ fn small<'a>(sign: &'static str, name: String, to: Option<Say>) -> Element<'a, M
     widget::tooltip(b, text::caption(name), widget::tooltip::Position::Top).into()
 }
 
-/// A word with a cross that takes it away.
-/// A long text takes the whole line, so that it leaves room for its button.
-fn token<'a>(t: &'a str, name: String, drop: Say, narrow: bool) -> Element<'a, Message> {
+/// A short text with a cross that takes it away.
+fn token<'a>(t: &'a str, name: String, drop: Say) -> Element<'a, Message> {
     let s = theme::spacing();
     let style = Container::custom(|t| {
         let on = Color::from(t.cosmic().on_bg_color());
         container::Style { text_color: Some(on), icon_color: Some(on), background: Some(Background::Color(Color { a: 0.08, ..on })), border: Border { radius: 14.0.into(), ..Default::default() }, ..Default::default() }
     });
     let x = button::icon(icon::from_name("window-close-symbolic").size(12)).name(name).padding(4).on_press(say(drop));
-    container(widget::row::with_capacity(2).spacing(s.space_xxxs).align_y(Alignment::Center).push(text::body(t).width(if t.chars().count() > if narrow { 26 } else { 80 } { Length::Fill } else { Length::Shrink })).push(x)).padding([1, s.space_xxxs, 1, s.space_xs]).class(style).into()
+    container(widget::row::with_capacity(2).spacing(s.space_xxxs).align_y(Alignment::Center).push(text::body(t)).push(x)).padding([1, s.space_xxxs, 1, s.space_xs]).class(style).into()
+}
+
+/// Choices: beside each other when they are short, else one below the other.
+fn tokens<'a>(l: Vec<(&'a str, String, Say)>, narrow: bool) -> Element<'a, Message> {
+    let s = theme::spacing();
+    if l.iter().any(|x| x.0.chars().count() > if narrow { 26 } else { 60 }) {
+        return widget::column::with_children(l.into_iter().map(|(t, name, drop)| sentence(t, name, drop)).collect::<Vec<_>>()).spacing(s.space_xxs).into();
+    }
+    widget::flex_row(l.into_iter().map(|(t, name, drop)| token(t, name, drop)).collect()).row_spacing(s.space_xxs).column_spacing(s.space_xxs).into()
+}
+
+/// A whole sentence takes a line of its own, so that it can wrap.
+fn sentence<'a>(t: &'a str, name: String, drop: Say) -> Element<'a, Message> {
+    let s = theme::spacing();
+    let row = widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(text::body(t).width(Length::Fill)).push(small("window-close-symbolic", name, Some(drop)));
+    container(row).padding([2, s.space_xxs, 2, s.space_xs]).width(Length::Fill).class(flow::ground()).into()
 }
 
 /// A text of several lines, and how much of it is used.
@@ -493,15 +603,6 @@ pub fn choice<'a>(name: &'static str, on: bool, pick: Message) -> Element<'a, Me
     button::custom(row).padding([s.space_xxxs, s.space_xxs]).class(theme::Button::Icon).name(format!("{name}{}", if on { ", chosen" } else { "" })).on_press(pick).into()
 }
 
-/// A round mark with a number; strong when there is something of the owner behind it.
-fn number<'a>(n: usize, strong: bool) -> Element<'a, Message> {
-    let style = Container::custom(move |t| {
-        let (bg, on) = if strong { State::Running } else { State::NotYet }.colors(t.cosmic());
-        container::Style { text_color: Some(on), background: Some(Background::Color(bg)), border: Border { radius: 99.0.into(), ..Default::default() }, ..Default::default() }
-    });
-    container(text::caption_heading(n.to_string())).center(Length::Fixed(28.0)).class(style).into()
-}
-
 /// A part of the editor: what it is, a line about it, and its fields.
 pub fn part<'a>(title: &'a str, about: &'a str, end: Option<Element<'a, Message>>, c: Element<'a, Message>) -> Element<'a, Message> {
     let s = theme::spacing();
@@ -527,6 +628,7 @@ pub fn state_of(state: &str, finished: bool) -> (State, &'static str) {
 impl App {
     pub fn view_edit(&self) -> Element<'_, Message> {
         let s = theme::spacing();
+        let narrow = self.core.is_condensed();
         let back = button::text("Workflows").leading_icon(icon::from_name("go-previous-symbolic").size(16)).on_press(Message::Go(Page::Workflows));
         let c = widget::column::with_capacity(8).spacing(s.space_s).push(back);
         let Some(e) = &self.edit else {
@@ -540,12 +642,16 @@ impl App {
         let run = button::standard("Run").leading_icon(icon::from_name("media-playback-start-symbolic").size(16)).on_press_maybe(why_not.is_empty().then(|| Message::Start(crate::start::Say::Open(f.name.clone()))));
         let run: Element<'_, Message> = if why_not.is_empty() { run.into() } else { widget::tooltip(run, text::caption(why_not), widget::tooltip::Position::Bottom).into() };
         let runs = button::standard("Runs").on_press(Message::Runs(f.name.clone(), f.title.clone()));
-        let title = widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(text::title4(&f.title)).push(word(about));
-        let head = widget::row::with_capacity(4).spacing(s.space_s).align_y(Alignment::Center);
-        let buttons = |r: widget::Row<'static, Message, cosmic::Theme>| r.push(badge(state, name)).push(runs).push(run);
-        let head: Element<'_, Message> = if self.core.is_condensed() { widget::column::with_capacity(2).spacing(s.space_xs).push(title).push(buttons(head)).into() } else { widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(title).push(buttons(head)).into() };
-        let c = c.push(head).push(e.view_what(self.core.is_condensed())).push(e.view_own()).push_maybe((!e.pages.is_empty()).then(|| e.view_pages())).push(e.view_asks(self.core.is_condensed())).push_maybe((!e.from.actions.is_empty()).then(|| e.view_steps(self.core.is_condensed()))).push_maybe((!e.versions.is_empty()).then(|| e.view_versions())).push_maybe((!e.versions_problem.is_empty()).then(|| wrong(format!("The versions cannot be read: {}", e.versions_problem))));
-        c.into()
+        let share = self.workflows.iter().find(|w| w.name == f.name).and_then(|w| w.share(44.0));
+        let sign = art::tile(if f.site.is_empty() { &f.area } else { "web" }, 48.0);
+        let buttons = widget::row::with_capacity(4).spacing(s.space_s).align_y(Alignment::Center).push(badge(state, name)).push_maybe(share).push(runs).push(run);
+        let head = if narrow { widget::column::with_capacity(2).spacing(s.space_xs).push(flow::top(sign, &f.title, about, None)).push(buttons).into() } else { flow::top(sign, &f.title, about, Some(buttons.into())) };
+        c.push(head).push(e.view_tabs()).push(match e.tab {
+            Tab::Steps => e.view_way(narrow),
+            Tab::When => e.view_what(),
+            Tab::Rules => e.view_own(),
+            Tab::Versions => e.view_versions(),
+        }).into()
     }
 
     /// Below the editor: what is not saved yet.
@@ -571,41 +677,145 @@ impl App {
 }
 
 impl Edit {
-    fn view_what(&self, narrow: bool) -> Element<'_, Message> {
+    /// The tab where a part stands, by its place or by its word in `changed`.
+    fn tab_of(at: &str) -> Tab {
+        match at.split('.').next().unwrap_or_default() {
+            "title" | "when" | "examples" | "when to use it" => Tab::When,
+            "own" | "instructions" => Tab::Rules,
+            _ => Tab::Steps,
+        }
+    }
+
+    /// The parts. A mark says where something is wrong, or changed and not saved.
+    fn view_tabs(&self) -> Element<'_, Message> {
+        let changed = self.changed();
+        let one = |(name, tab): (&'static str, Tab)| {
+            let mark = if self.faults.iter().any(|f| Edit::tab_of(&f.0) == tab) {
+                Some(("dialog-warning-symbolic", "something is not right"))
+            } else if changed.iter().any(|c| Edit::tab_of(c) == tab) {
+                Some(("document-edit-symbolic", "changed"))
+            } else {
+                None
+            };
+            flow::tab(name, mark, self.tab == tab, say(Say::Show(tab)))
+        };
+        let l = [("Steps", Tab::Steps), ("When to use it", Tab::When), ("Your rules", Tab::Rules), ("Versions", Tab::Versions)].map(one);
+        widget::column::with_capacity(2).push(widget::flex_row(l.into()).column_spacing(theme::spacing().space_xxs)).push(widget::divider::horizontal::default()).into()
+    }
+
+    fn view_what(&self) -> Element<'_, Message> {
         let s = theme::spacing();
         let title = text_input("A few words", &self.title).on_input(|t| say(Say::Title(t))).width(Length::Fill);
-        let tokens: Vec<Element<'_, Message>> = self.examples.iter().enumerate().map(|(i, t)| token(t, format!("Remove the example {t}"), Say::DropExample(i), narrow)).collect();
+        // Whole sentences, each on a line of its own.
+        let l = self.examples.iter().enumerate().map(|(i, t)| sentence(t, format!("Remove the example {t}"), Say::DropExample(i)));
         let more = (self.examples.len() < MAX_EXAMPLES).then(|| text_input("Another request of this kind, then Enter", &self.example).on_input(|t| say(Say::Example(t))).on_submit(|_| say(Say::AddExample)).width(Length::Fill));
-        let examples = widget::column::with_capacity(2).spacing(s.space_xs).push_maybe((!tokens.is_empty()).then(|| widget::flex_row(tokens).row_spacing(s.space_xxs).column_spacing(s.space_xxs))).push_maybe(more).push_maybe(self.fault("examples")).extend((0..self.examples.len()).filter_map(|i| self.fault(&format!("examples.{i}"))));
-        let c = widget::column::with_capacity(3).spacing(s.space_s).push(labelled("Title", under(title, self.fault("title")))).push(labelled("When to use it", under(area(Field::When, &self.when, "For which requests it is, and for which not"), self.fault("when")))).push(labelled("Examples", examples));
-        part("What it is for", "The model on this computer reads this to find the right workflow for a request.", None, c.into())
+        let examples = widget::column::with_capacity(self.examples.len() + 3).spacing(s.space_xxs).extend(l).push_maybe(more).push_maybe(self.fault("examples")).extend((0..self.examples.len()).filter_map(|i| self.fault(&format!("examples.{i}"))));
+        let c = widget::column::with_capacity(3).spacing(s.space_m).push(labelled("Title", under(title, self.fault("title")))).push(labelled("Use it for", under(area(Field::When, &self.when, "For which requests it is, and for which not"), self.fault("when")))).push(labelled("You could ask for it like this", examples));
+        part("When to use it", "The model on this computer reads this to find the right workflow for a request.", None, c.into())
     }
 
     fn view_own(&self) -> Element<'_, Message> {
         let s = theme::spacing();
         let mut c = widget::column::with_capacity(self.own.len() + 2).spacing(s.space_xs);
         for (i, t) in self.own.iter().enumerate() {
-            let row = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center);
-            c = c.push(row.push(number(i + 1, true)).push(under(area(Field::Own(i), t, "Such as: write all dates as day, month, year"), self.fault(&format!("own.{i}")))).push(small("user-trash-symbolic", format!("Remove instruction {}", i + 1), Some(Say::DropOwn(i)))));
+            let row = widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center);
+            c = c.push(row.push(under(area(Field::Own(i), t, "Such as: write all dates as day, month, year"), self.fault(&format!("own.{i}")))).push(small("user-trash-symbolic", format!("Remove rule {}", i + 1), Some(Say::DropOwn(i)))));
         }
-        c = c.push(add("Add an instruction", (self.own.len() < MAX_OWN).then_some(Say::AddOwn))).push_maybe(self.fault("own"));
+        c = c.push(add("Add a rule", (self.own.len() < MAX_OWN).then_some(Say::AddOwn))).push_maybe(self.fault("own"));
         let end = word(format!("{} of {MAX_OWN}", self.own.len()));
-        part("Your instructions", "The model gets them in every run, in your words. They switch off no question: I still ask before I send, confirm or change something, and about visa, pay and health. In a run with Claude they go to Anthropic.", Some(end), c.into())
+        part("Your rules", "The model gets them in every run, in your words. They switch off no question: I still ask before I send, confirm or change something, and about visa, pay and health. In a run with Claude they go to Anthropic.", Some(end), c.into())
     }
 
-    fn view_pages(&self) -> Element<'_, Message> {
+    /// The whole way: when it starts, what I ask before, each step or page, and the answer.
+    fn view_way(&self, narrow: bool) -> Element<'_, Message> {
         let s = theme::spacing();
-        let mut c = widget::column::with_capacity(self.pages.len());
-        for (i, p) in self.pages.iter().enumerate() {
-            let name = if p.from.heading.is_empty() { format!("Page {}", i + 1) } else { p.from.heading.clone() };
-            let has = p.text.is_some();
-            let mut head = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center).push(text::body(name.clone()).width(Length::Fill));
-            head = head.push_maybe(p.from.sends.then(|| badge(State::Waits, "Asks you before it sends")));
-            head = head.push(if has { small("user-trash-symbolic", format!("Remove the instruction for {name}"), Some(Say::DropPage(i))) } else { small("list-add-symbolic", format!("Add an instruction for {name}"), Some(Say::AddPage(i))) });
-            let body = widget::column::with_capacity(2).spacing(s.space_xxs).push(head).push_maybe(p.text.as_ref().map(|t| under(area(Field::Page(i), t, "What to do on this page"), self.fault(&format!("pages.{}", p.from.mark)))));
-            c = c.push(rail_of(number(i + 1, has), State::NotYet, (i > 0).then_some(State::NotYet), i + 1 == self.pages.len(), container(body).padding([10, 0, 0, 0]).into()));
+        let form = !self.pages.is_empty() || self.from.actions.is_empty();
+        let hint = if form { "This is what I do with the form, from top to bottom. An instruction for a page reaches the model only when that page is open." } else { "This is what I do, from top to bottom. The model can leave a step out when it is not needed. Press a step to change it, or + to put one in between." };
+        let mut c = widget::column::with_capacity(self.steps.len() * 2 + 8).push(container(word(hint)).padding([0, 0, s.space_s, 0]));
+        c = c.push(stop(art::tile("start", flow::SIGN), false, true, self.view_begin())).push(between(None));
+        c = c.push(stop(art::tile("ask", flow::SIGN), true, true, self.view_before(narrow)));
+        if form {
+            for (i, p) in self.pages.iter().enumerate() {
+                c = c.push(between(None)).push(stop(art::step(if p.from.sends { "page.send" } else { "page.fill" }, flow::SIGN), true, true, self.view_page(i, p)));
+            }
+            if !self.from.finished {
+                let t = widget::column::with_capacity(2).spacing(2).push(text::heading("The pages after this")).push(word("I did not come further yet. I learn them in the next run."));
+                c = c.push(between(None)).push(stop(art::tile("web", flow::SIGN), true, true, card(container(t).padding(s.space_s), None)));
+            }
+            let t = widget::column::with_capacity(2).spacing(2).push(text::heading("Give the answer")).push(word("What the last page says, and what is left for you to do."));
+            c = c.push(between(None)).push(stop(art::tile("reply", flow::SIGN), true, false, card(container(t).padding(s.space_s), None)));
+            return c.push_maybe(self.fault("pages")).into();
         }
-        part("Pages of the form", "An instruction for one page reaches the model only when that page is open.", None, c.into())
+        let more = self.steps.len() < MAX_STEPS;
+        let plus = |at: usize| between(more.then(|| small("list-add-symbolic", if at == self.steps.len() { "Add a step at the end".into() } else { format!("Add a step before step {}", at + 1) }, Some(Say::AddStep(at)))));
+        for (i, x) in self.steps.iter().enumerate() {
+            c = c.push(plus(i)).push(stop(art::step(&x.action, flow::SIGN), true, i + 1 < self.steps.len() || x.action != "reply", self.view_step(i, x, narrow)));
+        }
+        if self.steps.last().is_none_or(|x| x.action != "reply") {
+            c = c.push(plus(self.steps.len()));
+        }
+        let end = if more { format!("{} of at most {MAX_STEPS} steps", self.steps.len()) } else { format!("{MAX_STEPS} steps: that is the most a workflow can have") };
+        c.push(container(widget::column::with_capacity(2).push(word(end)).push_maybe(self.fault("steps"))).padding([s.space_xs, 0, 0, s.space_xxl])).into()
+    }
+
+    /// The first stop: a request of this kind, and what it must say.
+    fn view_begin(&self) -> Element<'_, Message> {
+        let s = theme::spacing();
+        let ask = self.examples.first().map(|t| text::body(format!("\u{201c}{}\u{201d}", short(t, 160))));
+        let needs = self.from.inputs.iter().map(|(n, about)| (crate::start::words(n), about.clone())).collect::<Vec<_>>();
+        let needs = needs.into_iter().map(|(n, about)| {
+            let r = widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(chip(n)).push(container(word(about)).width(Length::Fill));
+            Element::from(r)
+        });
+        let c = widget::column::with_capacity(6).spacing(s.space_xs).push(text::heading("You ask for it")).push_maybe(ask).push_maybe((!self.from.inputs.is_empty()).then(|| word("Your request has to say:"))).extend(needs);
+        card(container(c).padding(s.space_s), None)
+    }
+
+    /// The questions before the start: in short, or with their fields.
+    fn view_before(&self, narrow: bool) -> Element<'_, Message> {
+        let s = theme::spacing();
+        let bad = self.faults.iter().any(|f| f.0.starts_with("asks"));
+        let open = self.asks_open || bad;
+        let title = match self.asks.len() {
+            0 => "I ask you nothing before the start".to_string(),
+            1 => "I ask you one question".into(),
+            n => format!("I ask you {n} questions"),
+        };
+        let mut c = widget::column::with_capacity(self.asks.len() + 2).spacing(s.space_xs).push(head(title, None, open));
+        if !open {
+            for a in &self.asks {
+                let how = if !a.from.key.is_empty() { format!("From My data: {}", a.from.key.replace('_', " ")) } else if a.kept().is_empty() { "I ask each time".into() } else { format!("Always: {}", short(a.kept(), 40)) };
+                let t = text::body(if a.question.is_empty() { "A question without words" } else { &a.question });
+                c = c.push(widget::column::with_capacity(2).spacing(s.space_xxxs).push(t).push(widget::row::with_capacity(1).push(chip(how))));
+            }
+        }
+        let name = if open { "Hide the fields of the questions" } else { "Change the questions" };
+        self.fold(c.into(), name.into(), Say::Fields(None), open.then(|| self.view_asks(narrow)), bad)
+    }
+
+    /// A card whose upper part opens and closes the fields below it.
+    fn fold<'a>(&'a self, c: Element<'a, Message>, name: String, to: Say, fields: Option<Element<'a, Message>>, bad: bool) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let open = fields.is_some();
+        let r = theme::active().cosmic().corner_radii.radius_m;
+        let shape = if open { [r[0], r[1], 0.0, 0.0] } else { r };
+        let b = button::custom(c).name(name).class(theme::Button::ListItem(shape)).padding(s.space_s).width(Length::Fill).on_press(say(to));
+        let mut l = widget::column::with_capacity(3).push(b);
+        if let Some(f) = fields {
+            l = l.push(widget::divider::horizontal::light()).push(container(f).padding(s.space_s));
+        }
+        card(l, if bad { Some(State::Failed) } else if open { Some(State::Running) } else { None })
+    }
+
+    fn view_page<'a>(&'a self, i: usize, p: &'a PagePart) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let name = if p.from.heading.is_empty() { format!("Page {}", i + 1) } else { p.from.heading.clone() };
+        let place = format!("pages.{}", p.from.mark);
+        let words = widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(text::heading(format!("{}. {name}", i + 1))).push(word(if p.from.sends { "I fill in the page, and ask you before I send it" } else { "I fill in the page and go on" }));
+        let row = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center).push(words).push_maybe(p.from.sends.then(|| badge(State::Waits, "Asks you")));
+        let row = row.push(if p.text.is_some() { small("user-trash-symbolic", format!("Remove the instruction for {name}"), Some(Say::DropPage(i))) } else { button::text("Instruction").name(format!("Add an instruction for {name}")).leading_icon(icon::from_name("list-add-symbolic").size(16)).on_press(say(Say::AddPage(i))).into() });
+        let field = p.text.as_ref().map(|t| labelled("Your instruction for this page", under(area(Field::Page(i), t, "What to do on this page"), self.fault(&place))));
+        card(container(widget::column::with_capacity(2).spacing(s.space_xs).push(row).push_maybe(field)).padding(s.space_s), self.faults.iter().any(|f| f.0 == place).then_some(State::Failed))
     }
 
     fn view_asks(&self, narrow: bool) -> Element<'_, Message> {
@@ -624,11 +834,12 @@ impl Edit {
                 c = c.push(q.push(row));
                 continue;
             }
-            let mut choices: Vec<Element<'_, Message>> = a.options.iter().enumerate().map(|(k, t)| token(t, format!("Remove the choice {t}"), Say::DropOption(i, k), narrow)).collect();
-            if a.options.len() < MAX_OPTIONS {
-                choices.push(text_input("Another choice, then Enter", &a.option).on_input(move |t| say(Say::Option(i, t))).on_submit(move |_| say(Say::AddOption(i))).width(220.0).into());
+            if !a.options.is_empty() {
+                q = q.push(tokens(a.options.iter().enumerate().map(|(k, t)| (t.as_str(), format!("Remove the choice {t}"), Say::DropOption(i, k))).collect(), narrow));
             }
-            q = q.push(widget::flex_row(choices).row_spacing(s.space_xxs).column_spacing(s.space_xxs).align_items(Alignment::Center));
+            if a.options.len() < MAX_OPTIONS {
+                q = q.push(text_input("Another choice, then Enter", &a.option).on_input(move |t| say(Say::Option(i, t))).on_submit(move |_| say(Say::AddOption(i))).width(260.0));
+            }
             q = q.push(if a.from.each {
                 word("This confirms something in your name, so I ask you each time.")
             } else if a.from.secret {
@@ -642,38 +853,55 @@ impl Edit {
             c = c.push(q.push_maybe(self.fault(&format!("asks.{i}.options"))).push_maybe(self.fault(&format!("asks.{i}.answer"))));
         }
         c = c.push(add("Add a question", Some(Say::AddAsk))).push_maybe(self.fault("asks"));
-        part("Questions before the start", "I ask them together, so that the run does not stop for them later.", None, c.into())
+        widget::column::with_capacity(2).spacing(s.space_s).push(word("I ask them together, so that the run does not stop for them later.")).push(c).into()
     }
 
-    fn view_steps(&self, narrow: bool) -> Element<'_, Message> {
+    /// A step in plain words; open, it shows its fields.
+    fn view_step<'a>(&'a self, i: usize, x: &'a Draft, narrow: bool) -> Element<'a, Message> {
         let s = theme::spacing();
-        let mut steps = widget::column::with_capacity(self.steps.len());
-        let last = self.steps.len().saturating_sub(1);
-        for (i, x) in self.steps.iter().enumerate() {
-            let n = i + 1;
-            let known = self.from.actions.iter().position(|a| a.0 == x.action);
-            let what = widget::dropdown(&self.actions[..], known, move |k| say(Say::Action(i, k))).width(Length::Fill);
-            let up = small("go-up-symbolic", format!("Move step {n} up"), (i > 0).then_some(Say::MoveStep(i, true)));
-            let down = small("go-down-symbolic", format!("Move step {n} down"), (i < last).then_some(Say::MoveStep(i, false)));
-            let head = widget::row::with_capacity(4).spacing(s.space_xxs).align_y(Alignment::Center).push(what).push(up).push(down).push(small("user-trash-symbolic", format!("Remove step {n}"), Some(Say::DropStep(i))));
-            let mut b = widget::column::with_capacity(x.args.len() + 4).spacing(s.space_xs).push(head);
-            for (k, (name, value)) in x.args.iter().enumerate() {
-                let field = text_input("", value).on_input(move |t| say(Say::Arg(i, k, t))).width(Length::Fill);
-                b = b.push(line(name.replace('_', " "), field, narrow));
-            }
-            b = b.push(line("note".into(), text_input("What to look for, or what to do when it fails", &x.note).on_input(move |t| say(Say::Note(i, t))).width(Length::Fill), narrow));
-            let more = known.map_or(&[][..], |k| &self.from.actions[k].1).iter().filter(|a| !x.args.iter().any(|y| y.0 == **a));
-            let more: Vec<_> = more.map(|a| button::text(a.replace('_', " ")).name(format!("Add {a} to step {n}")).leading_icon(icon::from_name("list-add-symbolic").size(12)).on_press(say(Say::AddArg(i, a.clone()))).into()).collect();
-            b = b.push_maybe((!more.is_empty()).then(|| widget::flex_row(more).row_spacing(0).column_spacing(s.space_xxs))).push_maybe(self.fault(&format!("steps.{i}")));
-            let b = container(b).padding([0, 0, s.space_s, 0]);
-            steps = steps.push(rail_of(number(n, true), State::NotYet, (i > 0).then_some(State::NotYet), i == last, b.into()));
+        let n = i + 1;
+        let place = format!("steps.{i}");
+        let bad = self.faults.iter().any(|f| f.0 == place);
+        let open = x.open || bad;
+        let step = x.step();
+        let asks: Vec<&str> = self.asks.iter().map(|a| a.from.name.as_str()).filter(|a| !a.is_empty()).collect();
+        let (title, more) = flow::says(&step.action, &step.args);
+        let mut c = widget::column::with_capacity(3).spacing(s.space_xs).push(head(format!("{n}. {title}"), None, open));
+        if !open {
+            c = c.push_maybe((!more.is_empty()).then(|| flow::values(&more, &asks, narrow)));
+            c = c.push_maybe((!step.note.is_empty()).then(|| word(short(&flow::plain(&step.note, &asks), 220))));
         }
-        let mut c = widget::column::with_capacity(8).spacing(s.space_s).push(steps);
-        c = c.push(add("Add a step", (self.steps.len() < MAX_STEPS).then_some(Say::AddStep))).push_maybe(self.fault("steps"));
-        let names: Vec<String> = self.from.inputs.iter().map(|(n, about)| if about.is_empty() { format!("<{n}>") } else { format!("<{n}>: {about}") }).chain(self.asks.iter().filter(|a| !a.from.name.is_empty()).map(|a| format!("<{}>: the answer to \"{}\"", a.from.name, a.question))).collect();
-        c = c.push(widget::divider::horizontal::light()).push(word("In a field you can write these. The run puts the value in their place:"));
-        c = names.into_iter().fold(c, |c, n| c.push(text::caption(n))).push(text::caption("<from step 1: the address>: something that an earlier step found"));
-        part("Steps", "The model does them in this order. It can leave one out when it is not needed.", Some(word(format!("{} of {MAX_STEPS}", self.steps.len()))), c.into())
+        let name = if open { format!("Hide the fields of step {n}") } else { format!("Change step {n}: {title}") };
+        self.fold(c.into(), name, Say::Fields(Some(i)), open.then(|| self.view_fields(i, x)), bad)
+    }
+
+    fn view_fields<'a>(&'a self, i: usize, x: &'a Draft) -> Element<'a, Message> {
+        let s = theme::spacing();
+        let (n, last) = (i + 1, self.steps.len().saturating_sub(1));
+        let known = self.from.actions.iter().position(|a| a.0 == x.action);
+        let what = widget::dropdown(&self.actions[..], known, move |k| say(Say::Action(i, k))).width(Length::Fill);
+        let mut b = widget::column::with_capacity(x.args.len() + 6).spacing(s.space_s).push_maybe(self.fault(&format!("steps.{i}"))).push(labelled("What I do", what));
+        for (k, (name, t)) in x.args.iter().enumerate() {
+            b = b.push(labelled(flow::called(name), area(Field::Arg(i, k), t, "")));
+        }
+        b = b.push(labelled("Note for the model", area(Field::Note(i), &x.note, "What to watch for, or what to do when it fails")));
+        let more = known.map_or(&[][..], |k| &self.from.actions[k].1).iter().filter(|a| !x.args.iter().any(|y| y.0 == **a));
+        let more: Vec<_> = more.map(|a| button::text(flow::called(a)).name(format!("Add the field {} to step {n}", flow::called(a))).leading_icon(icon::from_name("list-add-symbolic").size(12)).on_press(say(Say::AddArg(i, a.clone()))).into()).collect();
+        b = b.push_maybe((!more.is_empty()).then(|| labelled("More fields", widget::flex_row(more).row_spacing(0).column_spacing(s.space_xxs))));
+        // What the run knows by then. A click writes it where the cursor is.
+        let inputs = self.from.inputs.iter().map(|(name, _)| (crate::start::words(name), format!("<{name}>")));
+        let answers = self.asks.iter().filter(|a| !a.from.name.is_empty()).map(|a| (format!("Your answer: {}", a.from.name.replace('_', " ")), format!("<{}>", a.from.name)));
+        let before = (1..=i).map(|k| (format!("Found in step {k}"), format!("<from step {k}: what it found>")));
+        let puts: Vec<_> = inputs.chain(answers).chain(before).map(|(name, t)| button::standard(name.clone()).name(format!("Write into step {n}: {name}")).on_press(say(Say::Put(i, t))).into()).collect();
+        if !puts.is_empty() {
+            let l = widget::column::with_capacity(2).spacing(s.space_xs).push(word("Press one, and it is written where the cursor is. The run puts the value in its place.")).push(widget::flex_row(puts).row_spacing(s.space_xxs).column_spacing(s.space_xxs));
+            b = b.push(container(labelled("Use something that is known by then", l)).padding(s.space_xs).width(Length::Fill).class(flow::ground()));
+        }
+        let up = small("go-up-symbolic", format!("Move step {n} up"), (i > 0).then_some(Say::MoveStep(i, true)));
+        let down = small("go-down-symbolic", format!("Move step {n} down"), (i < last).then_some(Say::MoveStep(i, false)));
+        let remove = button::text("Remove this step").name(format!("Remove step {n}")).leading_icon(icon::from_name("user-trash-symbolic").size(16)).on_press(say(Say::DropStep(i)));
+        let foot = widget::row::with_capacity(5).spacing(s.space_xxs).align_y(Alignment::Center).push(up).push(down).push(widget::space().width(Length::Fill)).push(remove).push_maybe(x.open.then(|| button::standard("Close").name(format!("Close step {n}")).on_press(say(Say::Fields(Some(i))))));
+        b.push(foot).into()
     }
 
     fn view_versions(&self) -> Element<'_, Message> {
@@ -709,18 +937,14 @@ impl Edit {
             c = c.push(button::text(format!("Show all {}", self.versions.len())).on_press(say(Say::AllVersions)));
         }
         let about = if clean && !self.pages.is_empty() { "Each change is kept. \"Go back\" makes a new version with the old text; what was learned about the pages of the form stays." } else if clean { "Each change is kept. \"Go back\" makes a new version with the old text." } else { "Save or discard first, then you can go back to an older version." };
+        c = c.push_maybe((!self.versions_problem.is_empty()).then(|| wrong(format!("The versions cannot be read: {}", self.versions_problem))));
         part("Versions", about, None, c.into())
     }
 }
 
-/// A name and its field; in a narrow window one below the other.
-fn line<'a>(name: String, field: impl Into<Element<'a, Message>>, narrow: bool) -> Element<'a, Message> {
-    let s = theme::spacing();
-    if narrow {
-        widget::column::with_capacity(2).push(text::caption(name)).push(field).into()
-    } else {
-        widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(text::caption(name).width(84.0)).push(field).into()
-    }
+/// The first line of a card that opens.
+fn head<'a>(title: String, end: Option<Element<'a, Message>>, open: bool) -> Element<'a, Message> {
+    widget::row::with_capacity(3).spacing(theme::spacing().space_s).align_y(Alignment::Center).push(text::heading(title).width(Length::Fill)).push_maybe(end).push(icon::from_name(if open { "go-up-symbolic" } else { "document-edit-symbolic" }).size(16).icon()).into()
 }
 
 /// How a text was and how it is now. The signs say it too, not only the colour.
@@ -776,20 +1000,28 @@ mod tests {
     fn steps_move_and_keep_what_fits() {
         let actions = [("ask", vec!["question"]), ("web.find", vec!["query", "limit"]), ("web.open", vec!["url", "query"]), ("reply", vec![])].map(|(a, l)| (a.to_string(), l.into_iter().map(String::from).collect())).to_vec();
         let mut e = Edit::new(Shown { steps: vec![step("web.find", &[("query", "<thing>"), ("limit", "3")]), step("reply", &[])], actions, ..Shown::default() });
-        e.on(Say::AddStep);
+        e.on(Say::AddStep(1));
         assert_eq!(e.steps.iter().map(|s| s.action.as_str()).collect::<Vec<_>>(), ["web.find", "web.find", "reply"], "the answer stays last");
         e.on(Say::AddArg(1, "limit".into()));
-        assert_eq!(steps(&e.steps)[1].args.len(), 0, "an empty one does not count");
+        assert_eq!(e.steps()[1].args.len(), 0, "an empty one does not count");
         e.on(Say::Action(0, 2));
-        assert_eq!(e.steps[0], step("web.open", &[("query", "<thing>")]));
+        assert_eq!(e.steps()[0], step("web.open", &[("query", "<thing>")]));
+        // A known thing goes where the cursor was; without one, into the first field.
+        e.on(Say::Put(1, "<from step 1: a>".into()));
+        assert_eq!(e.steps()[1], step("web.find", &[("limit", "<from step 1: a>")]));
         e.faults = vec![("steps.0".into(), "x".into()), ("version".into(), "changed meanwhile".into())];
         assert_eq!(e.elsewhere(), "changed meanwhile");
         // From the page as it was before: nothing happens, and nothing breaks.
-        for s in [Say::MoveStep(0, true), Say::MoveStep(2, false), Say::DropStep(9), Say::Arg(0, 9, "x".into()), Say::DropAsk(0), Say::DropOption(0, 0), Say::DropPage(3), Say::DropExample(1), Say::DropOwn(0)] {
+        for s in [Say::MoveStep(0, true), Say::MoveStep(2, false), Say::DropStep(9), Say::Fields(Some(9)), Say::AddStep(7), Say::Put(5, "x".into()), Say::DropAsk(0), Say::DropOption(0, 0), Say::DropPage(3), Say::DropExample(1), Say::DropOwn(0)] {
             e.on(s);
         }
         assert!(e.steps.len() == 3 && e.steps[0].action == "web.open");
         e.on(Say::MoveStep(0, false));
         assert!(e.steps[1].action == "web.open" && e.faults.is_empty() && e.changed() == ["steps"]);
+        // What points to a step follows it, and says so when it is gone.
+        assert_eq!(e.steps()[0], step("web.find", &[("limit", "<from step 2: a>")]));
+        e.on(Say::DropStep(1));
+        assert_eq!((e.steps()[0].args[0].1.as_str(), e.faults[0].0.as_str()), ("<from step ?: a>", "steps.0"));
+        assert!(!e.check());
     }
 }

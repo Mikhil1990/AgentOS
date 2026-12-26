@@ -10,7 +10,7 @@ use cosmic::widget::{self, button, container, icon, text};
 use serde::Deserialize;
 
 use crate::process::{State, Stuck, badge, card, many, tile, word};
-use crate::{App, Message, Page, time};
+use crate::{App, Message, Page, art, flow, time};
 
 /// Bars of the chart, and in a narrow window.
 const BARS: usize = 20;
@@ -121,13 +121,12 @@ impl App {
     pub fn view_runs(&self) -> Element<'_, Message> {
         let s = theme::spacing();
         let back = button::text("Workflows").leading_icon(icon::from_name("go-previous-symbolic").size(16)).on_press(Message::Go(Page::Workflows));
-        let c = widget::column::with_capacity(8).spacing(s.space_s).push(back).push(text::title4(format!("Runs of \"{}\"", self.runs_of.1)));
+        let c = widget::column::with_capacity(8).spacing(s.space_s).push(back).push(flow::top(art::tile("changes", 48.0), format!("Runs of \"{}\"", self.runs_of.1), "How often it came to its end, and how long it took. Press a run to see its steps.", None));
         let Some(h) = &self.runs else {
             return c.push(text::body(if self.runs_problem.is_empty() { "Reading the runs".into() } else { format!("The runs cannot be read: {}", self.runs_problem) })).into();
         };
         if h.runs.is_empty() {
-            let words = widget::column::with_capacity(3).spacing(s.space_xs).align_x(Alignment::Center).push(icon::from_name("document-open-recent-symbolic").size(48).icon()).push(text::heading("No runs yet")).push(word("Ask for something that this workflow is for. Each run then stands here with its steps."));
-            return c.push(card(container(words).padding(s.space_l).center_x(Length::Fill), None)).into();
+            return c.push(flow::empty("changes", "No runs yet", "Ask for something that this workflow is for. Each run then stands here with its steps.", None)).into();
         }
         let all = sum(h.runs.iter());
         let mut tiles = vec![tile(all.runs.to_string(), if all.runs == 1 { "run" } else { "runs" }), tile(all.share(), "finished"), tile(all.time(), "usual time")];

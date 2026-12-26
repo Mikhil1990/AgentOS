@@ -11,7 +11,7 @@ use serde::Deserialize;
 
 use crate::pages::action_word;
 use crate::request::Entry;
-use crate::{App, Message, short, time};
+use crate::{App, Message, art, flow, short, time};
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
@@ -327,17 +327,31 @@ pub fn card<'a>(c: impl Into<Element<'a, Message>>, frame: Option<State>) -> Ele
 
 /// The two tabs of a request.
 pub fn tabs<'a>(i: usize, process: bool) -> Element<'a, Message> {
-    let s = theme::spacing();
-    let tab = |name: &'static str, on: bool, to: bool| {
-        let line = container(widget::space()).width(Length::Fill).height(3.0).class(Container::custom(move |t| container::Style {
-            background: on.then(|| Background::Color(t.cosmic().accent_color().into())),
-            border: Border { radius: 2.0.into(), ..Default::default() },
-            ..Default::default()
-        }));
-        let c = widget::column::with_capacity(2).spacing(s.space_xxs).align_x(Alignment::Center).push(if on { text::heading(name) } else { text::body(name) }).push(line).width(84.0);
-        button::custom(c).name(if on { format!("{name}, shown") } else { name.to_string() }).class(Button::ListItem(theme::active().cosmic().radius_s())).padding([s.space_xxs, 0, 0, 0]).on_press(Message::Tab(i, to))
+    let row = widget::row::with_capacity(2).spacing(theme::spacing().space_xxs).push(flow::tab("Answer", None, !process, Message::Tab(i, false))).push(flow::tab("Process", None, process, Message::Tab(i, true)));
+    widget::column::with_capacity(2).push(row).push(widget::divider::horizontal::default()).into()
+}
+
+/// The way at a glance: a mark for each part, with its name below. `None` = there is no room for the names.
+fn track<'a>(l: &[(String, State)], narrow: bool) -> Option<Element<'a, Message>> {
+    if narrow || !(2..=8).contains(&l.len()) {
+        return None;
+    }
+    let line = |state: Option<State>| {
+        container(widget::space()).width(Length::Fill).height(3.0).class(Container::custom(move |t| {
+            let color = state.map(|s| if s == State::Done { s.colors(t.cosmic()).0 } else { faint(t.cosmic(), 0.18) });
+            container::Style { background: color.map(Background::Color), ..Default::default() }
+        }))
     };
-    widget::column::with_capacity(2).push(widget::row::with_capacity(2).spacing(s.space_xs).push(tab("Answer", !process, false)).push(tab("Process", process, true))).push(widget::divider::horizontal::default()).into()
+    let mut row = widget::row::with_capacity(l.len());
+    for (i, (name, state)) in l.iter().enumerate() {
+        // A piece of the line has the colour of the part that it leaves.
+        let marks = widget::row::with_capacity(3).align_y(Alignment::Center).push(line(i.checked_sub(1).map(|k| l[k].1))).push(dot(*state, 28)).push(line((i + 1 < l.len()).then_some(*state)));
+        let name = short(name, 34);
+        let name = if *state == State::Done || *state == State::NotYet { text::caption(name) } else { text::caption_heading(name) }.align_x(Alignment::Center);
+        let name = container(name).center_x(Length::Fill).padding([0, 4]);
+        row = row.push(widget::column::with_capacity(2).spacing(theme::spacing().space_xxs).align_x(Alignment::Center).width(Length::Fill).push(marks).push(name));
+    }
+    Some(row.into())
 }
 
 impl App {
@@ -378,13 +392,14 @@ impl App {
         }
         l.push(if r.claude { "With Claude" } else { "On this computer" }.into());
         l.push(time::ago(r.start));
-        let title = widget::column::with_capacity(2).spacing(s.space_xxxs).width(Length::Fill).push(text::heading(if r.title.is_empty() { "Without a saved workflow" } else { &r.title })).push(word(l.join("  ·  ")));
-        let head = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(title).push(badge(state, if state == State::Failed { "Stuck" } else { state.word() }));
-        // One piece for each page, so that the length of the way is seen at once.
-        let mut bar = widget::row::with_capacity(list.len() + r.ahead.len()).spacing(4);
-        for p in list.iter().map(|p| p.state).chain(r.ahead.iter().map(|_| State::NotYet)) {
-            bar = bar.push(container(widget::space()).width(Length::Fill).height(6.0).class(Container::custom(move |t| container::Style { background: Some(Background::Color(p.colors(t.cosmic()).0)), border: Border { radius: 3.0.into(), ..Default::default() }, ..Default::default() })));
-        }
+        let title = widget::column::with_capacity(2).spacing(s.space_xxxs).width(Length::Fill).push(text::title4(if r.title.is_empty() { "Without a saved workflow" } else { &r.title })).push(word(l.join("  ·  ")));
+        let head = widget::row::with_capacity(3).spacing(s.space_s).align_y(Alignment::Center).push(art::tile("workflows", 40.0)).push(title).push(badge(state, if state == State::Failed { "Stuck" } else { state.word() }));
+        // The whole way at once: names under the marks, or only a piece for each part when there is no room.
+        let all: Vec<(String, State)> = list.iter().map(|p| (p.title.clone(), p.state)).chain(r.ahead.iter().map(|a| (if a.page.is_empty() { "One more page".into() } else { a.page.clone() }, State::NotYet))).collect();
+        let bar = track(&all, self.core.is_condensed()).unwrap_or_else(|| {
+            let piece = |p: State| container(widget::space()).width(Length::Fill).height(8.0).class(Container::custom(move |t| container::Style { background: Some(Background::Color(p.colors(t.cosmic()).0)), border: Border { radius: 4.0.into(), ..Default::default() }, ..Default::default() })).into();
+            widget::row::with_children(all.iter().map(|p| piece(p.1)).collect::<Vec<_>>()).spacing(4).into()
+        });
         let pages = list.iter().filter(|p| !r.steps[p.steps.0].page.is_empty()).count();
         let done = list.iter().filter(|p| p.state == State::Done && !r.steps[p.steps.0].page.is_empty()).count();
         let mut tiles: Vec<Element<'a, Message>> = Vec::new();
@@ -401,10 +416,14 @@ impl App {
             let at = if x.page.is_empty() { String::new() } else { format!(" at \"{}\"", x.page) };
             let why = r.steps.iter().find(|s| s.call == x.call && !s.error.is_empty()).map(trouble);
             let words = widget::column::with_capacity(2).spacing(s.space_xxxs).push(text::heading(format!("Stopped{at}: {}", x.why))).push_maybe(why.map(|w| selectable_text(w).size(14.0)));
-            widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(dot(State::Failed, 28)).push(words.width(Length::Fill))
+            let style = Container::custom(|t| {
+                let c = State::Failed.colors(t.cosmic()).0;
+                container::Style { background: Some(Background::Color(Color { a: 0.1, ..c })), border: Border { radius: t.cosmic().corner_radii.radius_s.into(), width: 1.0, color: Color { a: 0.4, ..c } }, ..Default::default() }
+            });
+            container(widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(dot(State::Failed, 28)).push(words.width(Length::Fill))).padding(s.space_xs).width(Length::Fill).class(style)
         });
         let tiles = widget::flex_row(tiles).row_spacing(s.space_xs).column_spacing(s.space_l);
-        card(container(widget::column::with_capacity(5).spacing(s.space_s).push(head).push(bar).push(tiles).push_maybe(stuck.is_some().then(widget::divider::horizontal::default)).push_maybe(stuck)).padding(s.space_s), None)
+        card(container(widget::column::with_capacity(5).spacing(s.space_s).push(head).push(bar).push_maybe(stuck).push(tiles)).padding(s.space_s), None)
     }
 }
 
@@ -416,12 +435,8 @@ fn faded<'a>(t: &'a str) -> Element<'a, Message> {
     text::body(t).class(theme::Text::Custom(|t| cosmic::iced::widget::text::Style { color: Some(faint(t.cosmic(), 0.6)), ..Default::default() })).into()
 }
 
-fn rail<'a>(state: State, before: Option<State>, last: bool, c: Element<'a, Message>) -> Element<'a, Message> {
-    rail_of(dot(state, 28), state, before, last, c)
-}
-
 /// The mark and the line to the next one, beside a card.
-pub fn rail_of<'a>(mark: Element<'a, Message>, state: State, before: Option<State>, last: bool, c: Element<'a, Message>) -> Element<'a, Message> {
+fn rail<'a>(state: State, before: Option<State>, last: bool, c: Element<'a, Message>) -> Element<'a, Message> {
     let s = theme::spacing();
     // Each piece of the line has the colour of the mark above it.
     let line = |from: Option<State>, height: Length| {
@@ -430,7 +445,7 @@ pub fn rail_of<'a>(mark: Element<'a, Message>, state: State, before: Option<Stat
             container::Style { background: color.map(Background::Color), ..Default::default() }
         }))
     };
-    let side = widget::column::with_capacity(3).align_x(Alignment::Center).width(28.0).push(line(before, Length::Fixed(10.0))).push(mark).push(line((!last).then_some(state), Length::Fill)).height(Length::Fill);
+    let side = widget::column::with_capacity(3).align_x(Alignment::Center).width(28.0).push(line(before, Length::Fixed(12.0))).push(dot(state, 28)).push(line((!last).then_some(state), Length::Fill)).height(Length::Fill);
     // As high as the card beside it.
     widget::row::with_capacity(2).spacing(s.space_s).push(side).push(container(c).padding([0, 0, s.space_xs, 0]).width(Length::Fill)).height(Length::Shrink).into()
 }
@@ -447,9 +462,12 @@ fn view_part<'a>(i: usize, k: usize, r: &'a Run, p: &Part, turned: bool) -> Elem
     if tried > 0 && p.state != State::Failed {
         line += &format!("  ·  {} did not work at first", many(tried, "step"));
     }
-    let head = widget::row::with_capacity(4)
+    // Of a page, its web page; else what the step does.
+    let sign = if p.title == "Get ready" { "start" } else if steps[0].page.is_empty() { &steps[0].action } else { "web" };
+    let head = widget::row::with_capacity(5)
         .spacing(s.space_s)
         .align_y(Alignment::Center)
+        .push(art::step(sign, 32.0))
         .push(widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(text::heading(p.title.clone())).push(word(line)))
         .push_maybe((secs > 0.0 || p.state == State::Done).then(|| word(time::span(secs))))
         .push_maybe((p.state != State::Done).then(|| badge(p.state, p.state.word())))
@@ -504,7 +522,7 @@ fn view_step<'a>(step: &'a Step) -> Element<'a, Message> {
     if !step.thinking.trim().is_empty() {
         c = c.push(word(format!("Thought: {}", short(&step.thinking.split_whitespace().collect::<Vec<_>>().join(" "), 260))));
     }
-    widget::row::with_capacity(2).spacing(s.space_xs).push(dot(state, 18)).push(c).into()
+    widget::row::with_capacity(2).spacing(s.space_xs).push(if state == State::Done { art::step(&step.action, 24.0) } else { dot(state, 24) }).push(c).into()
 }
 
 /// The arguments of a step that is no form, in the words of the vocabulary.
