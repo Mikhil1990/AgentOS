@@ -1,7 +1,7 @@
 //! One request from start to end: state summary, model turns, read actions, answer. Everything goes
 //! into the record as it happens (D63).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -16,7 +16,7 @@ use agentos_core::types::{AgentAction, Data, LastAction, OrNone, Ordered, Outcom
 use agentos_core::vocab::{Arg, Vocab};
 
 use crate::actions::{Actions, Done, Has, arg, blank, err, is_change, offered, plain, web_address};
-use crate::aside::{ALL, ALL_FAILED, Answer, Card, FAILED, Hub, News, Reads, STALE, Sent, Work, guard, version};
+use crate::aside::{self, ALL, ALL_FAILED, Answer, Card, FAILED, Hub, News, Reads, STALE, Sent, Work, guard, version};
 use crate::changes::{OPEN_FOUND, Undo};
 use crate::claude::{self, Claude};
 use crate::clock::{self, Clock};
@@ -71,6 +71,8 @@ const SHOWN_LAST: usize = 5;
 const FIRST_TRY: &str = "This saved workflow is new. Please check the answer, and mark it Good or Wrong.";
 const REFUSED: &str = "No workflow was saved, because you refused a step and the request ended there.";
 const IN_PARTS: &str = "No workflow was saved, because this request was done in parts. What was learned about the pages is saved.";
+/// The page was worked on by hand or by Claude, and the model did not read it since.
+const AGED: &str = "not run: the page was changed after it was read";
 const FOUND: &str = "allow: found by the search that the user allowed";
 const SAVED_ASK: &str = "asked by the service for the saved workflow";
 /// The user did not say yes to a step of a form whose workflow is saved already.
@@ -90,7 +92,7 @@ pub enum Event {
     /// `off`, `waiting` (another program has the model, or memory is short), `loading`, `ready`, `busy`, `failed` and a text.
     State(&'static str, String),
     /// Request, step number, kind (`thinking`, `call`, `result`, `files` = what happened to files in all,
-    /// `claude` = Claude does it, `question` = to the user, `answer` = of the user, `note`, `workflow` =
+    /// `claude` = Claude does it, `lent` and `back` = it has only a part of it, `told` = the user says what to do, `question` = to the user, `answer` = of the user, `note`, `workflow` =
     /// one was saved or not, after the end), text.
     Step(i64, u32, &'static str, String),
     /// Request, kind (`reply`, `suggest`, `cancelled`, `error`, `stopped`), text.
@@ -176,6 +178,8 @@ struct Running {
     /// Unreadable answers of the model in a row.
     bad: u32,
     step: u32,
+    /// It may go on to this step. More when the user lets a stuck one go on.
+    limit: u32,
     /// Of the time limit. Waiting does not count.
     left: Duration,
     reads: Reads,
@@ -248,6 +252,26 @@ struct Running {
     at: usize,
     /// It filled in fields. A search box or a list of results with "Next" is no form.
     filled: bool,
+    /// The last change in a page did not work, and why. Without another one an answer is no end (D112).
+    failed: Option<&'static str>,
+    /// Fields of the page that is open that are not right, as the page says it: why, by handle.
+    wrong: HashMap<String, &'static str>,
+    /// The last button did not lead on from the page.
+    stayed: bool,
+    /// Handles that were shown before this place in `conv` are of a page that somebody else worked on.
+    fresh: usize,
+    /// Claude does a part of it: what the local model had. And that part is over.
+    lent: Option<Box<Lent>>,
+    part_over: bool,
+}
+
+/// What waits while Claude does a part of a request of the local model.
+struct Lent {
+    conv: Vec<Msg>,
+    made: Vec<(String, Vec<(String, String)>, usize, bool)>,
+    all: Arc<AtomicBool>,
+    data_told: bool,
+    past: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -281,6 +305,10 @@ enum Wait {
     Which(String, String, Receiver<Vec<Answer>>),
     /// The answers that a saved workflow needs. The model has not started yet.
     Saved(Box<Workflow>, i64, Receiver<Vec<Answer>>),
+    /// It is stuck or paused: how the user lets it go on, and the words.
+    Held(Receiver<Vec<Answer>>),
+    /// Whether Claude gets what was done so far, before it does a part. With its own "Allow all".
+    Share(Receiver<News>, Arc<AtomicBool>),
 }
 
 /// The change that a request waits for.
@@ -308,6 +336,8 @@ pub struct End {
 #[derive(Clone)]
 pub enum Stop {
     Cancelled,
+    /// The user paused it while the model was thinking.
+    Paused,
     /// The time limit of a request.
     Late,
     Error(String),
@@ -720,7 +750,8 @@ impl Agent {
         let mut trail = crate::sites::Trail::default();
         [self.hub.signer.get(), signer::computer()].iter().for_each(|n| trail.private(n));
         let words = job.text.clone();
-        Running { heard: vec![words.clone()], words, picked: false, trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, sign_told: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false, way: Vec::new(), at: 0 }
+        let limit = if job.claude { self.cfg.claude_steps } else { self.cfg.max_steps };
+        Running { limit, failed: None, wrong: HashMap::new(), stayed: false, fresh: 0, lent: None, part_over: false, heard: vec![words.clone()], words, picked: false, trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, sign_told: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false, way: Vec::new(), at: 0 }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -734,7 +765,7 @@ impl Agent {
             return Ok(None);
         }
         let conv = [Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: workflows::choice(&list, text) }];
-        let (turn_id, turn) = self.turn(id, 0, &conv, cancel, Instant::now() + Duration::from_secs(self.cfg.max_seconds))?;
+        let (turn_id, turn) = self.turn(id, 0, &conv, cancel, &AtomicBool::new(false), Instant::now() + Duration::from_secs(self.cfg.max_seconds))?;
         let answer = parse::parse(&turn.call_text(), Format::B).filter(|c| c.action == "reply").and_then(|c| arg(&c.args, "text").map(str::to_string));
         Ok(answer.and_then(|a| workflows::chosen(&a, &list)).map(|i| (turn_id, list.swap_remove(i))))
     }
@@ -783,6 +814,9 @@ impl Agent {
         let old = self.rec().went_on(r.job.id)?;
         let Some(old) = old else { return Ok(None) };
         let Some(mut b) = self.rec().before(old)? else { return Ok(None) };
+        // With the words of this "Continue".
+        b.told = self.rec().told(r.job.id)?;
+        r.said.extend(b.told.clone());
         // An answer that is saved goes to the model as its key.
         for (_, a) in &mut b.answers {
             if let Some(k) = self.hub.vault.key_for(a) {
@@ -820,10 +854,14 @@ impl Agent {
     }
 
     /// One step of Claude, recorded like one of the local model.
-    fn claude_turn(&self, id: i64, n: u32, conv: &[Msg], cancel: &AtomicBool, until: Instant) -> Result<(i64, Turn), Stop> {
+    fn claude_turn(&self, id: i64, n: u32, conv: &[Msg], cancel: &AtomicBool, pause: &AtomicBool, until: Instant) -> Result<(i64, Turn), Stop> {
         let c = self.claude.as_ref().ok_or_else(|| Stop::Error("Claude is not set up.".into()))?;
         let limit = CLAUDE_STEP.min(until.saturating_duration_since(Instant::now()));
-        let (turn_id, r) = said(&self.hub, c, id, n, &conv[0].text, &claude::prompt(conv), limit, cancel)?;
+        let (turn_id, r) = watched(cancel, pause, None, |halt| said(&self.hub, c, id, n, &conv[0].text, &claude::prompt(conv), limit, halt))?;
+        if matches!(r, Err(Broken::Cancelled)) && !cancel.load(Ordering::Relaxed) {
+            self.rec().dropped(turn_id)?;
+            return Err(Stop::Paused);
+        }
         r.map(|t| (turn_id, claude::as_call(t))).map_err(|e| match e {
             Broken::Cancelled => Stop::Cancelled,
             Broken::Late if Instant::now() >= until => Stop::Late,
@@ -868,7 +906,8 @@ impl Agent {
         let (pages, sent) = forms::way(&r.led);
         let there: Vec<Workflow> = self.workflows();
         let old = r.form.as_ref().and_then(|n| there.iter().find(|w| w.name == *n)).or_else(|| forms::same(&there, &site, &pages)).cloned();
-        if old.is_none() && !(r.job.claude && r.filled) {
+        // A part that Claude did is no whole way.
+        if old.is_none() && !(r.job.claude && r.filled && r.lent.is_none()) {
             return Ok(());
         }
         let is_new = old.is_none();
@@ -1046,6 +1085,17 @@ impl Agent {
                 let answers = answers.try_recv().map_err(|_| lost())?;
                 self.begin(&mut r, &w, call_id, answers)?;
             }
+            Wait::Held(said) => {
+                let [(how, _), (text, _)] = said.try_recv().ok().and_then(|a| <[Answer; 2]>::try_from(a).ok()).ok_or_else(lost)?;
+                if how == "claude" && !r.job.cancel.load(Ordering::Relaxed) {
+                    return self.offer(r);
+                }
+                self.go_on_with(&mut r, how == "myself", &text)?;
+            }
+            Wait::Share(news, all) => {
+                let done = ended(&news).ok_or_else(lost)??;
+                self.lend(&mut r, done.to_claude.filter(|o| o.ok).and_then(|o| o.text), all)?;
+            }
         }
         let cancel = r.job.cancel.clone();
         if cancel.load(Ordering::Relaxed) {
@@ -1057,14 +1107,152 @@ impl Agent {
         self.work(r)
     }
 
+    /// The request waits until the user says how it goes on: it is stuck, or it was paused (D112). `end` = how it
+    /// ends without that. Of another program than the window it ends at once, because nobody sees the buttons there.
+    fn hold(&mut self, mut r: Running, end: End, why: &'static str) -> Result<Flow, Stop> {
+        if r.program != crate::WINDOW {
+            return Ok(Flow::End(end));
+        }
+        r.job.pause.store(false, Ordering::Relaxed);
+        if r.lent.is_some() {
+            self.take_back(&mut r, "")?;
+        }
+        let page = guard(&r.trail).here.clone().unwrap_or_default();
+        r.wait = Some(Wait::Held(self.hub.hold(&r.job, end, why, page)?));
+        self.aside.push(r);
+        Ok(Flow::Aside)
+    }
+
+    /// New steps and time after a request was stuck. What was tried may be tried again, but not what may have
+    /// sent something: a button in a page then asks again, also after "Allow all" (D103), and a mail stays sent.
+    fn afresh(&mut self, r: &mut Running) -> Result<(), Stop> {
+        if let Some(b) = self.rec().before(r.job.id)? {
+            r.pressed_before = Arc::new(b.pressed);
+        }
+        let conv = &r.conv;
+        r.made.retain(|m| m.3 && !m.0.starts_with("page.") && !conv.get(m.2).is_some_and(|c| c.text.contains("\"error\":\"denied\"")));
+        r.pressed.clear();
+        (r.bad, r.denied, r.failed) = (0, false, None);
+        r.no_folder.store(false, Ordering::Relaxed);
+        let (steps, seconds) = if r.job.claude { (self.cfg.claude_steps, self.cfg.claude_seconds) } else { (self.cfg.max_steps, self.cfg.max_seconds) };
+        (r.limit, r.left) = (r.step + steps, Duration::from_secs(seconds));
+        Ok(())
+    }
+
+    /// What the user typed goes to the model. It is text and no yes: every change still asks, and the guards
+    /// do not hear it, because they go by `words` and `heard`.
+    fn go_on_with(&mut self, r: &mut Running, myself: bool, text: &str) -> Result<(), Stop> {
+        self.afresh(r)?;
+        let said = if myself {
+            r.went_on = true;
+            self.emit(Event::Step(r.job.id, 0, "note", "You did this part yourself. I look at it again before I go on.".into()));
+            // The page may show its old error until the button is pressed. Pressing it still needs its yes.
+            let old = if r.tabs.is_empty() { "" } else { " The user may have corrected the field that had an error: do not ask for it again, and do not put your old value back. The page can show its old error until its button is pressed. So when no required field is empty, press the button that leads to the next page, then read the page." };
+            let t = look_again(r, "The user did a part of this by hand.") + old;
+            r.fresh = r.conv.len();
+            t
+        } else {
+            r.said.push(text.into());
+            format!("The user looked at this request and says what to do now. Follow it, and go on with REQUEST:\n{text}")
+        };
+        let text = if r.job.claude { format!("WORDS OF THE USER\n{said}") } else { format!("{said}\n{}", render::state_block(&self.state_summary(&r.program))) };
+        r.conv.push(Msg { role: Role::User, text });
+        Ok(())
+    }
+
+    /// Claude does a part: first the user decides whether it gets what was done so far.
+    fn offer(&mut self, mut r: Running) -> Result<Flow, Stop> {
+        let (out, news) = channel();
+        let mut actions = self.actions.twin()?;
+        (actions.trail, actions.for_claude) = (r.trail.clone(), true);
+        // "Allow all" of before was not for Claude.
+        let all: Arc<AtomicBool> = Arc::default();
+        let args = vec![("text".to_string(), self.so_far(r.job.id)?)];
+        let w = Work { request: r.job.id, call: None, action: aside::SO_FAR.into(), args, text: r.job.text.clone(), words: r.words.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: Some(r.sent.clone()), free: None, pressed: r.pressed_before.clone(), all: Some(all.clone()), part: true };
+        {
+            let mut q = guard(&self.hub.queue);
+            q.step_aside();
+            self.hub.tell(&q);
+        }
+        r.wait = Some(Wait::Share(news, all));
+        self.aside.push(r);
+        self.hub.start(w, out);
+        Ok(Flow::Aside)
+    }
+
+    /// What a request did, for Claude: its last steps with what did not work, the answers and words of the user,
+    /// and the names of the saved data.
+    fn so_far(&self, id: i64) -> Result<String, Stop> {
+        const STEPS: usize = 25;
+        let cut = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(500).collect::<String>();
+        let run = self.rec().whole_run(id)?;
+        let mut l: Vec<String> = Vec::new();
+        if let Some(r) = &run {
+            for s in r.steps[r.steps.len().saturating_sub(STEPS)..].iter().filter(|s| !["", "ask", "reply"].contains(&s.action.as_str())) {
+                let page = if s.page.is_empty() { String::new() } else { format!(" on the page \"{}\"", cut(&s.page)) };
+                l.push(format!("{}{page} {}: {}", s.action, cut(&s.args), if s.error.is_empty() { "ok".into() } else { format!("did not work: {}", cut(&s.result)) }));
+            }
+            for c in &r.corrections {
+                match c.kind.as_str() {
+                    "answer" => l.push(format!("The user was asked: {} Answer: {}", cut(&c.what), if c.said.is_empty() { "You decide." } else { &c.said })),
+                    "told" => l.push(format!("The user said what to do: {}", c.said)),
+                    _ => {}
+                }
+            }
+        }
+        l.push(self.hub.vault.block());
+        Ok(self.hub.vault.hide(&l.join("\n")))
+    }
+
+    /// Claude has the request from here to the end of the page that is open; without a page, to its end. The click
+    /// was the yes for the request, the workflow and the user's instructions; `shared` had its own.
+    fn lend(&mut self, r: &mut Running, shared: Option<String>, all: Arc<AtomicBool>) -> Result<(), Stop> {
+        let used = self.rec().workflow_of(r.job.id)?.and_then(|(n, _)| self.workflows().into_iter().find(|w| w.name == n));
+        // Its answers are among what was shared, or not sent.
+        let way = used.map_or(String::new(), |w| format!("{}\n\n", w.block_for(&vec![workflows::LATER.to_string(); w.asks.len()], true)));
+        let part = match r.tabs.last() {
+            Some(t) => format!("A small model did this request and got stuck on a page. The page is open in tab {t}. Do not open its address again. Do ONLY this page: call tabs.get with tab={t} and what=elements, fill what is empty or wrong, and press the button that leads on. A field without `empty` is filled already. When the next page comes, the small model goes on by itself. If you cannot finish this page, call reply and say why in one sentence."),
+            None => "A small model did this request and got stuck. Do the rest of it, and call reply with the answer for the user. Do nothing twice that is done already.".into(),
+        };
+        let so_far = shared.map_or("The user did not send you what was done so far.".into(), |t| format!("DONE SO FAR\n{t}"));
+        let state = render::state_block(&claude::state(self.clock.state_time(clock::now())));
+        let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &self.claude_may())? }, Msg { role: Role::User, text: format!("{state}\n\n{way}YOUR PART\n{part}{}\n\n{so_far}\n\nREQUEST\n{}", sent_note(r), r.job.text) }];
+        self.afresh(r)?;
+        // The names of the saved data are among what was shared.
+        r.lent = Some(Box::new(Lent { conv: std::mem::replace(&mut r.conv, conv), made: std::mem::take(&mut r.made), all: std::mem::replace(&mut r.all, all), data_told: std::mem::replace(&mut r.data_told, true), past: std::mem::take(&mut r.past) }));
+        r.job.claude = true;
+        (r.limit, r.left, r.fresh, r.part_over) = (r.step + self.cfg.claude_steps, Duration::from_secs(self.cfg.claude_seconds), 0, false);
+        self.rest();
+        self.emit(Event::Step(r.job.id, 0, "lent", if r.tabs.is_empty() { "Claude does the rest now" } else { "Claude does this page now" }.into()));
+        Ok(())
+    }
+
+    /// Claude's part is over: the local model has its conversation again, and reads the page anew.
+    fn take_back(&mut self, r: &mut Running, said: &str) -> Result<(), Stop> {
+        let Some(l) = r.lent.take() else { return Ok(()) };
+        r.job.claude = false;
+        (r.conv, r.made, r.all, r.data_told) = (l.conv, l.made, l.all, l.data_told);
+        r.past |= l.past;
+        (r.part_over, r.read) = (false, true);
+        self.afresh(r)?;
+        let done = if said.is_empty() { "Another assistant did a part of this.".to_string() } else { format!("Another assistant did a part of this. It says: {said}") };
+        let text = look_again(r, &done);
+        r.fresh = r.conv.len();
+        r.conv.push(Msg { role: Role::User, text: format!("{text}\n{}", render::state_block(&self.state_summary(&r.program))) });
+        self.emit(Event::Step(r.job.id, 0, "back", "Claude's part is over. The local model goes on.".into()));
+        Ok(())
+    }
+
     /// The model asks the user: the request steps aside, and goes on with the same model after the answer.
     fn ask(&mut self, mut r: Running, call: &parse::Call, call_id: i64) -> Result<Flow, Stop> {
         let (text, options) = question(&call.args);
         r.asked += 1;
+        // A question is no step.
+        r.limit += 1;
         r.heard.push(text.clone());
         self.rec().call_end(call_id, ASKED, "", "")?;
         self.emit(Event::Step(r.job.id, r.step, "question", text.clone()));
-        if r.job.claude {
+        if r.job.claude && r.lent.is_none() {
             r.answers.push((text.clone(), Answer::default()));
             let key = match &r.key {
                 Some(Key::Normal(k)) => Some(k.as_str()),
@@ -1237,9 +1425,9 @@ impl Agent {
         }
         let Change { call, id: call_id, tokens, .. } = c;
         let change = is_change(&call.action);
-        let (led, fixed, here) = {
+        let (led, fixed, here, stayed) = {
             let mut t = guard(&r.trail);
-            (std::mem::take(&mut t.led), std::mem::take(&mut t.fixed), t.here.clone())
+            (std::mem::take(&mut t.led), std::mem::take(&mut t.fixed), t.here.clone(), std::mem::take(&mut t.stayed))
         };
         // A step that opens or reads a page belongs to that page, any other to the one where it was made.
         if ["web.open", "tabs.get"].contains(&call.action.as_str()) && d.shown.ok {
@@ -1250,6 +1438,10 @@ impl Agent {
         }
         led.iter().try_for_each(|l| self.rec().event(Some(r.job.id), goes_on::PAGE, &l.to_text(call_id)))?;
         let on = !led.is_empty();
+        if on || (d.shown.ok && ["web.open", "page.fill", "page.type", "page.click"].contains(&call.action.as_str())) {
+            r.stayed = stayed && !on;
+        }
+        r.part_over |= on && r.lent.is_some();
         r.led.extend(led);
         if on && self.is_past(r) {
             d.shown.hint = Some([PAST, d.shown.hint.as_deref().unwrap_or("")].join(" ").trim().to_string());
@@ -1279,15 +1471,20 @@ impl Agent {
             r.made.retain(|m| m.3);
         }
         match call.action.as_str() {
-            "tabs.get" if out.ok => r.pressed.clear(),
+            "tabs.get" if out.ok => {
+                r.pressed.clear();
+                // A field that was not found was not filled either. The new look may have it, under the same handle.
+                let conv = &r.conv;
+                r.made.retain(|m| m.0 != "page.fill" || m.3 || !conv.get(m.2).is_some_and(|c| c.text.contains("\"error\":\"not_found\"")));
+            }
             // The next page came with the answer.
             "page.click" if out.ok && claude::has_page(&call.action, &out) => r.pressed.clear(),
-            "page.click" if policy != STALE => r.pressed.push((call.args.clone(), policy.starts_with("ask"))),
+            "page.click" if ![STALE, AGED].contains(&policy) => r.pressed.push((call.args.clone(), policy.starts_with("ask"))),
             // A button that was disabled was never pressed: after its missing field is filled it may be.
             "page.fill" | "page.type" if out.ok => r.pressed.retain(|p| p.1),
             _ => {}
         }
-        if policy != STALE {
+        if ![STALE, AGED].contains(&policy) {
             r.made.push((call.action.clone(), call.args.clone(), r.conv.len(), change && policy.starts_with("ask")));
         }
         let shown = if r.job.claude && claude::private(&call.action) {
@@ -1310,11 +1507,19 @@ impl Agent {
             r.refused = out.error.as_deref() == Some("denied") || (r.refused && !out.ok);
             self.answer(&mut r.conv, &out)?
         };
+        if change && call.action.starts_with("page.") {
+            // A "no" of the user is no trouble that they have to solve.
+            r.failed = out.error.as_deref().map(|e| runs::reason(e, &shown)).filter(|w| *w != why::REFUSED);
+        }
         self.rec().call_end(call_id, policy, &shown, if full.is_empty() { &shown } else { &full })?;
         if on && let Err(e) = self.keep_form(r, false) {
             eprintln!("the workflow of a form: {e}");
         }
         self.emit(Event::Step(r.job.id, r.step, "result", summary(&out)));
+        note_wrong(&mut r.wrong, &call, &out);
+        if call.action == "web.open" && out.ok {
+            r.failed = None;
+        }
         r.filled |= call.action == "page.fill" && (policy.starts_with(ALL) || policy.starts_with("ask: yes"));
         if call.action == "page.fill" && out.ok {
             self.learn_values(r, &call.args);
@@ -1345,7 +1550,7 @@ impl Agent {
         actions.in_empty = in_empty;
         actions.for_claude = r.job.claude;
         actions.asked = r.heard.clone();
-        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), words: r.words.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, pressed: r.pressed_before.clone(), all: Some(r.all.clone()) };
+        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), words: r.words.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, pressed: r.pressed_before.clone(), all: Some(r.all.clone()), part: r.lent.is_some() };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
             Ok(News::Done(d)) => Some(d),
@@ -1383,19 +1588,50 @@ impl Agent {
     }
 
     fn steps(&mut self, mut r: Running) -> Result<Flow, Stop> {
-        let (id, cancel) = (r.job.id, r.job.cancel.clone());
+        let (id, cancel, pause) = (r.job.id, r.job.cancel.clone(), r.job.pause.clone());
         let mut until = Instant::now() + r.left;
-        // A question is no step.
-        let steps = if r.job.claude { self.cfg.claude_steps } else { self.cfg.max_steps };
-        while r.step < steps + r.asked {
+        loop {
+            if r.part_over {
+                self.take_back(&mut r, "")?;
+                self.need_model(&cancel)?;
+                until = Instant::now() + r.left;
+            }
+            if cancel.load(Ordering::Relaxed) {
+                return Err(Stop::Cancelled);
+            }
+            if pause.load(Ordering::Relaxed) {
+                return self.hold(r, End { kind: "stopped".into(), text: String::new(), why: why::PAUSED }, why::PAUSED);
+            }
+            if Instant::now() > until {
+                let end = self.late(&r);
+                return self.hold(r, end, why::TIME);
+            }
+            if r.step >= r.limit {
+                let steps = if r.job.claude { self.cfg.claude_steps } else { self.cfg.max_steps };
+                return self.hold(r, End { kind: "stopped".into(), text: format!("I stopped after {steps} steps without an answer."), why: why::STEPS }, why::STEPS);
+            }
             r.step += 1;
             let n = r.step;
             // Also what came before a secret was saved, as the request itself.
             r.conv.iter_mut().for_each(|m| m.text = self.hub.vault.hide(&m.text));
-            let (turn_id, turn) = if r.job.claude { self.claude_turn(id, n, &r.conv, &cancel, until)? } else { self.turn(id, n, &r.conv, &cancel, until)? };
+            let turn = if r.job.claude { self.claude_turn(id, n, &r.conv, &cancel, &pause, until) } else { self.turn(id, n, &r.conv, &cancel, &pause, until) };
+            let (turn_id, turn) = match turn {
+                Ok(t) => t,
+                // The top of the loop says what happens now.
+                Err(Stop::Paused | Stop::Late) => continue,
+                // The local model still has its conversation.
+                Err(Stop::Error(text)) if r.lent.is_some() => return self.hold(r, End { kind: "stopped".into(), text, why: why::FAILED }, why::FAILED),
+                Err(e) => return Err(e),
+            };
+            if pause.load(Ordering::Relaxed) && !cancel.load(Ordering::Relaxed) {
+                // Nothing new begins after the click, also when the thought was ready just then.
+                self.rec().dropped(turn_id)?;
+                continue;
+            }
             // The same question again would only be cut again, so end here.
             if turn.finish == "length" {
                 return match cut_reply(&turn) {
+                    _ if r.lent.is_some() => self.hold(r, End { kind: "stopped".into(), text: "Claude wrote too much.".into(), why: why::FAILED }, why::FAILED),
                     Some(t) => Ok(Flow::End(End { kind: "reply".into(), text: format!("{t}…\n\n{CUT}"), why: "" })),
                     None => Err(Stop::Error("The model's step grew too long.".into())),
                 };
@@ -1404,6 +1640,9 @@ impl Agent {
             r.conv.push(Msg { role: Role::Model, text: call_text.clone() });
             let Some(mut call) = parse::parse(&call_text, Format::B) else {
                 r.bad += 1;
+                if r.bad == MAX_BAD_IN_ROW && r.lent.is_some() {
+                    return self.hold(r, End { kind: "stopped".into(), text: "Claude gave no readable answer.".into(), why: why::FAILED }, why::FAILED);
+                }
                 if r.bad == MAX_BAD_IN_ROW {
                     return Err(Stop::Error("The model gave no readable answer.".into()));
                 }
@@ -1443,13 +1682,11 @@ impl Agent {
                 if let Some((policy, out)) = no {
                     let shown = self.answer(&mut r.conv, &out)?;
                     self.rec().call_end(call_id, policy, &shown, "")?;
-                    in_time(&cancel, until)?;
                     continue;
                 }
                 if let Some((policy, out)) = self.from_data(&mut r, &call.args) {
                     let shown = self.answer(&mut r.conv, &out)?;
                     self.rec().call_end(call_id, policy, &shown, "")?;
-                    in_time(&cancel, until)?;
                     continue;
                 }
                 r.left = until.saturating_duration_since(Instant::now());
@@ -1461,6 +1698,19 @@ impl Agent {
                     say += &o.split('|').map(|x| format!("\n• {}", x.trim())).collect::<String>();
                 }
                 self.rec().call_end(call_id, "allow", "", "")?;
+                if r.lent.is_some() {
+                    if r.tabs.is_empty() {
+                        return Ok(Flow::End(End { kind: "reply".into(), text: say, why: "" }));
+                    }
+                    self.take_back(&mut r, &say)?;
+                    self.need_model(&cancel)?;
+                    until = Instant::now() + r.left;
+                    continue;
+                }
+                // The model gave up on a page. In the window the user can help.
+                if call.action == "reply" && r.program == crate::WINDOW && let Some(why) = r.failed.or(r.wrong.values().next().copied().or(r.stayed.then_some(why::STAYED)).filter(|_| r.filled)) {
+                    return self.hold(r, End { kind: "reply".into(), text: say, why }, why);
+                }
                 if !r.led.is_empty() && call.action == "reply" && let Err(e) = self.keep_form(&mut r, true) {
                     eprintln!("the workflow of a form: {e}");
                 }
@@ -1501,7 +1751,7 @@ impl Agent {
             let same = if call.action == "page.click" && same < SAME_CLICKS { r.pressed.iter().filter(|p| p.0 == call.args).count() } else { same }.min(2);
             if same == 2 {
                 self.rec().call_end(call_id, "stopped: repeated call", "", "")?;
-                return Ok(Flow::End(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into(), why: why::REPEATED }));
+                return self.hold(r, End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into(), why: why::REPEATED }, why::REPEATED);
             }
             if call.action == "vault.get" {
                 r.heard.extend(arg(&call.args, "key").map(str::to_string));
@@ -1525,6 +1775,8 @@ impl Agent {
                 not_run("not run: a key in place of a value", err("invalid_arg", Some("vault:<key> works only in page.fill and page.type. Read a normal value with vault.get, and write the value itself here.")))
             } else if r.past && ["page.fill", "page.type", "page.click"].contains(&call.action.as_str()) {
                 not_run("not run: after the known part of the form", err("failed", Some(PAST)))
+            } else if ["page.fill", "page.type", "page.click"].contains(&call.action.as_str()) && r.fresh > 0 && handles(&call.args).iter().any(|h| !shown_since(&r.conv[r.fresh..], h)) {
+                not_run(AGED, err("not_found", Some("The page was changed since you read it. First call tabs.get with what=elements, then use the handles that it shows.")))
             } else if other_tab {
                 not_run("not run: a tab that Claude did not open", err("not_found", Some("You may only use tabs that you opened with web.open for this request, and elements that tabs.get showed you there.")))
             } else if same == 1 {
@@ -1546,7 +1798,6 @@ impl Agent {
                 }
                 // The time limit is for the work of the model, not for the change.
                 until += start.elapsed();
-                in_time(&cancel, until)?;
                 continue;
             } else if call.action == "undo.find" {
                 plain(self.undo_find(&call.args, &r.program)?)
@@ -1568,9 +1819,12 @@ impl Agent {
                 d
             };
             self.settle(&mut r, Change { call, id: call_id, tokens, news: channel().1 }, done)?;
-            in_time(&cancel, until)?;
         }
-        Ok(Flow::End(End { kind: "stopped".into(), text: format!("I stopped after {steps} steps without an answer."), why: why::STEPS }))
+    }
+
+    fn late(&self, r: &Running) -> End {
+        let seconds = if r.job.claude { self.cfg.claude_seconds } else { self.cfg.max_seconds };
+        End { kind: "stopped".into(), text: format!("I stopped, because this took longer than {seconds} seconds."), why: why::TIME }
     }
 
     /// The changes of this program that can be undone, the newest first.
@@ -1596,7 +1850,7 @@ impl Agent {
     }
 
     /// One model turn. The exact body is recorded before it is sent.
-    fn turn(&mut self, id: i64, n: u32, conv: &[Msg], cancel: &AtomicBool, until: Instant) -> Result<(i64, Turn), Stop> {
+    fn turn(&mut self, id: i64, n: u32, conv: &[Msg], cancel: &AtomicBool, pause: &AtomicBool, until: Instant) -> Result<(i64, Turn), Stop> {
         let clean: Vec<Msg> = conv.iter().map(|m| Msg { role: m.role, text: self.hub.vault.hide(&m.text) }).collect();
         let mut messages = native_messages(&clean, &[]).0;
         messages[0] = format!("{{\"role\":\"system\",\"content\":{}}}", json_str(SYSTEM_TEXT_NATIVE));
@@ -1607,30 +1861,30 @@ impl Agent {
         );
         let turn_id = self.rec().turn(id, n, &body)?;
         let (mut turn, mut sent) = (Turn::default(), None::<Instant>);
-        let mut late = false;
-        let r = stream::chat(self.llama.addr, &body, cancel, &mut turn, |t| {
-            if Instant::now() > until {
-                late = true;
-                cancel.store(true, Ordering::Relaxed);
-            }
+        let r = watched(cancel, pause, Some(until), |halt| stream::chat(self.llama.addr, &body, halt, &mut turn, |t| {
             if !t.reasoning.is_empty() && sent.is_none_or(|s| s.elapsed() > THINKING_EVERY) {
                 sent = Some(Instant::now());
                 self.emit(Event::Step(id, n, "thinking", t.reasoning.clone()));
             }
-        });
+        }));
+        let (stopped, late) = (cancel.load(Ordering::Relaxed), Instant::now() > until);
         if !turn.reasoning.is_empty() {
             self.emit(Event::Step(id, n, "thinking", turn.reasoning.clone()));
         }
         let error = match &r {
             Ok(()) => None,
-            Err(StreamError::Cancelled) => Some(if late { "time limit" } else { "cancelled" }.to_string()),
+            Err(StreamError::Cancelled) => Some(if !stopped && late { "time limit" } else { "cancelled" }.to_string()),
             Err(StreamError::Failed(e)) => Some(e.clone()),
         };
         self.rec().turn_end(turn_id, &turn, &turn.call_text(), error.as_deref())?;
         match r {
             Ok(()) => Ok((turn_id, turn)),
+            Err(StreamError::Cancelled) if stopped => Err(Stop::Cancelled),
             Err(StreamError::Cancelled) if late => Err(Stop::Late),
-            Err(StreamError::Cancelled) => Err(Stop::Cancelled),
+            Err(StreamError::Cancelled) => {
+                self.rec().dropped(turn_id)?;
+                Err(Stop::Paused)
+            }
             Err(StreamError::Failed(e)) => {
                 self.llama.clean_up();
                 Err(Stop::Error(format!("The model server failed: {e}")))
@@ -1704,11 +1958,81 @@ fn ended(news: &Receiver<News>) -> Option<Result<Done, Stop>> {
     news.try_iter().find_map(|n| if let News::Done(d) = n { Some(d) } else { None })
 }
 
-fn in_time(cancel: &AtomicBool, until: Instant) -> Result<(), Stop> {
-    if cancel.load(Ordering::Relaxed) {
-        return Err(Stop::Cancelled);
+/// Runs `f` with a sign that is set when the request is stopped or paused, or when its time is over.
+fn watched<T>(cancel: &AtomicBool, pause: &AtomicBool, until: Option<Instant>, f: impl FnOnce(&AtomicBool) -> T) -> T {
+    /// Also when `f` panics, else the scope waits for ever.
+    struct Over<'a>(&'a AtomicBool);
+    impl Drop for Over<'_> {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::Relaxed);
+        }
     }
-    if Instant::now() > until { Err(Stop::Late) } else { Ok(()) }
+    let (halt, over) = (AtomicBool::new(false), AtomicBool::new(false));
+    std::thread::scope(|s| {
+        let _over = Over(&over);
+        s.spawn(|| {
+            while !over.load(Ordering::Relaxed) && !halt.load(Ordering::Relaxed) {
+                if cancel.load(Ordering::Relaxed) || pause.load(Ordering::Relaxed) || until.is_some_and(|u| Instant::now() > u) {
+                    halt.store(true, Ordering::Relaxed);
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        });
+        f(&halt)
+    })
+}
+
+/// Somebody else worked on the page or the files: what the model read is old.
+fn look_again(r: &Running, done: &str) -> String {
+    let how = match r.tabs.last() {
+        Some(t) => format!("What you read of the page before is old, and so are its handles. First call tabs.get with tab={t} and what=elements. A field without `empty` is filled: leave it as it is, fill only what is empty or wrong, and go on with REQUEST from there."),
+        None => "What you read before may be old. Look again before you change anything, do nothing that is done already, and go on with REQUEST.".into(),
+    };
+    format!("{done} {how}{}", sent_note(r))
+}
+
+fn sent_note(r: &Running) -> &'static str {
+    if r.tabs.is_empty() || r.pressed_before.is_empty() { "" } else { " Careful: a button was pressed before that may have sent the form. If the page says that the form was sent or received, do not send it again: reply. If you cannot tell, call ask." }
+}
+
+/// Which fields of the page are not right after this call, as far as its results say it.
+fn note_wrong(l: &mut HashMap<String, &'static str>, call: &parse::Call, out: &Outcome) {
+    if !out.ok {
+        return;
+    }
+    match call.action.as_str() {
+        // Another page, or the same one with nothing said about it.
+        "web.open" | "page.click" => l.clear(),
+        "page.fill" | "page.type" => handles(&call.args).iter().for_each(|h| {
+            l.remove(h);
+        }),
+        "tabs.get" => {}
+        _ => return,
+    }
+    if let Some(Data::Rows(rows)) = &out.data {
+        for r in rows {
+            let of = |k: &str| r.0.iter().find(|x| x.0 == k).map(|x| x.1.to_string()).unwrap_or_default();
+            let (h, flags) = (of("handle"), of("flags"));
+            let has = |w: &str| flags.split(", ").any(|f| f == w);
+            match () {
+                _ if has("error") || flags.split(", ").any(|f| f.starts_with("error: ")) || has("not taken by the page") => l.insert(h, why::PAGE),
+                _ if has("required") && (has("empty") || has("not checked")) => l.insert(h, why::EMPTY),
+                _ => l.remove(&h),
+            };
+        }
+    }
+}
+
+/// The elements of a page that a call names.
+fn handles(args: &[(String, String)]) -> Vec<String> {
+    let is = |h: &str| h.strip_prefix('e').is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+    let fields = arg(args, "fields").unwrap_or("").split(['\n', '|']).filter_map(|l| l.split_once('=')).map(|(h, _)| h.trim().to_string()).filter(|h| is(h));
+    arg(args, "element").map(|h| h.trim().to_string()).into_iter().chain(fields).collect()
+}
+
+/// Has a result since then named this handle?
+fn shown_since(conv: &[Msg], handle: &str) -> bool {
+    conv.iter().filter(|m| m.role == Role::Os).any(|m| m.text.split(|c: char| !c.is_ascii_alphanumeric()).any(|w| w == handle))
 }
 
 /// The specs are part of the program, so it runs without the repo.
@@ -1898,6 +2222,9 @@ mod run_tests;
 #[cfg(test)]
 #[path = "own_tests.rs"]
 mod own_tests;
+#[cfg(test)]
+#[path = "stuck_tests.rs"]
+mod stuck_tests;
 #[cfg(test)]
 #[path = "vault_tests.rs"]
 mod vault_tests;

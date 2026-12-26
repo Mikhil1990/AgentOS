@@ -251,7 +251,7 @@ impl Record {
                 }
             }
         }
-        Ok(Some(Before { text, claude, led: led.into_iter().map(|x| x.1).collect(), pressed, ended, url, tab, answers }))
+        Ok(Some(Before { told: vec![], text, claude, led: led.into_iter().map(|x| x.1).collect(), pressed, ended, url, tab, answers }))
     }
 
     /// The saved workflow that the local model got, or that Claude wrote from this request, as it is now.
@@ -320,6 +320,36 @@ impl Record {
         let sql = "insert into versions (name, n, t_ms, made_by, what, run, text) values (?1, ?2, ?3, ?4, ?5, ?6, ?7)
             on conflict (name, n) do update set t_ms = excluded.t_ms, made_by = excluded.made_by, what = excluded.what, text = excluded.text";
         self.0.execute(sql, params![name, n, now_ms(), by, self.h(what), run, self.h(text)]).map(|_| n).map_err(e)
+    }
+
+    /// A thought that was thrown away, because the user paused the request meanwhile.
+    pub fn dropped(&self, turn: i64) -> R<()> {
+        self.0.execute("update turns set finish = 'paused', error = null where id = ?1", [turn]).map(|_| ()).map_err(e)
+    }
+
+    /// The user said how a request goes on that was stuck, paused or over: `told`, `claude` or `myself`, the
+    /// words, and the page where it was.
+    pub fn fixed(&self, request: i64, how: &str, text: &str, page: &str) -> R<()> {
+        self.event(Some(request), crate::runs::FIXED, &serde_json::json!({"how": how, "text": text, "page": page}).to_string())
+    }
+
+    /// The user was asked whether to remember what they said then (the number of that event).
+    pub fn remembered(&self, request: i64, n: i64) -> R<()> {
+        self.event(Some(request), crate::runs::REMEMBERED, &n.to_string())
+    }
+
+    /// What the user said that this request and those before it should do.
+    pub fn told(&self, request: i64) -> R<Vec<String>> {
+        let sql = "with recursive all_of(id) as (select ?1 union select r.goes_on from requests r join all_of a on r.id = a.id where r.goes_on is not null)
+            select json_extract(detail, '$.text') from events where request_id in all_of and kind = ?2 and json_extract(detail, '$.how') = 'told' order by id";
+        self.0.prepare(sql).and_then(|mut q| q.query_map(params![request, crate::runs::FIXED], |r| r.get(0))?.collect()).map_err(e)
+    }
+
+    /// The heading of the page where a request was last.
+    pub fn last_page(&self, request: i64) -> R<String> {
+        use rusqlite::OptionalExtension;
+        let sql = "select c.page from calls c join turns t on t.id = c.turn_id where t.request_id = ?1 and c.page is not null order by c.id desc limit 1";
+        self.0.query_row(sql, [request], |r| r.get(0)).optional().map(Option::unwrap_or_default).map_err(e)
     }
 
     /// The text as the record keeps it.

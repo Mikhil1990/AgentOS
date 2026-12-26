@@ -238,6 +238,9 @@ impl World {
         let t = Instant::now();
         while self.one("select end_kind from requests order by id desc limit 1").is_empty() && t.elapsed() < Duration::from_secs(60) {
             self.run();
+            // Nobody helps one that is stuck, so it ends.
+            let held: Vec<i64> = self.hub.asks.list().into_iter().filter(|a| a.1.kind == aside::STUCK).map(|a| a.0).collect();
+            held.into_iter().for_each(|id| assert!(self.hub.let_go(id, false)));
             std::thread::sleep(Duration::from_millis(20));
         }
     }

@@ -175,10 +175,18 @@ pub struct Item {
     pub state: State,
 }
 
+/// What is wrong with a field that the page marks.
+pub const SHOWS_ERROR: &str = "the page shows an error";
+
 impl Outline {
     /// Nothing keeps it from going on, as far as can be seen.
     pub fn ready(&self) -> bool {
         self.items.iter().all(|i| i.state.problem().is_none())
+    }
+
+    /// The same, but an error may still stand there: many pages look at a field again only when the button is pressed.
+    pub fn may_go(&self) -> bool {
+        self.items.iter().all(|i| i.state.problem().is_none_or(|p| p == SHOWS_ERROR))
     }
 }
 
@@ -217,7 +225,7 @@ impl State {
             () if self.untaken => "not taken by the page",
             () if self.required && self.empty == Some(true) => "required and empty",
             () if self.required && self.checked == Some(false) => "required and not checked",
-            () if self.error.is_some() => "the page shows an error",
+            () if self.error.is_some() => SHOWS_ERROR,
             () => return None,
         })
     }
@@ -240,7 +248,7 @@ impl State {
         Some(match (self.empty, a) {
             _ if self.untaken => "not taken by the page",
             (Some(true), _) => "not taken by the page",
-            _ if self.error.is_some() => "the page shows an error",
+            _ if self.error.is_some() => SHOWS_ERROR,
             (None, Act::Pick { text, .. }) if !other(text) => return None,
             (None, _) => "cannot be seen",
             // A list may show another text than it was asked for; a date may be written in another way.

@@ -80,6 +80,12 @@ impl Llama {
         Llama { child: None, addr: (Ipv4Addr::LOCALHOST, port).into() }
     }
 
+    /// A stand-in that listens there already.
+    #[cfg(test)]
+    pub fn for_tests(addr: SocketAddr) -> Llama {
+        Llama { child: Some(Command::new("sleep").arg("120").spawn().unwrap()), addr }
+    }
+
     pub fn running(&mut self) -> bool {
         let alive = self.child.as_mut().is_some_and(|c| matches!(c.try_wait(), Ok(None)));
         if !alive {

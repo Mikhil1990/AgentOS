@@ -826,6 +826,35 @@ fn the_real_browser_chooses_from_lists() {
 
 /// `form5.html`: 5 pages with one address. The first run learns by its mistakes, and the notes are on the disk
 /// at once; the next one gets them with the page.
+/// A page that looks at a field again only when its button is pressed (D112).
+#[test]
+fn the_real_browser_corrects_a_field_with_an_old_error() {
+    let Some(mut w) = real("stuck.html") else { return };
+    w.a.sites = Some(Arc::new(crate::sites::Store::new(w.h.0.join("workflows"))));
+    let h = |all: &[String], l: &str| all.iter().find(|r| r.contains(&format!("label={l}"))).unwrap_or_else(|| panic!("no {l} in {all:?}"))[2..].split(' ').next().unwrap().to_string();
+    let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
+    let fill = |w: &mut Web, t: String| {
+        let p = w.plan("page.fill", &[("fields", &t)]).unwrap();
+        w.yes(&p)
+    };
+    let next = |w: &mut Web| {
+        let p = w.plan("page.click", &[("element", &h(&all, "Next"))]).unwrap();
+        let o = w.yes(&p);
+        let t = w.a.trail.lock().unwrap();
+        (o, t.stayed, t.led.len())
+    };
+    assert!(fill(&mut w, format!("{} = Ada\n{} = Riverton\n{} = GC-2027", h(&all, "First name"), h(&all, "City"), h(&all, "Reference"))).ok);
+    let (o, stayed, led) = next(&mut w);
+    assert!(o.ok && stayed && led == 0, "{o:?} {stayed} {led}");
+    // The same text again is no correction.
+    let r = format!("{} = ", h(&all, "Reference"));
+    assert!(!fill(&mut w, format!("{r}GC-2027")).ok);
+    let o = fill(&mut w, format!("{r}2027/GC"));
+    assert!(o.ok && o.hint.as_deref().unwrap().contains("old error"), "{o:?}");
+    let (o, stayed, led) = next(&mut w);
+    assert!(o.ok && !stayed && led == 1, "{o:?} {stayed} {led}");
+}
+
 #[test]
 fn the_real_browser_learns_a_form_while_it_works() {
     let Some(mut w) = real("form5.html") else { return };

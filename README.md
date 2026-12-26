@@ -110,6 +110,13 @@ All names, websites, and values shown below are synthetic demo data.
   <img src="docs/screenshots/process-light.png" alt="The Process tab: the six pages of a web form as marks on a line, the fourth one marked as stuck, and below it each page with its steps and the error" width="820">
 </picture>
 
+**A run that is stuck waits for you — tell it what to do, let Claude do one page, or do that part yourself**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/stuck-dark.png">
+  <img src="docs/screenshots/stuck-light.png" alt="A run that is stuck at the fourth page of a web form: the error, a text field with the button Tell it what to do, and the buttons Let Claude do this part and I did it myself, go on" width="820">
+</picture>
+
 **Workflow run history — track completion rates, timing, and performance across versions**
 
 <picture>
@@ -163,8 +170,8 @@ All names, websites, and values shown below are synthetic demo data.
 
 ## Roadmap
 
-- **Completed:** Action vocabulary & evaluation harness · Local model selection & fine-tuning (**Inkling-2-Mini** & **Qwen4-35B-A3B**) · Daily-use desktop app on Fedora · Files, documents, spreadsheets, browser & multi-page forms, email, and calendar · Personal Data Vault · Teach-once workflows · Live Process timeline & versioned run history · Workflow editor & one-click workflow runner.
-- **In Progress:** Pause and live recovery for stuck runs.
+- **Completed:** Action vocabulary & evaluation harness · Local model selection & fine-tuning (**Inkling-2-Mini** & **Qwen4-35B-A3B**) · Daily-use desktop app on Fedora · Files, documents, spreadsheets, browser & multi-page forms, email, and calendar · Personal Data Vault · Teach-once workflows · Live Process timeline & versioned run history · Workflow editor & one-click workflow runner · Pause and help for a run that is stuck.
+- **In Progress:** Real-world validation of forms and daily tasks.
 - **Up Next:** Personal Context Graph & Attention Engine · Adaptive desktop surfaces · Standalone bootable Fedora-based OS image.
 
 ---

@@ -340,6 +340,8 @@ pub struct Trail {
     given_next: HashSet<String>,
     /// Pages that a button led on from, until they are in the record (D103).
     pub led: Vec<crate::goes_on::Led>,
+    /// A button that sends nothing was pressed on a form, and the page is still the same (D112).
+    pub stayed: bool,
     /// The heading of the page that is open; empty = it has none.
     pub here: Option<String>,
     /// What stood in the fields right after we filled them: label and letters, by the mark of the label.
@@ -451,10 +453,11 @@ impl Trail {
         })
     }
 
-    /// A button was pressed on a page where nothing was missing. `after` = the page then.
+    /// A button was pressed on a page where nothing was missing; an error may still have stood there. `after` = the page then.
     pub fn pressed(&mut self, store: &Store, host: &str, button: &str, before: &Outline, after: &Outline) -> Result<(), String> {
         let on = !same_page(before, after);
         let back = ["back", "previous", "cancel", "close", "log out", "sign out", "help", "zurück", "abbrechen", "retour", "annuler"].contains(&plain(button).as_str());
+        self.stayed = !on && !back && before.items.iter().any(is_field) && !crate::vault::sends(button);
         let m = mark(button);
         let (first, private) = (self.first.as_ref().filter(|f| same_page(f, before)), &self.private);
         let given = self.given_next.contains(&m);
@@ -471,7 +474,7 @@ impl Trail {
                 if !after.items.iter().any(is_field) && !after.headings.is_empty() {
                     s.update(after, None, private);
                 }
-            } else if !on && given
+            } else if !on && given && before.ready()
                 && let Some(i) = s.page(before)
                 && s.pages[i].next.as_ref().is_some_and(|n| n.mark == m)
             {

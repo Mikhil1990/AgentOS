@@ -24,4 +24,7 @@ click(735, 220); size(1200, 1000); click(1045, 351); shot("versions")
 size(1200, 1130); click(80, 1093); shot("settings")
 # Last, because the model is awake by then.
 size(1200, 1130); click(87, 76); shot("home")
+# A request that is stuck now: a real one that waits, with the steps of the form in it.
+size(1200, 1010); click(600, 309); text("Apply for the gardener job on jobs.example"); sh("xdotool key Return"); time.sleep(4)
+sp.run([sys.executable, "/s/live.py"], check=True); click(505, 142); shot("stuck")
 log.seek(0); print(log.read()[-600:]); w.kill(); s.terminate(); s.wait(20)

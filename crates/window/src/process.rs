@@ -16,6 +16,8 @@ use crate::{App, Message, art, flow, short, time};
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Run {
+    /// The name of the saved workflow; empty = none was used.
+    pub workflow: String,
     pub version: i64,
     pub claude: bool,
     pub start: i64,
@@ -76,6 +78,11 @@ pub struct Correction {
     pub kind: String,
     pub what: String,
     pub said: String,
+    /// Only of what the user said to a run that was stuck: its number, the mark of the page, and whether the user
+    /// was asked to remember it.
+    pub n: i64,
+    pub mark: String,
+    pub kept: bool,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -415,7 +422,7 @@ impl App {
         let stuck = r.stuck.as_ref().map(|x| {
             let at = if x.page.is_empty() { String::new() } else { format!(" at \"{}\"", x.page) };
             let why = r.steps.iter().find(|s| s.call == x.call && !s.error.is_empty()).map(trouble);
-            let words = widget::column::with_capacity(2).spacing(s.space_xxxs).push(text::heading(format!("Stopped{at}: {}", x.why))).push_maybe(why.map(|w| selectable_text(w).size(14.0)));
+            let words = widget::column::with_capacity(2).spacing(s.space_xxxs).push(text::heading(format!("{}{at}: {}", if e.end.is_none() { "Stuck" } else { "Stopped" }, x.why))).push_maybe(why.map(|w| selectable_text(w).size(14.0)));
             let style = Container::custom(|t| {
                 let c = State::Failed.colors(t.cosmic()).0;
                 container::Style { background: Some(Background::Color(Color { a: 0.1, ..c })), border: Border { radius: t.cosmic().corner_radii.radius_s.into(), width: 1.0, color: Color { a: 0.4, ..c } }, ..Default::default() }

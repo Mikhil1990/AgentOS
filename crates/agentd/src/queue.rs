@@ -35,6 +35,10 @@ pub struct Job {
     pub back: bool,
     /// Set to stop it.
     pub cancel: Arc<AtomicBool>,
+    /// Set to let it wait for the user before its next step.
+    pub pause: Arc<AtomicBool>,
+    /// It waits because it is stuck or paused. Such a one takes no place of those that may step aside.
+    held: bool,
 }
 
 #[derive(Default)]
@@ -62,7 +66,7 @@ impl Queue {
     pub fn push(&mut self, id: i64, client: &str, text: &str, front: bool) {
         let round = self.last.get(client).map_or(self.round, |l| (l + 1).max(self.round));
         self.last.insert(client.to_string(), round);
-        self.waiting.push(Job { id, client: client.to_string(), text: text.to_string(), undo: None, claude: false, front, round, back: false, cancel: Arc::default() });
+        self.waiting.push(Job { id, client: client.to_string(), text: text.to_string(), undo: None, claude: false, front, round, back: false, cancel: Arc::default(), pause: Arc::default(), held: false });
         self.waiting.sort_by_key(|j| (j.round, j.id));
     }
 
@@ -129,7 +133,7 @@ impl Queue {
 
     /// May it start, or do too many already wait for the user?
     fn room(&self, j: &Job) -> bool {
-        j.back || (self.aside.iter().filter(|a| a.client == j.client).count() < MAX_ASIDE && (j.front || self.aside.len() < ALL_ASIDE))
+        j.back || (self.aside.iter().filter(|a| a.client == j.client && !a.held).count() < MAX_ASIDE && (j.front || self.aside.iter().filter(|a| !a.held).count() < ALL_ASIDE))
     }
 
     /// The places in `waiting`, in the order in which they get their turn.
@@ -154,6 +158,16 @@ impl Queue {
         self.aside.extend(self.running.take());
     }
 
+    /// The same for one that is stuck or paused.
+    pub fn hold(&mut self) {
+        self.aside.extend(self.running.take().map(|j| Job { held: true, ..j }));
+    }
+
+    /// The sign that pauses a request, if it has started and does not wait already.
+    pub fn pauser(&self, id: i64) -> Option<Arc<AtomicBool>> {
+        self.running.iter().chain(self.aside.iter().filter(|j| !j.held)).chain(self.waiting.iter().filter(|j| j.back)).find(|j| j.id == id && j.undo.is_none()).map(|j| j.pause.clone())
+    }
+
     /// The D-Bus name behind a request that stepped aside, and its program.
     pub fn aside_of(&self, id: i64) -> Option<(String, String)> {
         self.aside.iter().find(|j| j.id == id).map(|j| (j.client.clone(), self.program(&j.client).to_string()))
@@ -167,7 +181,7 @@ impl Queue {
     pub fn back(&mut self, id: i64) -> bool {
         let Some(i) = self.aside.iter().position(|j| j.id == id) else { return false };
         let mut j = self.aside.remove(i);
-        j.back = true;
+        (j.back, j.held) = (true, false);
         self.waiting.push(j);
         true
     }

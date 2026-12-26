@@ -939,7 +939,7 @@ impl Actions {
                 // A page that is drawn by itself may come a moment later.
                 let mut after = self.outline(&tab.target);
                 let t = std::time::Instant::now();
-                let ready = before.as_ref().is_some_and(Outline::ready);
+                let ready = before.as_ref().is_some_and(Outline::may_go);
                 while ready && t.elapsed() < LEADS_ON && before.as_ref().zip(after.as_ref()).is_some_and(|(b, a)| sites::same_page(b, a)) {
                     std::thread::sleep(std::time::Duration::from_millis(400));
                     after = self.outline(&tab.target);
@@ -962,7 +962,10 @@ impl Actions {
     fn fill(&mut self, fields: &[(Spot, Act)], changed: &str) -> Done {
         let target = fields.first().map(|f| f.0.target.clone()).unwrap_or_default();
         let host = fields.first().and_then(|f| address(&f.0.url).ok()).map(|a| a.host).unwrap_or_default();
+        // The errors that stand there already, with what is in the field.
+        let mut old = Vec::new();
         if let Some(o) = self.outline(&target) {
+            old.extend(o.items.iter().filter(|i| i.state.error.is_some()).map(|i| (i.label.clone(), i.state.error.clone(), i.state.letters())));
             self.trail.lock().unwrap_or_else(|p| p.into_inner()).before(o);
         }
         let mut lines: HashMap<usize, Vec<String>> = HashMap::new();
@@ -988,7 +991,7 @@ impl Actions {
         let done = &fields[..end.as_ref().map_or(fields.len(), |e| e.0)];
         // The page is asked, not the tool: a field can show a text that the page did not take.
         let gone = self.browse(self.with_tab(&target), |b, c| b.tab(&target, c)).map_or(true, |t| fields.iter().any(|f| f.0.url != t.url));
-        let mut rows = Vec::new();
+        let (mut rows, mut stale) = (Vec::new(), false);
         if !gone && !done.is_empty() {
             let l = match self.browse(self.with_tab(&target), |b, c| b.check(&target, done, c)) {
                 Ok(l) => l,
@@ -997,6 +1000,12 @@ impl Actions {
             let mut tried = Vec::new();
             for (i, ((spot, act), r)) in done.iter().zip(l).enumerate() {
                 let r = if lines.contains_key(&i) { Some((NO_LINE, r.map(|x| x.1).unwrap_or_default())) } else { r };
+                // The field has another text now and the same error as before: nobody knows yet whether it is wrong.
+                let same = |s: &browser::State| old.iter().any(|o| o.0 == self.hidden(&spot.label) && o.1 == s.error && o.2.is_some() && s.letters().is_some() && o.2 != s.letters());
+                if r.as_ref().is_some_and(|(why, s)| *why == browser::SHOWS_ERROR && same(s)) {
+                    stale = true;
+                    continue;
+                }
                 let text = match act {
                     Act::Type { text, .. } | Act::Pick { text, .. } => Some(text.as_str()),
                     _ => None,
@@ -1033,6 +1042,7 @@ impl Actions {
         }
         let checked = match () {
             () if gone => "The page is another one now, so the fields could not be checked.",
+            () if stale => "The page has the new text, but still shows its old error. Many pages look at it again only when the button is pressed: press it, then read the page.",
             () if fields.iter().any(|f| matches!(f.1, Act::Send { .. })) => "The page has the values. Whether it took the file cannot be seen: look for its name in the page.",
             () => "Every field was checked: the page has the values.",
         };

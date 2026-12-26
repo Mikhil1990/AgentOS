@@ -19,9 +19,14 @@ pub mod why {
     pub const STEPS: &str = "out of steps";
     pub const TIME: &str = "out of time";
     pub const STOPPED: &str = "stopped";
+    /// The user pressed "Pause". It is over only when others took its place.
+    pub const PAUSED: &str = "paused";
     pub const ENDED: &str = "service ended";
     /// The model made the same call again and again.
     pub const REPEATED: &str = "repeated step";
+    /// The model gave up on a form that it had begun: the button did not lead on, or a field is empty.
+    pub const STAYED: &str = "the page did not go on";
+    pub const EMPTY: &str = "a required field is empty";
     /// The model or a program that it needs did not work; `error` says what.
     pub const FAILED: &str = "failed";
 }
@@ -118,13 +123,18 @@ pub struct Step {
     pub asked: Vec<(String, String)>,
 }
 
-/// What the owner said or changed. `kind`: `answer`, `refused`, `not sent`, `field`.
+/// What the owner said or changed. `kind`: `answer`, `refused`, `not sent`, `field`, and how a run went on that was
+/// stuck or paused: `told` (`what` = the page, `said` = the words), `claude`, `myself`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Correction {
     pub t: i64,
     pub kind: String,
     pub what: String,
     pub said: String,
+    /// Only of `told`: its number, the mark of the page, and whether the user was asked to remember it.
+    pub n: i64,
+    pub mark: String,
+    pub kept: bool,
 }
 
 /// One line of the run history of a workflow.
@@ -175,7 +185,7 @@ const STEPS: &str = "select ifnull(c.id, 0), t.request_id, t.started_ms,
     ifnull((select sum(answered_ms - t_ms) from (select call_id, answered_ms, t_ms from questions union all select call_id, answered_ms, t_ms from changes union all select call_id, answered_ms, t_ms from releases) where call_id = c.id and answered_ms is not null), 0) / 1000.0,
     ifnull((select json_group_array(json_array(text, ifnull(answer, ''))) from (select text, answer from questions where call_id = c.id and answered_ms is not null order by id)), '[]')
   from turns t join run on run.id = t.request_id join requests r on r.id = t.request_id left join calls c on c.turn_id = t.id
-  where (c.id is not null or t.n > 0) and (r.ended_ms is null or t.started_ms < r.ended_ms) order by t.id, c.id";
+  where (c.id is not null or t.n > 0) and ifnull(t.finish, '') <> 'paused' and (r.ended_ms is null or t.started_ms < r.ended_ms) order by t.id, c.id";
 
 /// The same without the long texts, which the list of runs does not show.
 fn short_steps() -> String {
@@ -183,22 +193,28 @@ fn short_steps() -> String {
     STEPS.replace(long, "''").replace("ifnull(c.args_used, '')", "''").replace("ifnull(t.thinking, '')", "''")
 }
 
-const CORRECTIONS: &str = "select t_ms / 1000, 'answer', text, ifnull(answer, '') from questions join run on run.id = request_id where answered_ms is not null
-  union all select t_ms / 1000, 'refused', target, 'no' from changes join run on run.id = request_id where state = 'denied'
-  union all select t_ms / 1000, 'refused', detail, 'no' from events join run on run.id = request_id where kind like 'folder denied%'
-  union all select t_ms / 1000, 'not sent', source, 'no' from releases join run on run.id = request_id where sent = 0
-  union all select t_ms / 1000, 'field', detail, 'changed' from events join run on run.id = request_id where kind = 'field changed by the owner'
+const CORRECTIONS: &str = "select t_ms / 1000, 'answer', text, ifnull(answer, ''), 0, 0 from questions join run on run.id = request_id where answered_ms is not null
+  union all select t_ms / 1000, 'refused', target, 'no', 0, 0 from changes join run on run.id = request_id where state = 'denied'
+  union all select t_ms / 1000, 'refused', detail, 'no', 0, 0 from events join run on run.id = request_id where kind like 'folder denied%'
+  union all select t_ms / 1000, 'not sent', source, 'no', 0, 0 from releases join run on run.id = request_id where sent = 0
+  union all select t_ms / 1000, 'field', detail, 'changed', 0, 0 from events join run on run.id = request_id where kind = 'field changed by the owner'
+  union all select t_ms / 1000, json_extract(detail, '$.how'), json_extract(detail, '$.page'), json_extract(detail, '$.text'), x.id, exists (select 1 from events k where k.kind = 'remembered' and k.detail = x.id || '') from events x join run on run.id = request_id where kind = 'went on by the owner'
   order by 1";
 
 /// In the record: a field that a model filled has another value now, and no model wrote it.
 pub const FIELD: &str = "field changed by the owner";
+/// In the record: a run waits, because it is stuck or paused; how it went on; and that the user was asked
+/// whether to remember what was said then (the number of that event).
+pub const HELD: &str = "waits for the owner";
+pub const FIXED: &str = "went on by the owner";
+pub const REMEMBERED: &str = "remembered";
 
 fn page_error(shown: &str) -> bool {
     ["the page shows an error", "not taken by the page", "the page changed the text", "required and "].iter().any(|w| shown.contains(w))
 }
 
 /// Why this call did not work.
-fn reason(error: &str, shown: &str) -> &'static str {
+pub fn reason(error: &str, shown: &str) -> &'static str {
     match error {
         "denied" => why::REFUSED,
         "not_found" => why::NOT_FOUND,
@@ -255,6 +271,9 @@ impl Record {
         let n = |sql: &str| -> R<i64> { db.query_row(&format!("{RUN} select {sql}"), [request], |r| r.get(0)).map_err(e) };
         // Everything that waited for the owner's answer; after "Allow all" that is no time at all.
         let waited = n("ifnull(sum(answered_ms - t_ms), 0) from (select answered_ms, t_ms from questions join run on run.id = request_id union all select answered_ms, t_ms from changes join run on run.id = request_id union all select answered_ms, t_ms from releases join run on run.id = request_id) where answered_ms is not null")?;
+        // The same for the time that it was stuck or paused, also when it was stopped then.
+        let held = n(&format!("ifnull(sum(ifnull((select min(t_ms) from events f where f.request_id = h.request_id and f.id > h.id and f.kind = '{FIXED}'), r.ended_ms) - h.t_ms), 0) from events h join run on run.id = h.request_id join requests r on r.id = h.request_id where h.kind = '{HELD}'"))?;
+        let waited = waited + held;
         let open = n("(select count(*) from questions join run on run.id = request_id where answered_ms is null) + (select count(*) from changes join run on run.id = request_id where state in ('asked', 'stopped', 'not answered'))")? > 0;
         let ids = db.prepare(&format!("{RUN} select id from run order by id")).and_then(|mut q| q.query_map([request], |r| r.get(0))?.collect::<Result<Vec<i64>, _>>()).map_err(e)?;
         let (first, last) = (ids[0], ids[ids.len() - 1]);
@@ -277,7 +296,11 @@ impl Record {
         (run.workflow, run.version) = used.unwrap_or_default();
         run.questions = n("count(*) from questions join run on run.id = request_id")?;
         let kept = run.stuck.take().map(|s| s.why).unwrap_or_default();
-        run.stuck = stuck(&run.kind, &kept, open, &steps, &shown);
+        let holds: Option<String> = db.query_row("select case when kind = ?2 then detail end from events where request_id = ?1 and kind in (?2, ?3) order by id desc limit 1", params![last, HELD, FIXED], |r| r.get(0)).optional().map_err(e)?.flatten();
+        run.stuck = match holds {
+            Some(why) if run.kind.is_empty() => if why == why::PAUSED { None } else { stuck("stopped", &why, open, &steps, &shown) },
+            _ => stuck(&run.kind, &kept, open, &steps, &shown),
+        };
         (run.requests, run.steps) = (ids, steps);
         if brief {
             return Ok(Some(run));
@@ -292,7 +315,11 @@ impl Record {
         run.approvals = (said("yes")? + released(1)? + events("folder allowed%")? - events("not asked: all allowed")?).max(0);
         run.refusals = said("no")? + released(0)? + events("folder denied%")?;
         let mut q = db.prepare(&format!("{RUN} {CORRECTIONS}")).map_err(e)?;
-        run.corrections = q.query_map([request], |r| Ok(Correction { t: r.get(0)?, kind: r.get(1)?, what: r.get(2)?, said: r.get(3)? })).and_then(Iterator::collect).map_err(e)?;
+        run.corrections = q.query_map([request], |r| {
+            let (kind, what): (String, String) = (r.get(1)?, r.get(2)?);
+            let mark = if kind == "told" && !what.is_empty() { crate::sites::mark(&what) } else { String::new() };
+            Ok(Correction { t: r.get(0)?, kind, what, said: r.get(3)?, n: r.get(4)?, mark, kept: r.get(5)? })
+        }).and_then(Iterator::collect).map_err(e)?;
         Ok(Some(run))
     }
 }
@@ -305,11 +332,16 @@ fn stuck(kind: &str, kept: &str, open: bool, steps: &[Step], shown: &[String]) -
     };
     // An earlier step that failed was got over, so only the last one counts.
     let last = steps.len().checked_sub(1);
+    // The page where it gave up, and not the answer after it.
+    let there = steps.iter().rposition(|s| s.action.starts_with("page.")).or(last);
     match kind {
         "" | "undo" => None,
         "cancelled" if open => at(last, why::QUESTION),
         "cancelled" => at(last, why::STOPPED),
         "interrupted" => at(last, why::ENDED),
+        // The model looked again and gave up: the change before that is what did not work.
+        "stopped" if [why::PAGE, why::NOT_FOUND].contains(&kept) => at(steps.iter().rposition(|s| crate::actions::is_change(&s.action) && !s.error.is_empty()).or(there), kept),
+        "stopped" | "reply" if [why::STAYED, why::EMPTY].contains(&kept) => at(there, kept),
         "stopped" => at(last, if kept.is_empty() { why::FAILED } else { kept }),
         "error" => at(last, why::FAILED),
         // It ended with an answer. When its last change did not work, that is no end, also when it looked at

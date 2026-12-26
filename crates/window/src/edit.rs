@@ -14,8 +14,8 @@ use crate::process::{State, badge, card, chip, faint, word};
 use crate::{App, Message, Page, Task, art, short};
 
 /// As the service has them (`workflows::MAX_OWN`, `MAX_TEXT`, `MAX_OPTIONS`).
-const MAX_OWN: usize = 5;
-const MAX_TEXT: usize = 400;
+pub const MAX_OWN: usize = 5;
+pub const MAX_TEXT: usize = 400;
 const MAX_OPTIONS: usize = 4;
 const MAX_EXAMPLES: usize = 8;
 const MAX_STEPS: usize = 8;
@@ -567,13 +567,18 @@ fn sentence<'a>(t: &'a str, name: String, drop: Say) -> Element<'a, Message> {
 
 /// A text of several lines, and how much of it is used.
 fn area<'a>(f: Field, t: &'a Text, hint: &'static str) -> Element<'a, Message> {
+    lines(t, hint, move |a| say(Say::Text(f, a)), say(Say::Next))
+}
+
+/// The same for any page. `next`: the Tab key goes to the next field.
+pub fn lines<'a>(t: &'a Text, hint: &'static str, act: impl Fn(text_editor::Action) -> Message + 'a, next: Message) -> Element<'a, Message> {
     let s = theme::spacing();
     let n = plain(t).chars().count();
-    let keys = |k: text_editor::KeyPress| {
+    let keys = move |k: text_editor::KeyPress| {
         use cosmic::iced::keyboard::{Key, key::Named};
-        if k.key == Key::Named(Named::Tab) { Some(text_editor::Binding::Custom(say(Say::Next))) } else { text_editor::Binding::from_key_press(k) }
+        if k.key == Key::Named(Named::Tab) { Some(text_editor::Binding::Custom(next.clone())) } else { text_editor::Binding::from_key_press(k) }
     };
-    let field = text_editor::text_editor(t).placeholder(hint).on_action(move |a| say(Say::Text(f, a))).key_binding(keys).padding([s.space_xxs, s.space_xxs]).size(14.0).height(Length::Shrink).min_height(20.0).style(paper);
+    let field = text_editor::text_editor(t).placeholder(hint).on_action(act).key_binding(keys).padding([s.space_xxs, s.space_xxs]).size(14.0).height(Length::Shrink).min_height(20.0).style(paper);
     let used = (n > MAX_TEXT * 3 / 4).then(|| word(if n > MAX_TEXT { format!("{n} of {MAX_TEXT} characters: too long") } else { format!("{n} of {MAX_TEXT} characters") }));
     widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(field).push_maybe(used).into()
 }
@@ -596,11 +601,12 @@ fn under<'a>(field: impl Into<Element<'a, Message>>, why: Option<Element<'a, Mes
 }
 
 /// One of a few that exclude each other. It looks like a radio button, which the Tab key would not reach.
-pub fn choice<'a>(name: &'static str, on: bool, pick: Message) -> Element<'a, Message> {
-    let s = theme::spacing();
+pub fn choice<'a>(name: impl Into<std::borrow::Cow<'a, str>>, on: bool, pick: Message) -> Element<'a, Message> {
+    let (s, name) = (theme::spacing(), name.into());
+    let said = format!("{name}{}", if on { ", chosen" } else { "" });
     let mark = icon::from_name(if on { "radio-checked-symbolic" } else { "radio-symbolic" }).size(16);
     let row = widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(mark).push(text::body(name));
-    button::custom(row).padding([s.space_xxxs, s.space_xxs]).class(theme::Button::Icon).name(format!("{name}{}", if on { ", chosen" } else { "" })).on_press(pick).into()
+    button::custom(row).padding([s.space_xxxs, s.space_xxs]).class(theme::Button::Icon).name(said).on_press(pick).into()
 }
 
 /// A part of the editor: what it is, a line about it, and its fields.

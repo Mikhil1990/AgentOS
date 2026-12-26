@@ -204,6 +204,43 @@ impl Service {
         Ok(id)
     }
 
+    /// A new request that goes on where this one broke off, with what the user says about it.
+    fn continue_it(&self, request: i64, told: &str, client: String, program: String) -> fdo::Result<i64> {
+        let mut q = lock(&self.hub.queue);
+        q.seen(&client, &program);
+        let front = program == WINDOW;
+        if q.full(&client, front) {
+            return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
+        }
+        let rec = lock(&self.hub.record);
+        let b = rec.stopped(request).map_err(oops)?.ok_or_else(|| oops("This request cannot go on. Send it again."))?;
+        if b.claude && !self.claude {
+            return Err(fdo::Error::NotSupported("Claude is not set up in the settings.".into()));
+        }
+        let id = rec.request(self.setup, &b.text, &program).map_err(oops)?;
+        rec.goes_on(id, request).map_err(oops)?;
+        if !told.is_empty() {
+            let page = rec.last_page(request).map_err(oops)?;
+            rec.fixed(id, "told", told, &page).map_err(oops)?;
+            let _ = self.hub.events.send(Event::Step(id, 0, "told", told.into()));
+        }
+        drop(rec);
+        if b.claude { q.push_claude(id, &client, &b.text, front) } else { q.push(id, &client, &b.text, front) }
+        q.go_on();
+        self.hub.tell(&q);
+        self.wake.send(Wake::Look).map_err(oops)?;
+        Ok(id)
+    }
+
+    /// The user's words to a request that is stuck: as long as an instruction, so that they can become one.
+    async fn told(&self, text: &str) -> fdo::Result<String> {
+        let text = text.trim();
+        if text.is_empty() || text.chars().count() > workflows::MAX_TEXT {
+            return Err(fdo::Error::InvalidArgs(format!("the text has 1 to {} characters", workflows::MAX_TEXT)));
+        }
+        self.without_secrets(text).await
+    }
+
     /// A secret value that the user typed into a request, as far as the vault knows it (D104).
     async fn without_secrets(&self, text: &str) -> fdo::Result<String> {
         let (v, text) = (self.hub.vault.clone(), text.to_string());
@@ -274,25 +311,67 @@ impl Service {
     async fn go_on(&self, request: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
         let client = sender(&header)?;
         let program = program(conn, &client).await;
-        let mut q = lock(&self.hub.queue);
-        q.seen(&client, &program);
-        let front = program == WINDOW;
-        if q.full(&client, front) {
-            return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
-        }
-        let rec = lock(&self.hub.record);
-        let b = rec.stopped(request).map_err(oops)?.ok_or_else(|| oops("This request cannot go on. Send it again."))?;
-        if b.claude && !self.claude {
-            return Err(fdo::Error::NotSupported("Claude is not set up in the settings.".into()));
-        }
-        let id = rec.request(self.setup, &b.text, &program).map_err(oops)?;
-        rec.goes_on(id, request).map_err(oops)?;
-        drop(rec);
-        if b.claude { q.push_claude(id, &client, &b.text, front) } else { q.push(id, &client, &b.text, front) }
-        q.go_on();
-        self.hub.tell(&q);
-        self.wake.send(Wake::Look).map_err(oops)?;
-        Ok(id)
+        self.continue_it(request, "", client, program)
+    }
+
+    /// The same, with words of the user for the model about what to do (D112). They are no yes to anything.
+    async fn go_on_with(&self, request: i64, text: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
+        only_window(&header, conn).await?;
+        let text = self.told(text).await?;
+        self.continue_it(request, &text, sender(&header)?, WINDOW.into())
+    }
+
+    /// Lets a request wait for the user before its next step. What it does now is still done. False when it has
+    /// not started, or waits already.
+    async fn pause(&self, request: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<bool> {
+        only_window(&header, conn).await?;
+        let sign = lock(&self.hub.queue).pauser(request);
+        Ok(sign.map(|s| s.store(true, Ordering::Relaxed)).is_some())
+    }
+
+    /// How a request goes on that is stuck or paused: `told` with the words of the user, `myself` = the user did the
+    /// part by hand, `claude` = Claude does it. With the last one the request, the workflow and the user's
+    /// instructions go to Anthropic.
+    async fn fix(&self, request: i64, how: &str, text: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<()> {
+        only_window(&header, conn).await?;
+        let text = match how {
+            "told" => self.told(text).await?,
+            "myself" => String::new(),
+            "claude" if self.claude => String::new(),
+            "claude" => return Err(fdo::Error::NotSupported("Claude is not set up in the settings.".into())),
+            _ => return Err(fdo::Error::InvalidArgs("how must be told, myself or claude".into())),
+        };
+        if self.hub.fix(request, how, &text).map_err(oops)? { Ok(()) } else { Err(oops("This request does not wait any more.")) }
+    }
+
+    /// After a run that went on well: what the user said to it (`n`, see `runs::Correction`) becomes an instruction
+    /// of its workflow, for the page with this mark or for the whole one. `keep` false = the user does not want
+    /// that, and is not asked again. Returns the newest version and what is wrong; then nothing was saved.
+    #[allow(clippy::too_many_arguments)]
+    async fn remember(&self, request: i64, n: i64, keep: bool, base: i64, page: String, instead: u32, text: String, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<(i64, Vec<workflows::Fault>)> {
+        only_window(&header, conn).await?;
+        let hub = self.hub.clone();
+        apart(move || {
+            let run = lock(&hub.record).whole_run(request).map_err(oops)?.ok_or_else(|| oops("There is no such request."))?;
+            if !run.corrections.iter().any(|c| c.kind == "told" && c.n == n) {
+                return Err(oops("There is nothing to remember."));
+            }
+            let mut out = (0, vec![]);
+            if keep {
+                if run.kind != "reply" || run.stuck.is_some() || run.workflow.is_empty() {
+                    return Err(oops("Only what helped a run with a saved workflow to its end can be remembered."));
+                }
+                hub.vault.refresh();
+                let vocab = agent::vocab().map_err(oops)?;
+                let by = By::owner("Remembered from a run that was stuck");
+                out = hub.workflows.edit(&run.workflow, base, by, |w| editor::remember(w, &page, instead as usize, &text, &hub.vault, &vocab, &claude::MAY)).map_err(oops)?;
+            }
+            if out.1.is_empty() {
+                lock(&hub.record).remembered(request, n).map_err(oops)?;
+            }
+            Ok(out)
+        })
+        .await?
     }
 
     /// Answers what a request asks with the signal `Asks`, one answer for each question: the text, and

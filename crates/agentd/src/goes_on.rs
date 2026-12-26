@@ -52,6 +52,8 @@ pub struct Before {
     pub tab: Option<String>,
     /// Questions of the model, with the answers of the user.
     pub answers: Vec<(String, String)>,
+    /// What the user said that it should do, when it was stuck or with "Continue".
+    pub told: Vec<String>,
 }
 
 impl Before {
@@ -101,6 +103,9 @@ impl Before {
         }
         for (q, a) in &self.answers {
             out += &format!("\nYou asked: {}\nThe user answered: {}", q.replace('\n', " "), if a.is_empty() { "You decide." } else { a });
+        }
+        for t in &self.told {
+            out += &format!("\nThe user said what to do: {}", t.replace('\n', " "));
         }
         out
     }

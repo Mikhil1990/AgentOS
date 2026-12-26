@@ -598,7 +598,7 @@ fn a_request_goes_on_where_it_broke_off() {
     assert!(!p.contains("Pay bill") && !p.contains("Quillfeather") && !p.contains("konto"), "no text of the page: {p}");
     // After "Allow all" the button that was pressed before still asks, and says why.
     let q = w.file(&format!("question.{}", w.asked()));
-    assert!(q.contains("Click in a web page") && q.contains("pressed before this request broke off"), "{} windows: {q}", w.asked());
+    assert!(q.contains("Click in a web page") && q.contains("pressed before in this request"), "{} windows: {q}", w.asked());
     assert_eq!(go_on(&mut w, old), None, "only once");
     assert!(guard(&w.hub.record).stopped(id).unwrap().is_none(), "it has an answer");
 }

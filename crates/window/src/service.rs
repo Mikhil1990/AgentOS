@@ -12,6 +12,16 @@ pub trait Agent {
     /// What was done before a request broke off; empty = it cannot go on.
     fn stopped(&self, request: i64) -> zbus::Result<String>;
     fn go_on(&self, request: i64) -> zbus::Result<i64>;
+    /// The same with words of the user about what to do.
+    fn go_on_with(&self, request: i64, text: &str) -> zbus::Result<i64>;
+    /// It waits for the user before its next step. False = it has not started, or waits already.
+    fn pause(&self, request: i64) -> zbus::Result<bool>;
+    /// How a request goes on that is stuck or paused: `told` with a text, `claude` or `myself`.
+    fn fix(&self, request: i64, how: &str, text: &str) -> zbus::Result<()>;
+    /// Saves what the user said to a run (number `n`) for a page, or for the whole workflow; `keep` false = never
+    /// ask about it again. Returns the version and what is wrong.
+    #[allow(clippy::too_many_arguments)]
+    fn remember(&self, request: i64, n: i64, keep: bool, base: i64, page: &str, instead: u32, text: &str) -> zbus::Result<(i64, Vec<(String, String)>)>;
     fn claude(&self) -> zbus::Result<bool>;
     /// The same request once more; with the workflow that was chosen for it.
     fn again(&self, request: i64, claude: bool) -> zbus::Result<i64>;
@@ -99,7 +109,7 @@ pub type Row = (i64, i64, String, String, String, String, bool, String);
 pub type Asked = (i64, String, String);
 
 /// What a request asks the user in words: request, who asks (`model`, `claude`, `saved` = a saved workflow
-/// needs it, `secret` = the value under the key in place of the choices, `vault` = which of two values is right), and the
+/// needs it, `stuck` and `paused` = the run waits, see `fix`, `secret` = the value under the key in place of the choices, `vault` = which of two values is right), and the
 /// questions, each with up to 4 choices.
 pub type Asking = (i64, String, Vec<(String, Vec<String>)>);
 

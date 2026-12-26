@@ -1,6 +1,6 @@
 # AgentOS app: runs and workflows
 
-Status: parts and order approved by the owner on 2026-12-26. Parts 1 (D107), 2 (D108) and 3 (D109) are built; 4 is not.
+Status: parts and order approved by the owner on 2026-12-26. All four parts are built: 1 (D107), 2 (D108), 3 (D109) and 4 (D112).
 
 ## Goal
 
@@ -109,7 +109,7 @@ Workflow page, **Runs**:
 - A paused run steps aside as for a question (D72) and keeps its page open.
 - "Let Claude do this part" is a click that allows it to go to Anthropic (D16). The window says so.
 - After "I did it myself", the model reads the page again before it does anything.
-- If the service ended, the browser is gone: "Continue" as today (D103).
+- If the service ended, the browser is gone: "Continue" as today (D103), now with a text field. A run without web pages has "Send again".
 - Nothing that may have sent something is pressed again without a question (D103).
 
 **Done when:** on our test form with a made fault, each of the three buttons leads to the end, and the remembered instruction avoids the fault in the next run.

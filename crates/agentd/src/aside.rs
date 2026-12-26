@@ -22,6 +22,7 @@ use crate::claude;
 use crate::locks::Locks;
 use crate::look::Look;
 use crate::queue::{Job, Queue};
+use crate::runs;
 use crate::record::Record;
 use crate::runs::why;
 use crate::signer::Signer;
@@ -35,6 +36,13 @@ pub const FAILED: &str = "ask: yes, but it failed";
 /// The user said "Allow all" earlier in this request (D98).
 pub const ALL: &str = "ask: not again, all is allowed";
 pub const ALL_FAILED: &str = "ask: not again, all is allowed, but it failed";
+/// Not an action: what a request did so far, for Claude, who does a part of it (D112).
+pub const SO_FAR: &str = "steps so far";
+/// The cards of a request that waits because it is stuck, or because the user paused it.
+pub const STUCK: &str = "stuck";
+pub const PAUSED: &str = "paused";
+/// So many wait like this. One more ends the oldest.
+pub const MAX_HELD: usize = 3;
 /// Stands beside the button for it.
 const ALL_MEANS: &str = "“Allow all” holds until this request ends. Clicks, forms, files, mails and texts sent to Anthropic then go on without a question, also where there is no undo. Only a new folder, your saved password, a secret value for a new site, a box that confirms something in your name, and the button that sends a form still ask.";
 const LOOK: Duration = Duration::from_millis(50);
@@ -92,6 +100,8 @@ pub struct Work {
     pub pressed: Arc<Vec<String>>,
     /// True after "Allow all", for the rest of the request. None = that is not offered.
     pub all: Option<Arc<AtomicBool>>,
+    /// Claude does only one page of this request, so the page after it is not sent.
+    pub part: bool,
 }
 
 /// The texts that the user was asked about in one request, and whether each may go to Claude.
@@ -212,6 +222,8 @@ struct Ask {
     card: Card,
     /// Leads to the request that asked, so to the same model.
     out: Sender<Vec<Answer>>,
+    /// Only of a request that is stuck or paused: how it ends when it does not go on, and its page.
+    held: Option<(End, String)>,
 }
 
 /// What stands on one card.
@@ -259,7 +271,7 @@ impl Hub {
         let why = match &r {
             Ok(e) => e.why,
             Err(Stop::Late) => why::TIME,
-            Err(Stop::Cancelled) => why::STOPPED,
+            Err(Stop::Cancelled | Stop::Paused) => why::STOPPED,
             Err(Stop::Error(_)) => why::FAILED,
         };
         if !why.is_empty()
@@ -270,7 +282,7 @@ impl Hub {
         let (kind, answer, error) = match r {
             Ok(e) => (e.kind, e.text, None),
             Err(Stop::Late) => ("stopped".to_string(), format!("I stopped, because this took longer than {max_seconds} seconds."), None),
-            Err(Stop::Cancelled) => ("cancelled".to_string(), String::new(), None),
+            Err(Stop::Cancelled | Stop::Paused) => ("cancelled".to_string(), String::new(), None),
             Err(Stop::Error(e)) => ("error".to_string(), String::new(), Some(e)),
         };
         let saved = self.rec().end(id, &kind, &answer, error.as_deref());
@@ -297,7 +309,7 @@ impl Hub {
         }
         let rows = card.questions.iter().map(|(t, o)| self.rec().question(job.id, call, t, &o.join(" | "))).collect::<Result<_, _>>()?;
         q.step_aside();
-        guard(&self.asks.0).push(Ask { request: job.id, rows, card: card.clone(), out });
+        guard(&self.asks.0).push(Ask { request: job.id, rows, card: card.clone(), out, held: None });
         self.tell(&q);
         self.emit(Event::Asks(job.id, card));
         Ok(answer)
@@ -308,7 +320,7 @@ impl Hub {
         {
             let mut q = guard(&self.queue);
             let mut l = guard(&self.asks.0);
-            let Some(i) = l.iter().position(|a| a.request == request) else { return Ok(false) };
+            let Some(i) = l.iter().position(|a| a.request == request && a.held.is_none()) else { return Ok(false) };
             let secret = l[i].card.kind == "secret";
             // A secret value itself never comes this way; only that it was saved.
             let key = l[i].card.questions.first().and_then(|q| q.1.first()).cloned().unwrap_or_default();
@@ -329,8 +341,77 @@ impl Hub {
         Ok(true)
     }
 
+    /// The running request is stuck, or the user paused it: it waits, and with it its page and its conversation.
+    /// `end` = how it ends when it does not go on.
+    pub fn hold(&self, job: &Job, end: End, why: &'static str, page: String) -> Result<Receiver<Vec<Answer>>, Stop> {
+        let (out, answer) = channel();
+        let kind = if why == why::PAUSED { PAUSED } else { STUCK };
+        let card = Card { kind: kind.into(), questions: vec![(end.text.clone(), vec![why.into()])] };
+        let old = {
+            let mut q = guard(&self.queue);
+            if job.cancel.load(Ordering::Relaxed) {
+                return Err(Stop::Cancelled);
+            }
+            self.rec().event(Some(job.id), runs::HELD, why)?;
+            q.hold();
+            let mut l = guard(&self.asks.0);
+            l.push(Ask { request: job.id, rows: vec![], card: card.clone(), out, held: Some((end, page)) });
+            self.tell(&q);
+            let held: Vec<i64> = l.iter().filter(|a| a.held.is_some()).map(|a| a.request).collect();
+            (held.len() > MAX_HELD).then(|| held[0])
+        };
+        self.emit(Event::Asks(job.id, card));
+        if let Some(id) = old {
+            self.let_go(id, true);
+        }
+        Ok(answer)
+    }
+
+    /// Ends a request that is stuck or paused, as it ends without the user. `more` = newer ones took its place, so
+    /// it can go on later. False when it does not wait like this.
+    pub fn let_go(&self, request: i64, more: bool) -> bool {
+        let held = {
+            let _q = guard(&self.queue);
+            let mut l = guard(&self.asks.0);
+            l.iter().position(|a| a.request == request && a.held.is_some()).and_then(|i| l.remove(i).held)
+        };
+        let Some((mut end, _)) = held else { return false };
+        if more {
+            end.kind = "stopped".into();
+            end.text = format!("{} It waited for you, but {MAX_HELD} newer ones wait too.", end.text).trim().into();
+        }
+        self.end_aside(request, Ok(end));
+        true
+    }
+
+    /// The user says how a request goes on that is stuck or paused: `told` with the words, `claude`, or `myself`.
+    /// It is no yes to anything else. False when it does not wait like this.
+    pub fn fix(&self, request: i64, how: &str, text: &str) -> Result<bool, String> {
+        {
+            let mut q = guard(&self.queue);
+            let mut l = guard(&self.asks.0);
+            let Some(i) = l.iter().position(|a| a.request == request && a.held.is_some()) else { return Ok(false) };
+            let page = l[i].held.as_ref().map(|h| h.1.clone()).unwrap_or_default();
+            let text = self.vault.hide(text);
+            self.rec().fixed(request, how, &text, &page)?;
+            if how == "told" {
+                self.emit(Event::Step(request, 0, "told", text.clone()));
+            }
+            let _ = l.remove(i).out.send(vec![(how.into(), false), (text, false)]);
+            q.back(request);
+            q.go_on();
+            self.tell(&q);
+        }
+        (self.look)();
+        Ok(true)
+    }
+
     /// Stops a request that waits for an answer. False when it does not.
     pub fn stop_ask(&self, request: i64) -> bool {
+        // The model gave up with an answer: that is its end.
+        if guard(&self.asks.0).iter().any(|a| a.request == request && a.held.as_ref().is_some_and(|h| h.0.kind == "reply")) {
+            return self.let_go(request, false);
+        }
         let found = {
             // With the queue, as in `answer`: only one of the two gets the question.
             let _q = guard(&self.queue);
@@ -403,7 +484,7 @@ impl Hub {
             self.tell(&q);
         }
         let args = vec![("undo_id".to_string(), format!("u{change}"))];
-        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), words: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None, pressed: Arc::default(), all: None };
+        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), words: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None, pressed: Arc::default(), all: None, part: false };
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
@@ -472,8 +553,14 @@ impl Hub {
         let nothing = w.action == "calendar.find" && d.shown.error.as_deref() == Some("not_found");
         let page = claude::has_page(&w.action, &d.shown);
         // Without a yes to the text of a page Claude still hears that the step itself was done.
-        let without = if (!d.shown.ok && !nothing) || is_change(&w.action) { if d.shown.ok { claude::made(&w.action, &d.shown) } else { claude::bare(&w.action, &d.shown) } } else { claude::refused(&w.action) };
+        let mut without = if (!d.shown.ok && !nothing) || is_change(&w.action) { if d.shown.ok { claude::made(&w.action, &d.shown) } else { claude::bare(&w.action, &d.shown) } } else { claude::refused(&w.action) };
         if ((!d.shown.ok && !nothing) || is_change(&w.action)) && !page {
+            d.to_claude = Some(without);
+            return Ok(d);
+        }
+        // Claude's part ends with its page, so the next one stays here, and nobody is asked for it.
+        if w.part && page && !guard(&w.actions.trail).led.is_empty() {
+            without.hint = None;
             d.to_claude = Some(without);
             return Ok(d);
         }
@@ -491,6 +578,7 @@ impl Hub {
                 let args = w.actions.with_paths(&w.args);
                 let mail = w.action.starts_with("email.");
                 let place = match ["file", "folder", "message"].iter().find_map(|k| arg(&args, k)) {
+                    _ if w.action == SO_FAR => "what this request did so far, with your answers and the names of your saved data".into(),
                     Some(p) if w.action == "email.get" => format!("your mail {p}"),
                     Some(p) if mail => format!("your mail ({p})"),
                     Some(p) => p.to_string(),
@@ -506,7 +594,7 @@ impl Hub {
                     None if w.action == "email.find" => format!("the list of {place}"),
                     None => place,
                 };
-                let part: Vec<_> = args.iter().filter(|(k, _)| !["file", "folder", "query", "message", "tab", "key"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
+                let part: Vec<_> = args.iter().filter(|(k, _)| w.action != SO_FAR && !["file", "folder", "query", "message", "tab", "key"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
                 let mut rows = vec![row("From", visible(&from, false))];
                 if !part.is_empty() {
                     rows.push(row("Part", visible(&part.join(", "), false)));
@@ -579,6 +667,11 @@ impl Hub {
 
     /// Lines up, plans, asks the user, does it, and writes it into the history.
     fn change(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
+        if w.action == SO_FAR {
+            let mut d = plain(err("", None));
+            (d.shown.ok, d.shown.error, d.shown.text) = (true, None, arg(&w.args, "text").map(str::to_string));
+            return Ok(d);
+        }
         if !is_change(&w.action) || w.free.is_some() {
             return self.read(w, waits);
         }
@@ -623,7 +716,7 @@ impl Hub {
         let again = plan.op.presses() && w.pressed.contains(&plan.target);
         let mut rows = plan.rows.clone();
         if again {
-            rows.insert(0, row("Careful", "This was pressed before this request broke off, and it may have worked. Say yes only if you know that nothing was sent."));
+            rows.insert(0, row("Careful", "This was pressed before in this request, and it may have worked. Say yes only if you know that nothing was sent."));
         }
         // The first time that this site gets this secret value. The yes is kept, for this site and this key.
         let new: Vec<_> = plan.op.secrets().into_iter().filter(|(h, k)| !self.vault.may(h, k)).collect();

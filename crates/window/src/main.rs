@@ -5,6 +5,7 @@
 mod art;
 mod data;
 mod edit;
+mod fix;
 mod flow;
 mod flows;
 mod history;
@@ -102,6 +103,16 @@ pub enum Message {
     /// What a request had done before it broke off; empty = it cannot go on.
     Stopped(usize, Result<String, String>),
     Continue(usize),
+    /// What is typed for a run that is stuck, and how it goes on.
+    Tell(usize, cosmic::widget::text_editor::Action),
+    Fix(usize, fix::How),
+    Fixed(usize, fix::How, Result<(), String>),
+    Pause(usize),
+    Paused(usize, Result<bool, String>),
+    /// What the user said to a run becomes an instruction for the next ones.
+    Rem(usize, fix::Rem),
+    /// The Tab key in a text of several lines.
+    Next,
     /// Stops a request, or takes it out of the queue.
     Stop(i64),
     Load,
@@ -357,7 +368,14 @@ impl App {
     /// The run of a request, when its Process tab is open.
     fn read_run(&self, i: usize) -> Task<Message> {
         match self.entries.get(i) {
-            Some(Entry { id: Some(id), process: true, .. }) => {
+            Some(Entry { process: true, .. }) => self.load_run(i),
+            _ => Task::none(),
+        }
+    }
+
+    fn load_run(&self, i: usize) -> Task<Message> {
+        match self.entries.get(i) {
+            Some(Entry { id: Some(id), .. }) => {
                 let id = *id;
                 self.call(move |a| async move { a.run(id).await }, move |r| Message::Run(i, r))
             }
@@ -481,10 +499,12 @@ impl App {
                 if kind == "secret" {
                     data::lock();
                 }
-                if let Some(e) = self.entry(id).filter(|e| e.end.is_none()) {
-                    (e.asks, e.problem) = (Some(Card::new(kind, questions)), None);
-                }
-                self.to_end()
+                let Some(i) = self.entries.iter().position(|e| e.id == Some(id) && e.end.is_none()) else { return Task::none() };
+                let e = &mut self.entries[i];
+                (e.asks, e.problem, e.pausing) = (Some(Card::new(kind, questions)), None, false);
+                // Its card says whether a page is open.
+                let run = if e.asks.as_ref().is_some_and(Card::held) { self.load_run(i) } else { Task::none() };
+                if self.page == Page::Request(i) { Task::batch([run, if self.entries[i].process { self.to_start() } else { self.to_end() }]) } else { run }
             }
             Update::Approval(id, state, text) => {
                 match self.asked.iter_mut().find(|a| a.0 == id) {
@@ -540,7 +560,7 @@ impl App {
         let s = theme::spacing();
         let can = !self.input.trim().is_empty() && self.agent.is_some();
         let input = text_input("Type a request", &self.input).id(self.input_id.clone()).on_input(Message::Input).on_submit(|_| Message::Send).width(Length::Fill);
-        let quiet = self.shown().is_some_and(|e| self.needs_user(e));
+        let quiet = self.shown().is_some_and(|e| self.needs_user(e) || !e.stopped.is_empty() || e.keep.is_some());
         let ask = if quiet { button::standard("Ask") } else { button::suggested("Ask") }.on_press_maybe(can.then_some(Message::Send));
         // One click = the yes to send this request to Anthropic.
         let claude = self.claude.then(|| {
@@ -722,7 +742,13 @@ impl cosmic::Application for App {
                 return self.go(Page::Request(i));
             }
             Message::Whole(i, r) => match r {
-                Ok((past, rest)) => self.entries[i].fill(past, rest),
+                Ok((past, rest)) => {
+                    self.entries[i].fill(past, rest);
+                    // Its run says whether there is something to remember.
+                    if self.entries[i].told() {
+                        return self.load_run(i);
+                    }
+                }
                 Err(why) => self.entries[i].problem = Some(format!("The steps cannot be read: {why}")),
             },
             Message::Past(Ok(list)) => {
@@ -765,6 +791,39 @@ impl cosmic::Application for App {
                 let ask = self.call(move |a| async move { a.again(id, claude).await }, move |r| Message::Asked(n, r));
                 return Task::batch([ask, self.go(Page::Request(n)), self.focus()]);
             }
+            Message::Tell(i, a) => self.entries[i].tell.perform(a),
+            Message::Next => return cosmic::iced::widget::operation::focus_next(),
+            Message::Fix(i, how) => {
+                let e = &mut self.entries[i];
+                let Some(id) = e.id.filter(|_| e.asks.as_ref().is_some_and(Card::held)) else { return Task::none() };
+                // The card goes at once, so that a second click does nothing. The text stays until the service has it.
+                (e.fixing, e.problem) = (e.asks.take(), None);
+                let text = if how == fix::How::Told { e.tell.text().trim().to_string() } else { String::new() };
+                return self.call(move |a| async move { a.fix(id, how.word(), &text).await }, move |r| Message::Fixed(i, how, r));
+            }
+            Message::Fixed(i, how, r) => {
+                let e = &mut self.entries[i];
+                let card = e.fixing.take();
+                match r {
+                    Ok(()) if how == fix::How::Told => e.tell = Default::default(),
+                    Ok(()) => {}
+                    Err(why) => {
+                        if e.end.is_none() && e.asks.is_none() {
+                            e.asks = card;
+                        }
+                        e.problem = Some(format!("It did not go on: {why}"));
+                    }
+                }
+            }
+            Message::Pause(i) => {
+                let Some(id) = self.entries[i].id else { return Task::none() };
+                self.entries[i].pausing = true;
+                return self.call(move |a| async move { a.pause(id).await }, move |r| Message::Paused(i, r));
+            }
+            // It works on a step still: the card comes when that is over.
+            Message::Paused(_, Ok(true)) => {}
+            Message::Paused(i, _) => self.entries[i].pausing = false,
+            Message::Rem(i, m) => return self.on_rem(i, m),
             Message::Stopped(i, r) => self.entries[i].stopped = r.unwrap_or_default(),
             Message::Continue(old) => {
                 let (Some(id), claude) = (self.entries[old].id, self.entries[old].claude) else { return Task::none() };
@@ -772,7 +831,9 @@ impl cosmic::Application for App {
                 self.entries[old].stopped.clear();
                 let i = self.add(None, self.entries[old].request.clone());
                 self.entries[i].claude = claude;
-                let ask = self.call(move |a| async move { a.go_on(id).await }, move |r| Message::Asked(i, r));
+                // The text stays in the old one too, for when this fails.
+                let text = self.entries[old].tell.text().trim().to_string();
+                let ask = self.call(move |a| async move { if text.is_empty() { a.go_on(id).await } else { a.go_on_with(id, &text).await } }, move |r| Message::Asked(i, r));
                 return Task::batch([ask, self.go(Page::Request(i))]);
             }
             Message::Asked(i, r) => {
@@ -893,7 +954,7 @@ impl cosmic::Application for App {
             Message::Choice(n) => {
                 let Page::Request(i) = self.page else { return Task::none() };
                 // Of several questions, the first without an answer.
-                let Some(c) = self.entries[i].asks.as_ref().filter(|c| c.kind != "secret") else { return Task::none() };
+                let Some(c) = self.entries[i].asks.as_ref().filter(|c| c.kind != "secret" && !c.held()) else { return Task::none() };
                 let k = c.questions.iter().position(|q| q.picked.is_none() && q.reply.trim().is_empty()).unwrap_or(0);
                 let Some(o) = c.questions.get(k).and_then(|q| q.options.get(n)).cloned() else { return Task::none() };
                 return self.update(Message::Pick(i, k, o));
@@ -917,10 +978,15 @@ impl cosmic::Application for App {
             }
             Message::Tab(i, process) => {
                 self.entries[i].process = process;
-                return self.read_run(i);
+                // The numbers and what waits for the user stand at the top there.
+                let top = if process { self.to_start() } else { Task::none() };
+                return Task::batch([self.read_run(i), top]);
             }
             Message::Run(i, r) => match r.and_then(|t| process::Run::read(&t)) {
-                Ok(run) => (self.entries[i].run, self.entries[i].run_problem) = (Some(run), String::new()),
+                Ok(run) => {
+                    (self.entries[i].run, self.entries[i].run_problem) = (Some(run), String::new());
+                    return self.offer(i);
+                }
                 Err(why) => self.entries[i].run_problem = why,
             },
             Message::Part(i, k) => {

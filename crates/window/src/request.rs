@@ -61,6 +61,15 @@ pub struct Entry {
     pub run: Option<crate::process::Run>,
     pub run_problem: String,
     pub parts: std::collections::HashSet<usize>,
+    /// What the user types for a run that is stuck. It stays when the service sends something new.
+    pub tell: crate::fix::Typed,
+    /// "Pause" was clicked, and the present step is not over.
+    pub pausing: bool,
+    /// The card of a run that was just told how to go on, until the service took it.
+    pub fixing: Option<Card>,
+    /// What the user said to this run may be remembered for the next one; and what came of the last one.
+    pub keep: Option<crate::fix::Keep>,
+    pub kept: String,
 }
 
 /// One or more questions, and what the user has picked or typed so far.
@@ -93,6 +102,11 @@ impl Asked {
 }
 
 impl Card {
+    /// The request is stuck or paused, and asks nothing.
+    pub fn held(&self) -> bool {
+        [crate::fix::STUCK, crate::fix::PAUSED].contains(&self.kind.as_str())
+    }
+
     pub fn new(kind: String, questions: Vec<(String, Vec<String>)>) -> Card {
         let (kind, key) = kind.split_once(':').map_or((kind.clone(), String::new()), |(a, b)| (a.into(), b.into()));
         Card { kind, key, questions: questions.into_iter().map(|(text, options)| Asked { text, options, ..Asked::default() }).collect() }
@@ -111,14 +125,14 @@ impl Entry {
         Entry {
             id, request, undo: false, claude: false, before: None, started: now, since: now, steps: Vec::new(), end: None, seconds: 0.0, changes: Vec::new(),
             show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, workflow: String::new(), for_claude: false, stopped: String::new(),
-            process: false, run: None, run_problem: String::new(), parts: Default::default(),
+            process: false, run: None, run_problem: String::new(), parts: Default::default(), tell: Default::default(), pausing: false, fixing: None, keep: None, kept: String::new(),
         }
     }
 
     pub fn finish(&mut self, kind: &str, text: String) {
         self.seconds = self.started.elapsed().as_secs_f64();
         self.before = None;
-        self.asks = None;
+        (self.asks, self.fixing, self.pausing) = (None, None, false);
         self.end = Some((kind.to_string(), text));
     }
 
@@ -133,6 +147,16 @@ impl Entry {
             (self.rating, self.note) = (rating, note);
         }
         self.steps = steps.into_iter().map(|(n, kind, text)| Step { n, kind, text }).collect();
+    }
+
+    /// What the user said to it when it was stuck or paused.
+    pub fn told(&self) -> bool {
+        self.steps.iter().any(|s| s.kind == "told")
+    }
+
+    /// Claude thinks now: the request is its own, or it has a part of it.
+    fn by_claude(&self) -> bool {
+        self.claude || self.steps.iter().rev().find(|s| ["lent", "back"].contains(&s.kind.as_str())).is_some_and(|s| s.kind == "lent")
     }
 
     /// The call that runs now: the last one, when its result is not there yet.
@@ -179,7 +203,7 @@ impl App {
                 "call" => line(if bad { "dialog-warning-symbolic" } else { "object-select-symbolic" }, selectable_text(&step.text).into()),
                 "result" => widget::container(selectable_text(&step.text).size(12.0)).padding([0, 0, 0, s.space_m]).into(),
                 "question" => line("dialog-question-symbolic", selectable_text(format!("I asked: {}", step.text)).into()),
-                "answer" => widget::container(selectable_text(format!("You: {}", step.text))).padding([0, 0, 0, s.space_m]).into(),
+                "answer" | "told" => widget::container(selectable_text(format!("You: {}", step.text))).padding([0, 0, 0, s.space_m]).into(),
                 _ => text::caption(&step.text).into(),
             });
         }
@@ -190,17 +214,22 @@ impl App {
     fn view_now<'a>(&'a self, i: usize, e: &'a Entry) -> Element<'a, Message> {
         let s = theme::spacing();
         if let Some(card) = &e.asks {
+            if card.held() {
+                return self.view_fix(i, e, card);
+            }
             return self.view_card(i, e, card);
         }
-        let row = widget::row::with_capacity(4).spacing(s.space_xs).align_y(Alignment::Center);
+        let row = widget::row::with_capacity(5).spacing(s.space_xs).align_y(Alignment::Center);
         let stop = |word| e.id.map(|id| button::standard(word).on_press(Message::Stop(id)));
+        // The present step is always finished first.
+        let pause = (!e.undo && e.id.is_some()).then(|| button::standard(if e.pausing { "Pauses after this step" } else { "Pause" }).on_press_maybe((!e.pausing).then_some(Message::Pause(i))));
         if let Some((state, what)) = self.waits(e) {
             let (line, show) = match state {
                 "locked" => ("Waiting until another change to the same file is over".to_string(), false),
                 _ => (format!("Waiting for your OK: {what}"), true),
             };
             let show = e.id.filter(|_| show).map(|id| button::suggested("Show question").on_press(Message::ShowQuestion(id)));
-            return row.push(text::body(line).width(Length::Fill)).push_maybe(show).push_maybe(stop("Cancel")).into();
+            return row.push(text::body(line).width(Length::Fill)).push_maybe(show).push_maybe(pause).push_maybe(stop("Cancel")).into();
         }
         if let Some(n) = e.before {
             return row.push(text::body(format!("Waiting, {n} before it")).width(Length::Fill)).push_maybe(stop("Cancel")).into();
@@ -208,7 +237,7 @@ impl App {
         let now = match (e.running_call(), self.state.as_str()) {
             (Some(k), _) => e.steps[k].text.clone(),
             (None, _) if e.undo => "Undoing it".into(),
-            (None, _) if e.claude => "Claude is thinking".into(),
+            (None, _) if e.by_claude() => "Claude is thinking".into(),
             (None, "loading") => "Loading the model".into(),
             (None, "waiting" | "failed" | "off") => format!("Waiting for the model. {}", self.state_text.trim_end_matches('.')),
             _ => "Thinking".into(),
@@ -216,6 +245,7 @@ impl App {
         // No moving picture: the seconds show that it goes on, and drawing costs processor time.
         row.push(icon::from_name("content-loading-symbolic").size(16).icon())
             .push(text::body(format!("{}, {} s", short(&now, 200), e.since.elapsed().as_secs())).width(Length::Fill))
+            .push_maybe(pause)
             .push_maybe(stop("Stop"))
             .into()
     }
@@ -248,7 +278,7 @@ impl App {
         let c = widget::column::with_capacity(8).spacing(s.space_s).push(text::title4(&e.request)).push_maybe((e.id.is_some() && !e.undo).then(|| crate::process::tabs(i, e.process)));
         if e.process {
             // A question can be answered from both tabs.
-            return c.push(self.view_process(i, e, e.end.is_none().then(|| self.view_now(i, e)))).into();
+            return c.push(self.view_process(i, e, if e.end.is_none() { Some(self.view_now(i, e)) } else { self.view_continue(i, e).or_else(|| self.view_keep(i, e)) })).into();
         }
         let Some((kind, answer)) = &e.end else {
             return c.push_maybe((!e.steps.is_empty()).then(|| self.view_steps(e))).push(self.view_now(i, e)).into();
@@ -275,10 +305,7 @@ impl App {
         let answer = widget::column::with_capacity(3).spacing(s.space_s).push(top).push(said).push_maybe(part.is_some().then(|| button::text("Show all").on_press(Message::ShowAll(i))));
         let mut c = c.push(crate::process::card(widget::container(answer).padding(s.space_s), None));
         // Above the list of steps, which can be long.
-        c = c.push_maybe((!e.stopped.is_empty()).then(|| {
-            let go = button::suggested("Continue").on_press(Message::Continue(i));
-            widget::container(widget::column::with_capacity(2).spacing(s.space_s).push(text::body(&e.stopped)).push(go)).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None))
-        }));
+        c = c.push_maybe(self.view_continue(i, e)).push_maybe(self.view_keep(i, e));
         // From the service, not from the model.
         c = match self.view_changes_of(e) {
             Some(changes) => c.push(changes),

@@ -173,6 +173,30 @@ pub fn apply(w: &mut Workflow, e: Edited, v: &Vault, vocab: &Vocab, may: &[&str]
     wrong
 }
 
+/// What the owner said to a run that was stuck, as an instruction for later runs (D112): of the page with this mark,
+/// or of the whole workflow when it is empty. `instead` = the number of the instruction that it replaces; 0 = none.
+pub fn remember(w: &mut Workflow, page: &str, instead: usize, text: &str, v: &Vault, vocab: &Vocab, may: &[&str]) -> Vec<Fault> {
+    let old = w.clone();
+    let text = one_line(&v.hide(text));
+    if text.is_empty() {
+        return vec![("text".into(), "Write a few words here.".into())];
+    }
+    match (&mut w.form, page) {
+        (_, "") if instead > 0 => match w.own.get_mut(instead - 1) {
+            Some(t) => *t = text,
+            None => return vec![("own".into(), "This instruction is not there any more.".into())],
+        },
+        (_, "") => w.own.push(text),
+        (Some(f), m) if f.pages.iter().any(|p| p == m) => {
+            f.notes.retain(|n| n.page != m);
+            f.notes.push(PageText { page: m.into(), text });
+        }
+        _ => return vec![("page".into(), "The workflow does not know this page.".into())],
+    }
+    mark_yours(w, &old);
+    w.faults(vocab, may)
+}
+
 /// The owner wrote what is new; a mark of "good" was for the old text.
 fn mark_yours(w: &mut Workflow, old: &Workflow) {
     let asks = |w: &Workflow| w.asks.iter().map(|a| (a.name.clone(), a.question.clone(), a.options.clone())).collect::<Vec<_>>();
