@@ -15,7 +15,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use agentos_core::format::fmt_size;
 
-use crate::actions::{Actions, Done, fields, arg, err, not_found, plain, refused, web_address, HINT_USER_ONLY};
+use crate::actions::{Actions, Done, fields, arg, err, not_found, plain, refused, web_address, HINT_ASK_FIRST, HINT_OTHER_KEY, HINT_USER_ONLY};
 use crate::aside::version;
 use crate::browser::{Act, Aim, Spot, address};
 use crate::dates::Fit;
@@ -103,15 +103,13 @@ pub enum Op {
 impl Op {
     /// Types the saved password into a page: asked about each time, also after "Allow all" (D98).
     pub fn gives_password(&self) -> bool {
-        matches!(self, Op::Web(Web::Fill { fields }) if fields.iter().any(|(_, a)| matches!(a, Act::Password)))
+        matches!(self, Op::Web(Web::Fill { fields, .. }) if fields.iter().any(|(_, a)| matches!(a, Act::Password)))
     }
 
     /// The boxes that it ticks and that declare or allow something in the name of the user (D104).
     pub fn declares(&self) -> Vec<String> {
-        let of = |s: &Spot, a: &Act| (s.role == "checkbox" && matches!(a, Act::Click | Act::Check { on: true }) && crate::vault::declares(&s.label)).then(|| s.label.clone());
         match self {
-            Op::Web(Web::Fill { fields }) => fields.iter().filter_map(|(s, a)| of(s, a)).collect(),
-            Op::Web(Web::Act { spot, act }) => of(spot, act).into_iter().collect(),
+            Op::Web(Web::Fill { confirms, .. } | Web::Act { confirms, .. }) => confirms.clone(),
             _ => Vec::new(),
         }
     }
@@ -123,15 +121,15 @@ impl Op {
             _ => None,
         };
         match self {
-            Op::Web(Web::Fill { fields }) => fields.iter().filter_map(|(s, a)| of((s, a))).collect(),
-            Op::Web(Web::Act { spot, act }) => of((spot, act)).into_iter().collect(),
+            Op::Web(Web::Fill { fields, .. }) => fields.iter().filter_map(|(s, a)| of((s, a))).collect(),
+            Op::Web(Web::Act { spot, act, .. }) => of((spot, act)).into_iter().collect(),
             _ => Vec::new(),
         }
     }
 
     /// Can it send a form?
     pub fn presses(&self) -> bool {
-        matches!(self, Op::Web(Web::Act { spot, act }) if matches!(act, Act::Type { submit: true, .. }) || matches!(act, Act::Click) && ["button", "submit"].contains(&spot.role.as_str()))
+        matches!(self, Op::Web(Web::Act { spot, act, .. }) if matches!(act, Act::Type { submit: true, .. }) || matches!(act, Act::Click) && ["button", "submit"].contains(&spot.role.as_str()))
     }
 
     /// The button that sends a form for good, or Enter in a field that is no search. The user says yes to it each time,
@@ -139,8 +137,8 @@ impl Op {
     pub fn sends(&self) -> bool {
         let search = |l: &str| ["search", "find", "such", "recherche", "query"].iter().any(|w| l.to_lowercase().contains(w));
         match self {
-            Op::Web(Web::Act { spot, act: Act::Type { submit: true, .. } }) => !search(&spot.label),
-            Op::Web(Web::Act { spot, act: Act::Click }) => self.presses() && crate::vault::sends(&spot.label),
+            Op::Web(Web::Act { spot, act: Act::Type { submit: true, .. }, .. }) => !search(&spot.label),
+            Op::Web(Web::Act { spot, act: Act::Click, .. }) => self.presses() && crate::vault::sends(&spot.label),
             _ => false,
         }
     }
@@ -170,9 +168,10 @@ pub enum Web {
     /// In the user's own browser.
     Own { url: String },
     Find { words: String, limit: usize },
-    Act { spot: Spot, act: Act },
+    /// `confirms`: what it declares or allows in the name of the user.
+    Act { spot: Spot, act: Act, confirms: Vec<String> },
     /// Several fields of one page, with one question.
-    Fill { fields: Vec<(Spot, Act)> },
+    Fill { fields: Vec<(Spot, Act)>, confirms: Vec<String> },
     Close { target: String },
 }
 
@@ -623,6 +622,14 @@ pub fn bad(hint: &str) -> Done {
 
 pub fn failed(why: &str) -> Done {
     plain(err("failed", Some(&format!("The action failed, and nothing was changed: {why}. Tell the user."))))
+}
+
+/// Does this tick something that declares or allows, by its label or by the question of its group? In a
+/// group a "No" is an answer in the user's name too.
+fn confirmed(s: &Spot, aim: &Aim, a: &Act) -> Option<String> {
+    let ticks = s.role == "checkbox" && matches!(a, Act::Click | Act::Check { on: true });
+    let group = aim.group.as_deref().filter(|g| crate::vault::declares(g));
+    (ticks && (group.is_some() || crate::vault::declares(&s.label))).then(|| group.map_or(s.label.clone(), |g| format!("{g}: {}", s.label)))
 }
 
 /// The text as the field wants it: only a date is written in another way.
@@ -1202,6 +1209,7 @@ impl Actions {
 
     /// What a value does in a field, and how the question says it.
     fn fill_one(&self, spot: &Spot, aim: &Aim, value: &str) -> Result<(Act, String), Done> {
+        self.only_the_user_says(spot, aim, value)?;
         let (value, keys) = match self.from_vault(value)? {
             Put::Secret(key) => return self.secret(spot, aim, &key),
             Put::Text(t) => (t, String::new()),
@@ -1211,6 +1219,22 @@ impl Actions {
         };
         let (act, shown) = self.fill_with(spot, aim, &value)?;
         Ok((act, shown + &keys))
+    }
+
+    /// Work permit, pay and health: what a model works out by itself does not go there, only what the user
+    /// said or saved for this. And a saved yes or no is the answer to its own question only (D106).
+    fn only_the_user_says(&self, spot: &Spot, aim: &Aim, value: &str) -> Result<(), Done> {
+        let asks = format!("{} {}", aim.group.as_deref().unwrap_or(""), spot.label);
+        let keys = crate::vault::keys_in(value);
+        // A key that is not there gets its own answer. A secret one asks the user itself, for each site.
+        let saved: Vec<_> = keys.iter().filter_map(|k| self.vault.as_ref()?.get(k)).filter(|e| !e.secret).collect();
+        if saved.iter().any(|e| !crate::vault::fits(&e.key, &asks, ["yes", "no"].contains(&e.value.trim().to_lowercase().as_str()))) {
+            return Err(Done { policy: "not run: a saved value of another question", ..bad(HINT_OTHER_KEY) });
+        }
+        match crate::vault::personal(&asks) {
+            Some(t) if keys.is_empty() && !self.asked.iter().any(|q| crate::vault::personal(q) == Some(t)) => Err(Done { policy: "not run: only the user can say this", ..bad(HINT_ASK_FIRST) }),
+            _ => Ok(()),
+        }
     }
 
     fn from_vault(&self, value: &str) -> Result<Put, Done> {
@@ -1260,6 +1284,7 @@ impl Actions {
             return Err(bad("fields must have one line for each field, such as: e5 = Anna. At most 300."));
         }
         let (mut out, mut texts, mut first): (Vec<(Spot, Act)>, _, Option<(Spot, Aim)>) = (Vec::new(), Vec::new(), None);
+        let mut confirms = Vec::new();
         for (h, v) in &list {
             let (spot, aim) = self.spot(h)?;
             if out.iter().any(|(s, _)| *s == spot) || first.as_ref().is_some_and(|(s, _)| s.target != spot.target) {
@@ -1270,6 +1295,7 @@ impl Actions {
                 return Err(self.switched_off(&spot));
             }
             let (act, shown) = self.fill_one(&spot, &aim, v)?;
+            confirms.extend(confirmed(&spot, &aim, &act));
             let name = format!("{}{}", visible(if spot.label.is_empty() { "(a field without a name)" } else { &spot.label }, false), if aim.framed { " (in a frame, which can belong to another site)" } else { "" });
             texts.push(row(&name, shown));
             out.push((spot.clone(), act));
@@ -1279,7 +1305,7 @@ impl Actions {
         let host = address(&spot.url).map(|a| a.host).unwrap_or_default();
         let n = out.len();
         let rows = vec![row("Site", visible(&host, false)), row("Page", visible(&format!("{} ({})", aim.title, spot.url), false)), row("Fields", n.to_string()), row("Undo", "Not possible. The site can see the values and files at once. No button that sends the form is pressed.")];
-        Ok(Plan { op: Op::Web(Web::Fill { fields: out }), title: "Fill in a web page".into(), rows, texts, seen: vec![], target: format!("{n} fields on {host}"), changed: format!("filled {n} fields on {host}"), note: None })
+        Ok(Plan { op: Op::Web(Web::Fill { fields: out, confirms }), title: "Fill in a web page".into(), rows, texts, seen: vec![], target: format!("{n} fields on {host}"), changed: format!("filled {n} fields on {host}"), note: None })
     }
 
     /// A click or a typed text. Everything the question shows comes from the page as it is now.
@@ -1314,6 +1340,9 @@ impl Actions {
             rows.push(row("Careful", "It is in a frame, a part of the page that can belong to another site."));
         }
         let submit = arg(args, "submit") == Some("yes");
+        if !clicks || spot.role == "checkbox" {
+            self.only_the_user_says(&spot, &aim, arg(args, "text").unwrap_or(""))?;
+        }
         let given = if clicks { Put::Text(String::new()) } else { self.from_vault(arg(args, "text").unwrap_or(""))? };
         let (text, shown, secret) = match given {
             Put::Secret(_) if submit => return Err(bad("Fill a secret value in with page.fill, then press the button of the form.")),
@@ -1337,7 +1366,8 @@ impl Actions {
             (if submit { "Type into a web page and send it" } else { "Type into a web page" }, match secret { Some(a) => a, None if aim.drawn && !submit => Act::Pick { text, typed: true }, None => Act::Type { text, list: aim.list, submit } }, vec![row("Text to type", shown)])
         };
         let changed = format!("{} {} on {host}", if clicks { "clicked" } else if submit { "typed and sent" } else { "typed into" }, arg(args, "element").unwrap_or("").trim());
-        Ok(Plan { op: Op::Web(Web::Act { spot, act }), title: title.into(), rows, texts, seen: vec![], target: format!("{what} on {host}"), changed, note: None })
+        let confirms = confirmed(&spot, &aim, &act).into_iter().collect();
+        Ok(Plan { op: Op::Web(Web::Act { spot, act, confirms }), title: title.into(), rows, texts, seen: vec![], target: format!("{what} on {host}"), changed, note: None })
     }
 
     /// Puts finished content in the place of a file, after a copy of the old one is safe.

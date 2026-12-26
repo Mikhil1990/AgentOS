@@ -37,6 +37,8 @@ pub struct Data {
     pub removing: String,
     /// A file with such values, and its keys.
     pub offer: Option<(String, Vec<(String, bool)>)>,
+    /// Keys of the offer that the user does not want here.
+    pub left_out: Vec<String>,
     pub note: String,
 }
 
@@ -60,6 +62,8 @@ pub enum Say {
     Remove(String),
     AskSites(String),
     Take,
+    /// This key of the offer is wanted or not.
+    Want(String, bool),
     NotNow,
     /// The secret value of a question goes into the keyring; then whether it is there.
     Card(usize),
@@ -118,6 +122,11 @@ async fn save_secret(a: service::AgentProxy<'static>, key: String, value: String
     // The same key as a normal value would be read by the models.
     let _ = tool(args("clear", &key, "normal"), String::new()).await;
     if a.data_written(&key).await.map_err(service::plain)? { Ok(()) } else { Err("It cannot be found in the keyring.".into()) }
+}
+
+/// The keys of an offer without those that the user left out.
+fn wanted(keys: &[(String, bool)], left_out: &[String]) -> Vec<String> {
+    keys.iter().map(|k| k.0.clone()).filter(|k| !left_out.contains(k)).collect()
 }
 
 /// A key from what the user typed.
@@ -199,9 +208,13 @@ impl App {
                 let said = format!("I ask again before a site gets {key}.");
                 return self.call(move |a| async move { a.ask_again_for(&key).await }, move |r| say(Say::Done(r.map(|()| said))));
             }
+            Say::Want(key, on) => {
+                d.left_out.retain(|k| *k != key);
+                d.left_out.extend((!on).then_some(key));
+            }
             Say::Take => {
                 let Some((_, keys)) = d.offer.take() else { return Task::none() };
-                let keys: Vec<String> = keys.into_iter().map(|k| k.0).collect();
+                let keys = wanted(&keys, &d.left_out);
                 return self.call(move |a| async move { a.take_data(keys).await }, |r| say(Say::Done(r.map(|n| format!("Saved: {n} values. The file is as it was.")))));
             }
             Say::NotNow => d.offer = None,
@@ -233,15 +246,17 @@ impl App {
         c = c.push(text::caption("What you tell me once I use again in web pages. It stands in the keyring of your desktop. The models get the names, not the values: a normal value goes to Claude only after your yes, a secret one never goes to a model, and to a site only after your yes for that site."));
         c = c.push_maybe((!d.problem.is_empty()).then(|| text::body(&d.problem))).push_maybe((!d.note.is_empty()).then(|| text::body(&d.note)));
         if let Some((path, keys)) = &d.offer {
-            let of = |secret| keys.iter().filter(|k| k.1 == secret).map(|k| k.0.as_str()).collect::<Vec<_>>().join(", ");
-            let (normal, secret) = (of(false), of(true));
+            let n = wanted(keys, &d.left_out).len();
+            let box_of = |k: &(String, bool)| {
+                let key = k.0.clone();
+                checkbox(!d.left_out.contains(&k.0)).label(if k.1 { format!("{key} (secret)") } else { key.clone() }).on_toggle(move |on| say(Say::Want(key.clone(), on))).into()
+            };
             let about = part(6)
                 .push(text::heading("Values in a file of yours"))
                 .push(text::body(format!("{path} has {} values that are not saved here.", keys.len())))
-                .push_maybe((!normal.is_empty()).then(|| text::caption(format!("Normal: {normal}"))))
-                .push_maybe((!secret.is_empty()).then(|| text::caption(format!("Secret: {secret}"))))
-                .push(text::caption("The file stays as it is."))
-                .push(row(2).push(button::standard("Save them here").on_press(say(Say::Take))).push(button::text("Not now").on_press(say(Say::NotNow))));
+                .push(widget::flex_row(keys.iter().map(box_of).collect()).column_spacing(s.space_m).row_spacing(s.space_xxs))
+                .push(text::caption("Claude sees the names, not the values: leave out a name that tells too much. The file stays as it is."))
+                .push(row(2).push(button::standard(format!("Save {n} here")).on_press_maybe((n > 0).then(|| say(Say::Take)))).push(button::text("Not now").on_press(say(Say::NotNow))));
             c = c.push(card(about));
         }
         match &d.form {
@@ -311,6 +326,12 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn single_keys_can_be_left_out() {
+        let keys = ["city", "born_in_riverton"].map(|k| (k.to_string(), false));
+        assert_eq!(wanted(&keys, &["born_in_riverton".to_string()]), ["city"]);
+    }
 
     #[test]
     fn a_name_becomes_a_key() {

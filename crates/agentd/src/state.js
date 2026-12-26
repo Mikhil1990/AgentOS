@@ -10,9 +10,16 @@
     for (let h = root.host; h && typeof h.value === "string"; h = h.getRootNode().host) hosts.push(h);
     const secret = type === "password";
     const box = type === "checkbox" || type === "radio" || ["checkbox", "radio", "switch"].includes(role);
-    const o = { box: [r.x, r.y, r.width, r.height], checked: null, empty: null, untaken: false, error: null, format: null, value: null };
+    const o = { box: [r.x, r.y, r.width, r.height], checked: null, empty: null, untaken: false, error: null, format: null, group: null, value: null };
     let v = null;
     if (box) {
+      // The question that this choice belongs to: "Yes" alone does not say what is confirmed (D106).
+      let g = null;
+      for (let at = e; at && !g; at = at.getRootNode().host) g = at.closest("fieldset,[role=radiogroup],[role=group]");
+      if (g) {
+        const by = (g.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean).map((i) => text(g.getRootNode().getElementById(i))).join(" ");
+        o.group = (by || g.getAttribute("aria-label") || text(g.querySelector("legend"))).slice(0, 300) || null;
+      }
       const h = hosts.find((h) => typeof h.checked === "boolean");
       o.checked = h ? h.checked : tag === "input" ? e.checked : e.getAttribute("aria-checked") === "true";
     } else if (type === "file") {

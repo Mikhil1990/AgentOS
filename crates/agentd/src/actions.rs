@@ -172,6 +172,8 @@ pub struct Actions {
     pub in_empty: bool,
     /// Claude made this call.
     pub for_claude: bool,
+    /// What the user was asked in this request, the request itself, and the keys that were read (D106).
+    pub asked: Vec<String>,
     pub searx: Option<search::Shared>,
     pub mail: Option<Helper>,
     pub calendar: Option<Helper>,
@@ -228,12 +230,12 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, for_claude: false, searx: None, mail: None, calendar: None, logs: None, sites: None, vault: None, trail: Default::default(), cancel: Arc::default(), handles: Arc::default() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, for_claude: false, asked: Vec::new(), searx: None, mail: None, calendar: None, logs: None, sites: None, vault: None, trail: Default::default(), cancel: Arc::default(), handles: Arc::default() })
     }
 
     /// For another thread: the same settings and the same handles.
     pub fn twin(&self) -> Result<Actions, String> {
-        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, for_claude: self.for_claude, searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), logs: self.logs.clone(), sites: self.sites.clone(), vault: self.vault.clone(), trail: self.trail.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
+        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, for_claude: self.for_claude, asked: self.asked.clone(), searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), logs: self.logs.clone(), sites: self.sites.clone(), vault: self.vault.clone(), trail: self.trail.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
     }
 
     fn handles(&self) -> MutexGuard<'_, Handles> {
@@ -887,8 +889,8 @@ impl Actions {
                     Err(d) => d,
                 };
             }
-            Web::Fill { fields } => return self.fill(fields, changed),
-            Web::Act { spot, act } => (spot, act),
+            Web::Fill { fields, .. } => return self.fill(fields, changed),
+            Web::Act { spot, act, .. } => (spot, act),
         };
         let host = address(&spot.url).map(|a| a.host).unwrap_or_default();
         let presses = matches!(act, Act::Click) && ["button", "submit"].contains(&spot.role.as_str());
@@ -1212,6 +1214,10 @@ pub fn web_address(args: &[(String, String)]) -> Result<Address, Done> {
     let a = browser::address(arg(args, "url").unwrap_or("")).map_err(|h| plain(err("invalid_arg", Some(h))))?;
     if a.private() { Err(Done { policy: "blocked: this PC or the home network", ..plain(err("blocked", Some(HINT_PRIVATE))) }) } else { Ok(a) }
 }
+
+/// Only words of ours: Claude gets them too.
+pub const HINT_ASK_FIRST: &str = "One of these fields is about a visa or work permit, pay or health. Only the user can answer that. Do not work it out from other data. Ask the user with ask, in the words of the field, or use a saved value for exactly this; then fill it in.";
+pub const HINT_OTHER_KEY: &str = "One of these saved values is the answer to another question than its field asks. Nothing was filled in. Use the value that was saved for exactly this field, else ask the user.";
 
 /// A field that the service never fills in.
 pub const HINT_USER_ONLY: &str = "This field is for a password, a code or card data. The assistant may not fill it in; the user has to do it in the browser window. Tell the user.";

@@ -108,8 +108,9 @@ fn port() -> u16 {
 fn idle() -> u64 {
     15
 }
+// A form of 5 pages took the local model 37 steps and 6 minutes.
 fn seconds() -> u64 {
-    300
+    900
 }
 /// The Flatpak, which may see nothing of ours but the profile. It ends when the service does.
 fn firefox() -> Vec<String> {
@@ -126,7 +127,7 @@ fn own_browser() -> Vec<String> {
     ["systemd-run", "--user", "--collect", "--quiet", "-p", "KillMode=process", "xdg-open"].map(String::from).to_vec()
 }
 fn steps() -> u32 {
-    12
+    50
 }
 fn claude_steps() -> u32 {
     40

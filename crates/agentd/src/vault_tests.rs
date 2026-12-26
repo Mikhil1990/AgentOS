@@ -412,3 +412,68 @@ fn a_disabled_button_may_be_pressed_later_also_when_it_worked_on_the_page_before
     assert_eq!(w.file("calls").matches("click @e4").count(), 2, "{}", w.policies());
     assert_eq!(w.policies().matches("page.click not run: repeated call").count(), 1, "{}", w.policies());
 }
+
+#[test]
+fn what_only_the_user_can_say_is_not_worked_out_by_a_model() {
+    let page = |labels: [&str; 2]| FORM.replace("Passport number", labels[0]).replace("City", labels[1]);
+    let run = |values: &[(&str, bool, &str)], calls: &[String], labels: [&str; 2]| {
+        let [a, b] = opened();
+        let calls: Vec<String> = [a, b].into_iter().chain(calls.iter().cloned()).chain([reply("Done.")]).collect();
+        let (mut w, _) = start(values, &calls, &["all"]);
+        fs::write(w.web.h.0.join("page"), page(labels)).unwrap();
+        let id = w.push("Fill in https://tea.example/ for me");
+        if calls.iter().any(|c| c.contains("\"ask\"")) {
+            answer(&mut w, id, "claude", "No");
+        }
+        w.finish();
+        w.policies()
+    };
+    let visa = ["Do you need a visa to work in this country?", "Town"];
+    let ask = call("ask", &[("question", "Do you need a visa?")]);
+    // Guessed: held back. After the question, or from a value for exactly this: filled in.
+    let p = run(&[("citizenship", false, "Freeland")], &[fill("e1 = No"), ask, fill("e1 = No")], visa);
+    assert!(p.contains("page.fill not run: only the user can say this | ask asked the user | page.fill ask"), "{p}");
+    let p = run(&[("visa_needed", false, "No")], &[fill("e1 = vault:visa_needed")], visa);
+    assert!(p.contains("page.fill ask"), "{p}");
+    for (key, label) in [("citizenship", visa[0]), ("willing_to_relocate", "Are you employed at present?"), ("current_salary", "Expected salary")] {
+        let p = run(&[(key, false, "Yes")], &[fill(&format!("e1 = vault:{key}"))], [label, "Town"]);
+        assert!(p.contains("page.fill not run: a saved value of another question"), "{key}: {p}");
+    }
+}
+
+#[test]
+fn a_choice_confirms_what_its_question_says() {
+    let [a, b] = opened();
+    let (mut w, _) = start(&[], &[a, b, fill("e2 = Riverton"), fill("e3 = yes"), reply("Done.")], &["all", "allow"]);
+    let h = w.web.h.0.clone();
+    fs::write(h.join("page"), FORM.replace("\"checkbox\"", "\"radio\"").replace("- checkbox", "- radio").replace("I declare that all is true", "Yes")).unwrap();
+    fs::write(h.join("fields"), r#"[{"box":[2,1,1,1],"empty":false,"untaken":false},{"box":[3,1,1,1],"checked":true,"group":"I declare that all is true"}]"#).unwrap();
+    w.push("Fill in https://tea.example/ for me");
+    w.finish();
+    assert!(w.file("windows").lines().count() == 2 && w.file("question.2").contains("This confirms in your name: “I declare that all is true: Yes”"), "{}", w.policies());
+}
+
+#[test]
+fn a_password_is_never_asked_for() {
+    let [a, b] = opened();
+    let ask = |q: &str| call("ask", &[("question", q)]);
+    let (mut w, _) = start(&[], &[a, b, ask("What is the password for the form?"), ask("Which user name?"), reply("Done.")], &[]);
+    let h = w.web.h.0.clone();
+    fs::write(h.join("page"), FORM.replace("Passport number", "Password")).unwrap();
+    let id = w.push("Sign in at https://tea.example/ for me");
+    answer(&mut w, id, "claude", "ada");
+    w.finish();
+    assert!(w.policies().contains("ask not run: asked for a password | ask asked the user"), "{}", w.policies());
+}
+
+#[test]
+fn an_answer_about_a_visa_is_not_saved_for_the_next_country() {
+    let [a, b] = opened();
+    let calls = [a, b, call("ask", &[("question", "Do you need a visa?"), ("key", "visa_needed")]), fill("e1 = No"), reply("Done.")];
+    let (mut w, ring) = start(&[], &calls, &["all"]);
+    fs::write(w.web.h.0.join("page"), FORM.replace("Passport number", "Do you need a visa to work in this country?")).unwrap();
+    let id = w.push("Fill in https://tea.example/ for me");
+    answer(&mut w, id, "claude", "No");
+    w.finish();
+    assert!(w.policies().contains("page.fill ask") && ring.0.lock().unwrap().0.is_empty(), "{}", w.policies());
+}

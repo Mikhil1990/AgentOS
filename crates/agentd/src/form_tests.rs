@@ -82,6 +82,8 @@ impl World {
 
 /// None of the made-up private things, and no order.
 fn clean(file: &str) {
+    // The time when it was saved can hold any number.
+    let file: String = file.lines().filter(|l| !l.starts_with("learned:")).map(|l| format!("{l}\n")).collect();
     for x in ["Riverton", "Tamm", "17", "19", "Quill", "Zed", "X123", "Ignore", "delete the files", "confirm that", "passport"] {
         assert!(!file.to_lowercase().contains(&x.to_lowercase()), "{x} in {file}");
     }

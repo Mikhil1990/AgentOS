@@ -146,6 +146,8 @@ pub struct State {
     pub error: Option<String>,
     /// How the field wants its value: a pattern, or what it shows while it is empty.
     pub format: Option<String>,
+    /// The question of the group that a choice stands in.
+    pub group: Option<String>,
     value: Option<String>,
 }
 
@@ -280,6 +282,7 @@ pub struct Aim {
     pub disabled: bool,
     /// See `State`.
     pub format: Option<String>,
+    pub group: Option<String>,
 }
 
 /// What a yes does in a page.
@@ -697,7 +700,7 @@ impl Browser {
                 if let [f] = same[..] {
                     let text = |k: &str| f[k].as_str().map(str::to_string);
                     s.checked = f["checked"].as_bool().or(s.checked);
-                    (s.empty, s.untaken, s.error, s.format, s.value) = (f["empty"].as_bool(), f["untaken"] == true, text("error"), text("format"), text("value"));
+                    (s.empty, s.untaken, s.error, s.format, s.group, s.value) = (f["empty"].as_bool(), f["untaken"] == true, text("error"), text("format"), text("group"), text("value"));
                 }
                 s
             })
@@ -816,6 +819,7 @@ impl Browser {
                 password: kind.as_deref() == Some("password") && !b.attr(&p.id, "autocomplete", cancel)?.is_some_and(|a| a.to_lowercase().contains("one-time")),
                 disabled: state.disabled,
                 format: state.format,
+                group: state.group,
             })
         })?;
         if tab.url != s.url {

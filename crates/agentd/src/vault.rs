@@ -548,6 +548,52 @@ pub fn sends(label: &str) -> bool {
     declares(label) || w.iter().any(|w| l.contains(&w.as_str())) && !w.iter().any(|w| ["filter", "filters", "code"].contains(&w.as_str()))
 }
 
+/// What only the user can say: a model may not work it out from other data (D106).
+pub fn personal(t: &str) -> Option<&'static str> {
+    let t = t.replace('_', " ");
+    let w: Vec<String> = parts(&t);
+    let is = |l: &[&str]| w.iter().any(|w| l.contains(&w.as_str()));
+    if has(&t, &["work permit", "sponsor", "right to work", "authorized to work", "authorised to work", "work authori", "allowed to work", "eligible to work", "legally", "arbeitserlaubnis"]) || is(&["visa", "visum", "permit"]) {
+        return Some("permit");
+    }
+    if has(&t, &["salary", "compensation", "remuneration", "gehalt"]) || is(&["ctc", "pay", "wage", "wages"]) {
+        return Some("pay");
+    }
+    (has(&t, &["disabilit", "disabled", "medical", "illness", "pregnan", "behinderung", "gesundheit"]) || is(&["health", "healthy"])).then_some("health")
+}
+
+fn parts(t: &str) -> Vec<String> {
+    t.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_lowercase).collect()
+}
+
+/// The keys in a value that a model wrote.
+pub fn keys_in(text: &str) -> Vec<String> {
+    text.split(WORD).skip(1).map(|t| t.chars().take_while(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '_').collect()).collect()
+}
+
+/// Was the value with this key saved for what the field asks? Told by the words; `yes_no` = the value is only that.
+pub fn fits(key: &str, asks: &str, yes_no: bool) -> bool {
+    let (k, a) = (parts(&key.replace('_', " ")), parts(asks));
+    let is = |w: &[String], l: &[&str]| w.iter().any(|w| l.contains(&w.as_str()));
+    let (now, then) = (["current", "present", "last"], ["expected", "desired", "minimum"]);
+    let other = is(&k, &now) && is(&a, &then) && !is(&a, &now) || is(&k, &then) && is(&a, &now) && !is(&a, &then);
+    let stem = |w: &String| if ["move", "moving"].contains(&w.as_str()) { "reloc".to_string() } else { w.chars().take(5).collect() };
+    let small = ["have", "need", "this", "that", "your", "with", "will", "would", "ready", "willing", "country", "work"];
+    let shared = k.iter().filter(|w| w.len() > 3 && !small.contains(&w.as_str())).any(|w| a.iter().any(|x| stem(x) == stem(w)));
+    !other && personal(asks).is_none_or(|t| personal(key) == Some(t)) && (!yes_no || shared)
+}
+
+/// May an answer be saved without the user's own hand? The one about a visa is good for one country only, so
+/// it is asked for each form. The user can still save one in the window (D106).
+pub fn may_learn(question: &str, key: &str) -> bool {
+    may_save(question, key) && personal(question) != Some("permit") && personal(key) != Some("permit")
+}
+
+/// Does this question want the password itself? "May I use your saved password?" does not.
+pub fn wants_password(question: &str) -> bool {
+    has(question, &["password", "passwort", "passphrase", "kennwort"]) && !has(question, &["saved password"])
+}
+
 /// Something that is good only once, or that this program never fills in.
 fn never(t: &str) -> bool {
     let code = has(t, &["code", "captcha", "one-time", "otp"]) && !has(t, &["postal", "post code", "postcode", "zip", "country code", "country_code", "area code", "dial", "pin code", "pincode"]);
@@ -832,6 +878,18 @@ pub mod tests {
         assert!(new.set("b", false, "c").unwrap_err().contains("locked"));
         assert!(t.elapsed() < Duration::from_secs(3));
         assert_eq!(new.hide("X7654321"), "vault:passport_number");
+    }
+
+    #[test]
+    fn a_saved_value_fits_only_its_own_question() {
+        for (key, asks, yes_no) in [("city", "City of birth", false), ("notice_period", "How soon can you start?", false), ("expected_salary", "Expected salary per year", false), ("willing_to_relocate", "Are you ready to move to another city?", true), ("willing_to_relocate", "Willing to relocate", true), ("employed_at_present", "Are you employed at present?", true), ("need_visa", "Do you need a visa?", true)] {
+            assert!(fits(key, asks, yes_no), "{key} {asks}");
+        }
+        for (key, asks, yes_no) in [("city", "Do you hold a work permit for this city?", false), ("notice_period", "Salary", false), ("ready_to_travel", "Are you ready to work at night?", true), ("country", "Do you need a visa to work in this country?", false)] {
+            assert!(!fits(key, asks, yes_no), "{key} {asks}");
+        }
+        assert_eq!(["Payment method", "Shipping street", "Visa status", "Mental health", "Current CTC", "Display name"].map(personal), [None, None, Some("permit"), Some("health"), Some("pay"), None]);
+        assert_eq!(keys_in("vault:first_name vault:last_name"), ["first_name", "last_name"]);
     }
 
     #[test]

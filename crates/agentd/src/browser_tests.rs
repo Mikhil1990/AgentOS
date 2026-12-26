@@ -628,6 +628,9 @@ fn a_form_is_filled_with_one_question() {
     fs::write(&file, "my cv").unwrap();
     let path = file.to_string_lossy().into_owned();
     let list = format!("{name} = Ada = B\nLovelace\n{cv} = {path}\n{land} = india\n{visa} = Yes\n{agree} = no");
+    // Nobody asked the user about the sponsorship yet.
+    assert!(w.plan("page.fill", &[("fields", &list)]).is_err());
+    w.a.asked = vec!["Do you need a visa?".into()];
     let p = w.plan("page.fill", &[("fields", &list)]).unwrap();
     let q = shows(&p);
     for x in ["Site: tea.example\n", "First name: Ada = B\nLovelace\n", &format!("Resume: the file {path} (5B)\n"), "Country: india\n", "Sponsor: Yes\n", "I agree: off\n", "Fields: 5\n"] {
@@ -697,6 +700,7 @@ fn the_real_browser_fills_a_form() {
         .iter()
         .map(|(l, v)| format!("{} = {}", w.element("b1", l), v.replace("FILE", &w.h.0.join("Documents/My CV.pdf").to_string_lossy())))
         .collect();
+    w.a.asked = vec!["Do you need sponsorship?".into()];
     let p = w.plan("page.fill", &[("fields", &l.join("\n"))]).unwrap();
     let o = w.yes(&p);
     assert!(o.ok, "{o:?}");
@@ -942,6 +946,17 @@ fn the_real_browser_says_the_state_of_a_page() {
     assert_eq!(w.plan("page.fill", &[("fields", &format!("{birth} = 03/04/2000"))]).unwrap_err(), "invalid_arg");
     let p = w.plan("page.click", &[("element", &next)]).unwrap();
     assert!(w.yes(&p).ok && log(&mut w) == "LOG PAGE2");
+}
+
+#[test]
+fn the_real_browser_says_what_a_choice_confirms() {
+    let Some(mut w) = real("group.html") else { return };
+    let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
+    let l: Vec<String> = all.iter().filter(|r| r.contains("role=checkbox")).map(|r| r[2..].split(' ').next().unwrap().to_string()).collect();
+    assert_eq!(l.len(), 6, "{all:?}");
+    let confirms = |h: &str| w.a.plan("page.fill", &args(&[("fields", &format!("{h} = yes"))])).ok().unwrap().op.declares();
+    let got: Vec<Vec<String>> = l.iter().map(|h| confirms(h)).collect();
+    assert_eq!(got, [vec!["I declare that all is true: Yes"], vec!["I declare that all is true: No"], vec!["Do you agree to the notice?: Yes"], vec!["Do you agree to the notice?: No"], vec![], vec![]].map(|v| v.into_iter().map(String::from).collect::<Vec<_>>()));
 }
 
 /// The real UI5 components: the kind of field whose text the page had not taken.

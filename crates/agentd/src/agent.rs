@@ -55,6 +55,9 @@ const LOOK_AGAIN: Duration = Duration::from_secs(2);
 const MAX_QUESTIONS: u32 = 5;
 /// Claude works through long forms, with something open on each page.
 const CLAUDE_QUESTIONS: u32 = 20;
+/// An answer is recorded and goes to a model, so a password is never one (D107).
+const NO_PASSWORD: &str = "Never ask for a password: what the user answers is written down. Ask only for the user name, if you need it. When REQUEST wants a sign-in, fill the password field with page.fill and the words saved password, such as e2 = saved password. Else tell the user to sign in in the browser window.";
+const SIGN_IN: &str = "This page has a password field. When REQUEST wants a sign-in or a new account, fill it with page.fill and just these words: e2 = saved password (with its own handle). This program puts the real one in after the user's yes. Never ask for a password. When REQUEST wants no sign-in, tell the user that the page needs one.";
 /// "Next" is the same button on each page of a form. So often it may be pressed, when the page was read in between.
 const SAME_CLICKS: usize = 15;
 const MAX_CHOICES: usize = 4;
@@ -215,6 +218,8 @@ struct Running {
     data_told: bool,
     /// Said that no page can be read, because of the keyring.
     blind_said: bool,
+    /// The local model was told how a password field is filled.
+    sign_told: bool,
     new_keys: Arc<Mutex<Vec<String>>>,
     /// The pages of a form that it finished, and those of the requests before it.
     led: Vec<goes_on::Led>,
@@ -226,6 +231,8 @@ struct Running {
     past: bool,
     /// Questions of Claude that a workflow of a form can ask before the start.
     asks: Vec<workflows::Ask>,
+    /// The request, what the user was asked, and the keys that were read with vault.get (D106).
+    heard: Vec<String>,
     /// The private results that are no web pages, and what the pages showed.
     strict: Vec<String>,
     seen: forms::Seen,
@@ -628,6 +635,7 @@ impl Agent {
                 self.hub.workflows.update(&w.name, |w| w.asks.iter_mut().filter(|x| x.name == a.name).for_each(|x| x.set(&t)))?;
             }
             r.said.push(t.clone());
+            r.heard.push(a.question.clone());
             said.push(t);
         }
         let state = render::state_block(&self.state_summary(&r.program));
@@ -641,7 +649,8 @@ impl Agent {
         let left = Duration::from_secs(if job.claude { self.cfg.claude_seconds } else { self.cfg.max_seconds });
         let mut trail = crate::sites::Trail::default();
         [self.hub.signer.get(), signer::computer()].iter().for_each(|n| trail.private(n));
-        Running { trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false }
+        let heard = vec![job.text.clone()];
+        Running { heard, trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, sign_told: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -938,6 +947,7 @@ impl Agent {
     fn ask(&mut self, mut r: Running, call: &parse::Call, call_id: i64) -> Result<Flow, Stop> {
         let (text, options) = question(&call.args);
         r.asked += 1;
+        r.heard.push(text.clone());
         self.rec().call_end(call_id, ASKED, "", "")?;
         self.emit(Event::Step(r.job.id, r.step, "question", text.clone()));
         if r.job.claude {
@@ -955,6 +965,9 @@ impl Agent {
             r.made.retain(|m| !conv[m.2].text.contains(&PAST[..40]));
             r.pressed.clear();
         }
+        // The same fill may come again now that the user is asked about it.
+        let conv = &r.conv;
+        r.made.retain(|m| !conv[m.2].text.contains(&crate::actions::HINT_ASK_FIRST[..60]));
         let card = match &r.key {
             // Its window writes the value straight into the keyring; here the key stands in place of the choices.
             Some(Key::Secret(k)) => Card { kind: "secret".into(), questions: vec![(text, vec![k.clone()])] },
@@ -1047,6 +1060,9 @@ impl Agent {
     /// Before the user is asked: the value may be saved already. Else it says how the answer is kept.
     fn from_data(&self, r: &mut Running, args: &[(String, String)]) -> Option<(&'static str, Outcome)> {
         let (text, options) = question(args);
+        if options.is_empty() && vault::wants_password(&text) {
+            return Some(("not run: asked for a password", err("blocked", Some(NO_PASSWORD))));
+        }
         let key = vault::slug(arg(args, "key").unwrap_or(""));
         let v = &self.hub.vault;
         let secret = vault::wants_secret(&text, &key, !options.is_empty());
@@ -1070,7 +1086,7 @@ impl Agent {
                 }
                 None
             }
-            None if vault::may_save(&text, &key) && !v.get(&key).is_some_and(|e| e.secret) => Some(Key::Normal(key)),
+            None if vault::may_learn(&text, &key) && !v.get(&key).is_some_and(|e| e.secret) => Some(Key::Normal(key)),
             None => None,
         };
         None
@@ -1086,7 +1102,7 @@ impl Agent {
             }
             let Some(s) = self.actions.key_of('e', &h).and_then(|k| Spot::from_key(&k)).filter(|s| s.role == "field") else { continue };
             let key = vault::slug(&s.label);
-            if vault::may_save(&s.label, &key) && !crate::browser::id_number(&s.label) && self.hub.vault.get(&key).is_none() {
+            if vault::may_learn(&s.label, &key) && !crate::browser::id_number(&s.label) && self.hub.vault.get(&key).is_none() {
                 self.save_value(r, &key, &v);
                 // So a workflow finds the answer there.
                 r.asks.iter_mut().filter(|a| a.name.starts_with(&key)).for_each(|a| a.name = key.clone());
@@ -1097,6 +1113,11 @@ impl Agent {
     /// The result of a call goes to the model, the record and the window.
     fn settle(&mut self, r: &mut Running, c: Change, mut d: Done) -> Result<(), Stop> {
         self.hub.vault.clean(&mut d.shown);
+        // Claude knows this from its rules.
+        let field = |l: &[Ordered<Scalar>]| l.iter().any(|r| r.get("role").is_some_and(|v| v.to_string() == "password"));
+        if !r.job.claude && matches!(&d.shown.data, Some(Data::Rows(l)) if field(l)) && !std::mem::replace(&mut r.sign_told, true) {
+            d.shown.hint = Some([d.shown.hint.as_deref().unwrap_or(""), SIGN_IN].join(" ").trim().to_string());
+        }
         if let Some(o) = &mut d.to_claude {
             self.hub.vault.clean(o);
         }
@@ -1199,6 +1220,7 @@ impl Agent {
         actions.trail = r.trail.clone();
         actions.in_empty = in_empty;
         actions.for_claude = r.job.claude;
+        actions.asked = r.heard.clone();
         let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, pressed: r.pressed_before.clone(), all: Some(r.all.clone()) };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
@@ -1350,6 +1372,9 @@ impl Agent {
             if same == 2 {
                 self.rec().call_end(call_id, "stopped: repeated call", "", "")?;
                 return Ok(Flow::End(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into() }));
+            }
+            if call.action == "vault.get" {
+                r.heard.extend(arg(&call.args, "key").map(str::to_string));
             }
             self.emit(Event::Step(id, n, "call", describe(&call.action, &self.actions.with_paths(&call.args))));
             let in_web = ["web.", "tabs.", "page."].iter().any(|a| call.action.starts_with(a));
