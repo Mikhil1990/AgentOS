@@ -75,6 +75,13 @@ impl App {
             about = about.push(widget::flex_row(buttons).row_spacing(s.space_xxs).column_spacing(s.space_xs));
             c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(theme::Container::Card));
         }
+        if !self.sites.is_empty() {
+            c = c.push(text::title4("Web sites")).push(text::caption("What I learned about forms while I filled them. No value of yours stands here."));
+        }
+        for (host, what) in &self.sites {
+            let about = widget::column::with_capacity(3).spacing(s.space_xs).push(text::heading(host)).push(selectable_text(what).size(12.0)).push(button::standard("Remove").on_press(Message::ForgetSite(host.clone())));
+            c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(theme::Container::Card));
+        }
         c.into()
     }
 

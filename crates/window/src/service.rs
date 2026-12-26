@@ -12,6 +12,9 @@ pub trait Agent {
     fn claude(&self) -> zbus::Result<bool>;
     fn workflows(&self) -> zbus::Result<Vec<Saved>>;
     fn forget_workflow(&self, name: &str) -> zbus::Result<bool>;
+    /// Host and text of what was learned about the pages of web sites.
+    fn sites(&self) -> zbus::Result<Vec<(String, String)>>;
+    fn forget_site(&self, host: &str) -> zbus::Result<bool>;
     fn cancel(&self, request: i64) -> zbus::Result<bool>;
     fn load(&self) -> zbus::Result<()>;
     /// One answer for each question; true = always use it.

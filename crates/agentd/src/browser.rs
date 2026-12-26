@@ -81,8 +81,8 @@ pub enum Fail {
     Person(String),
     /// From the tool or from Firefox; may hold text of a page, so it is only for the record.
     Tool(String),
-    /// A list that the page draws itself has no line with exactly this text, or more than one.
-    NoOption,
+    /// A list has no line with exactly this text, or more than one. The lines that it shows.
+    NoOption(Vec<String>),
     /// The keyring has no saved password, or is locked.
     NoPassword,
     /// The element is switched off, also after a moment.
@@ -143,6 +143,29 @@ pub struct State {
     /// How the field wants its value: a pattern, or what it shows while it is empty.
     pub format: Option<String>,
     value: Option<String>,
+}
+
+/// A look at a whole page: enough to know it again, and to see what is missing.
+#[derive(Clone)]
+pub struct Outline {
+    pub url: String,
+    pub headings: Vec<String>,
+    pub items: Vec<Item>,
+}
+
+#[derive(Clone)]
+pub struct Item {
+    pub role: &'static str,
+    pub label: String,
+    pub list: bool,
+    pub state: State,
+}
+
+impl Outline {
+    /// Nothing keeps it from going on, as far as can be seen.
+    pub fn ready(&self) -> bool {
+        self.items.iter().all(|i| i.state.problem().is_none())
+    }
 }
 
 impl State {
@@ -277,7 +300,9 @@ const FILE_INPUT: &str = "input[type=file]";
 /// Leaves the field that was just filled, as a person does: some forms save or check a value only then,
 /// and the tool tells them only that something was typed. A fixed text: nothing of the page or the model is in it.
 /// In a web component the real field is inside of it.
-const LEAVE: &str = "(() => { let e = document.activeElement; while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) { e.dispatchEvent(new Event('change', { bubbles: true })); e.blur(); } })()";
+/// While our question window has the focus, the page would not hear that the field was left (D102).
+/// Firefox adds a second `change` to that, which is held back: a form may save each one.
+const LEAVE: &str = "(() => { let e = document.activeElement; while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) { e.dispatchEvent(new Event('change', { bubbles: true })); let left = false; e.addEventListener('blur', () => { left = true; }, { once: true }); e.blur(); if (!left) { const once = (x) => x.stopImmediatePropagation(); addEventListener('change', once, true); e.dispatchEvent(new FocusEvent('blur')); e.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); removeEventListener('change', once, true); } } })()";
 
 /// Reads the state of all fields. A fixed text too.
 const STATE: &str = include_str!("state.js");
@@ -393,6 +418,10 @@ impl Browser {
             DirBuilder::new().recursive(true).mode(0o700).create(d).map_err(say)?;
         }
         let place = profile.to_string_lossy().into_owned();
+        // After a crash of the service the tool may still run and hold on to a Firefox that is gone (D102).
+        if fs::read_dir(&self.sockets).is_ok_and(|mut d| d.next().is_some()) {
+            let _ = self.tool(&["close"], CLOSE_LIMIT, &AtomicBool::new(false));
+        }
         fs::write(profile.join("user.js"), PREFS.replace("{profile}", &place)).map_err(say)?;
         fs::write(profile.join("net.pac"), PAC).map_err(say)?;
         // Copies of files that were given to pages of the last time.
@@ -668,6 +697,18 @@ impl Browser {
             .collect())
     }
 
+    /// The page as a whole, without the finer kinds of its elements.
+    pub fn outline(&mut self, target: &str, cancel: &AtomicBool) -> Result<Outline, Fail> {
+        let (tab, (headings, items)) = self.within(target, cancel, |b| {
+            let v = b.tool(&["snapshot", "-i"], LIMIT, cancel)?;
+            let headings = v["snapshot"].as_str().unwrap_or("").lines().filter_map(node).filter(|n| n.1 == "heading" && !n.2.is_empty()).map(|n| n.2).collect();
+            let l = parts(&v);
+            let states = b.states(&l, cancel)?;
+            Ok((headings, l.into_iter().zip(states).map(|(p, state)| Item { role: p.role, list: p.tool_role == "combobox", label: p.label, state }).collect()))
+        })?;
+        Ok(Outline { url: tab.url, headings, items })
+    }
+
     /// The fields that can keep a form from going on.
     pub fn open_points(&mut self, target: &str, cancel: &AtomicBool) -> Result<Vec<Element>, Fail> {
         let l = self.elements(target, "", 0, MAX_POINTS, cancel)?.2;
@@ -816,7 +857,16 @@ impl Browser {
                 self.pick(s, text, *typed, cancel)?;
                 Value::Null
             }
-            Act::Type { text, list: true, .. } => self.tool(&["select", &at, "--", text], LIMIT, cancel)?,
+            Act::Type { text, list: true, .. } => match self.tool(&["select", &at, "--", text], LIMIT, cancel) {
+                Err(Fail::Tool(e)) if e.contains("option_not_found") => {
+                    // "no" is the line "No".
+                    let l = self.lines_of(&at, cancel)?;
+                    let same: Vec<_> = l.iter().filter(|x| plain(x) == plain(text)).collect();
+                    let [one] = same[..] else { return Err(Fail::NoOption(l)) };
+                    self.tool(&["select", &at, "--", one], LIMIT, cancel)?
+                }
+                r => r?,
+            },
             Act::Type { text, .. } => self.tool(&["fill", &at, "--", text], LIMIT, cancel)?,
         };
         if matches!(a, Act::Type { submit: true, .. }) {
@@ -857,10 +907,41 @@ impl Browser {
 
     /// Chooses a line of a list that the page draws itself, as a person does: with keys, because some
     /// lists open only then, and a text that is only typed is no choice for the page. When there is no
-    /// such line, the list stays open for its first letter, so that its lines can be read.
+    /// such line, its lines are told, and the field is empty again.
     fn pick(&self, s: &Spot, text: &str, typed: bool, cancel: &AtomicBool) -> Result<(), Fail> {
+        let r = self.pick_line(s, text, typed, cancel);
+        if let Err(Fail::NoOption(_)) = &r {
+            let at = self.field_of(s, cancel)?;
+            if typed {
+                self.tool(&["focus", &at], LIMIT, cancel)?;
+                self.tool(&["press", "Control+a"], LIMIT, cancel)?;
+                self.tool(&["press", "Backspace"], LIMIT, cancel)?;
+                // The page may draw its list only a moment later, and it would then stay open for the next field.
+                self.tool(&["wait", "900"], LIMIT, cancel)?;
+                self.tool(&["eval", LEAVE], LIMIT, cancel)?;
+                self.tool(&["wait", "300"], LIMIT, cancel)?;
+            } else {
+                self.tool(&["click", &at], LIMIT, cancel)?;
+            }
+        }
+        r
+    }
+
+    /// The field of a list. An open list can hide all else of the page, so it is closed then.
+    fn field_of(&self, s: &Spot, cancel: &AtomicBool) -> Result<String, Fail> {
+        let find = || Ok(format!("@{}", self.same(&self.tool(&["snapshot", "-i"], LIMIT, cancel)?, s, cancel)?.id));
+        match find() {
+            Err(Fail::Changed) => {
+                self.tool(&["press", "Escape"], LIMIT, cancel)?;
+                find()
+            }
+            r => r,
+        }
+    }
+
+    fn pick_line(&self, s: &Spot, text: &str, typed: bool, cancel: &AtomicBool) -> Result<(), Fail> {
         // Each look at the page numbers its elements anew, and an open list adds some.
-        let field = || Ok(format!("@{}", self.same(&self.tool(&["snapshot", "-i"], LIMIT, cancel)?, s, cancel)?.id));
+        let field = || self.field_of(s, cancel);
         let keys = |t: &str| -> Result<(), Fail> {
             self.tool(&["focus", &field()?], LIMIT, cancel)?;
             self.tool(&["press", "Control+a"], LIMIT, cancel)?;
@@ -868,9 +949,16 @@ impl Browser {
         };
         if typed { keys(text)? } else { self.tool(&["click", &field()?], LIMIT, cancel).map(|_| ())? }
         let line = match self.option(text, cancel) {
-            Err(Fail::NoOption) if typed => {
+            Err(Fail::NoOption(_)) if typed => {
                 keys(&text.chars().take(1).collect::<String>())?;
-                self.option(text, cancel)?
+                match self.option(text, cancel) {
+                    // Not one line begins like that: an empty field shows all of them.
+                    Err(Fail::NoOption(l)) if l.is_empty() => {
+                        self.tool(&["press", "Backspace"], LIMIT, cancel)?;
+                        self.option(text, cancel)?
+                    }
+                    r => r?,
+                }
             }
             r => r?,
         };
@@ -879,7 +967,7 @@ impl Browser {
             self.tool(&["wait", "300"], LIMIT, cancel)?;
             let now = self.tool(&["get", "value", &field()?], LIMIT, cancel)?;
             if now["value"].as_str().is_some_and(|v| plain(v) != plain(text)) {
-                return Err(Fail::NoOption);
+                return Err(Fail::NoOption(vec![]));
             }
         }
         Ok(())
@@ -900,9 +988,21 @@ impl Browser {
             match l.len() {
                 1 => return Ok(l.remove(0)),
                 0 if t.elapsed() < TEXT_WAIT => std::thread::sleep(Duration::from_millis(300)),
-                _ => return Err(Fail::NoOption),
+                _ => {
+                    let l = parts(&v).into_iter().filter(|p| p.tool_role == "option").map(|p| p.label).filter(|l| !l.trim().is_empty());
+                    return Err(Fail::NoOption(l.collect()));
+                }
             }
         }
+    }
+
+    /// The lines of a real list.
+    fn lines_of(&self, at: &str, cancel: &AtomicBool) -> Result<Vec<String>, Fail> {
+        let v = self.tool(&["snapshot", "-i"], LIMIT, cancel)?;
+        let mark = format!("ref={}]", at.trim_start_matches('@'));
+        let l: Vec<(usize, &str, String, &str)> = v["snapshot"].as_str().unwrap_or("").lines().filter_map(node).collect();
+        let Some(i) = l.iter().position(|n| n.3.contains(&mark)) else { return Ok(vec![]) };
+        Ok(l[i + 1..].iter().take_while(|n| n.0 > l[i].0).filter(|n| n.1 == "option" && !n.2.trim().is_empty()).map(|n| n.2.clone()).collect())
     }
 
     /// Firefox may see only its profile, so it gets a copy there: of exactly the file that the user

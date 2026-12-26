@@ -667,10 +667,10 @@ fn a_form_is_filled_with_one_question() {
     let p = w.plan("page.fill", &[("fields", &format!("{cv} = {path}"))]).unwrap();
     fs::write(&file, "another cv").unwrap();
     assert!(!w.yes(&p).ok && !w.h.0.join("browser/profile/sent/1").exists());
-    // A field that fails ends it, and the answer says which.
+    // A list without such a line does not end it: its lines come back.
     let p = w.plan("page.fill", &[("fields", &format!("{land} = Mars\n{name} = Zoe"))]).unwrap();
     let o = w.yes(&p);
-    assert!(!o.ok && o.hint.unwrap().contains("Field 1 of 2") && !w.calls().contains("Zoe"));
+    assert!(!o.ok && o.hint.as_deref().unwrap().starts_with("1 of 2 fields") && w.calls().contains("Zoe") && rows(&o)[0].contains("problem=the list has no such line label=Country") && rows(&o)[0].contains("lines=India"), "{o:?}");
     // A place for a file behind a button: only when the page has exactly one.
     for (n, ok) in [("0", false), ("1", true), ("2", false)] {
         fs::write(w.h.0.join("files"), n).unwrap();
@@ -812,12 +812,66 @@ fn the_real_browser_chooses_from_lists() {
     assert!(o.ok, "{o:?} {}", log(&mut w));
     let t = log(&mut w);
     assert!(["country=India", "state=Maharashtra", "gender=Male"].iter().all(|x| t.contains(x)), "{t}");
-    // No such line: that is said, and the lines can be read then.
+    // No such line: the answer has the lines.
     let e = w.element("b1", "gender");
     let p = w.plan("page.fill", &[("fields", &format!("{e} = Man"))]).unwrap();
-    assert!(!w.yes(&p).ok);
-    let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
-    assert!(all.iter().any(|r| r.contains("label=Male")), "{all:?}");
+    let o = w.yes(&p);
+    assert!(!o.ok && rows(&o)[0].contains("problem=the list has no such line") && rows(&o)[0].contains("lines=Male"), "{o:?}");
+}
+
+/// `form5.html`: 5 pages with one address. The first run learns by its mistakes, and the notes are on the disk
+/// at once; the next one gets them with the page.
+#[test]
+fn the_real_browser_learns_a_form_while_it_works() {
+    let Some(mut w) = real("form5.html") else { return };
+    let store = Arc::new(crate::sites::Store::new(w.h.0.join("workflows")));
+    w.a.sites = Some(store);
+    let read = |w: &mut Web| w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]);
+    let h = |all: &[String], l: &str| all.iter().find(|r| r.contains(&format!("label={l}"))).unwrap_or_else(|| panic!("no {l} in {all:?}"))[2..].split(' ').next().unwrap().to_string();
+    let fill = |w: &mut Web, all: &[String], l: &[(&str, &str)]| {
+        let l: Vec<String> = l.iter().map(|(l, v)| format!("{} = {v}", h(all, l))).collect();
+        let p = w.plan("page.fill", &[("fields", &l.join("\n"))]).unwrap();
+        w.yes(&p)
+    };
+    let next = |w: &mut Web, all: &[String]| {
+        let p = w.plan("page.click", &[("element", &h(all, "Next"))]).unwrap();
+        w.yes(&p)
+    };
+    let folder = w.h.0.join("workflows/sites");
+    let file = || fs::read_dir(&folder).into_iter().flatten().flatten().map(|f| fs::read_to_string(f.path()).unwrap()).collect::<String>();
+    let all = rows(&read(&mut w));
+    let o = fill(&mut w, &all, &[("First name", "Ada"), ("Last name", "Quillfeather"), ("Email", "ada@post.example"), ("Mobile", "+44 7700 900123"), ("Date of birth", "1990-05-07")]);
+    assert!(!o.ok && rows(&o).len() == 1 && file().is_empty(), "{o:?}");
+    assert!(fill(&mut w, &all, &[("Mobile", "447700900123")]).ok);
+    assert!(file().contains("digits_only") && file().contains("finished: 0"), "a solved problem is saved at once: {}", file());
+    let o = next(&mut w, &all);
+    assert!(o.ok && o.data.is_some() && file().contains("finished: 1") && file().contains("next: {label: \"Next\""), "{o:?} {}", file());
+
+    // Two lists; the second opens after the first. A wrong word brings the lines, and the rest is filled.
+    let all = rows(&read(&mut w));
+    let o = fill(&mut w, &all, &[("Country", "Germany"), ("State", "HE"), ("City", "Quillton")]);
+    let r = rows(&o);
+    assert!(!o.ok && r.len() == 1 && r[0].contains("lines=Hesse"), "{r:?}");
+    assert!(fill(&mut w, &all, &[("State", "Hesse")]).ok);
+    assert!(next(&mut w, &all).ok);
+    let text = file();
+    assert!(text.contains("opens_later") && text.contains("choose_line") && text.contains("MMM d, yyyy") && text.matches("finished: 1").count() == 2, "{text}");
+    for x in ["Ada", "Quill", "1990", "900123", "Germany", "Hesse", "post.example"] {
+        assert!(!text.contains(x), "{x} in {text}");
+    }
+
+    // Another request, from the start: the page brings its notes, and is brought by the click.
+    w.a.trail = Default::default();
+    let o = w.run("web.open", &[("url", &format!("{}/form5.html", std::env::var("AGENTOS_SITE").unwrap()))]);
+    let (all, hint) = (rows(&o), o.hint.unwrap());
+    let next_of = h(&all, "Next");
+    assert!(all.len() == 6 && hint.contains(&format!("{} takes only digits.", h(&all, "Mobile"))) && hint.contains(&format!("{next_of} led on when all was filled.")), "{hint}");
+    eprintln!("notes: {} characters: {hint}", hint.len());
+    assert!(fill(&mut w, &all, &[("First name", "Mira"), ("Last name", "Tamm"), ("Email", "mira@post.example"), ("Mobile", "447700900456"), ("Date of birth", "1991-05-07")]).ok);
+    let o = next(&mut w, &all);
+    let (all, hint) = (rows(&o), o.hint.unwrap());
+    assert!(hint.contains("known") && hint.contains(&format!("{} opens only when", h(&all, "State"))) && hint.contains(&format!("{} takes only a line", h(&all, "State"))), "{hint}");
+    assert!(file().contains("finished: 2"));
 }
 
 /// `None` = there is no real browser here.
@@ -940,4 +994,13 @@ fn a_field_that_cannot_be_seen_is_not_called_filled() {
     let p = w.plan("page.fill", &[("fields", &format!("{e} = Rome"))]).unwrap();
     let o = w.yes(&p);
     assert!(!o.ok && rows(&o)[0].contains("problem=cannot be seen") && o.hint.unwrap().starts_with("0 of 1"));
+}
+
+#[test]
+fn more_fields_in_one_line_do_not_go_into_the_first() {
+    let f = |t: &str| crate::actions::fields(&[("fields".into(), t.into())]).into_iter().map(|(h, v)| format!("{h}:{v}")).collect::<Vec<_>>().join("/");
+    assert_eq!(f("e1 = Ada|e2 = Berg | e3=x"), "e1:Ada/e2:Berg/e3:x");
+    assert_eq!(f("e1 = Ada, e22 = Berg; e3 = a=b"), "e1:Ada/e22:Berg/e3:a=b");
+    // Nothing else is a border.
+    assert_eq!(f("e1 = a | b, c; every=1 | e = 2 | e4\nand e5 = 1"), "e1:a | b, c; every=1 | e = 2 | e4\nand e5 = 1");
 }

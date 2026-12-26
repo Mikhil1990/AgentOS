@@ -110,6 +110,9 @@ pub enum Message {
     State(String, &'static str),
     /// Workflow and question: ask it each time again.
     AskAgain(String, String),
+    /// What was learned about web sites, and to remove one of them.
+    Sites(Result<Vec<(String, String)>, String>),
+    ForgetSite(String),
     /// Claude does the request once more that a workflow got wrong.
     Improve(String),
     /// The place in `LOOKS`.
@@ -166,6 +169,7 @@ pub struct App {
     claude: bool,
     workflows: Vec<service::Saved>,
     workflows_problem: String,
+    sites: Vec<(String, String)>,
 }
 
 impl App {
@@ -252,7 +256,7 @@ impl App {
         }
         let top = self.to_start();
         let read = match page {
-            Page::Workflows => self.call(|a| async move { a.workflows().await }, Message::Saved),
+            Page::Workflows => Task::batch([self.call(|a| async move { a.workflows().await }, Message::Saved), self.call(|a| async move { a.sites().await }, Message::Sites)]),
             Page::Changes => self.read_changes(),
             Page::Request(i) => self.read_whole(i),
             // A yes in the question window may have added one.
@@ -532,6 +536,7 @@ impl cosmic::Application for App {
             claude: false,
             workflows: Vec::new(),
             workflows_problem: String::new(),
+            sites: Vec::new(),
         };
         app.set_header_title("AgentOS".into());
         let title = match app.core.main_window_id() {
@@ -678,6 +683,17 @@ impl cosmic::Application for App {
             }
             Message::Saved(Ok(list)) => (self.workflows, self.workflows_problem) = (list, String::new()),
             Message::Saved(Err(e)) => self.workflows_problem = e,
+            Message::Sites(Ok(list)) => self.sites = list,
+            Message::Sites(Err(e)) => self.workflows_problem = e,
+            Message::ForgetSite(host) => {
+                return self.call(
+                    |a| async move {
+                        a.forget_site(&host).await?;
+                        a.sites().await
+                    },
+                    Message::Sites,
+                );
+            }
             Message::Forget(name) => {
                 return self.workflow(move |a| async move { a.forget_workflow(&name).await });
             }

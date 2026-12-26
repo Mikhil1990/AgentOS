@@ -30,6 +30,7 @@ mod queue;
 mod record;
 mod search;
 mod shape;
+mod sites;
 mod sheets;
 mod tool;
 mod workflows;
@@ -86,6 +87,7 @@ struct Service {
     areas: Vec<String>,
     /// The actions that a saved workflow may use now.
     vocab: agentos_core::vocab::Vocab,
+    sites: Arc<sites::Store>,
 }
 
 /// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked
@@ -237,6 +239,16 @@ impl Service {
     /// The local model no longer uses this workflow. The file goes to the folder `old`.
     fn forget_workflow(&self, name: &str) -> fdo::Result<bool> {
         self.hub.workflows.remove(name, clock::now()).map_err(oops)
+    }
+
+    /// What was learned about the pages of web sites: host and text.
+    fn sites(&self) -> Vec<(String, String)> {
+        self.sites.all()
+    }
+
+    /// Removes the notes of one site. False when there are none.
+    fn forget_site(&self, host: &str) -> fdo::Result<bool> {
+        self.sites.remove(host).map_err(oops)
     }
 
     /// `new`, `checked` or `paused`; the local model does not get a paused one. False when there is none.
@@ -548,8 +560,10 @@ fn run() -> Result<(), String> {
         style: look::Look::new(cfg_path.with_file_name("look")),
         signer: signer::Signer::new(cfg_path.with_file_name("name")),
     });
+    let notes = Arc::new(sites::Store::new(data.join("workflows")));
+    acts.sites = Some(notes.clone());
     let agent = Agent::new(cfg, acts, hub.clone())?;
-    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders, claude: agent.has_claude(), areas: agent.areas(), vocab: agent::vocab()? };
+    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders, claude: agent.has_claude(), areas: agent.areas(), vocab: agent::vocab()?, sites: notes };
     let conn = zbus::block_on(async { zbus::connection::Builder::session().allow_name_replacements(false).replace_existing_names(false).name("org.agentos.Agent1").serve_at(PATH, service).build().await }).map_err(|e| format!("D-Bus: {e}"))?;
 
     std::thread::spawn(move || {

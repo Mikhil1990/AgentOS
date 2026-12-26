@@ -440,15 +440,18 @@ impl Hub {
         }
         // That there is no event says when the user is free, so it needs the yes too.
         let nothing = w.action == "calendar.find" && d.shown.error.as_deref() == Some("not_found");
-        if (!d.shown.ok && !nothing) || is_change(&w.action) {
-            d.to_claude = Some(if d.shown.ok { claude::made(&w.action, &d.shown) } else { claude::bare(&w.action, &d.shown) });
+        let page = claude::has_page(&w.action, &d.shown);
+        // Without a yes to the text of a page Claude still hears that the step itself was done.
+        let without = if (!d.shown.ok && !nothing) || is_change(&w.action) { if d.shown.ok { claude::made(&w.action, &d.shown) } else { claude::bare(&w.action, &d.shown) } } else { claude::refused(&w.action) };
+        if ((!d.shown.ok && !nothing) || is_change(&w.action)) && !page {
+            d.to_claude = Some(without);
             return Ok(d);
         }
         let exact = render::result_text(&d.shown, &crate::agent::vocab()?, Format::B)?;
         let text = claude::readable(&d.shown);
         // What the window cannot show whole is not sent.
         if visible(&text, true).chars().count() > approval::MAX_TEXT {
-            d.to_claude = Some(err("invalid_arg", Some("This is too long for one question to the user. Read a smaller part.")));
+            d.to_claude = Some(if page { without } else { err("invalid_arg", Some("This is too long for one question to the user. Read a smaller part.")) });
             return Ok(d);
         }
         let known = guard(sent).get(&exact).copied();
@@ -461,6 +464,7 @@ impl Hub {
                     Some(p) if w.action == "email.get" => format!("your mail {p}"),
                     Some(p) if mail => format!("your mail ({p})"),
                     Some(p) => p.to_string(),
+                    None if page => "the web page after this step".into(),
                     None if w.action == "tabs.get" => format!("the web page {}", arg(&args, "tab").unwrap_or("")),
                     None if mail => "your mail (inbox)".into(),
                     None if w.action == "calendar.find" => "your calendar".into(),
@@ -484,7 +488,7 @@ impl Hub {
                 let yes = match self.ask_step(w, &format!("Send to Anthropic: {from}"), question, false) {
                     Err(e) => {
                         self.rec().event(Some(w.request), "release not asked", &e)?;
-                        d.to_claude = Some(claude::refused(&w.action));
+                        d.to_claude = Some(without);
                         return Ok(d);
                     }
                     Ok(None) => return Err(Stop::Cancelled),
@@ -496,7 +500,7 @@ impl Hub {
                 yes
             }
         };
-        d.to_claude = Some(if yes { d.shown.clone() } else { claude::refused(&w.action) });
+        d.to_claude = Some(if yes { d.shown.clone() } else { without });
         Ok(d)
     }
 

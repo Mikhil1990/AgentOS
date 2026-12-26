@@ -178,6 +178,8 @@ struct Running {
     sites: Vec<String>,
     /// The user refused a step, and nothing worked after it: there is no way to learn from.
     refused: bool,
+    /// What it did in web pages, for the notes (D102).
+    trail: crate::sites::Shared,
 }
 
 /// What a request waits for while it stands aside.
@@ -532,7 +534,9 @@ impl Agent {
 
     fn fresh(&self, job: Job, program: String, conv: Vec<Msg>) -> Running {
         let left = Duration::from_secs(if job.claude { self.cfg.claude_seconds } else { self.cfg.max_seconds });
-        Running { job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false }
+        let mut trail = crate::sites::Trail::default();
+        [self.hub.signer.get(), signer::computer()].iter().for_each(|n| trail.private(n));
+        Running { trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -714,7 +718,7 @@ impl Agent {
         r.read |= out.ok;
         // A click can open a new tab.
         if let ("web.open" | "page.click" | "page.type" | "page.fill", Some(Data::Rows(rows))) = (call.action.as_str(), &out.data) {
-            r.tabs.extend(rows.iter().filter_map(|x| x.get("h").map(ToString::to_string)).filter(|h| h.starts_with('b')));
+            r.tabs.extend(rows.iter().flat_map(|x| [x.get("h"), x.get("tab")]).flatten().map(ToString::to_string).filter(|h| h.starts_with('b')));
         }
         if let ("web.find", true, Some(Data::Rows(rows))) = (call.action.as_str(), out.ok, &out.data) {
             r.found.push((rows.iter().filter_map(|x| x.get("url").map(ToString::to_string)).collect(), OPEN_FOUND));
@@ -726,6 +730,8 @@ impl Agent {
         }
         match call.action.as_str() {
             "tabs.get" if out.ok => r.pressed.clear(),
+            // The next page came with the answer.
+            "page.click" if out.ok && claude::has_page(&call.action, &out) => r.pressed.clear(),
             "page.click" if policy != STALE => r.pressed.push(call.args.clone()),
             _ => {}
         }
@@ -762,6 +768,7 @@ impl Agent {
         let id = r.job.id;
         self.actions.cancel = r.job.cancel.clone();
         let mut actions = self.actions.twin()?;
+        actions.trail = r.trail.clone();
         actions.in_empty = in_empty;
         actions.for_claude = r.job.claude;
         let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, all: Some(r.all.clone()) };
@@ -923,6 +930,7 @@ impl Agent {
                 // As it is before the reading: a change during it counts as later.
                 let file = if call.action == "files.read" { self.actions.guard.check(&self.actions.resolve(arg(&call.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
                 self.actions.cancel = cancel.clone();
+                self.actions.trail = r.trail.clone();
                 let mut d = self.actions.look(&r.job.text, &call.action, &call.args, !r.no_folder.load(Ordering::Relaxed));
                 if let Some(i) = found {
                     r.found[i].1 -= 1;

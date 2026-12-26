@@ -23,6 +23,11 @@ pub fn fit(text: &str, format: &str) -> Fit {
     }
 }
 
+/// Is this a pattern of a date, and nothing else?
+pub fn is_pattern(format: &str) -> bool {
+    format.len() < 40 && pattern(format).is_some()
+}
+
 /// Letters and what is between them: runs of the same kind.
 fn runs(t: &str) -> Vec<String> {
     let kind = |c: char| if c.is_ascii_digit() { 1 } else if c.is_alphabetic() { 2 } else { 3 };

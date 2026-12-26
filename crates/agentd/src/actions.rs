@@ -14,13 +14,14 @@ use agentos_core::format::{fmt_size, is_type};
 use agentos_core::render::json_str;
 use agentos_core::types::{Data, Ordered, Outcome, Scalar};
 
-use crate::browser::{self, Act, Address, Aim, Fail, Spot};
+use crate::browser::{self, Act, Address, Aim, Fail, Outline, Spot, address};
 use crate::changes::Web;
 use crate::claude_logs::Logs;
 use crate::clock::{self, Clock};
 use crate::convert::{Converters, Doc, MAX_DOC};
 use crate::guard::{Guard, Refused, Wish, holds_private_key};
 use crate::search;
+use crate::sites;
 use crate::tool::{Broken, Helper};
 
 /// The actions that work now, by name. The list never changes during a run, so the server can reuse
@@ -69,6 +70,8 @@ const PATHS: [&str; 5] = ["file", "folder", "path", "source", "dest"];
 pub const MAX_ROWS: usize = 10;
 /// A form has many fields, and `page.fill` takes them together.
 const MAX_ELEMENTS: usize = 30;
+/// So long the next page of a form gets to come after a press.
+const LEADS_ON: Duration = Duration::from_secs(3);
 const MAX_LINES: usize = 50;
 /// Claude reads far more of a web page at once than the local model, which has little room (D99): lines or
 /// elements, and characters, so that the question "Send this to Anthropic?" can still show all of it.
@@ -85,16 +88,37 @@ const HINT_SECRET: &str = "This may hold a secret, so the assistant may not read
 const HINT_BINARY: &str = "This is not a text file, a PDF, or a Word, Excel or LibreOffice document. Tell the user.";
 const HINT_NO_OFFICE: &str = "PDF and office files cannot be read, because the converters are not installed. Tell the user.";
 const HINT_NO_TAB: &str = "There is no such tab. Call tabs.find and use its handle.";
+const NO_LINE: &str = "the list has no such line";
 const HINT_NO_ELEMENT: &str = "There is no such element now, or the page changed. Call tabs.get with what=elements and use a handle from it.";
 const HINT_NO_PAGE: &str = "No page is open in the AgentOS browser window. The user's own Firefox cannot be seen. Open a page with web.open, or tell the user.";
 const HINT_OWN: &str = "The site may refuse a browser that a program runs. Do not try again: call web.open with the same url and where=own_browser, and the user can go on there.";
 const HINT_PRIVATE: &str = "This is an address of this computer or the home network, which the assistant may not open. Tell the user.";
 const HINT_TOOLS: &str = "There are no other tools yet. Use a listed tool, or tell the user it is not possible yet.";
 
+/// One line with more fields in it, as the local model writes them now and then: `e1 = Anna | e2 = Berg`.
+/// Else all of it would go into the first field (D102).
+fn parted(line: &str) -> Vec<&str> {
+    let begins = |t: &str| {
+        let t = t.trim_start().strip_prefix('e').unwrap_or("");
+        let rest = t.trim_start_matches(|c: char| c.is_ascii_digit());
+        rest.len() < t.len() && rest.trim_start().starts_with('=')
+    };
+    if !begins(line) {
+        return vec![line];
+    }
+    let (mut l, mut from) = (Vec::new(), 0);
+    for (i, _) in line.match_indices(['|', ';', ',']).filter(|(i, _)| begins(&line[i + 1..])) {
+        l.push(&line[from..i]);
+        from = i + 1;
+    }
+    l.push(&line[from..]);
+    l
+}
+
 /// The lines `e5 = value` of `page.fill`. A line that does not start like that belongs to the value before it.
 pub fn fields(args: &[(String, String)]) -> Vec<(String, String)> {
     let mut l: Vec<(String, String)> = Vec::new();
-    for line in arg(args, "fields").unwrap_or("").lines() {
+    for line in arg(args, "fields").unwrap_or("").lines().flat_map(parted) {
         let start = line.split_once('=').map(|(h, v)| (h.trim(), v.trim())).filter(|(h, _)| h.strip_prefix('e').is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())));
         match (start, l.last_mut()) {
             (Some((h, v)), _) => l.push((h.into(), v.into())),
@@ -152,6 +176,9 @@ pub struct Actions {
     pub calendar: Option<Helper>,
     /// What Claude did before. Only the local model gets it.
     pub logs: Option<Logs>,
+    /// What was learned about the pages of a site (D102), and what this request has tried there.
+    pub sites: Option<Arc<sites::Store>>,
+    pub trail: sites::Shared,
     /// Stops a slow page.
     pub cancel: Arc<AtomicBool>,
     /// Shared with the changes that run beside the model.
@@ -198,12 +225,12 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, for_claude: false, searx: None, mail: None, calendar: None, logs: None, cancel: Arc::default(), handles: Arc::default() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, for_claude: false, searx: None, mail: None, calendar: None, logs: None, sites: None, trail: Default::default(), cancel: Arc::default(), handles: Arc::default() })
     }
 
     /// For another thread: the same settings and the same handles.
     pub fn twin(&self) -> Result<Actions, String> {
-        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, for_claude: self.for_claude, searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), logs: self.logs.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
+        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, for_claude: self.for_claude, searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), logs: self.logs.clone(), sites: self.sites.clone(), trail: self.trail.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
     }
 
     fn handles(&self) -> MutexGuard<'_, Handles> {
@@ -608,7 +635,8 @@ impl Actions {
             Fail::Changed => plain(err("not_found", Some(HINT_NO_ELEMENT))),
             Fail::Disabled => plain(err("failed", Some("This is disabled now, so nothing was done. Look with tabs.get, what=elements: flags says which required fields are empty."))),
             Fail::NoPassword => plain(err("failed", Some("There is no saved password in the keyring, or it is locked. The user has to type it in the browser window. Tell the user."))),
-            Fail::NoOption => plain(err("failed", Some("The list of the page has no line with exactly this text, or more than one. It may be open now, and a text may stand in the field: look with tabs.get, what=elements, and click the right line."))),
+            Fail::NoOption(l) if l.is_empty() => plain(err("failed", Some("The list of the page has no line with exactly this text, or more than one. Look with tabs.get, what=elements, and click the right line."))),
+            Fail::NoOption(l) => plain(Outcome { data: Some(Data::Rows(vec![Ordered(vec![("problem".into(), Scalar::Text(NO_LINE.into())), ("lines".into(), Scalar::Text(joined(&l)))])])), ..err("failed", Some("Take one of the lines in data, word for word.")) }),
             Fail::Person(url) => plain(err("unavailable", Some(&format!("The search site wants proof that a person is searching, so there are no results. This does not mean that nothing exists. Do not search again. Tell the user; web.open with url={url} and where=own_browser opens the search in the user's own browser.")))),
             Fail::Late => plain(err("unavailable", Some("The page did not load in time. It may be there by now: look with tabs.find, or tell the user."))),
             Fail::Cancelled => plain(err("unavailable", Some("The user stopped it."))),
@@ -711,7 +739,65 @@ impl Actions {
                 Ordered(r)
             })
             .collect();
-        plain(Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), ..blank(true) })
+        let hint = self.notes(&tab, &es);
+        plain(Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), hint, ..blank(true) })
+    }
+
+    /// What was learned earlier about these elements (D102).
+    fn notes(&self, tab: &browser::Tab, es: &[browser::Element]) -> Option<String> {
+        let site = self.sites.as_ref()?.read(&address(&tab.url).ok()?.host)?;
+        let now = self.outline(&tab.target)?;
+        let there: Vec<_> = es
+            .iter()
+            .map(|e| {
+                let s = Spot { target: tab.target.clone(), place: e.place.clone(), url: tab.url.clone(), role: e.role.into(), label: e.label.clone() };
+                (self.handle_for('e', &s.key()), e.label.clone(), e.role, e.state.format.is_some())
+            })
+            .collect();
+        self.trail.lock().unwrap_or_else(|p| p.into_inner()).notes(&site, &now, &there)
+    }
+
+    /// The page as a whole; nothing when it cannot be read.
+    fn outline(&self, target: &str) -> Option<Outline> {
+        self.sites.as_ref()?;
+        self.browse(self.with_tab(target), |b, c| b.outline(target, c)).ok()
+    }
+
+    /// Notes are a help: a request goes on without them.
+    fn note(&self, f: impl FnOnce(&sites::Store, &mut sites::Trail) -> Result<(), String>) {
+        if let Some(s) = &self.sites
+            && let Err(e) = f(s, &mut self.trail.lock().unwrap_or_else(|p| p.into_inner()))
+        {
+            eprintln!("{e}");
+        }
+    }
+
+    /// When a page that is known opens, the result brings it along with its notes, so nobody has to read it first.
+    fn with_known(&mut self, mut d: Done, tab: &browser::Tab, now: Option<Outline>) -> Done {
+        let Some(now) = now.or_else(|| self.outline(&tab.target)).filter(|o| self.known(&tab.url, o)) else { return d };
+        let h = self.handle_for('b', &tab.target);
+        let said = d.shown.hint.clone().filter(|h| h.contains("another site")).unwrap_or_default();
+        let page = self.tabs_get(&[("tab".into(), h.clone()), ("what".into(), "elements".into())]);
+        if page.shown.ok {
+            // What was said about the address stays; that the page has to be read does not.
+            d.shown.hint = Some(format!("{said} This page is known: its links, buttons and fields are in data, so you need not read them again. {}", page.shown.hint.unwrap_or_default()).trim().to_string());
+            (d.shown.data, d.shown.more) = (page.shown.data, page.shown.more);
+        }
+        // A page with nothing to fill is there to be read.
+        if !now.items.iter().any(|i| ["field", "checkbox"].contains(&i.role)) {
+            let page = self.tabs_get(&[("tab".into(), h)]);
+            if page.shown.ok {
+                d.full = format!("{}\n{}", d.full, page.full);
+                (d.shown.text, d.shown.more) = (page.shown.text, page.shown.more);
+                d.shown.hint = Some(format!("{said} This page is known: its text came along, so you need not read it again.").trim().to_string());
+            }
+        }
+        d
+    }
+
+    /// Is there a note about this page?
+    fn known(&self, url: &str, now: &Outline) -> bool {
+        address(url).ok().and_then(|a| self.sites.as_ref()?.read(&a.host)).is_some_and(|s| sites::knows(&s, now))
     }
 
     fn tabs_focus(&mut self, args: &[(String, String)]) -> Done {
@@ -773,6 +859,12 @@ impl Actions {
             Web::Fill { fields } => return self.fill(fields, changed),
             Web::Act { spot, act } => (spot, act),
         };
+        let host = address(&spot.url).map(|a| a.host).unwrap_or_default();
+        let presses = matches!(act, Act::Click) && ["button", "submit"].contains(&spot.role.as_str());
+        let before = if presses { self.outline(&spot.target).filter(|o| o.items.iter().any(|i| i.role != "link" && i.role != "button") || self.known(&spot.url, o)) } else { None };
+        if let Act::Type { text, .. } | Act::Pick { text, .. } = act {
+            self.trail.lock().unwrap_or_else(|p| p.into_inner()).private(text);
+        }
         match self.browse(self.with_tab(&spot.target), |b, c| b.act(spot, act, c)) {
             Ok(None) => plain(Outcome { changed: Some(changed.into()), hint: Some("The page closed its tab. Tell the user.".into()), ..blank(true) }),
             Ok(Some((tab, new))) => {
@@ -785,7 +877,24 @@ impl Actions {
                 };
                 let full = format!("{}\n{}", tab.url, tab.title);
                 let data = self.tab_rows(std::slice::from_ref(&tab));
-                Done { shown: Outcome { changed: Some(changed.into()), data: Some(data), hint: hint.map(str::to_string), ..blank(true) }, full, policy: "allow", wish: None, to_claude: None }
+                let d = Done { shown: Outcome { changed: Some(changed.into()), data: Some(data), hint: hint.map(str::to_string), ..blank(true) }, full, policy: "allow", wish: None, to_claude: None };
+                if new || !matches!(act, Act::Click) {
+                    return d;
+                }
+                // A page that is drawn by itself may come a moment later.
+                let mut after = self.outline(&tab.target);
+                let t = std::time::Instant::now();
+                let ready = before.as_ref().is_some_and(Outline::ready);
+                while ready && t.elapsed() < LEADS_ON && before.as_ref().zip(after.as_ref()).is_some_and(|(b, a)| sites::same_page(b, a)) {
+                    std::thread::sleep(std::time::Duration::from_millis(400));
+                    after = self.outline(&tab.target);
+                }
+                let Some(now) = after else { return d };
+                match &before {
+                    Some(b) if ready => self.note(|s, t| t.pressed(s, &host, &spot.label, b, &now)),
+                    _ => {}
+                }
+                if before.as_ref().is_some_and(|b| sites::same_page(b, &now)) { d } else { self.with_known(d, &tab, Some(now)) }
             }
             // It may have happened all the same.
             Err(d) if d.shown.error.as_deref() == Some("unavailable") => Done { shown: err("failed", Some("The browser did not say whether it worked. Read the page with tabs.get, and tell the user.")), ..d },
@@ -793,32 +902,74 @@ impl Actions {
         }
     }
 
-    /// Fills the fields one after the other, and stops at the first that does not work.
+    /// Fills the fields one after the other. A list without such a line does not end it: its lines come
+    /// back with the answer. Anything else that does not work ends it.
     fn fill(&mut self, fields: &[(Spot, Act)], changed: &str) -> Done {
+        let target = fields.first().map(|f| f.0.target.clone()).unwrap_or_default();
+        let host = fields.first().and_then(|f| address(&f.0.url).ok()).map(|a| a.host).unwrap_or_default();
+        if let Some(o) = self.outline(&target) {
+            self.trail.lock().unwrap_or_else(|p| p.into_inner()).before(o);
+        }
+        let mut lines: HashMap<usize, Vec<String>> = HashMap::new();
+        let mut end = None;
         for (i, (spot, act)) in fields.iter().enumerate() {
-            let r = self.browse(self.with_tab(&spot.target), |b, c| b.act(spot, act, c));
+            let r = self.browse(self.with_tab(&spot.target), |b, c| match b.act(spot, act, c) {
+                Err(Fail::NoOption(l)) => Ok(Err(l)),
+                r => r.map(Ok),
+            });
             let why = match r {
-                Ok(Some((tab, false))) if tab.url == spot.url => continue,
-                Ok(_) if i + 1 == fields.len() => continue,
-                Ok(_) => "the page went on to another one".to_string(),
+                Ok(Err(l)) => {
+                    lines.insert(i, l);
+                    continue;
+                }
+                Ok(Ok(Some((tab, false)))) if tab.url == spot.url => continue,
+                Ok(Ok(_)) if i + 1 == fields.len() => continue,
+                Ok(Ok(_)) => "the page went on to another one".to_string(),
                 Err(d) => format!("{} {}", d.shown.error.unwrap_or_default(), d.full),
             };
-            let hint = format!("Field {} of {} in your list did not work. Those before it are filled, those after it are not. Look with tabs.get, what=elements, and go on from there.", i + 1, fields.len());
-            return Done { full: why, ..plain(err("failed", Some(&hint))) };
+            end = Some((i, why));
+            break;
         }
+        let done = &fields[..end.as_ref().map_or(fields.len(), |e| e.0)];
         // The page is asked, not the tool: a field can show a text that the page did not take.
-        let target = fields.first().map(|f| f.0.target.clone()).unwrap_or_default();
         let gone = self.browse(self.with_tab(&target), |b, c| b.tab(&target, c)).map_or(true, |t| fields.iter().any(|f| f.0.url != t.url));
-        if !gone {
-            let l = match self.browse(self.with_tab(&target), |b, c| b.check(&target, fields, c)) {
+        let mut rows = Vec::new();
+        if !gone && !done.is_empty() {
+            let l = match self.browse(self.with_tab(&target), |b, c| b.check(&target, done, c)) {
                 Ok(l) => l,
                 Err(d) => return Done { full: d.full, ..plain(err("failed", Some("The fields were filled, but it cannot be seen whether the page took them. Look with tabs.get, what=elements."))) },
             };
-            let rows: Vec<_> = fields.iter().zip(l).filter_map(|((s, _), r)| r.map(|(why, state)| self.trouble(s, why, &state))).collect();
-            if !rows.is_empty() {
-                let hint = format!("{} of {} fields are filled. Those in data are not, or it cannot be seen: look with tabs.get, what=elements, and write them in the form that flags says.", fields.len() - rows.len(), fields.len());
-                return plain(Outcome { data: Some(Data::Rows(rows)), ..err("failed", Some(&hint)) });
+            let mut tried = Vec::new();
+            for (i, ((spot, act), r)) in done.iter().zip(l).enumerate() {
+                let r = if lines.contains_key(&i) { Some((NO_LINE, r.map(|x| x.1).unwrap_or_default())) } else { r };
+                let text = match act {
+                    Act::Type { text, .. } | Act::Pick { text, .. } => Some(text.as_str()),
+                    _ => None,
+                };
+                let list = matches!(act, Act::Pick { .. } | Act::Type { list: true, .. });
+                // What cannot be seen is no fact.
+                if !r.as_ref().is_some_and(|x| x.0 == "cannot be seen") {
+                    tried.push(sites::Tried { label: &spot.label, text, pick: list, ok: r.is_none() });
+                }
+                let Some((why, state)) = r else { continue };
+                let mut row = self.trouble(spot, why, &state);
+                if let Some(l) = lines.get(&i).filter(|l| !l.is_empty()) {
+                    row.0.push(("lines".into(), Scalar::Text(joined(l))));
+                }
+                rows.push(row);
             }
+            if let Some(now) = self.outline(&target) {
+                self.note(|s, t| t.filled(s, &host, &now, &tried));
+            }
+        }
+        if let Some((i, why)) = end {
+            let hint = format!("Field {} of {} in your list did not work. Those before it are filled{}, those after it are not. Look with tabs.get, what=elements, and go on from there.", i + 1, fields.len(), if rows.is_empty() { "" } else { ", but not those in data" });
+            return Done { full: why, ..plain(Outcome { data: (!rows.is_empty()).then_some(Data::Rows(rows)), ..err("failed", Some(&hint)) }) };
+        }
+        if !rows.is_empty() {
+            let list = if lines.is_empty() { "" } else { " Where data has lines, take one of them, word for word." };
+            let hint = format!("{} of {} fields are filled. Those in data are not, or it cannot be seen: call page.fill again for these only, in the form that flags says.{list}", fields.len() - rows.len(), fields.len());
+            return plain(Outcome { data: Some(Data::Rows(rows)), ..err("failed", Some(&hint)) });
         }
         let checked = match () {
             () if gone => "The page is another one now, so the fields could not be checked.",
@@ -891,7 +1042,8 @@ impl Actions {
         };
         let data = self.tab_rows(std::slice::from_ref(&p.tab));
         let full = format!("{} {}\n{}", p.status.unwrap_or(0), p.tab.url, p.tab.title);
-        Done { shown: Outcome { changed: Some(format!("opened {url}")), data: Some(data), hint, ..blank(true) }, full, policy: "allow: the address is in the request", wish: None, to_claude: None }
+        let d = Done { shown: Outcome { changed: Some(format!("opened {url}")), data: Some(data), hint, ..blank(true) }, full, policy: "allow: the address is in the request", wish: None, to_claude: None };
+        if p.status.is_some_and(|s| s >= 400) { d } else { self.with_known(d, &p.tab, None) }
     }
 
     /// The newest files in the allowed folders, for the state summary: handle, path, time.
@@ -1027,6 +1179,12 @@ pub fn web_address(args: &[(String, String)]) -> Result<Address, Done> {
 
 /// A field that the service never fills in.
 pub const HINT_USER_ONLY: &str = "This field is for a password, a code or card data. The assistant may not fill it in; the user has to do it in the browser window. Tell the user.";
+
+/// The lines of a list as one text.
+fn joined(l: &[String]) -> String {
+    let more = if l.len() > MAX_ELEMENTS { format!(" | ({} more)", l.len() - MAX_ELEMENTS) } else { String::new() };
+    l.iter().take(MAX_ELEMENTS).map(|x| cut(x)).collect::<Vec<_>>().join(" | ") + &more
+}
 
 fn cut(s: &str) -> String {
     s.chars().take(MAX_CHARS).collect()

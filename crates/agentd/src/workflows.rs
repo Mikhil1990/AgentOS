@@ -388,7 +388,7 @@ impl Store {
 
     fn files(&self) -> Vec<PathBuf> {
         let list = |p: &Path| fs::read_dir(p).into_iter().flatten().flatten().map(|f| f.path()).collect::<Vec<_>>();
-        let areas = list(&self.0).into_iter().filter(|p| p.is_dir() && !p.ends_with(OLD));
+        let areas = list(&self.0).into_iter().filter(|p| p.is_dir() && !p.ends_with(OLD) && !p.ends_with(crate::sites::FOLDER));
         let mut v: Vec<_> = areas.flat_map(|a| list(&a)).filter(|p| p.extension().is_some_and(|x| x == "yaml")).collect();
         v.sort();
         v
@@ -536,6 +536,10 @@ mod tests {
         assert!(s.all(&v, &MAY).is_empty());
         let mut w = good();
         assert!(s.save(&mut w, 5).unwrap().ends_with("web/look-up-a-fact.yaml"));
+        // The notes about sites are no workflows.
+        fs::create_dir_all(h.0.join("workflows/sites")).unwrap();
+        fs::write(h.0.join("workflows/sites/a.example.yaml"), w.to_yaml()).unwrap();
+        assert_eq!(s.files().len(), 1);
         let back = &s.all(&v, &MAY)[0];
         assert_eq!((back.block(&[]), &back.when, &back.examples, back.state), (w.block(&[]), &w.when, &w.examples, State::New));
         w.title = "Better".into();

@@ -383,6 +383,15 @@ const IN_PAGES: [&str; 6] = ["Quillfeather", "4711", "Inbox of", "/konto", "Zanz
 const TREE: &str = r#"{"refs":{"e1":{"role":"button","name":"NAME"},"e6":{"role":"textbox","name":"FIELD"}},"snapshot":"- main\n  - paragraph\n    - StaticText \"TEXT\"\n  - button \"NAME\" [ref=e1]\n  - textbox \"FIELD\" [ref=e6]"}"#;
 
 fn with_pages(request: &str, calls: &[String], says: &[&str]) -> World {
+    pages(request, calls, says, false)
+}
+
+/// As above, and the page of the user is known already (D102).
+fn with_notes(request: &str, calls: &[String], says: &[&str]) -> World {
+    pages(request, calls, says, true)
+}
+
+fn pages(request: &str, calls: &[String], says: &[&str], known: bool) -> World {
     let mut web = web();
     let h = web.h.0.clone();
     let e = h.join("e");
@@ -395,6 +404,18 @@ fn with_pages(request: &str, calls: &[String], says: &[&str]) -> World {
     fs::write(e.join("next"), r#"{"tabs":[{"tabId":"t1","targetId":"E","title":"Tower","url":"https://wiki.example/tower","active":true}]}"#).unwrap();
     fs::write(e.join("results"), serde_json::json!({"result": r#"[{"title":"Tower","url":"https://wiki.example/tower","snippet":"high"}]"#}).to_string()).unwrap();
     web.a.empty = Some(Arc::new(std::sync::Mutex::new(second)));
+    if known {
+        let s = crate::sites::Store::new(h.join("data/workflows"));
+        let mut b = web.a.browser.as_ref().unwrap().lock().unwrap();
+        let never = std::sync::atomic::AtomicBool::new(false);
+        b.open("https://tea.example/", &never).unwrap();
+        let now = b.outline("B", &never).unwrap();
+        drop(b);
+        let t = |ok| crate::sites::Tried { label: "Zanzibar code", text: Some(if ok { "1" } else { "a" }), pick: false, ok };
+        let mut trail = crate::sites::Trail::default();
+        [false, true].iter().for_each(|ok| trail.filled(&s, "tea.example", &now, &[t(*ok)]).unwrap());
+        web.a.sites = Some(Arc::new(s));
+    }
     for (i, s) in says.iter().enumerate() {
         fs::write(h.join(format!("say.{}", i + 1)), format!("{s}\n")).unwrap();
     }
@@ -498,4 +519,35 @@ fn next_may_be_pressed_on_each_page_of_a_form() {
     ];
     let w = with_pages("Look at https://tea.example/ for me", &calls, &["allow"; 8]);
     assert_eq!(w.one("select group_concat(policy, ' | ') from (select substr(policy, 1, 26) as policy from calls where action = 'page.click' order by id)"), "ask: yes | ask: yes | not run: repeated call");
+}
+
+#[test]
+fn a_known_page_that_a_click_brings_needs_the_yes_too() {
+    let click = [call("web.open", &[("url", "https://tea.example/")]), call("tabs.get", &[("tab", "b2"), ("what", "elements"), ("match", "bill")]), call("page.click", &[("element", "e2")])];
+    let run = |says: &[&str]| {
+        with_notes("Look at https://tea.example/ for me", &click, says)
+    };
+    // The open page is known, so it comes with the answer, and that text is asked about.
+    let w = run(&["deny", "deny", "allow", "deny"]);
+    no_page_in(&w);
+    let p = w.prompts();
+    assert!(p[1].contains("\"ok\":true") && p[1].contains("\"handle\":\"b") && !p[1].contains("\"handle\":\"e"), "the step itself is told: {}", p[1]);
+    assert!(p[1].contains("did not send you the text") && !p[1].contains("in data") && !p[1].contains("digits"), "{}", p[1]);
+    let w = run(&["allow", "allow", "allow", "allow"]);
+    assert!(w.prompts()[1].contains("Zanzibar code") && w.prompts()[1].contains("This page is known"), "{}", w.prompts()[1]);
+    assert!(w.file("question.1").contains("Zanzibar code"), "the window showed it");
+}
+
+#[test]
+fn the_text_of_a_page_that_came_with_a_click_is_page_text() {
+    let row = |l: &[(&str, &str)]| Ordered(l.iter().map(|(k, v)| (k.to_string(), Scalar::Text(v.to_string()))).collect());
+    let o = |data, text: Option<&str>| Outcome { ok: true, data: Some(Data::Rows(vec![data])), text: text.map(String::from), hint: Some("its text came along".into()), ..claude::made("web.open", &err("", None)) };
+    let tab = o(row(&[("h", "b1"), ("title", "Welcome, Mira")]), Some("Born 3 May"));
+    for action in ["page.click", "page.fill", "web.open"] {
+        assert!(claude::has_page(action, &tab));
+        let m = claude::made(action, &tab);
+        assert!(m.text.is_none() && m.hint.as_deref().is_some_and(|h| !h.contains("came along")));
+        assert_eq!(format!("{:?}", m.data), format!("{:?}", Some(Data::Rows(vec![row(&[("h", "b1")])]))), "only the tab");
+    }
+    assert!(!claude::has_page("page.click", &o(row(&[("h", "b1")]), None)));
 }
