@@ -75,6 +75,8 @@ pub struct Work {
     pub call: Option<i64>,
     pub action: String,
     pub args: Vec<(String, String)>,
+    /// Of the text, only what the user wrote for this request.
+    pub words: String,
     pub text: String,
     pub program: String,
     pub cancel: Arc<AtomicBool>,
@@ -401,7 +403,7 @@ impl Hub {
             self.tell(&q);
         }
         let args = vec![("undo_id".to_string(), format!("u{change}"))];
-        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None, pressed: Arc::default(), all: None };
+        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), words: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None, pressed: Arc::default(), all: None };
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
@@ -562,7 +564,7 @@ impl Hub {
         // As it is before the reading: a change during it counts as later.
         let file = if w.action == "files.read" { a.guard.check(&a.resolve(arg(&w.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
         a.in_empty = w.actions.in_empty;
-        let mut d = a.look(&w.text, &w.action, &w.args, may_ask);
+        let mut d = a.look(&w.words, &w.action, &w.args, may_ask);
         if let Some(why) = w.free.filter(|_| !d.policy.starts_with("blocked")) {
             d.policy = why;
         }

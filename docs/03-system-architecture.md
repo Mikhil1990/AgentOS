@@ -200,7 +200,7 @@ Track 2 (daily app): 0 measure ─► 1 window + model service (read only) ─�
 | 1 | Interface window, model service, live state summary, request queue; read-only actions | Built (D64–D69, D72) |
 | 2 | Action service: file changes, approval window, history, undo, folders on demand | Built (D70, D73, D90) |
 | 3 | Documents and spreadsheets: reading, editing, converters, and loss checks | Built (D71, D74) |
-| 4 | Browser & multi-page form learning, email, calendar, Personal Data Vault, optional Claude teacher & saved workflows, Process tab & run history | Built (D75–D108) |
+| 4 | Browser & multi-page form learning, email, calendar, Personal Data Vault, optional Claude teacher & saved workflows, Process tab & run history, workflow editor & "Run" form | Built (D75–D109) |
 | 5 | Workflow editor & one-click runner, live pause/recovery for stuck runs (`ui-plan.md` parts 3–4), and using daily-use records (D63) for next training data | In progress |
 | Later | Own Fedora bootc image with NVIDIA driver and COSMIC, one Linux user per agent, attention cards, Context Graph, execution scheduler, hardware budget profiles, aarch64 image, own NVIDIA driver build, own file manager (README D51), own smart glasses (README D50) | Planned |
 

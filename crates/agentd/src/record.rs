@@ -9,6 +9,7 @@ use agentos_core::stream::Turn;
 use rusqlite::{Connection, params};
 
 use crate::clock::now_ms;
+use crate::editor::Chosen;
 use crate::goes_on::{self, Before, Led};
 
 const SCHEMA: &str = "
@@ -62,6 +63,15 @@ pub struct Change {
     pub can_undo: bool,
     pub undone: bool,
     pub request: String,
+}
+
+/// One version of a workflow with its text.
+pub struct Text {
+    pub n: i64,
+    pub t: i64,
+    pub by: String,
+    pub what: String,
+    pub text: String,
 }
 
 /// A finished request of the window, for its list.
@@ -123,8 +133,8 @@ impl Record {
         c.query_row("pragma journal_mode=wal", [], |_| Ok(())).map_err(e)?;
         c.execute_batch("pragma synchronous=full; pragma foreign_keys=on;").map_err(e)?;
         c.execute_batch(SCHEMA).map_err(e)?;
-        // Columns that an older file does not have (D68, D70, D85, D89, D103, D107).
-        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text", "goes_on integer", "version integer", "why text"].map(|c| ("requests", c));
+        // Columns that an older file does not have (D68, D70, D85, D89, D103, D107, D109).
+        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text", "goes_on integer", "version integer", "why text", "chosen text"].map(|c| ("requests", c));
         for (table, col) in old.into_iter().chain([("questions", "kept integer"), ("calls", "page text"), ("calls", "step integer")]) {
             let name = col.split(' ').next().unwrap_or_default();
             if c.query_row("select count(*) from pragma_table_info(?1) where name = ?2", [table, name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
@@ -175,14 +185,32 @@ impl Record {
         self.0.execute("update requests set teacher = 'claude' where id = ?1", [request]).map(|_| ()).map_err(e)
     }
 
-    /// The request goes on where `old` broke off.
+    /// The request goes on where `old` broke off, with the same workflow when one was chosen.
     pub fn goes_on(&self, request: i64, old: i64) -> R<()> {
-        self.0.execute("update requests set goes_on = ?2 where id = ?1", params![request, old]).map(|_| ()).map_err(e)
+        self.0.execute("update requests set goes_on = ?2, chosen = (select chosen from requests where id = ?2) where id = ?1", params![request, old]).map(|_| ()).map_err(e)
     }
 
     /// The one that a request goes on from.
     pub fn went_on(&self, request: i64) -> R<Option<i64>> {
         self.0.query_row("select goes_on from requests where id = ?1", [request], |r| r.get(0)).map_err(e)
+    }
+
+    /// The owner started exactly this workflow with these values (D109).
+    pub fn choose(&self, request: i64, c: &Chosen) -> R<()> {
+        let t = serde_json::to_string(c).map_err(|x| x.to_string())?;
+        self.0.execute("update requests set chosen = ?2 where id = ?1", params![request, self.h(&t)]).map(|_| ()).map_err(e)
+    }
+
+    pub fn chosen(&self, request: i64) -> R<Option<Chosen>> {
+        use rusqlite::OptionalExtension;
+        let t: Option<Option<String>> = self.0.query_row("select chosen from requests where id = ?1", [request], |r| r.get(0)).optional().map_err(e)?;
+        t.flatten().map(|t| serde_json::from_str(&t).map_err(|x| x.to_string())).transpose()
+    }
+
+    /// The text of a request, and whether Claude did it.
+    pub fn text_of(&self, request: i64) -> R<Option<(String, bool)>> {
+        use rusqlite::OptionalExtension;
+        self.0.query_row("select request, teacher is not null from requests where id = ?1", [request], |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(e)
     }
 
     /// A request of the window that worked in web pages and broke off. None = it cannot go on, or did already.
@@ -231,11 +259,6 @@ impl Record {
         self.0.execute("update requests set workflow = ?2, version = (select max(n) from versions where name = ?2) where id = ?1", params![request, name]).map(|_| ()).map_err(e)
     }
 
-    /// How often the local model used a workflow, and how often the user marked that good and wrong.
-    pub fn uses(&self, name: &str) -> R<(u32, u32, u32)> {
-        self.0.query_row("select count(*), count(case when rating='good' then 1 end), count(case when rating='wrong' then 1 end) from requests where workflow = ?1 and teacher is null", [name], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map_err(e)
-    }
-
     /// The request left the queue. The time before it is waiting time.
     pub fn run(&self, request: i64) -> R<()> {
         self.0.execute("update requests set run_ms = ?2 where id = ?1", params![request, now_ms()]).map(|_| ()).map_err(e)
@@ -277,6 +300,17 @@ impl Record {
     pub fn last_version(&self, name: &str) -> R<Option<(i64, String, Option<i64>, String)>> {
         use rusqlite::OptionalExtension;
         self.0.query_row("select n, made_by, run, text from versions where name = ?1 order by n desc limit 1", [name], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).optional().map_err(e)
+    }
+
+    /// The newest texts of a workflow, the newest first.
+    pub fn versions_of(&self, name: &str, limit: usize) -> R<Vec<Text>> {
+        let mut q = self.0.prepare("select n, t_ms / 1000, made_by, what, text from versions where name = ?1 order by n desc limit ?2").map_err(e)?;
+        q.query_map(params![name, limit as i64], |r| Ok(Text { n: r.get(0)?, t: r.get(1)?, by: r.get(2)?, what: r.get(3)?, text: r.get(4)? })).and_then(Iterator::collect).map_err(e)
+    }
+
+    pub fn version_text(&self, name: &str, n: i64) -> R<Option<String>> {
+        use rusqlite::OptionalExtension;
+        self.0.query_row("select text from versions where name = ?1 and n = ?2", params![name, n], |r| r.get(0)).optional().map_err(e)
     }
 
     /// Writes a new version down; in place of the newest one when `again`. Returns its number.

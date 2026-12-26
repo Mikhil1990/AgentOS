@@ -110,12 +110,40 @@ All names, websites, and values shown below are synthetic demo data.
   <img src="docs/screenshots/runs-light.png" alt="The runs of a workflow: share that finished, usual time, a bar chart, the versions, and a list of runs" width="820">
 </picture>
 
+**Workflow list — every saved workflow with its state, last run, and completion rate**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/workflows-dark.png">
+  <img src="docs/screenshots/workflows-light.png" alt="Six workflows as cards with the states new, checked, not finished, paused and not right, and buttons to run and edit them" width="820">
+</picture>
+
+**Workflow editor — your own instructions for the whole workflow or for a single page of a form**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png">
+  <img src="docs/screenshots/editor-light.png" alt="The editor of a web form workflow: title, examples, own instructions, the pages of the form with their instructions, and the questions" width="820">
+</picture>
+
+**Versions — see what changed and go back at any time**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/versions-dark.png">
+  <img src="docs/screenshots/versions-light.png" alt="The list of versions with the difference between two of them, old and new text marked with minus and plus" width="820">
+</picture>
+
+**Run form — start exactly this workflow with its inputs and saved answers**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/run-dark.png">
+  <img src="docs/screenshots/run-light.png" alt="The form that starts a workflow: address, questions with choices, and who does it" width="820">
+</picture>
+
 ---
 
 ## Roadmap
 
-- **Completed:** Action vocabulary & evaluation harness · Local model selection & fine-tuning (**Inkling-2-Mini** & **Qwen4-35B-A3B**) · Daily-use desktop app on Fedora · Files, documents, spreadsheets, browser & multi-page forms, email, and calendar · Personal Data Vault · Teach-once workflows · Live Process timeline & versioned run history.
-- **In Progress:** Interactive workflow editor & one-click workflow runner · Pause and live recovery for stuck runs.
+- **Completed:** Action vocabulary & evaluation harness · Local model selection & fine-tuning (**Inkling-2-Mini** & **Qwen4-35B-A3B**) · Daily-use desktop app on Fedora · Files, documents, spreadsheets, browser & multi-page forms, email, and calendar · Personal Data Vault · Teach-once workflows · Live Process timeline & versioned run history · Workflow editor & one-click workflow runner.
+- **In Progress:** Pause and live recovery for stuck runs.
 - **Up Next:** Personal Context Graph & Attention Engine · Adaptive desktop surfaces · Standalone bootable Fedora-based OS image.
 
 ---

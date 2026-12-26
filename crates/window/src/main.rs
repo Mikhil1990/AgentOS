@@ -3,12 +3,15 @@
 //! an action itself.
 
 mod data;
+mod edit;
+mod flows;
 mod history;
 mod pages;
 mod process;
 mod request;
 mod service;
 mod sidebar;
+mod start;
 mod time;
 
 use std::time::{Duration, Instant};
@@ -60,6 +63,10 @@ pub enum Page {
     Workflows,
     /// The runs of the workflow in `runs_of`.
     Runs,
+    /// The workflow in `edit`.
+    Edit,
+    /// The form that starts the workflow in `start`.
+    Start,
     Changes,
     Data,
     Settings,
@@ -125,8 +132,14 @@ pub enum Message {
     Token(i64, Option<String>),
     Rows(Result<Vec<service::Row>, String>),
     Undo(i64),
-    Saved(Result<Vec<service::Saved>, String>),
+    /// The saved workflows, and which kind of them is shown.
+    Saved(Result<String, String>),
+    Kind(&'static str),
     Forget(String),
+    /// The editor of a workflow.
+    Edit(edit::Say),
+    /// The form that starts one.
+    Start(start::Say),
     /// The page "My data", and a secret value that a request asks for.
     Data(data::Say),
     Folders(Result<(Vec<String>, Vec<String>), String>),
@@ -134,8 +147,6 @@ pub enum Message {
     RemoveFolder(String, bool),
     /// A workflow is `new` (used again) or `paused`.
     State(String, &'static str),
-    /// Workflow and question: ask it each time again.
-    AskAgain(String, String),
     /// What was learned about web sites, and to remove one of them.
     Sites(Result<Vec<(String, String)>, String>),
     ForgetSite(String),
@@ -193,13 +204,18 @@ pub struct App {
     history_problem: String,
     /// The service can ask Claude.
     claude: bool,
-    workflows: Vec<service::Saved>,
+    workflows: Vec<flows::Flow>,
+    kind: &'static str,
     workflows_problem: String,
     sites: Vec<(String, String)>,
     /// The workflow whose runs are shown: name, title, and the runs when they are read.
     runs_of: (String, String),
     runs: Option<history::History>,
     runs_problem: String,
+    edit: Option<edit::Edit>,
+    edit_problem: String,
+    start: Option<start::Start>,
+    start_problem: String,
     data: data::Data,
 }
 
@@ -291,6 +307,7 @@ impl App {
         let read = match page {
             Page::Workflows => Task::batch([self.call(|a| async move { a.workflows().await }, Message::Saved), self.call(|a| async move { a.sites().await }, Message::Sites)]),
             Page::Runs => self.read_runs(),
+            Page::Edit | Page::Start => Task::none(),
             Page::Changes => self.read_changes(),
             Page::Data => {
                 data::lock();
@@ -368,7 +385,7 @@ impl App {
                 Some(_) => {}
                 // Ours, when an `Ask` is not answered yet; else of another program.
                 None => {
-                    if self.entries.iter().any(|e| e.id.is_none() && e.end.is_none()) {
+                    if self.entries.iter().any(|e| e.id.is_none() && e.end.is_none()) || self.start.as_ref().is_some_and(|s| s.sending) {
                         self.early.push(u);
                     }
                     return Task::none();
@@ -478,6 +495,8 @@ impl App {
                 Task::batch([whole, top, self.read_past(), match self.page {
                     Page::Changes => self.read_changes(),
                     Page::Runs => self.read_runs(),
+                    // Its last run, and how many finished.
+                    Page::Workflows => self.call(|a| async move { a.workflows().await }, Message::Saved),
                     _ => Task::none(),
                 }])
             }
@@ -541,7 +560,12 @@ impl App {
 }
 
 fn claude_button<'a>(b: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
-    widget::tooltip(b, text::body(TO_CLAUDE), widget::tooltip::Position::Top).into()
+    claude_too(b, "")
+}
+
+/// The same, when more than the request goes there.
+fn claude_too<'a>(b: impl Into<Element<'a, Message>>, more: &'static str) -> Element<'a, Message> {
+    widget::tooltip(b, text::body(format!("{TO_CLAUDE}{more}")), widget::tooltip::Position::Top).into()
 }
 
 fn short(t: &str, n: usize) -> String {
@@ -604,11 +628,16 @@ impl cosmic::Application for App {
             history_problem: String::new(),
             claude: false,
             workflows: Vec::new(),
+            kind: "",
             workflows_problem: String::new(),
             sites: Vec::new(),
             runs_of: Default::default(),
             runs: None,
             runs_problem: String::new(),
+            edit: None,
+            edit_problem: String::new(),
+            start: None,
+            start_problem: String::new(),
             data: Default::default(),
         };
         app.set_header_title("AgentOS".into());
@@ -721,7 +750,12 @@ impl cosmic::Application for App {
             }
             Message::Again(i, claude) => {
                 let request = self.entries[i].request.clone();
-                return self.send(request, claude);
+                // One that was started with the button of a workflow uses that again.
+                let Some(id) = self.entries[i].id else { return self.send(request, claude) };
+                let n = self.add(None, request);
+                self.entries[n].claude = claude;
+                let ask = self.call(move |a| async move { a.again(id, claude).await }, move |r| Message::Asked(n, r));
+                return Task::batch([ask, self.go(Page::Request(n)), self.focus()]);
             }
             Message::Stopped(i, r) => self.entries[i].stopped = r.unwrap_or_default(),
             Message::Continue(old) => {
@@ -752,6 +786,8 @@ impl cosmic::Application for App {
             }
             Message::Token(id, t) => return self.call(move |a| async move { a.show_question_of(id, &t.unwrap_or_default()).await }, |_| Message::Nothing),
             Message::Data(s) => return self.on_data(s),
+            Message::Edit(s) => return self.on_edit(s),
+            Message::Start(s) => return self.on_start(s),
             Message::Rows(Ok(rows)) => (self.history, self.history_problem) = (rows, String::new()),
             Message::Rows(Err(e)) => self.history_problem = e,
             Message::Folders(Ok(f)) => (self.folders, self.folders_problem) = (f, String::new()),
@@ -765,8 +801,16 @@ impl cosmic::Application for App {
                     Message::Folders,
                 );
             }
-            Message::Saved(Ok(list)) => (self.workflows, self.workflows_problem) = (list, String::new()),
-            Message::Saved(Err(e)) => self.workflows_problem = e,
+            Message::Saved(r) => match r.and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string())) {
+                Ok(list) => {
+                    let mut list: Vec<flows::Flow> = list;
+                    // The last used one stands first.
+                    list.sort_by_key(|f| std::cmp::Reverse(f.last));
+                    (self.workflows, self.workflows_problem) = (list, String::new());
+                }
+                Err(why) => self.workflows_problem = why,
+            },
+            Message::Kind(k) => self.kind = k,
             Message::Sites(Ok(list)) => self.sites = list,
             Message::Sites(Err(e)) => self.workflows_problem = e,
             Message::ForgetSite(host) => {
@@ -782,7 +826,6 @@ impl cosmic::Application for App {
                 return self.workflow(move |a| async move { a.forget_workflow(&name).await });
             }
             Message::State(name, state) => return self.workflow(move |a| async move { a.set_workflow(&name, state).await }),
-            Message::AskAgain(name, question) => return self.workflow(move |a| async move { a.keep_answer(&name, &question, "").await }),
             Message::Improve(request) => return self.send(request, true),
             Message::Undo(change) => {
                 let what = self.history.iter().chain(self.entries.iter().flat_map(|e| &e.changes)).find(|r| r.0 == change).map(|r| r.5.clone()).unwrap_or_default();
@@ -937,8 +980,10 @@ impl cosmic::Application for App {
         let page = match self.page {
             Page::New => self.view_new(),
             Page::Request(i) => self.view_request(i, &self.entries[i]),
-            Page::Workflows => self.view_workflows(&self.workflows),
+            Page::Workflows => self.view_workflows(),
             Page::Runs => self.view_runs(),
+            Page::Edit => self.view_edit(),
+            Page::Start => self.view_start(),
             Page::Changes => self.view_changes(&self.history),
             Page::Data => self.view_data(),
             Page::Settings => self.view_settings(),
@@ -946,6 +991,12 @@ impl cosmic::Application for App {
         let page = widget::scrollable(widget::container(widget::container(page).width(Length::Fill).max_width(WIDTH)).padding(s.space_m).center_x(Length::Fill)).id(self.list_id.clone()).height(Length::Fill);
         let hint = self.view_hint().map(|h| widget::container(h).padding([s.space_xs, s.space_m, 0, s.space_m]).center_x(Length::Fill));
         let ask = matches!(self.page, Page::New | Page::Request(_)).then(|| widget::container(self.view_box()).padding(s.space_m).center_x(Length::Fill));
+        let foot = match self.page {
+            Page::Edit => self.view_edit_box(),
+            Page::Start => self.view_start_box(),
+            _ => None,
+        };
+        let ask = ask.or_else(|| foot.map(|b| widget::container(b).padding(s.space_m).center_x(Length::Fill)));
         // The parts keep their places, so that the request box keeps the focus.
         let hint = hint.map_or_else(|| widget::space().into(), Element::from);
         widget::column::with_capacity(3).push(hint).push(page).push_maybe(ask).into()

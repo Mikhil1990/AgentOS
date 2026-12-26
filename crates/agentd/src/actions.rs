@@ -775,7 +775,12 @@ impl Actions {
 
     /// What was learned earlier about these elements (D102).
     fn notes(&self, tab: &browser::Tab, es: &[browser::Element]) -> Option<String> {
-        let site = self.sites.as_ref()?.read(&address(&tab.url).ok()?.host)?;
+        let host = address(&tab.url).ok()?.host;
+        let site = self.sites.as_ref()?.read(&host);
+        let trail = || self.trail.lock().unwrap_or_else(|p| p.into_inner());
+        if site.is_none() && trail().own.1.is_empty() {
+            return None;
+        }
         let now = self.outline(&tab.target)?;
         let there: Vec<_> = es
             .iter()
@@ -784,7 +789,9 @@ impl Actions {
                 (self.handle_for('e', &s.key()), self.hidden(&e.label), e.role, e.state.format.is_some())
             })
             .collect();
-        self.trail.lock().unwrap_or_else(|p| p.into_inner()).notes(&site, &now, &there)
+        let mut t = trail();
+        let l: Vec<String> = [t.own(&host, &now), site.and_then(|s| t.notes(&s, &now, &there))].into_iter().flatten().collect();
+        (!l.is_empty()).then(|| l.join(" "))
     }
 
     fn hidden(&self, t: &str) -> String {
@@ -828,7 +835,8 @@ impl Actions {
             if page.shown.ok {
                 d.full = format!("{}\n{}", d.full, page.full);
                 (d.shown.text, d.shown.more) = (page.shown.text, page.shown.more);
-                d.shown.hint = Some(format!("{said} This page is known: its text came along, so you need not read it again.").trim().to_string());
+                let own = address(&tab.url).ok().and_then(|a| self.trail.lock().unwrap_or_else(|p| p.into_inner()).own(&a.host, &now)).unwrap_or_default();
+                d.shown.hint = Some(format!("{said} This page is known: its text came along, so you need not read it again. {own}").trim().to_string());
             }
         }
         d

@@ -21,6 +21,7 @@ use crate::changes::{OPEN_FOUND, Undo};
 use crate::claude::{self, Claude};
 use crate::clock::{self, Clock};
 use crate::config::Config;
+use crate::editor::Chosen;
 use crate::forms;
 use crate::goes_on;
 use crate::llama::{self, Llama, LoadError};
@@ -178,6 +179,11 @@ struct Running {
     /// Of the time limit. Waiting does not count.
     left: Duration,
     reads: Reads,
+    /// What the user wrote for this request: all of it, or only the values when a workflow was started with
+    /// its button. The guards go by this (D109).
+    words: String,
+    /// It was started with the button of a workflow.
+    picked: bool,
     /// The user did not allow a folder: this request may not ask for another one.
     no_folder: Arc<AtomicBool>,
     /// The user said "Allow all": the rest of this request asks no more (D98).
@@ -573,6 +579,13 @@ impl Agent {
             r.conv = opening(&state, &way, &r.job.text);
             return self.work(r);
         }
+        let picked = self.rec().chosen(id)?;
+        if let Some(c) = picked {
+            let mut r = self.fresh(job, program, Vec::new());
+            let way = self.follow(&mut r, &c)?;
+            r.conv = opening(&state, &way, &r.job.text);
+            return self.work(r);
+        }
         let Some((turn, mut w)) = self.choose(id, text, &job.cancel)? else {
             let conv = opening(&state, "", text);
             return self.work(self.fresh(job, program, conv));
@@ -601,6 +614,56 @@ impl Agent {
         r.wait = Some(Wait::Saved(Box::new(w), call, answers));
         self.aside.push(r);
         Ok(Flow::Aside)
+    }
+
+    /// The user started exactly this workflow with its button, with the values and answers in `c` (D109).
+    /// Returns what the model gets of it.
+    fn follow(&mut self, r: &mut Running, c: &Chosen) -> Result<String, Stop> {
+        let id = r.job.id;
+        let gone = || Stop::Error("This workflow is not there any more, or it is not right. Look under Workflows.".into());
+        let mut w = self.workflows().into_iter().find(|w| w.name == c.name).ok_or_else(gone)?;
+        self.hub.workflows.seen(&w)?;
+        self.rec().workflow(id, &w.name)?;
+        self.emit(Event::Step(id, 0, "note", format!("Uses the saved workflow \"{}\", as you chose", w.title)));
+        (r.picked, r.words, r.heard) = (true, c.typed(), vec![c.typed()]);
+        r.first_try = w.state == Marked::New && !r.job.claude;
+        self.uses_form(r, &w);
+        self.from_vault(r, &mut w);
+        let web = w.steps.iter().any(|s| ["page.fill", "page.type"].contains(&s.action.as_str()));
+        let (mut said, mut told) = (Vec::new(), Vec::new());
+        for a in &w.asks {
+            // After `from_vault` a question can also have the key of My data as its answer.
+            let kept = Some(a.answer.clone()).filter(|t| !t.is_empty() && (a.kept().is_some() || t.starts_with(WORD)));
+            let answer = match c.answers.iter().find(|x| x.0 == a.name) {
+                Some((_, t)) if t.is_empty() => None,
+                Some((_, t)) => {
+                    told.push((a.question.clone(), t.clone()));
+                    r.said.push(t.clone());
+                    r.heard.push(a.question.clone());
+                    // Only the key goes to the model, when the value is saved.
+                    Some(self.hub.vault.key_for(t).filter(|_| web).map_or_else(|| t.clone(), |k| format!("{WORD}{k}")))
+                }
+                None => kept.inspect(|t| {
+                    if !t.starts_with(WORD) {
+                        r.heard.push(a.question.clone());
+                    }
+                }),
+            };
+            said.push(answer.unwrap_or_else(|| workflows::LATER.into()));
+        }
+        // The answers stand in the record like those of a card. One that goes on has them there already.
+        if !told.is_empty() && self.rec().went_on(id)?.is_none() {
+            let turn = self.rec().turn(id, 0, "")?;
+            let call = self.rec().call(turn, "ask", "{}", &format!("{{\"workflow\":{}}}", json_str(&w.name)))?;
+            for (q, a) in told {
+                let n = self.rec().question(id, call, &q, "")?;
+                self.rec().question_end(n, &a, false)?;
+                self.emit(Event::Step(id, 0, "question", q));
+                self.emit(Event::Step(id, 0, "answer", a));
+            }
+            self.rec().call_end(call, SAVED_ASK, "", "")?;
+        }
+        Ok(w.block_for(&said, r.job.claude))
     }
 
     /// Of the questions of a workflow for web forms, those that My data answers are not asked. A secret value is never
@@ -656,8 +719,8 @@ impl Agent {
         let left = Duration::from_secs(if job.claude { self.cfg.claude_seconds } else { self.cfg.max_seconds });
         let mut trail = crate::sites::Trail::default();
         [self.hub.signer.get(), signer::computer()].iter().for_each(|n| trail.private(n));
-        let heard = vec![job.text.clone()];
-        Running { heard, trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, sign_told: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false, way: Vec::new(), at: 0 }
+        let words = job.text.clone();
+        Running { heard: vec![words.clone()], words, picked: false, trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, sign_told: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false, way: Vec::new(), at: 0 }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -698,10 +761,18 @@ impl Agent {
         let state = render::state_block(&claude::state(self.clock.state_time(clock::now())));
         self.rec().teacher(id)?;
         self.rec().input(id, &state, &self.claude_may().join(","))?;
+        let picked = self.rec().chosen(id)?;
+        if picked.is_some() {
+            self.emit(Event::Step(id, 0, "note", "The texts of the workflow and your answers go to Anthropic too, as you chose.".into()));
+        }
         self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the public web pages it reads go to Anthropic. Text from your files, your mail, your calendar and pages where you may be signed in goes there only when you say yes to it. In a web page it also gets the names of your saved data, such as city, but not the values.".into()));
         let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &self.claude_may())? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
         let mut r = self.fresh(job, program, conv);
-        if let Some(way) = self.from_before(&mut r)? {
+        let way = match self.from_before(&mut r)? {
+            None => picked.map(|c| self.follow(&mut r, &c)).transpose()?,
+            way => way,
+        };
+        if let Some(way) = way {
             r.conv[1].text = format!("{state}\n\n{way}\n\nREQUEST\n{}", r.job.text);
         }
         self.work(r)
@@ -726,8 +797,16 @@ impl Agent {
         let host = crate::browser::address(&b.url).map(|a| a.host).unwrap_or_default();
         r.led = std::mem::take(&mut b.led).into_iter().map(|l| if l.host.is_empty() { goes_on::Led { host: host.clone(), ..l } } else { l }).collect();
         let used = self.rec().workflow_of(old)?.filter(|_| !r.job.claude).and_then(|(n, _)| self.workflows().into_iter().find(|w| w.name == n && w.form.is_some()));
+        let picked = self.rec().chosen(r.job.id)?;
+        if let Some(c) = &picked {
+            let known = self.workflows().into_iter().find(|w| w.name == c.name).map_or(vec![], |w| w.asks);
+            // Its answers stand in the block of the workflow.
+            b.answers.retain(|(q, _)| !known.iter().any(|a| a.question == *q));
+        }
         let mut way = b.block(tab.as_deref());
-        if let Some(mut w) = used {
+        if let Some(c) = picked {
+            way = format!("{}\n\n{way}", self.follow(r, &c)?);
+        } else if let Some(mut w) = used {
             self.hub.workflows.seen(&w)?;
             self.rec().workflow(r.job.id, &w.name)?;
             self.uses_form(r, &w);
@@ -758,7 +837,9 @@ impl Agent {
         (r.way, r.at) = (w.steps.iter().map(|s| s.action.clone()).collect(), 0);
         if let Some(f) = &w.form {
             r.form = Some(w.name.clone());
-            r.known = (!f.finished).then(|| f.pages.clone());
+            // Claude finds its way on new pages too.
+            r.known = (!f.finished && !r.job.claude).then(|| f.pages.clone());
+            guard(&r.trail).own = (f.site.clone(), f.notes.iter().map(|n| (n.page.clone(), n.text.clone())).collect());
         }
     }
 
@@ -798,21 +879,28 @@ impl Agent {
         let private = forms::Private { strict: &strict, seen: &r.seen, mine: &mine, site: &site };
         let values: Vec<(String, String)> = self.hub.vault.all().into_iter().filter(|e| !e.secret).map(|e| (e.key, e.value)).collect();
         let mut asks = Vec::new();
-        for a in &r.asks {
+        // From the button Claude only adds pages: the questions stay those of the workflow.
+        for a in r.asks.iter().filter(|_| !r.picked) {
             let a = workflows::Ask { question: self.hub.vault.hide(&forms::keyed(&a.question, &values)), ..a.clone() };
             // An answer that is always used is the user's own wish, so it stays.
             if private.check(&[vec![a.name.replace('_', " "), a.question.clone()], a.options.clone()].concat()).is_ok() {
                 asks.push(a);
             }
         }
-        let mut grown = forms::grow(&mut w, &pages, &asks, end && sent && !r.refused);
-        if end && r.job.claude && !r.refused && w.state == Marked::Paused {
-            // Claude did it again after a wrong answer.
-            (w.state, w.learned, grown) = (Marked::New, format!("from Claude, request {}, {day}", r.job.id), true);
-        }
-        for a in asks.iter().filter(|a| a.kept().is_some()) {
-            w.asks.iter_mut().filter(|b| b.name == a.name).for_each(|b| b.set(&a.answer));
-        }
+        let (sent, again) = (end && sent && !r.refused, end && r.job.claude && !r.refused && !r.picked);
+        // Done to the file as it is then: the owner may have changed it meanwhile.
+        let change = |w: &mut Workflow| {
+            let mut grown = forms::grow(w, &pages, &asks, sent);
+            if again && w.state == Marked::Paused {
+                // Claude did it again after a wrong answer.
+                (w.state, w.learned, grown) = (Marked::New, format!("from Claude, request {}, {day}", r.job.id), true);
+            }
+            for a in asks.iter().filter(|a| a.kept().is_some()) {
+                w.asks.iter_mut().filter(|b| b.name == a.name).for_each(|b| b.set(&a.answer));
+            }
+            grown
+        };
+        let grown = change(&mut w);
         w.check(&self.vocab, &claude::MAY)?;
         let run = self.rec().root(r.job.id)?;
         let by = |w: &Workflow| {
@@ -824,7 +912,9 @@ impl Agent {
             self.hub.workflows.save(&mut w, clock::now(), by)?;
             self.emit(Event::Step(r.job.id, r.step, "note", "What is known of this form is saved as a workflow, not finished yet.".into()));
         } else if grown || asks.iter().any(|a| a.kept().is_some()) {
-            self.hub.workflows.update(&w.name.clone(), by(&w), |x| *x = w.clone())?;
+            self.hub.workflows.update(&w.name, by(&w), |x| {
+                change(x);
+            })?;
         }
         if r.form.is_none() {
             self.rec().workflow(r.job.id, &w.name)?;
@@ -837,6 +927,13 @@ impl Agent {
     fn learn_form(&self, id: i64, step: u32, f: FormLesson) {
         let Some(c) = self.claude.clone() else { return };
         let Some(w) = self.workflows().into_iter().find(|w| w.name == f.name) else { return };
+        if ["title", "when", "examples", "asks"].iter().all(|k| w.is_yours(k)) {
+            // There is nothing to find words for, so nothing goes to Claude.
+            let text = format!("The workflow \"{}\" keeps your words.", w.title);
+            let _ = self.rec().event(Some(id), "workflow", &text);
+            self.emit(Event::Step(id, 0, "workflow", text));
+            return;
+        }
         let run = self.rec().root(id).unwrap_or(id);
         let hub = self.hub.clone();
         std::thread::spawn(move || {
@@ -854,7 +951,7 @@ impl Agent {
             let new = try_it(step + 1, &lesson).or_else(|why| try_it(step + 2, &format!("{lesson}\n\nYour last answer was not taken: {why}. Write it again.")));
             let done = w.form.as_ref().is_some_and(|f| f.finished);
             let state = if done { "The local model uses it from now on for this form." } else { "It is not finished: the form was not done to its end." };
-            let text = match new.and_then(|n| hub.workflows.update(&w.name, By::run("claude", run, "Claude did this form and found the words for it".into()), |x| (x.title, x.when, x.examples, x.asks) = (n.title.clone(), n.when.clone(), n.examples.clone(), n.asks.clone())).map(|_| n.title)) {
+            let text = match new.and_then(|n| hub.workflows.update(&w.name, By::run("claude", run, "Claude did this form and found the words for it".into()), |x| x.take_words(&n)).map(|_| n.title)) {
                 Ok(title) => format!("Saved the workflow \"{title}\". {state}"),
                 Err(why) => format!("Saved the workflow \"{}\" in my own words, because those of Claude were not good: {why}. {state}", w.title),
             };
@@ -1226,7 +1323,7 @@ impl Agent {
         if !r.data_told && ["web.open", "tabs.get", "page.click"].contains(&call.action.as_str()) && out.ok {
             r.data_told = true;
             let block = self.hub.vault.block();
-            if let (false, Some(i)) = (block.is_empty(), r.conv[1].text.find("REQUEST\n")) {
+            if let (false, Some(i)) = (block.is_empty(), r.conv[1].text.find("\n\nREQUEST\n").map(|i| i + 2)) {
                 r.conv[1].text.insert_str(i, &format!("{block}\n\n"));
             }
         }
@@ -1248,7 +1345,7 @@ impl Agent {
         actions.in_empty = in_empty;
         actions.for_claude = r.job.claude;
         actions.asked = r.heard.clone();
-        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, pressed: r.pressed_before.clone(), all: Some(r.all.clone()) };
+        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), words: r.words.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, pressed: r.pressed_before.clone(), all: Some(r.all.clone()) };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
             Ok(News::Done(d)) => Some(d),
@@ -1316,7 +1413,7 @@ impl Agent {
             r.bad = 0;
             let written = args_json(&call.args);
             if call.action == "email.create" {
-                self.hub.signer.clean(&mut call.args, &r.job.text);
+                self.hub.signer.clean(&mut call.args, &r.words);
             }
             // The model often leaves `query` out when it wants everything.
             if call.action == "files.find" && !call.args.iter().any(|(k, _)| k == "query") {
@@ -1367,7 +1464,9 @@ impl Agent {
                 if !r.led.is_empty() && call.action == "reply" && let Err(e) = self.keep_form(&mut r, true) {
                     eprintln!("the workflow of a form: {e}");
                 }
-                if let Some(name) = r.form.clone().filter(|_| r.job.claude) {
+                if r.job.claude && r.picked {
+                    self.emit(Event::Step(id, 0, "workflow", "Claude did this with your workflow. Its texts stay as they are.".into()));
+                } else if let Some(name) = r.form.clone().filter(|_| r.job.claude) {
                     if r.refused {
                         self.emit(Event::Step(id, 0, "workflow", FORM_REFUSED.into()));
                     } else {
@@ -1389,7 +1488,7 @@ impl Agent {
             // An address that the user wrote is opened without a question.
             // So is one that a search found, unchanged: the yes to the search named that (D89).
             let here = call.action == "web.open" && arg(&call.args, "where").is_none();
-            let named = here && web_address(&call.args).is_ok_and(|a| a.asked_for(&r.job.text, r.read));
+            let named = here && web_address(&call.args).is_ok_and(|a| a.asked_for(&r.words, r.read));
             let found = if here && !named { found(&r.found, arg(&call.args, "url").unwrap_or("")) } else { None };
             let free = named || found.is_some();
             let change = is_change(&call.action) && !free;
@@ -1456,7 +1555,7 @@ impl Agent {
                 let file = if call.action == "files.read" { self.actions.guard.check(&self.actions.resolve(arg(&call.args, "file").unwrap_or(""))).ok().map(|p| (version(&p), p)) } else { None };
                 self.actions.cancel = cancel.clone();
                 self.actions.trail = r.trail.clone();
-                let mut d = self.actions.look(&r.job.text, &call.action, &call.args, !r.no_folder.load(Ordering::Relaxed));
+                let mut d = self.actions.look(&r.words, &call.action, &call.args, !r.no_folder.load(Ordering::Relaxed));
                 if let Some(i) = found {
                     r.found[i].1 -= 1;
                     if !d.policy.starts_with("blocked") {
@@ -1796,6 +1895,9 @@ mod form_tests;
 #[cfg(test)]
 #[path = "run_tests.rs"]
 mod run_tests;
+#[cfg(test)]
+#[path = "own_tests.rs"]
+mod own_tests;
 #[cfg(test)]
 #[path = "vault_tests.rs"]
 mod vault_tests;

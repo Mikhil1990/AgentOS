@@ -17,6 +17,7 @@ mod config;
 mod convert;
 mod dates;
 mod docs;
+mod editor;
 mod edits;
 mod formula;
 mod forms;
@@ -95,13 +96,6 @@ struct Service {
     sites: Arc<sites::Store>,
 }
 
-/// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked
-/// wrong, state (`new`, `checked`, `paused`), its questions, the last request that it got wrong.
-type Saved = (String, String, String, String, u32, u32, u32, String, Vec<SavedAsk>, String);
-
-/// Name, question, choices, and the answer that is always used, or nothing.
-type SavedAsk = (String, String, Vec<String>, String);
-
 /// What a request asks: request, who asks (see `Card`), each question with its choices.
 type Asking = (i64, String, Vec<(String, Vec<String>)>);
 
@@ -173,7 +167,43 @@ async fn apart<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> fdo
     .await
 }
 
+fn only_ours() -> fdo::Error {
+    fdo::Error::AccessDenied("Only the window of AgentOS can do this.".into())
+}
+
+/// The owner's texts and the start of a workflow come from the window, as an answer does.
+async fn only_window(header: &Header<'_>, conn: &Connection) -> fdo::Result<()> {
+    if program(conn, &sender(header)?).await == WINDOW { Ok(()) } else { Err(only_ours()) }
+}
+
 impl Service {
+    /// A new request takes its place in the queue. `more` writes what else the record needs of it, before it can start.
+    fn queue_up(&self, client: &str, program: &str, text: &str, claude: bool, more: impl FnOnce(&Record, i64) -> Result<(), String>) -> fdo::Result<i64> {
+        if claude && !self.claude {
+            return Err(fdo::Error::NotSupported("Claude is not set up in the settings.".into()));
+        }
+        let mut q = lock(&self.hub.queue);
+        q.seen(client, program);
+        let front = program == WINDOW;
+        if q.full(client, front) {
+            return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
+        }
+        let rec = lock(&self.hub.record);
+        let id = rec.request(self.setup, text, program).map_err(oops)?;
+        more(&rec, id).map_err(oops)?;
+        drop(rec);
+        if claude {
+            q.push_claude(id, client, text, front);
+        } else {
+            q.push(id, client, text, front);
+            // Try the model again, if it failed before.
+            q.go_on();
+        }
+        self.hub.tell(&q);
+        self.wake.send(Wake::Look).map_err(oops)?;
+        Ok(id)
+    }
+
     /// A secret value that the user typed into a request, as far as the vault knows it (D104).
     async fn without_secrets(&self, text: &str) -> fdo::Result<String> {
         let (v, text) = (self.hub.vault.clone(), text.to_string());
@@ -216,19 +246,7 @@ impl Service {
         let text = &self.without_secrets(text).await?;
         let client = sender(&header)?;
         let program = program(conn, &client).await;
-        let mut q = lock(&self.hub.queue);
-        q.seen(&client, &program);
-        let front = program == WINDOW;
-        if q.full(&client, front) {
-            return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
-        }
-        let id = lock(&self.hub.record).request(self.setup, text, &program).map_err(oops)?;
-        q.push(id, &client, text, front);
-        // Try the model again, if it failed before.
-        q.go_on();
-        self.hub.tell(&q);
-        self.wake.send(Wake::Look).map_err(oops)?;
-        Ok(id)
+        self.queue_up(&client, &program, text, false, |_, _| Ok(()))
     }
 
     /// Like `Ask`, but Claude does it with the web actions of this service, and then writes a workflow
@@ -244,17 +262,7 @@ impl Service {
         let text = &self.without_secrets(text).await?;
         let client = sender(&header)?;
         let program = program(conn, &client).await;
-        let mut q = lock(&self.hub.queue);
-        q.seen(&client, &program);
-        let front = program == WINDOW;
-        if q.full(&client, front) {
-            return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
-        }
-        let id = lock(&self.hub.record).request(self.setup, text, &program).map_err(oops)?;
-        q.push_claude(id, &client, text, front);
-        self.hub.tell(&q);
-        self.wake.send(Wake::Look).map_err(oops)?;
-        Ok(id)
+        self.queue_up(&client, &program, text, true, |_, _| Ok(()))
     }
 
     /// What a request had done before it broke off, in words for the user; empty = it cannot go on (D103).
@@ -389,16 +397,84 @@ impl Service {
         self.claude
     }
 
-    /// The saved workflows.
-    fn workflows(&self) -> fdo::Result<Vec<Saved>> {
-        let row = |w: workflows::Workflow| {
+    /// The saved workflows as JSON (see `editor::Card`), also those whose file is not right.
+    fn workflows(&self) -> fdo::Result<String> {
+        let list = self.hub.workflows.list(&self.vocab, &claude::MAY);
+        let rec = lock(&self.hub.record);
+        let cards = list.into_iter().map(|w| editor::card(&rec, w)).collect::<Result<Vec<_>, _>>().map_err(oops)?;
+        serde_json::to_string(&cards).map_err(oops)
+    }
+
+    /// One workflow with all that the editor shows, as JSON (see `editor::Shown`).
+    async fn workflow(&self, name: String) -> fdo::Result<String> {
+        let (hub, sites) = (self.hub.clone(), self.sites.clone());
+        apart(move || {
+            // For what My data answers.
+            hub.vault.refresh();
+            let w = hub.workflows.get(&name).ok_or_else(|| oops("This workflow is not there any more, or its file cannot be read."))?;
+            hub.workflows.seen(&w).map_err(oops)?;
+            let version = hub.workflows.newest(&name).map_err(oops)?;
+            let site = w.form.as_ref().and_then(|f| sites.read(&f.site));
+            serde_json::to_string(&editor::show(&w, version, site.as_ref(), &hub.vault, &agent::vocab().map_err(oops)?, &claude::MAY)).map_err(oops)
+        })
+        .await?
+    }
+
+    /// The owner changed a workflow in the window: `text` is `editor::Edited` as JSON, `base` the version that
+    /// was changed. Returns the newest version, and what is wrong, each with its place; then nothing was saved.
+    async fn save_workflow(&self, name: String, base: i64, text: String, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<(i64, Vec<workflows::Fault>)> {
+        only_window(&header, conn).await?;
+        let e: editor::Edited = serde_json::from_str(&text).map_err(|e| fdo::Error::InvalidArgs(e.to_string()))?;
+        let hub = self.hub.clone();
+        apart(move || {
+            hub.vault.refresh();
+            let vocab = agent::vocab().map_err(oops)?;
+            hub.workflows.edit(&name, base, By::owner("Changed in the window"), |w| editor::apply(w, e, &hub.vault, &vocab, &claude::MAY)).map_err(oops)
+        })
+        .await?
+    }
+
+    /// The last versions of a workflow with their differences, as JSON (see `editor::Version`).
+    fn versions(&self, name: &str) -> fdo::Result<String> {
+        let site = self.hub.workflows.get(name).and_then(|w| self.sites.read(&w.form?.site));
+        let l = editor::versions(&lock(&self.hub.record), name, 50, site.as_ref()).map_err(oops)?;
+        serde_json::to_string(&l).map_err(oops)
+    }
+
+    /// The text of version `n` again, as a new version. Returns the same as `SaveWorkflow`.
+    async fn go_back(&self, name: &str, base: i64, n: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<(i64, Vec<workflows::Fault>)> {
+        only_window(&header, conn).await?;
+        let text = lock(&self.hub.record).version_text(name, n).map_err(oops)?.ok_or_else(|| oops("There is no such version."))?;
+        let then = workflows::parsed(&text).map_err(oops)?;
+        self.hub.workflows.edit(name, base, By::owner(&format!("Back to version {n}")), |w| editor::back(w, then, &self.vocab, &claude::MAY)).map_err(oops)
+    }
+
+    /// Starts exactly this workflow (D109): its inputs and answers by their names. An answer that is left out
+    /// comes from the workflow or from My data. Returns the number of the request and its text.
+    async fn run_workflow(&self, name: &str, claude: bool, inputs: Vec<(String, String)>, answers: Vec<(String, String)>, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<(i64, String)> {
+        only_window(&header, conn).await?;
+        let v = self.hub.vault.clone();
+        apart(move || v.refresh()).await?;
+        let w = self.hub.workflows.all(&self.vocab, &claude::MAY).into_iter().find(|w| w.name == name).ok_or_else(|| oops("This workflow is not there any more, or it is not right."))?;
+        let c = editor::Chosen::new(&w, &inputs, &answers, &self.hub.vault).map_err(fdo::Error::InvalidArgs)?;
+        let text = c.request(&w.title);
+        let id = self.queue_up(&sender(&header)?, WINDOW, &text, claude, |rec, id| rec.choose(id, &c))?;
+        Ok((id, text))
+    }
+
+    /// The same request once more from its start, by the local model or by Claude. One that was started with
+    /// the button of a workflow uses that again.
+    async fn again(&self, request: i64, claude: bool, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
+        let client = sender(&header)?;
+        let program = program(conn, &client).await;
+        let (text, chosen) = {
             let rec = lock(&self.hub.record);
-            let ((n, good, wrong), again, steps) = (rec.uses(&w.name)?, rec.last_wrong(&w.name)?, w.steps_text());
-            let asks = w.asks.into_iter().map(|a| (a.kept().unwrap_or_default().to_string(), a)).map(|(kept, a)| (a.name, a.question, a.options, kept)).collect();
-            let title = if w.form.as_ref().is_some_and(|f| !f.finished) { format!("{} (not finished)", w.title) } else { w.title };
-            Ok((w.name, title, w.when, steps, n, good, wrong, w.state.word().into(), asks, again))
+            (rec.text_of(request).map_err(oops)?.ok_or_else(|| oops("There is no such request."))?.0, rec.chosen(request).map_err(oops)?)
         };
-        self.hub.workflows.all(&self.vocab, &claude::MAY).into_iter().map(row).collect::<Result<_, String>>().map_err(oops)
+        if chosen.is_some() && program != WINDOW {
+            return Err(only_ours());
+        }
+        self.queue_up(&client, &program, &text, claude, |rec, id| chosen.iter().try_for_each(|c| rec.choose(id, c)))
     }
 
     /// The local model no longer uses this workflow. The file goes to the folder `old`.
@@ -420,14 +496,6 @@ impl Service {
     fn set_workflow(&self, name: &str, state: &str) -> fdo::Result<bool> {
         let s = workflows::State::from_word(state).ok_or_else(|| fdo::Error::InvalidArgs("state must be new, checked or paused".into()))?;
         self.hub.workflows.update(name, By::owner("The state was changed"), |w| w.state = s).map_err(oops)
-    }
-
-    /// Always use this answer to a question of a saved workflow; an empty one = ask each time.
-    fn keep_answer(&self, name: &str, question: &str, answer: &str) -> fdo::Result<bool> {
-        if answer.chars().count() > 300 {
-            return Err(fdo::Error::InvalidArgs("the answer is too long".into()));
-        }
-        self.hub.workflows.update(name, By::owner(if answer.is_empty() { "A question is asked each time again" } else { "A question is always answered the same" }), |w| w.asks.iter_mut().filter(|a| a.name == question).for_each(|a| a.set(answer))).map_err(oops)
     }
 
     /// Stops a request or takes it out of the queue; 0 stops whatever runs, or else the one whose

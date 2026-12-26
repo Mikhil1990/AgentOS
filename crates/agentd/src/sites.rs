@@ -344,6 +344,8 @@ pub struct Trail {
     pub here: Option<String>,
     /// What stood in the fields right after we filled them: label and letters, by the mark of the label.
     pub wrote: HashMap<String, (String, String)>,
+    /// The owner's instructions for single pages of a form: its site, and the mark and text of each (D109).
+    pub own: (String, Vec<(String, String)>),
     /// Fields that have another text now, though no model wrote it, until they are in the record.
     pub fixed: Vec<String>,
 }
@@ -484,6 +486,13 @@ impl Trail {
             (self.first, self.failed) = (None, HashMap::new());
         }
         Ok(())
+    }
+
+    /// The owner's instruction for the page that is open now.
+    pub fn own(&self, host: &str, now: &Outline) -> Option<String> {
+        let here = mark(now.headings.first().map_or("", String::as_str));
+        let text = &self.own.1.iter().find(|p| p.0 == here && self.own.0.eq_ignore_ascii_case(host))?.1;
+        Some(format!("Instruction of the user for this page, follow it: {text}"))
     }
 
     /// What is known of this page, in our own words. `there` are the elements that the model sees, with their

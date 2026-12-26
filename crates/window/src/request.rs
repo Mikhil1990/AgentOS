@@ -8,7 +8,7 @@ use cosmic::theme;
 use cosmic::widget::{self, button, icon, radio, selectable_text, text, text_input};
 
 use crate::pages::action_word;
-use crate::{ANSWER_TO_CLAUDE, App, LOST, Message, claude_button, service, short};
+use crate::{ANSWER_TO_CLAUDE, App, LOST, Message, claude_button, claude_too, service, short};
 
 /// Kinds of steps that stand under the answer, not among the steps.
 const AFTER: [&str; 2] = ["files", "workflow"];
@@ -288,7 +288,12 @@ impl App {
         // The local model did not manage: Claude shows how. Only what needs nothing but the web.
         let improve = e.rating == "wrong" && !e.workflow.is_empty();
         if self.claude && !e.undo && e.for_claude && (improve || !e.claude) && ["reply", "suggest", "stopped", "error"].contains(&kind.as_str()) {
-            buttons.push(claude_button(button::text(if improve { "Let Claude improve it" } else { "Let Claude do it" }).on_press(Message::Again(i, true))));
+            buttons.push(if improve {
+                // As a request of its own, so that Claude writes the workflow again.
+                claude_button(button::text("Let Claude improve it").on_press(Message::Improve(e.request.clone())))
+            } else {
+                claude_too(button::text("Let Claude do it").on_press(Message::Again(i, true)), if e.workflow.is_empty() { "" } else { " If you started it with the button of a workflow, the texts of that workflow and your answers go there too." })
+            });
         }
         if e.id.is_some() && !failed && kind != LOST {
             for (name, value) in [("Good", "good"), ("Wrong", "wrong")] {

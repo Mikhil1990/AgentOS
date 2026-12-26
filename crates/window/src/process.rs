@@ -115,7 +115,7 @@ impl State {
 }
 
 /// The text colour of the page, so strong.
-fn faint(t: &cosmic::cosmic_theme::Theme, a: f32) -> Color {
+pub fn faint(t: &cosmic::cosmic_theme::Theme, a: f32) -> Color {
     Color { a, ..Color::from(t.on_bg_color()) }
 }
 
@@ -398,8 +398,12 @@ fn faded<'a>(t: &'a str) -> Element<'a, Message> {
     text::body(t).class(theme::Text::Custom(|t| cosmic::iced::widget::text::Style { color: Some(faint(t.cosmic(), 0.6)), ..Default::default() })).into()
 }
 
-/// The mark and the line to the next one, beside a card.
 fn rail<'a>(state: State, before: Option<State>, last: bool, c: Element<'a, Message>) -> Element<'a, Message> {
+    rail_of(dot(state, 28), state, before, last, c)
+}
+
+/// The mark and the line to the next one, beside a card.
+pub fn rail_of<'a>(mark: Element<'a, Message>, state: State, before: Option<State>, last: bool, c: Element<'a, Message>) -> Element<'a, Message> {
     let s = theme::spacing();
     // Each piece of the line has the colour of the mark above it.
     let line = |from: Option<State>, height: Length| {
@@ -408,7 +412,7 @@ fn rail<'a>(state: State, before: Option<State>, last: bool, c: Element<'a, Mess
             container::Style { background: color.map(Background::Color), ..Default::default() }
         }))
     };
-    let side = widget::column::with_capacity(3).align_x(Alignment::Center).width(28.0).push(line(before, Length::Fixed(10.0))).push(dot(state, 28)).push(line((!last).then_some(state), Length::Fill)).height(Length::Fill);
+    let side = widget::column::with_capacity(3).align_x(Alignment::Center).width(28.0).push(line(before, Length::Fixed(10.0))).push(mark).push(line((!last).then_some(state), Length::Fill)).height(Length::Fill);
     // As high as the card beside it.
     widget::row::with_capacity(2).spacing(s.space_s).push(side).push(container(c).padding([0, 0, s.space_xs, 0]).width(Length::Fill)).height(Length::Shrink).into()
 }
@@ -479,7 +483,7 @@ fn view_step<'a>(r: &'a Run, step: &'a Step, names: &HashMap<String, String>) ->
 }
 
 /// A value that stays in My data: only its name.
-fn chip<'a>(t: String) -> Element<'a, Message> {
+pub fn chip<'a>(t: String) -> Element<'a, Message> {
     let s = theme::spacing();
     let style = Container::custom(|t| container::Style { background: Some(Background::Color(Color { a: 0.16, ..Color::from(t.cosmic().accent_color()) })), border: Border { radius: 99.0.into(), ..Default::default() }, ..Default::default() });
     container(text::caption(t)).padding([1, s.space_xs]).class(style).into()

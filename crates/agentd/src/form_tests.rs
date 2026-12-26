@@ -196,7 +196,9 @@ fn a_run_that_broke_off_leaves_a_workflow_that_is_not_finished_and_the_next_one_
 fn past_the_known_part_the_model_has_to_ask() {
     let mut w = go(vec![], "");
     w.push("x");
-    let job = guard(&w.hub.queue).next().unwrap();
+    let mut job = guard(&w.hub.queue).next().unwrap();
+    // Claude finds its way there by itself (D109).
+    job.claude = false;
     let mut r = w.agent.fresh(job, "agentos".into(), Vec::new());
     let led = |p: &str, to: &str| goes_on::Led { page: p.into(), to: to.into(), fields: true, host: "tea.example".into(), sends: false };
     let mut f = forms::new("tea.example", vec![crate::sites::mark("One"), crate::sites::mark("Two")], &[]);

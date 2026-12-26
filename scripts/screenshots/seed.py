@@ -1,4 +1,4 @@
-# A made-up history: one form that got stuck. All names and values are invented.
+# A made-up history: workflows of each kind, and a form that got stuck. All names and values are invented.
 import json, os, sqlite3, sys, time
 D = "/home/demo/.local/share/agentos"; now = int(time.time() * 1000)
 def mark(t):
@@ -8,13 +8,24 @@ def mark(t):
 PAGES = ["Sign in", "Personal data", "Address", "Education and work", "Documents", "Review"]
 SITE = "jobs.example"; NAME = "form-jobs-example"
 os.makedirs(D + "/workflows/web", exist_ok=True); os.makedirs(D + "/workflows/sites", exist_ok=True)
-open(f"{D}/workflows/web/{NAME}.yaml", "w").write(f'''name: {NAME}
+def form(known, finished, start, own, notes):
+    return f'''name: {NAME}
 title: "Apply on jobs.example"
 when: "For requests to fill in and send the application form on jobs.example."
-examples: ["Apply for the job on jobs.example for me"]
+examples: ["Apply for the job on jobs.example for me", "Fill in the jobs.example form and stop before you send it"]
 inputs:
   - name: "address"
     about: "the web address in REQUEST"
+asks:
+  - name: "start_date"
+    question: {json.dumps(start)}
+    options: ["In two weeks", "Next month"]
+    keep: each
+  - name: "how_did_you_hear"
+    question: "How did you hear about us?"
+    options: ["Web site", "A friend"]
+    keep: always
+    answer: "Web site"
 steps:
   - action: web.open
     args: {{url: "<address>"}}
@@ -29,12 +40,97 @@ steps:
   - action: reply
     note: "say what the last page says"
 check: ""
+own: {json.dumps(own)}
 learned: "from Claude"
 state: checked
 form:
   site: "{SITE}"
-  finished: true
-  pages: {json.dumps([mark(p) for p in PAGES])}
+  finished: {str(finished).lower()}
+  pages: {json.dumps([mark(p) for p in PAGES[:known]])}
+  notes: {json.dumps([{"page": mark(p), "text": t} for p, t in notes])}
+'''
+LONG = "On which day could you start to work with us, if you get the job?"
+CV = ("Documents", "Give only the CV. No cover letter.")
+TEXTS = [form(5, False, LONG, [], []), form(6, True, LONG, [], []), form(6, True, "When can you start?", ["Write all dates as day/month/year, such as 31/12/2026.", "Leave optional fields empty, unless my request says something about them."],
+    [("Education and work", "The start date must be a full date. Work it out from my answer: in two weeks means today and 14 days."), CV])]
+def save(area, name, text): os.makedirs(f"{D}/workflows/{area}", exist_ok=True); open(f"{D}/workflows/{area}/{name}.yaml", "w").write(text)
+save("web", NAME, TEXTS[-1])
+# The other cards of the list: new, not finished, paused, and a file that is not right.
+save("web", "look-up-a-fact", '''name: look-up-a-fact
+title: "Look something up on the web"
+when: "For questions about facts, prices or opening times that are not in my files."
+examples: ["How deep is Lake Baikal?"]
+inputs:
+  - name: "thing"
+    about: "what I want to know"
+asks:
+  - name: "source"
+    question: "Which kind of page do you trust for this?"
+    options: ["Any page", "Only official pages"]
+    keep: always
+    answer: "Only official pages"
+steps:
+  - action: web.find
+    args: {query: "<thing>"}
+    note: ""
+  - action: web.open
+    args: {url: "<from step 1: the address of the best page>"}
+    note: "take the next one if it does not open"
+  - action: reply
+    note: "one sentence, and the page it is from"
+check: "the number stands on the page"
+own: ["Give the unit with each number."]
+learned: "from Claude"
+state: new
+''')
+save("web", "form-permits-example", f'''name: form-permits-example
+title: "Fill in the form on permits.example"
+when: "For requests to fill in the parking permit form on permits.example."
+inputs:
+  - name: "address"
+    about: "the web address in REQUEST"
+steps:
+  - action: web.open
+    args: {{url: "<address>"}}
+  - action: page.fill
+learned: "from Claude"
+state: new
+form:
+  site: "permits.example"
+  finished: false
+  pages: {json.dumps([mark("Your car"), mark("Your street")])}
+''')
+save("files", "newest-invoice", '''name: newest-invoice
+title: "Read the newest invoice"
+when: "For questions about the last invoice in Documents."
+steps:
+  - action: files.find
+    args: {query: "invoice", folder: "~/Documents", sort: "modified"}
+  - action: files.read
+    args: {file: "<from step 1: the newest file>"}
+  - action: reply
+learned: "from Claude"
+state: checked
+''')
+save("email", "unread-today", '''name: unread-today
+title: "Say which mails are unread"
+when: "For questions about new mail."
+steps:
+  - action: email.find
+    args: {unread: "yes"}
+  - action: reply
+learned: "from Claude"
+state: paused
+''')
+save("files", "tidy-downloads", '''name: tidy-downloads
+title: "Tidy the Downloads folder"
+when: "For requests to put the files in Downloads into folders."
+steps:
+  - action: files.find
+    args: {folder: "~/Downloads", type: "<kind>"}
+  - action: files.move
+learned: "from Claude"
+state: new
 ''')
 open(f"{D}/workflows/sites/{SITE}.yaml", "w").write(f'site: "{SITE}"\npages:\n' + "".join(f'  - finished: 2\n    headings: [{{label: "{p}", mark: "{mark(p)}"}}]\n    next_failed: 0\n    fields: []\n' for p in PAGES))
 c = sqlite3.connect(D + "/history.db")
@@ -44,7 +140,7 @@ def req(text, kind, answer, ago, secs, wf=None, ver=None, claude=False, why=None
     return c.execute("insert into requests (setup_id, started_ms, run_ms, ended_ms, request, end_kind, answer, program, workflow, version, teacher, why) values (1,?,?,?,?,?,?,'agentos',?,?,?,?)", (b, b, b + int(secs * 1000), text, kind, answer, wf, ver, "claude" if claude else None, why)).lastrowid, b
 R = "Apply for the gardener job on jobs.example"
 DAY = 86400000
-req("Find the newest invoice in Documents and tell me the total", "reply", "The newest invoice has a total of 35 EUR.", 9 * DAY, 9)
+req("Find the newest invoice in Documents and tell me the total", "reply", "The newest invoice has a total of 35 EUR.", 9 * DAY, 9, "newest-invoice")
 # Earlier runs of the form: age in days, seconds, version, with Claude, the page where it stopped.
 OLD = [("florist", 8, 262, 1, True, None), ("baker", 7, 238, 1, False, "Education and work"), ("cook", 6, 214, 1, False, None), ("driver", 5, 171, 2, False, "Address"), ("painter", 4, 186, 2, False, None), ("tailor", 3, 190, 2, False, None), ("miller", 2, 122, 2, False, "Education and work"), ("carpenter", 1, 158, 3, False, None), ("potter", .15, 149, 3, False, None)]
 for job, age, secs, ver, claude, stop in OLD:
@@ -55,10 +151,11 @@ for job, age, secs, ver, claude, stop in OLD:
         a, b = t + int(secs * 1000 * (n - 1) / len(pages)), t + int(secs * 1000 * n / len(pages))
         tt = c.execute("insert into turns (request_id, n, started_ms, ended_ms, body) values (?,?,?,?,'{}')", (i, n, a, a + 1000)).lastrowid
         c.execute("insert into calls (turn_id, started_ms, ended_ms, action, args, args_used, policy, result_shown, page) values (?,?,?,'page.fill','{}',?,'ask: yes',?,?)", (tt, a + 1000, b, json.dumps({"fields": "e1 = x"}), "<result>" + json.dumps(o) + "</result>", p))
-    if job == "miller": req("How deep is Lake Baikal? Look it up on the web", "reply", "Lake Baikal is 1,642 m deep.", int(1.5 * DAY), 14)
+    if job == "miller": req("How deep is Lake Baikal? Look it up on the web", "reply", "Lake Baikal is 1,642 m deep.", int(1.5 * DAY), 14, "look-up-a-fact")
 for n, age, by, what in [(1, 8, "claude", "Claude did this form and found the words for it"), (2, 5.5, "app", "6 pages known"), (3, 1.2, "owner", "Shorter question about the start date")]:
-    c.execute("insert into versions (name, n, t_ms, made_by, what, text) values (?,?,?,?,?,'demo')", (NAME, n, now - int(age * DAY), by, what))
-req("Which unread mails came today?", "reply", "Two mails.", 7300000, 11)
+    c.execute("insert into versions (name, n, t_ms, made_by, what, text) values (?,?,?,?,?,?)", (NAME, n, now - int(age * DAY), by, what, TEXTS[n - 1]))
+m, _ = req("Which unread mails came today?", "reply", "Two mails.", 7300000, 11, "unread-today")
+c.execute("update requests set rating = 'wrong' where id = ?", (m,))
 i, t = req(R, "stopped", "I had to stop at the page \"Education and work\": the start date was not taken.", 400000, 141, NAME, 3, False, "error on the page")
 n = 0
 def step(action, args, secs, page=None, rows=None, err=None, hint=None, policy="allow", said=None, think="", q=None):

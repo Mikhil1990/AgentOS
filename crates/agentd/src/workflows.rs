@@ -23,7 +23,15 @@ const MAX_STEPS: usize = 8;
 /// Questions that are asked before the start, and choices of each.
 const MAX_ASKS: usize = 5;
 const MAX_OPTIONS: usize = 4;
-const MAX_TEXT: usize = 400;
+/// Examples, inputs and problems.
+const MAX_LINES: usize = 8;
+/// In place of an answer that the owner left open in the form of a run.
+pub const LATER: &str = "The user did not say it yet. Ask when you need it.";
+pub const MAX_TEXT: usize = 400;
+/// Where something is wrong, as the editor names its parts (`asks.0.question`), and why.
+pub type Fault = (String, String);
+/// Instructions of the owner for the whole workflow (D109).
+pub const MAX_OWN: usize = 5;
 /// More than these are not shown to the model for its choice.
 const MAX_CHOICE: usize = 20;
 /// Of each result, for the writer.
@@ -141,6 +149,12 @@ pub struct Workflow {
     /// Only for a web form (D105).
     #[serde(default)]
     pub form: Option<Form>,
+    /// The owner's own instructions, in their words (D109). They change no guard.
+    #[serde(default)]
+    pub own: Vec<String>,
+    /// Which parts the owner wrote: `title`, `when`, `examples`, `asks`. The app and Claude leave those alone.
+    #[serde(default)]
+    pub yours: Vec<String>,
 }
 
 /// Which form it is, and how far it is known.
@@ -153,6 +167,16 @@ pub struct Form {
     /// It was filled in to its end and sent. A file that does not say it is not finished.
     #[serde(default)]
     pub finished: bool,
+    /// The owner's instructions for single pages. The model gets one only when its page is open.
+    #[serde(default)]
+    pub notes: Vec<PageText>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct PageText {
+    /// The mark of the page.
+    pub page: String,
+    pub text: String,
 }
 
 #[derive(Deserialize)]
@@ -181,6 +205,7 @@ impl Workflow {
         [&mut self.title, &mut self.when, &mut self.check, &mut self.learned].into_iter().for_each(one);
         self.examples.iter_mut().chain(&mut self.problems).for_each(one);
         self.inputs.iter_mut().for_each(|i| one(&mut i.about));
+        self.own.iter_mut().chain(self.form.iter_mut().flat_map(|f| f.notes.iter_mut().map(|n| &mut n.text))).for_each(one);
         self.asks.iter_mut().flat_map(|a| [&mut a.question, &mut a.answer].into_iter().chain(&mut a.options)).for_each(one);
         for s in &mut self.steps {
             one(&mut s.note);
@@ -195,61 +220,166 @@ impl Workflow {
 
     /// Only known actions and arguments, only named values, and nothing hidden.
     pub fn check(&self, vocab: &Vocab, may: &[&str]) -> Result<(), String> {
+        self.faults(vocab, may).into_iter().next().map_or(Ok(()), |f| Err(f.1))
+    }
+
+    /// All that is wrong with it, each with its place.
+    pub fn faults(&self, vocab: &Vocab, may: &[&str]) -> Vec<Fault> {
+        let mut l: Vec<Fault> = Vec::new();
+        let mut bad = |at: String, why: String| l.push((at, why));
         if !(3..=60).contains(&self.name.len()) || !self.name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
-            return Err(format!("`{}` is not a good name", self.name.escape_debug()));
+            bad("name".into(), format!("`{}` is not a good name", self.name.escape_debug()));
         }
-        if !(1..=MAX_STEPS).contains(&self.steps.len()) || self.inputs.len() > 8 || self.examples.len() > 8 || self.problems.len() > 8 {
-            return Err("it has too many or too few parts".into());
+        if !(1..=MAX_STEPS).contains(&self.steps.len()) {
+            bad("steps".into(), format!("it has too many or too few parts: 1 to {MAX_STEPS} steps"));
+        }
+        if self.examples.len() > MAX_LINES {
+            bad("examples".into(), format!("it has too many parts: at most {MAX_LINES} examples"));
+        }
+        if self.inputs.len() > MAX_LINES || self.problems.len() > MAX_LINES {
+            bad("steps".into(), "it has too many or too few parts".into());
         }
         if let Some(f) = &self.form {
             let host = !f.site.is_empty() && f.site.chars().all(|c| c.is_ascii_alphanumeric() || "-.:[]".contains(c));
             if !host || f.pages.len() > 100 || f.pages.iter().any(|p| p.len() != 16 || !p.bytes().all(|b| b.is_ascii_hexdigit())) {
-                return Err("what it says about the form is not readable".into());
+                bad("form".into(), "what it says about the form is not readable".into());
+            }
+            if f.notes.iter().any(|n| !f.pages.contains(&n.page)) {
+                bad("pages".into(), "it has an instruction for a page that is not known".into());
             }
         }
-        if self.asks.len() > if self.form.is_some() { crate::forms::MAX_ASKS } else { MAX_ASKS } || self.asks.iter().any(|a| a.options.len() > MAX_OPTIONS) {
-            return Err("it asks too much".into());
+        if self.own.len() > MAX_OWN {
+            bad("own".into(), format!("it has too many instructions: at most {MAX_OWN}"));
         }
+        self.ask_faults(&mut bad);
+        let mut texts: Vec<(String, String)> = Vec::new();
+        for (at, t) in [("title", &self.title), ("when", &self.when), ("check", &self.check), ("learned", &self.learned)] {
+            texts.push((at.into(), t.clone()));
+        }
+        for (at, list) in [("examples", &self.examples), ("problems", &self.problems), ("own", &self.own)] {
+            texts.extend(list.iter().enumerate().map(|(i, t)| (format!("{at}.{i}"), t.clone())));
+        }
+        texts.extend(self.form.iter().flat_map(|f| &f.notes).map(|n| (format!("pages.{}", n.page), n.text.clone())));
         for (i, a) in self.asks.iter().enumerate() {
-            let twice = self.asks[..i].iter().any(|b| b.name == a.name) || self.inputs.iter().any(|b| b.name == a.name);
-            if twice || a.name.is_empty() || !a.name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') {
-                return Err(format!("the question name `{}` is used twice or is not a good name", a.name.escape_debug()));
-            }
-            // It is asked before the model has looked at the request.
-            if a.question.is_empty() || !holes(&a.question).is_empty() {
-                return Err(format!("the question `{}` is empty or has <...> in it", a.name));
-            }
+            texts.push((format!("asks.{i}.question"), a.question.clone()));
+            texts.push((format!("asks.{i}.answer"), a.answer.clone()));
+            texts.extend(a.options.iter().map(|o| (format!("asks.{i}.options"), o.clone())));
         }
-        let texts = [&self.title, &self.when, &self.check, &self.learned].into_iter().chain(&self.examples).chain(&self.problems);
-        let texts = texts.chain(self.asks.iter().flat_map(|a| [&a.question, &a.answer].into_iter().chain(&a.options)));
-        let texts = texts.chain(self.inputs.iter().flat_map(|i| [&i.name, &i.about])).chain(self.steps.iter().map(|s| &s.note)).cloned();
-        let texts = texts.chain(self.steps.iter().flat_map(|s| s.args.0.iter().map(|(_, v)| v.to_string())));
-        for t in texts {
+        texts.extend(self.inputs.iter().flat_map(|i| [("inputs".to_string(), i.name.clone()), ("inputs".into(), i.about.clone())]));
+        for (i, s) in self.steps.iter().enumerate() {
+            texts.push((format!("steps.{i}"), s.note.clone()));
+            texts.extend(s.args.0.iter().map(|(_, v)| (format!("steps.{i}"), v.to_string())));
+        }
+        for (at, t) in texts {
             if t.chars().count() > MAX_TEXT {
-                return Err(format!("a text is longer than {MAX_TEXT} characters: {}…", t.chars().take(40).collect::<String>()));
-            }
-            if crate::changes::visible(&t, false) != t {
-                return Err("a text has hidden characters".into());
+                bad(at, format!("a text is longer than {MAX_TEXT} characters: {}…", t.chars().take(40).collect::<String>()));
+            } else if crate::changes::visible(&t, false) != t {
+                bad(at, "a text has hidden characters".into());
             }
         }
         for (i, s) in self.steps.iter().enumerate() {
-            let a = vocab.actions.get(&s.action).filter(|_| may.contains(&s.action.as_str())).ok_or(format!("step {} uses the action `{}`, which is not allowed here", i + 1, s.action))?;
+            let at = format!("steps.{i}");
+            let Some(a) = vocab.actions.get(&s.action).filter(|_| may.contains(&s.action.as_str())) else {
+                bad(at, format!("step {} uses the action `{}`, which is not allowed here", i + 1, s.action));
+                continue;
+            };
             for (k, v) in &s.args.0 {
                 if !a.args.iter().any(|x| x.name == *k) {
-                    return Err(format!("step {}: {} has no argument `{k}`", i + 1, s.action));
+                    bad(at.clone(), format!("step {}: {} has no argument `{k}`", i + 1, s.action));
                 }
                 for hole in holes(&v.to_string()) {
                     if !hole.starts_with("from step ") && !self.inputs.iter().any(|x| x.name == hole) && !self.asks.iter().any(|x| x.name == hole) {
-                        return Err(format!("step {}: `<{hole}>` is not explained", i + 1));
+                        bad(at.clone(), format!("step {}: `<{hole}>` is not explained", i + 1));
                     }
                 }
             }
         }
-        Ok(())
+        l
+    }
+
+    fn ask_faults(&self, bad: &mut impl FnMut(String, String)) {
+        let most = if self.form.is_some() { crate::forms::MAX_ASKS } else { MAX_ASKS };
+        if self.asks.len() > most {
+            bad("asks".into(), format!("it asks too much: at most {most} questions"));
+        }
+        for (i, a) in self.asks.iter().enumerate() {
+            let at = format!("asks.{i}.question");
+            let twice = self.asks[..i].iter().any(|b| b.name == a.name) || self.inputs.iter().any(|b| b.name == a.name);
+            if twice || a.name.is_empty() || !a.name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') {
+                bad(at.clone(), format!("the question name `{}` is used twice or is not a good name", a.name.escape_debug()));
+            }
+            // It is asked before the model has looked at the request.
+            if a.question.is_empty() || !holes(&a.question).is_empty() {
+                bad(at, format!("the question `{}` is empty or has <...> in it", a.name));
+            }
+            if a.options.len() > MAX_OPTIONS {
+                bad(format!("asks.{i}.options"), format!("it asks too much: at most {MAX_OPTIONS} choices"));
+            }
+        }
+    }
+
+    pub fn is_yours(&self, part: &str) -> bool {
+        self.yours.iter().any(|y| y == part)
+    }
+
+    /// Takes the words over that Claude found, but for the parts that the owner wrote.
+    pub fn take_words(&mut self, new: &Workflow) {
+        if !self.is_yours("title") {
+            self.title.clone_from(&new.title);
+        }
+        if !self.is_yours("when") {
+            self.when.clone_from(&new.when);
+        }
+        if !self.is_yours("examples") {
+            self.examples.clone_from(&new.examples);
+        }
+        if !self.is_yours("asks") {
+            let old = std::mem::replace(&mut self.asks, new.asks.clone());
+            self.keep_answers(&old);
+        }
+    }
+
+    fn keep_answers(&mut self, old: &[Ask]) {
+        for a in &mut self.asks {
+            if let Some(t) = old.iter().find(|o| o.name == a.name).and_then(|o| o.kept()) {
+                a.set(t);
+            }
+        }
+    }
+
+    /// It is written anew: what the owner wrote in the old one stays.
+    fn keep_yours(&mut self, old: &Workflow) -> Result<(), String> {
+        (self.own, self.yours) = (old.own.clone(), old.yours.clone());
+        if self.is_yours("title") {
+            self.title.clone_from(&old.title);
+        }
+        if self.is_yours("when") {
+            self.when.clone_from(&old.when);
+        }
+        if self.is_yours("examples") {
+            self.examples.clone_from(&old.examples);
+        }
+        if self.is_yours("asks") {
+            // The new steps may need questions that the old ones did not.
+            let used: Vec<String> = self.steps.iter().flat_map(|s| &s.args.0).flat_map(|(_, v)| holes(&v.to_string()).into_iter().map(str::to_string).collect::<Vec<_>>()).collect();
+            let new = std::mem::replace(&mut self.asks, old.asks.clone());
+            self.asks.extend(new.into_iter().filter(|a| used.contains(&a.name) && !old.asks.iter().any(|o| o.name == a.name)));
+        } else {
+            // An answer that comes with the new one is newer.
+            let new = self.asks.clone();
+            self.keep_answers(&old.asks);
+            self.keep_answers(&new);
+        }
+        if let (Some(f), Some(o)) = (&mut self.form, &old.form) {
+            f.notes = o.notes.iter().filter(|n| f.pages.contains(&n.page)).cloned().collect();
+        }
+        let mut wrong = None;
+        self.ask_faults(&mut |_, why| wrong = wrong.take().or(Some(why)));
+        wrong.map_or(Ok(()), |why| Err(format!("it does not go together with the questions that you wrote: {why}")))
     }
 
     /// The folder it belongs in.
-    fn area(&self) -> &str {
+    pub fn area(&self) -> &str {
         area(self.steps.iter().map(|s| s.action.as_str()))
     }
 
@@ -311,18 +441,33 @@ impl Workflow {
         }
         o += &format!("check: {}\n", json_str(&self.check));
         list(&mut o, "problems", &self.problems);
-        let form = self.form.as_ref().map_or(String::new(), |f| format!("# finished: false = nobody has done this form to its end yet\nform:\n  site: {}\n  finished: {}\n  pages: [{}]\n", json_str(&f.site), f.finished, f.pages.iter().map(|p| json_str(p)).collect::<Vec<_>>().join(", ")));
+        if !self.own.is_empty() {
+            o += "# your own instructions\n";
+        }
+        list(&mut o, "own", &self.own);
+        if !self.yours.is_empty() {
+            o += &format!("# what you wrote: the app and Claude leave it as it is\nyours: [{}]\n", self.yours.iter().map(|x| json_str(x)).collect::<Vec<_>>().join(", "));
+        }
+        let form = self.form.as_ref().map_or(String::new(), |f| format!("# finished: false = nobody has done this form to its end yet\nform:\n  site: {}\n  finished: {}\n  pages: [{}]\n{}", json_str(&f.site), f.finished, f.pages.iter().map(|p| json_str(p)).collect::<Vec<_>>().join(", "), if f.notes.is_empty() { String::new() } else { format!("  # your instructions for single pages\n  notes:\n{}", f.notes.iter().map(|n| format!("    - {{page: {}, text: {}}}\n", json_str(&n.page), json_str(&n.text))).collect::<String>()) }));
         o + &format!("learned: {}\n# new, checked (you marked it good) or paused (it is not used)\nstate: {}\n{form}", json_str(&self.learned), self.state.word())
     }
 
     /// For a form: the loop, how far it is known, and the answers.
-    fn form_block(&self, f: &Form, said: &[String]) -> String {
+    fn form_block(&self, f: &Form, said: &[String], claude: bool) -> String {
         let mut o = format!("WORKFLOW\nThe form at {} was filled in this way before.\n{}", f.site, crate::forms::WAY);
-        if !f.finished {
+        if !f.finished && !claude {
             o += &format!("\nNOT FINISHED: only the first {} pages of it were ever done. This program tells you when you are past them. Then call ask before you do anything else there.", f.pages.len());
         }
         let l: String = self.asks.iter().zip(said).map(|(a, t)| format!("\n- {} {}", a.question, if t.is_empty() { "It stands in REQUEST.".into() } else { one_line(t) })).collect();
-        if l.is_empty() { o } else { format!("{o}\nAnswers of the user, for the fields that ask for exactly this:{l}") }
+        if !l.is_empty() {
+            o += &format!("\nAnswers of the user, for the fields that ask for exactly this:{l}");
+        }
+        o + &self.own_text()
+    }
+
+    /// The owner's own instructions, word for word. What this program asks and refuses stays as it is.
+    fn own_text(&self) -> String {
+        if self.own.is_empty() { String::new() } else { format!("\nInstructions of the user for this workflow. Follow each of them:{}", self.own.iter().map(|t| format!("\n- {t}")).collect::<String>()) }
     }
 
     /// Which steps are done again for each page of a form.
@@ -345,11 +490,16 @@ impl Workflow {
     /// What the local model gets, before the request. `said` are the answers to `asks`, in their order;
     /// an empty one stands in the request.
     pub fn block(&self, said: &[String]) -> String {
+        self.block_for(said, false)
+    }
+
+    /// Claude also finds its way on pages that nobody has done yet.
+    pub fn block_for(&self, said: &[String], claude: bool) -> String {
         if let Some(f) = &self.form {
-            return self.form_block(f, said);
+            return self.form_block(f, said, claude);
         }
         let mut w = self.clone();
-        let known: Vec<(String, String)> = self.asks.iter().zip(said).filter(|(_, t)| !t.is_empty()).map(|(a, t)| (format!("<{}>", a.name), one_line(t))).collect();
+        let known: Vec<(String, String)> = self.asks.iter().zip(said).filter(|(_, t)| !t.is_empty() && *t != LATER).map(|(a, t)| (format!("<{}>", a.name), one_line(t))).collect();
         for (_, v) in w.steps.iter_mut().flat_map(|s| &mut s.args.0) {
             if let Scalar::Text(t) = v {
                 known.iter().for_each(|(k, a)| *t = t.replace(k, a));
@@ -368,7 +518,7 @@ impl Workflow {
         if !self.problems.is_empty() {
             o += &format!("\nProblems: {}", self.problems.join(" "));
         }
-        o
+        o + &self.own_text()
     }
 }
 
@@ -510,6 +660,63 @@ impl Store {
         self.files().into_iter().filter_map(read).collect()
     }
 
+    /// Every file, also one that is not used: its name, what can be read of it, and why it is not used.
+    pub fn list(&self, vocab: &Vocab, may: &[&str]) -> Vec<(String, Option<Workflow>, String)> {
+        let one = |p: PathBuf| {
+            let name = p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+            match read(&p) {
+                Ok(w) => {
+                    let why = w.check(vocab, may).err().unwrap_or_default();
+                    (name, Some(w), why)
+                }
+                Err(e) => (name, None, e),
+            }
+        };
+        self.files().into_iter().map(one).collect()
+    }
+
+    pub fn get(&self, name: &str) -> Option<Workflow> {
+        self.file(name).and_then(|p| read(&p).ok())
+    }
+
+    /// The number of the newest version; 0 = none is kept.
+    pub fn newest(&self, name: &str) -> Result<i64, String> {
+        let Some(r) = &self.2 else { return Ok(0) };
+        Ok(r.lock().unwrap_or_else(|p| p.into_inner()).last_version(name)?.map_or(0, |v| v.0))
+    }
+
+    /// The owner changes one. Nothing is written when it was changed since version `base`, or when
+    /// `change` finds something wrong. Returns the number of the newest version.
+    pub fn edit(&self, name: &str, base: i64, by: By, change: impl FnOnce(&mut Workflow) -> Vec<Fault>) -> Result<(i64, Vec<Fault>), String> {
+        let _one = self.1.lock().unwrap_or_else(|p| p.into_inner());
+        let p = self.file(name).ok_or("This workflow is not there any more.")?;
+        let mut w = read(&p)?;
+        self.seen(&w)?;
+        let now = self.newest(name)?;
+        if now != base {
+            return Ok((now, vec![("version".into(), "It was changed meanwhile, by a run or in the file. Save again to put your text over it.".into())]));
+        }
+        let faults = change(&mut w);
+        if !faults.is_empty() {
+            return Ok((now, faults));
+        }
+        self.put(&p, &w, &by)?;
+        Ok((self.newest(name)?, vec![]))
+    }
+
+    fn put(&self, p: &Path, w: &Workflow, by: &By) -> Result<(), String> {
+        let new = p.with_extension("new");
+        let write = || -> std::io::Result<()> {
+            let _ = fs::remove_file(&new);
+            let mut f = OpenOptions::new().write(true).create_new(true).mode(0o600).open(&new)?;
+            f.write_all(w.to_yaml().as_bytes())?;
+            f.sync_all()?;
+            fs::rename(&new, p)
+        };
+        write().map_err(|e| format!("the workflow was not changed: {e}"))?;
+        self.log(w, by)
+    }
+
     fn file(&self, name: &str) -> Option<PathBuf> {
         let file = format!("{name}.yaml");
         self.files().into_iter().find(|p| p.file_name().is_some_and(|f| f == file.as_str()))
@@ -522,16 +729,7 @@ impl Store {
         let mut w = read(&p)?;
         self.seen(&w)?;
         change(&mut w);
-        let new = p.with_extension("new");
-        let write = || -> std::io::Result<()> {
-            let _ = fs::remove_file(&new);
-            let mut f = OpenOptions::new().write(true).create_new(true).mode(0o600).open(&new)?;
-            f.write_all(w.to_yaml().as_bytes())?;
-            f.sync_all()?;
-            fs::rename(&new, &p)
-        };
-        write().map_err(|e| format!("the workflow was not changed: {e}"))?;
-        self.log(&w, &by).map(|()| true)
+        self.put(&p, &w, &by).map(|()| true)
     }
 
     /// The user marked the answer of a request that used it, or that Claude made it from.
@@ -552,18 +750,14 @@ impl Store {
         })
     }
 
-    /// Saves it; one with the same name goes to `old`, and the answers that the user keeps there stay.
+    /// Saves it; one with the same name goes to `old`, and what the owner wrote there stays.
     pub fn save(&self, w: &mut Workflow, now: i64, by: By) -> Result<PathBuf, String> {
         let say = |e: std::io::Error| format!("the workflow was not saved: {e}");
-        if let Some(old) = self.file(&w.name).and_then(|p| read(&p).ok()) {
-            self.seen(&old)?;
-            for a in w.asks.iter_mut().filter(|a| a.kept().is_none()) {
-                if let Some(t) = old.asks.iter().find(|o| o.name == a.name).and_then(|o| o.kept()) {
-                    a.set(t);
-                }
-            }
-        }
         let _one = self.1.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(old) = self.get(&w.name) {
+            self.seen(&old)?;
+            w.keep_yours(&old)?;
+        }
         let folder = self.0.join(w.area());
         DirBuilder::new().recursive(true).mode(0o700).create(&folder).map_err(say)?;
         self.remove(&w.name, now)?;
@@ -592,7 +786,7 @@ fn read(p: &Path) -> Result<Workflow, String> {
     fs::read_to_string(p).map_err(|e| e.to_string()).and_then(|t| parsed(&t))
 }
 
-fn parsed(t: &str) -> Result<Workflow, String> {
+pub fn parsed(t: &str) -> Result<Workflow, String> {
     serde_saphyr::from_str::<Workflow>(t).map_err(|e| e.to_string()).map(Workflow::flat)
 }
 
@@ -617,7 +811,9 @@ pub fn lesson(conv: &[Msg], there: &[Workflow]) -> String {
         o += "none\n";
     }
     for w in there {
-        o += &format!("{}: {}. {}{}\n", w.name, w.title, w.when, if w.state == State::Paused { " (The user marked its last answer wrong.)" } else { "" });
+        // What the owner wrote was not written for Claude (D109).
+        let words: Vec<&str> = [("title", &w.title), ("when", &w.when)].into_iter().filter(|(k, _)| !w.is_yours(k)).map(|(_, t)| t.trim_end_matches('.')).collect();
+        o += &format!("{}: {}.{}\n", w.name, words.join(". "), if w.state == State::Paused { " (The user marked its last answer wrong.)" } else { "" });
     }
     for m in conv {
         match m.role {

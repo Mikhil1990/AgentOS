@@ -13,7 +13,20 @@ pub trait Agent {
     fn stopped(&self, request: i64) -> zbus::Result<String>;
     fn go_on(&self, request: i64) -> zbus::Result<i64>;
     fn claude(&self) -> zbus::Result<bool>;
-    fn workflows(&self) -> zbus::Result<Vec<Saved>>;
+    /// The same request once more; with the workflow that was chosen for it.
+    fn again(&self, request: i64, claude: bool) -> zbus::Result<i64>;
+    /// The saved workflows, as JSON (see `flows::Flow`).
+    fn workflows(&self) -> zbus::Result<String>;
+    /// One workflow for the editor, as JSON (see `edit::Shown`).
+    fn workflow(&self, name: &str) -> zbus::Result<String>;
+    /// The changed texts as JSON, and the version that was changed. Returns the newest version, and what is
+    /// wrong, each with its place; then nothing was saved.
+    fn save_workflow(&self, name: &str, base: i64, text: &str) -> zbus::Result<(i64, Vec<(String, String)>)>;
+    /// The versions with their differences, as JSON (see `edit::Version`).
+    fn versions(&self, name: &str) -> zbus::Result<String>;
+    fn go_back(&self, name: &str, base: i64, n: i64) -> zbus::Result<(i64, Vec<(String, String)>)>;
+    /// Starts exactly this workflow. Returns the number of the request and its text.
+    fn run_workflow(&self, name: &str, claude: bool, inputs: Vec<(String, String)>, answers: Vec<(String, String)>) -> zbus::Result<(i64, String)>;
     fn forget_workflow(&self, name: &str) -> zbus::Result<bool>;
     /// Host and text of what was learned about the pages of web sites.
     fn sites(&self) -> zbus::Result<Vec<(String, String)>>;
@@ -33,8 +46,6 @@ pub trait Agent {
     /// One answer for each question; true = always use it.
     fn answer(&self, request: i64, answers: Vec<(String, bool)>) -> zbus::Result<()>;
     fn set_workflow(&self, name: &str, state: &str) -> zbus::Result<bool>;
-    /// An empty answer = ask each time.
-    fn keep_answer(&self, name: &str, question: &str, answer: &str) -> zbus::Result<bool>;
     fn asking(&self) -> zbus::Result<Vec<Asking>>;
     fn status(&self) -> zbus::Result<(String, String)>;
     fn lost(&self) -> zbus::Result<Vec<(i64, String)>>;
@@ -82,13 +93,6 @@ pub type Rest = (String, f64, String, String, Vec<(u32, String, String)>, Vec<Ro
 
 /// A change: number, time, action, what, state, result, can be undone, request.
 pub type Row = (i64, i64, String, String, String, String, bool, String);
-
-/// A saved workflow: name, title, when to use it, its steps, how often it was used, marked good, marked wrong,
-/// state (`new`, `checked`, `paused`), its questions, the last request that it got wrong.
-pub type Saved = (String, String, String, String, u32, u32, u32, String, Vec<SavedAsk>, String);
-
-/// Name, question, choices, and the answer that is always used, or nothing.
-pub type SavedAsk = (String, String, Vec<String>, String);
 
 /// A request that waits: number, state (`open`, `closed`, `waiting` = another question is open,
 /// `locked` = another change to the same file is not over), and what the user is asked.

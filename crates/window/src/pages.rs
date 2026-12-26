@@ -5,7 +5,7 @@ use cosmic::prelude::*;
 use cosmic::theme::{self, Button};
 use cosmic::widget::{self, button, radio, selectable_text, settings, text, text_input};
 
-use crate::{App, Message, TO_CLAUDE, claude_button, service, time};
+use crate::{App, Message, TO_CLAUDE, service, time};
 
 /// One example for each area: what it is called, and a request.
 const EXAMPLES: [(&str, &str, &str); 6] = [
@@ -32,57 +32,6 @@ impl App {
             f => format!("I ask you before every change, and before I use a new folder. I can change files in {}.", f.join(", ")),
         }));
         c.push_maybe(self.claude.then(|| text::caption(format!("\"Ask Claude\" is for tasks that I cannot do yet. Claude does it once, and then I can repeat it. {TO_CLAUDE}")))).into()
-    }
-
-    pub fn view_workflows<'a>(&'a self, list: &'a [service::Saved]) -> Element<'a, Message> {
-        let s = theme::spacing();
-        let mut c = widget::column::with_capacity(list.len() + 2).spacing(s.space_m).push(text::title4("Workflows"));
-        if !self.workflows_problem.is_empty() {
-            c = c.push(text::body(format!("The workflows cannot be read: {}", self.workflows_problem)));
-        } else if list.is_empty() {
-            c = c.push(text::body("Nothing is saved yet. When Claude does a web lookup for you, it writes down how, and the local model can repeat it."));
-        }
-        for (name, title, when, steps, used, good, wrong, state, asks, again) in list {
-            let paused = state == "paused";
-            let (icon, words) = match state.as_str() {
-                "checked" => ("object-select-symbolic", "Checked: you marked an answer good."),
-                "paused" => ("media-playback-pause-symbolic", "Paused: you marked an answer wrong, or switched it off. I do not use it."),
-                _ => ("dialog-information-symbolic", "New: please check its first answers."),
-            };
-            let mut about = widget::column::with_capacity(8)
-                .spacing(s.space_xs)
-                .push(text::heading(title))
-                .push(widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(widget::icon::from_name(icon).size(16).icon()).push(text::body(words)))
-                .push(text::caption(when))
-                .push(selectable_text(steps).size(12.0));
-            for (id, question, _, kept) in asks {
-                let row = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center);
-                about = about.push(if kept.is_empty() {
-                    row.push(text::body(format!("{question} I ask you each time.")).width(Length::Fill))
-                } else {
-                    row.push(text::body(format!("{question} Always: {kept}")).width(Length::Fill)).push(button::text("Ask me each time").on_press(Message::AskAgain(name.clone(), id.clone())))
-                });
-            }
-            about = about.push(text::caption(format!("Used {used} time{} by the local model. You marked {good} good and {wrong} wrong.", if *used == 1 { "" } else { "s" })));
-            let mut buttons: Vec<Element<'a, Message>> = vec![button::standard("Runs").name(format!("Runs of {title}")).on_press(Message::Runs(name.clone(), title.clone())).into()];
-            if paused && self.claude && !again.is_empty() {
-                let b = button::standard("Let Claude improve it").on_press(Message::Improve(again.clone()));
-                about = about.push(text::caption(format!("Claude does this request again: {again}")));
-                buttons.push(claude_button(b));
-            }
-            buttons.push(if paused { button::standard("Use it again").on_press(Message::State(name.clone(), "new")) } else { button::standard("Pause").on_press(Message::State(name.clone(), "paused")) }.into());
-            buttons.push(button::standard("Remove").on_press(Message::Forget(name.clone())).into());
-            about = about.push(widget::flex_row(buttons).row_spacing(s.space_xxs).column_spacing(s.space_xs));
-            c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None)));
-        }
-        if !self.sites.is_empty() {
-            c = c.push(text::title4("Web sites")).push(text::caption("What I learned about forms while I filled them. No value of yours stands here."));
-        }
-        for (host, what) in &self.sites {
-            let about = widget::column::with_capacity(3).spacing(s.space_xs).push(text::heading(host)).push(selectable_text(what).size(12.0)).push(button::standard("Remove").on_press(Message::ForgetSite(host.clone())));
-            c = c.push(widget::container(about).padding(s.space_s).width(Length::Fill).class(crate::process::surface(None)));
-        }
-        c.into()
     }
 
     pub fn view_changes<'a>(&'a self, rows: &'a [service::Row]) -> Element<'a, Message> {
@@ -187,6 +136,16 @@ pub fn action_word(action: &str) -> &str {
         "page.fill" => "Fill in a web page",
         "email.create" => "Write an email draft",
         "email.send" => "Send a mail",
+        "email.find" => "Look for mails",
+        "email.get" => "Read a mail",
+        "calendar.find" => "Look into the calendar",
+        "files.find" => "Look for files",
+        "files.get" => "Look at a file",
+        "files.read" => "Read a file",
+        "sheets.get" => "Read a table",
+        "tabs.get" => "Read a web page",
+        "ask" => "Ask you",
+        "reply" => "Give the answer",
         "calendar.create" => "Add an event",
         "calendar.delete" => "Delete an event",
         a => a,

@@ -225,7 +225,9 @@ pub fn new(site: &str, pages: Vec<String>, there: &[Workflow]) -> Workflow {
         problems: vec![],
         learned: String::new(),
         state: State::New,
-        form: Some(Form { site: site.into(), pages, finished: false }),
+        form: Some(Form { site: site.into(), pages, finished: false, notes: vec![] }),
+        own: vec![],
+        yours: vec![],
     }
 }
 
@@ -242,7 +244,8 @@ pub fn grow(w: &mut Workflow, pages: &[String], asks: &[Ask], finished: bool) ->
     if finished && !f.finished {
         (f.finished, new) = (true, true);
     }
-    for a in asks {
+    // The owner's list of questions stays as it is.
+    for a in asks.iter().filter(|_| !w.yours.iter().any(|y| y == "asks")) {
         if w.asks.len() < MAX_ASKS && !w.asks.iter().any(|b| b.name == a.name || b.question == a.question) && !w.inputs.iter().any(|i| i.name == a.name) {
             w.asks.push(a.clone());
             new = true;
@@ -251,9 +254,10 @@ pub fn grow(w: &mut Workflow, pages: &[String], asks: &[Ask], finished: bool) ->
     new
 }
 
-/// What Claude gets: the request and the questions, no text of a page and no answer.
+/// What Claude gets: the request and the questions, no text of a page, no answer, and no question that
+/// the owner wrote.
 pub fn lesson(w: &Workflow, request: &str) -> String {
-    let q: String = w.asks.iter().zip(1..).map(|(a, n)| format!("{n}. {}{}\n", a.question, if a.options.is_empty() { String::new() } else { format!(" ({})", a.options.join(" | ")) })).collect();
+    let q: String = w.asks.iter().filter(|_| !w.is_yours("asks")).zip(1..).map(|(a, n)| format!("{n}. {}{}\n", a.question, if a.options.is_empty() { String::new() } else { format!(" ({})", a.options.join(" | ")) })).collect();
     format!("REQUEST\n{request}\n\nSITE\n{}\n\nQUESTIONS\n{}\nWrite it now.", w.form.as_ref().map_or("", |f| &f.site), if q.is_empty() { "none\n" } else { &q })
 }
 
@@ -279,6 +283,7 @@ struct Said {
 pub fn worded(w: &Workflow, answer: &str) -> Result<Workflow, String> {
     let json = answer.find('{').zip(answer.rfind('}')).filter(|(a, b)| a < b).map(|(a, b)| &answer[a..=b]).ok_or("Claude wrote no words for it")?;
     let new: Words = serde_json::from_str(json).map_err(|e| format!("it cannot be read: {e}"))?;
+    let old = w;
     let mut w = w.clone();
     (w.title, w.when) = (one_line(&new.title), one_line(&new.when));
     w.examples = new.examples.iter().take(MAX_EXAMPLES).map(|e| one_line(e)).collect();
@@ -291,11 +296,25 @@ pub fn worded(w: &Workflow, answer: &str) -> Result<Workflow, String> {
         }
         l
     });
-    Ok(w)
+    // What the owner wrote stays.
+    let mut out = old.clone();
+    out.take_words(&w);
+    Ok(out)
 }
 
-/// Every text of it in which something private could stand.
+/// Every text of it in which something private could stand. What the owner wrote is their own.
 pub fn written(w: &Workflow) -> Vec<String> {
+    let mut w = w.clone();
+    for y in std::mem::take(&mut w.yours) {
+        match y.as_str() {
+            "title" => w.title.clear(),
+            "when" => w.when.clear(),
+            "examples" => w.examples.clear(),
+            "asks" => w.asks.clear(),
+            _ => {}
+        }
+    }
+    let w = &w;
     let kept: Vec<&String> = w.asks.iter().map(|a| &a.answer).collect();
     // The steps, the name and the input are ours; an answer that the user keeps is meant to stand there.
     texts(w).into_iter().filter(|t| !kept.contains(&t)).cloned().collect()

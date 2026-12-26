@@ -9,7 +9,7 @@ port: 8099
 folders: [~/Documents]
 change_folders: [~/Documents]
 Y
-Xvfb :9 -screen 0 1200x1400x24 >/dev/null 2>&1 & sleep .5
+Xvfb :9 -screen 0 1200x1800x24 >/dev/null 2>&1 & sleep .5
 printf 'output * resolution 1200x900\ndefault_border none\n' > /tmp/sway.cfg
 eval "$(dbus-daemon --session --fork --print-address=1 | sed 's/^/export DBUS_SESSION_BUS_ADDRESS=/;s/,guid.*//')"
 # A copy, because the program itself has rights that a container does not give.
