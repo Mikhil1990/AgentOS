@@ -128,9 +128,10 @@ Relationship with existing apps:
 
 ## 8. First prototype scope
 
-**Order changed by README D62.** The first version for daily use is action on request: a window where you type a request, see each step, allow or deny it, and undo it. The context graph and attention engine below come after it.
+**Order changed by README D62.** The first version for daily use is action on request, and it is now built and running daily on Fedora: a desktop app where you type a request, answer clarifying questions mid-run, approve or deny every change, undo actions, store personal data once, save reusable workflows across files, documents, spreadsheets, web forms, email and calendar, and inspect every run on a visual timeline (D62–D108).
+
+The next layers build on top of this daily-use foundation:
 
 1. **Context Graph** — ongoing activities, projects, documents, unresolved matters.
 2. **Attention Engine** — what to show, when and why.
-3. **Local Intelligence** — small specialised model for understanding, classification and action planning.
-4. Then add execution on request.
+3. **Adaptive Desktop & Own OS Image** — intent-aware surfaces on a dedicated Fedora bootc image.

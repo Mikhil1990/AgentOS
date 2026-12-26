@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="960" height="660" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">AgentOS High-Level Architecture Overview</title>
+  <desc id="arch-desc">Non-technical overview of how AgentOS connects you, your workspace, safety controls, local AI models, everyday apps, and Linux.</desc>
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; fill: #475569; }
+      .layer-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: #64748B; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .card-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; fill: #475569; }
+      .pill-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #0F766E; }
+      .pill-amber { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #B45309; }
+      .pill-slate { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #334155; }
+      .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; rx: 12; }
+      .card-accent { fill: #F0FDFA; stroke: #5EEAD4; stroke-width: 1.5; rx: 12; }
+      .card-safety { fill: #FFFBEB; stroke: #FCD34D; stroke-width: 1.8; rx: 12; }
+      .card-linux { fill: #F1F5F9; stroke: #94A3B8; stroke-width: 1.5; rx: 12; }
+      .card-cloud { fill: #F8FAFC; stroke: #94A3B8; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 12; }
+      .arrow { stroke: #64748B; stroke-width: 1.8; fill: none; }
+      .arrow-dashed { stroke: #94A3B8; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+      .badge-teal { fill: #CCFBF1; rx: 6; }
+      .badge-amber { fill: #FEF3C7; rx: 6; }
+      .badge-slate { fill: #E2E8F0; rx: 6; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="ah-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" x="0" y="0" width="960" height="660" rx="16"/>
+
+  <!-- Header -->
+  <text class="title" x="36" y="42">How AgentOS Is Organized</text>
+  <text class="subtitle" x="36" y="64">A calm, layered design: AI proposes actions, the system enforces safety, and you always stay in control.</text>
+
+  <!-- LAYER 1: YOU & WORKSPACE -->
+  <text class="layer-label" x="36" y="102">1. Your Workspace</text>
+  <rect class="card-accent" x="36" y="112" width="888" height="84"/>
+  <text class="card-title" x="56" y="138">AgentOS Desktop Experience</text>
+  <text class="card-sub" x="56" y="158">Ask in plain language, watch every step live, answer questions mid-task, and review past runs.</text>
+
+  <rect class="badge-teal" x="56" y="168" width="122" height="20"/>
+  <text class="pill-text" x="117" y="182" text-anchor="middle">Natural Requests</text>
+  <rect class="badge-teal" x="188" y="168" width="124" height="20"/>
+  <text class="pill-text" x="250" y="182" text-anchor="middle">Process Timeline</text>
+  <rect class="badge-teal" x="322" y="168" width="126" height="20"/>
+  <text class="pill-text" x="385" y="182" text-anchor="middle">Saved Workflows</text>
+  <rect class="badge-teal" x="458" y="168" width="136" height="20"/>
+  <text class="pill-text" x="526" y="182" text-anchor="middle">Personal Data Vault</text>
+  <rect class="badge-teal" x="604" y="168" width="146" height="20"/>
+  <text class="pill-text" x="677" y="182" text-anchor="middle">Approval &amp; Undo UI</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line class="arrow" x1="480" y1="196" x2="480" y2="226" marker-end="url(#ah)" marker-start="url(#ah)"/>
+
+  <!-- LAYER 2: SAFETY & CONTROL LAYER -->
+  <text class="layer-label" x="36" y="220">2. Trust, Safety &amp; Control (Always On)</text>
+  <rect class="card-safety" x="36" y="230" width="888" height="92"/>
+  <text class="card-title" x="56" y="256">System Guardrails — AI Proposes, The System Decides</text>
+  <text class="card-sub" x="56" y="276">Every action passes through strict, predictable rules before anything touches your files, browser, email, or calendar.</text>
+
+  <rect class="badge-amber" x="56" y="290" width="150" height="22"/>
+  <text class="pill-amber" x="131" y="305" text-anchor="middle">Explicit Permissions</text>
+  <rect class="badge-amber" x="216" y="290" width="144" height="22"/>
+  <text class="pill-amber" x="288" y="305" text-anchor="middle">Privacy Gatekeeper</text>
+  <rect class="badge-amber" x="370" y="290" width="146" height="22"/>
+  <text class="pill-amber" x="443" y="305" text-anchor="middle">Full Action History</text>
+  <rect class="badge-amber" x="526" y="290" width="144" height="22"/>
+  <text class="pill-amber" x="598" y="305" text-anchor="middle">Reversible Changes</text>
+  <rect class="badge-amber" x="680" y="290" width="166" height="22"/>
+  <text class="pill-amber" x="763" y="305" text-anchor="middle">No Silent Cloud Sharing</text>
+
+  <!-- Arrows 2 -> 3 -->
+  <line class="arrow" x1="310" y1="322" x2="310" y2="358" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <line class="arrow-dashed" x1="755" y1="322" x2="755" y2="358" marker-end="url(#ah-muted)" marker-start="url(#ah-muted)"/>
+
+  <!-- LAYER 3: INTELLIGENCE LAYER -->
+  <text class="layer-label" x="36" y="352">3. Intelligence (Local First, Cloud Optional)</text>
+
+  <!-- Local AI Card -->
+  <rect class="card" x="36" y="362" width="548" height="102"/>
+  <text class="card-title" x="56" y="388">On-Device AI Assistant (Default)</text>
+  <text class="card-sub" x="56" y="408">Runs directly on your laptop with low GPU memory. Handles daily requests,</text>
+  <text class="card-sub" x="56" y="424">replays learned workflows, and keeps your private data on your machine.</text>
+  <rect class="badge-teal" x="56" y="436" width="126" height="20"/>
+  <text class="pill-text" x="119" y="450" text-anchor="middle">Inkling-2-Mini</text>
+  <rect class="badge-teal" x="192" y="436" width="136" height="20"/>
+  <text class="pill-text" x="260" y="450" text-anchor="middle">Qwen4-35B-A3B</text>
+  <rect class="badge-slate" x="338" y="436" width="148" height="20"/>
+  <text class="pill-slate" x="412" y="450" text-anchor="middle">100% Local &amp; Private</text>
+
+  <!-- Cloud Teacher Card -->
+  <rect class="card-cloud" x="604" y="362" width="320" height="102"/>
+  <text class="card-title" x="624" y="388">Cloud Teacher (Optional)</text>
+  <text class="card-sub" x="624" y="408">Used only when you click to ask for help</text>
+  <text class="card-sub" x="624" y="424">on a new task. Turns it into a local workflow.</text>
+  <rect class="badge-amber" x="624" y="436" width="186" height="20"/>
+  <text class="pill-amber" x="717" y="450" text-anchor="middle">Opt-In · Per-Item Approval</text>
+
+  <!-- Arrow Local <-> Cloud (Teach once) -->
+  <line class="arrow-dashed" x1="604" y1="413" x2="586" y2="413" marker-end="url(#ah-muted)"/>
+
+  <!-- Arrow 3 -> 4 -->
+  <line class="arrow" x1="480" y1="464" x2="480" y2="494" marker-end="url(#ah)" marker-start="url(#ah)"/>
+
+  <!-- LAYER 4: EVERYDAY TOOLS -->
+  <text class="layer-label" x="36" y="488">4. Everyday Tools &amp; Apps</text>
+  <rect class="card" x="36" y="498" width="210" height="66"/>
+  <text class="card-title" x="54" y="524">Files &amp; Folders</text>
+  <text class="card-sub" x="54" y="544">Search, organize, read, edit</text>
+
+  <rect class="card" x="262" y="498" width="210" height="66"/>
+  <text class="card-title" x="280" y="524">Docs &amp; Spreadsheets</text>
+  <text class="card-sub" x="280" y="544">Create, update, export, verify</text>
+
+  <rect class="card" x="488" y="498" width="210" height="66"/>
+  <text class="card-title" x="506" y="524">Web &amp; Long Forms</text>
+  <text class="card-sub" x="506" y="544">Research, browse, fill &amp; learn</text>
+
+  <rect class="card" x="714" y="498" width="210" height="66"/>
+  <text class="card-title" x="732" y="524">Email &amp; Calendar</text>
+  <text class="card-sub" x="732" y="544">Read, draft, send, schedule</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line class="arrow" x1="480" y1="564" x2="480" y2="586" marker-end="url(#ah)"/>
+
+  <!-- LAYER 5: LINUX FOUNDATION -->
+  <rect class="card-linux" x="36" y="590" width="888" height="48"/>
+  <text class="card-title" x="56" y="619">Linux Foundation</text>
+  <text class="card-sub" x="200" y="619">Built on Fedora &amp; Linux — reliable hardware support, clean isolation, and a future bootable OS image.</text>
+</svg>

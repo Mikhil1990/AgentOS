@@ -71,4 +71,6 @@ Send as little as possible to expensive models.
 
 ## 5. Hardware in hand
 
-Dev machine: Intel i5-14400, RTX 5060 Ti 16GB, 32GB RAM, Ubuntu 24.04, moving to Fedora (README D60) (dev host only; the product runs on its own Fedora bootc image, see [03-system-architecture.md](03-system-architecture.md) section 11). Good for local inference tests, data generation and smaller fine-tunes. The final full fine-tune of an 8B MoE likely needs CPU offloading (slow) or a rented large GPU — see [04-local-model-strategy.md](04-local-model-strategy.md).
+Dev machine: Intel i5-14400, RTX 5060 Ti 16GB, 32GB RAM, running **Bluefin (Fedora 45, GNOME on Wayland, btrfs)** (migrated from Ubuntu per README D60; the final product will ship as its own Fedora bootc image, see [03-system-architecture.md](03-system-architecture.md) section 11).
+
+With the finalized local MoE models (**Inkling-2-Mini** and **Qwen4-35B-A3B**) running with experts in system RAM and shared layers on GPU (D80), local inference uses only ~3–4 GB of GPU VRAM, leaving ample headroom for normal desktop use. Fine-tuning uses LoRA/QLoRA locally or rented cloud GPUs for larger runs — see [04-local-model-strategy.md](04-local-model-strategy.md).

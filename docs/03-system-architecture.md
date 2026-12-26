@@ -172,7 +172,7 @@ Architecture: x86_64 now. The image pipeline must be able to add aarch64 later w
 | App integration | System APIs, D-Bus, MCP, accessibility, CLI first; GUI automation last |
 | Local inference | llama.cpp embedded in a Rust service |
 | Model placement | Experts on CPU / system RAM, shared layers on GPU (unified memory later uses the same split) |
-| Local model | Fine-tuned MoE (see doc 04; base model pending licence research) |
+| Local model | Fine-tuned MoE — finalized on **Inkling-2-Mini** and **Qwen4-35B-A3B** (model-agnostic config; see [04-local-model-strategy.md](04-local-model-strategy.md)) |
 | State / context store | SQLite (rusqlite): node/edge tables + full-text search |
 | Undo | bootc rollback + btrfs snapshots + SQLite action journal |
 | First interface | Normal libcosmic window on the current desktop (README D62) |
@@ -193,26 +193,27 @@ Track 2 (daily app): 0 measure ─► 1 window + model service (read only) ─�
                      own OS image ◄─ 5 learn from failures ◄─ 4 browser, email ◄─ 3 documents + converters
 ```
 
-| Step | Deliverable |
-|---|---|
-| T1 | OS action vocabulary + test dataset, evaluation harness, base model and LoRA runs, go / no-go |
-| 0 | Speed and memory of the model with normal apps open: can it stay loaded all day? |
-| 1 | Interface window, model service, small live state summary; read-only actions |
-| 2 | Action service: file changes, approval, history that survives a restart, undo. First in one test folder |
-| 3 | Documents and converters (README D61) |
-| 4 | Browser, email, calendar |
-| 5 | Use the full records of daily use (kept from step 1, README D63) to choose the areas of the next training data |
-| Later | Own Fedora bootc image with NVIDIA driver and COSMIC, one Linux user per agent, attention cards, Context Graph, execution scheduler, hardware budget profiles, aarch64 image, own NVIDIA driver build, own file manager (README D51), own smart glasses (README D50) |
+| Step | Deliverable | Status |
+|---|---|---|
+| T1 | OS action vocabulary + test dataset, evaluation harness, base model and LoRA runs, finalized local models (**Inkling-2-Mini** & **Qwen4-35B-A3B**) | Built (D56–D59) |
+| 0 | Speed and memory of the model with normal apps open (~3 GB VRAM with CPU-offloaded experts, D80) | Done |
+| 1 | Interface window, model service, live state summary, request queue; read-only actions | Built (D64–D69, D72) |
+| 2 | Action service: file changes, approval window, history, undo, folders on demand | Built (D70, D73, D90) |
+| 3 | Documents and spreadsheets: reading, editing, converters, and loss checks | Built (D71, D74) |
+| 4 | Browser & multi-page form learning, email, calendar, Personal Data Vault, optional Claude teacher & saved workflows, Process tab & run history | Built (D75–D108) |
+| 5 | Workflow editor & one-click runner, live pause/recovery for stuck runs (`ui-plan.md` parts 3–4), and using daily-use records (D63) for next training data | In progress |
+| Later | Own Fedora bootc image with NVIDIA driver and COSMIC, one Linux user per agent, attention cards, Context Graph, execution scheduler, hardware budget profiles, aarch64 image, own NVIDIA driver build, own file manager (README D51), own smart glasses (README D50) | Planned |
 
-### Daily app, version 1
+### Daily app (current)
 
 ```
-┌───────────────┐  D-Bus   ┌──────────────────────────────┐  HTTP   ┌──────────────┐
-│ Window (Rust, │ ───────► │ Agent service (Rust)         │ ──────► │ llama-server │
-│ libcosmic)    │ ◄─────── │ policy, approval, actions,   │ ◄────── │ any model    │
-│ steps, allow, │  events  │ history, undo, state summary │         └──────────────┘
-│ deny, undo    │          └──────────────┬───────────────┘
-└───────────────┘                         └─► files, converters, later apps
+┌──────────────────────┐  D-Bus   ┌──────────────────────────────────┐  HTTP   ┌──────────────────────────┐
+│ Window (Rust,        │ ───────► │ Agent service (Rust)             │ ──────► │ Local model server       │
+│ libcosmic)           │ ◄─────── │ policy, approvals, vault,        │ ◄────── │ Inkling-2-Mini /         │
+│ requests, Process,   │  events  │ workflows, history, undo, state  │         │ Qwen4-35B-A3B (agnostic) │
+│ runs, workflows      │          └───────────────┬──────────────────┘         └──────────────────────────┘
+└──────────────────────┘                          ├─► files, docs & sheets, browser & forms, email, calendar
+                                                  └─► optional cloud teacher (opt-in, per-item approval)
 ```
 
 The model only proposes. The agent service decides, runs and records. The window never runs an action itself.

@@ -38,17 +38,28 @@ Dense 3B–8B  ->  Dense 0.5B–2B  ->  Mobile MoE (1.3–5.3B total)  ->  Lapto
 **Decided in review (README D5, D6, D9, D10):**
 - Placement: **experts on CPU / system RAM, shared always-active layers on GPU.** Discrete NVIDIA is the main design. Future unified-memory laptops use the same split; there, expert speed depends on shared RAM bandwidth just like on the dev host.
 - Reference hardware: 32GB RAM + 16GB GPU. An 8GB-GPU profile comes later.
-- Engine: llama.cpp embedded in a Rust service (it already supports the expert-on-CPU split).
+- Engine: llama.cpp embedded in a Rust service (it already supports the expert-on-CPU split, keeping GPU VRAM around ~3–4 GB per D80).
 - Training code may be Python (offline only). Nothing Python ships in the OS.
-- Base model: **pending** separate licence research. Commercial use must be allowed before the full fine-tune starts.
+- Finalized local models: **Inkling-2-Mini** and **Qwen4-35B-A3B** (see §3 below). The app is model-agnostic and loads whichever model, adapter, and settings are configured.
 
 Caution: **do not pick a model by active parameter count alone.** All expert weights must still be stored and read. Laptop speed can be limited by memory bandwidth. A study of MoE on consumer hardware found sparse activation does not automatically make MoE faster than dense models.
 
-## 3. Candidate models
+## 3. Finalized local models & candidate history
 
-**Decided by README D56 (2026-12-19):** the base model is **Inkling-2-Mini** (Thinking Machines, 26.4B total by its card (26.07B in the GGUF file), 128 experts with 8 used per token, middle layers 6–18 run 3 times: about 3.1B different weights per token, about 5.4B of compute per token with the loops counted; Apache 2.0 by its card, multimodal). It passed 88 of 148 OS cases and 42 of 60 app cases in the native run, the best of the models tested. It is larger than the laptop target in item 8, by the user's choice. The D32 note below is history.
+### Finalized local models
 
-**Superseded by README D32 (2026-12-03):** test **Granite 4.0-H-Tiny** (7B / 1B active, Apache 2.0) and **Ling-mini-2.0** (16B / 1.4B active, MIT). ZAYA1-8B is dropped (math/code reasoning focus). SOTA models are comparison only. The tables below are the original ChatGPT-session list, kept for history.
+AgentOS is **model-agnostic** — the model path, optional adapter, and runtime settings are read from configuration so the app never hardcodes a single model. We have finalized on two local-first sparse MoE models, both run with experts offloaded to system RAM and always-active layers on GPU (~3–4 GB VRAM, D80):
+
+| Model | Total / active | Why it was chosen | Measured results |
+|---|---|---|---|
+| **Inkling-2-Mini** (Thinking Machines) | 26.4B total (26.07B in GGUF) / ~3.1B unique weights per token (~5.4B compute with middle-layer loops); 128 experts, top-8 | Primary fine-tuned base (D56). Apache 2.0 by its model card; multimodal (image support for later). Strong structured tool-call discipline (never emits multiple calls per turn, writes clean `reply` calls). | Base: **221/356** across v0/v1/v2 (88/148 OS, 42/60 app). **LoRA v2 (D59):** **267/358** (+45 passes), `shell.run`-first cut 36 → 15. |
+| **Qwen4-35B-A3B** | 35B total / 3B active per token | Finalized high-speed local model option. Strong untuned baseline and significantly faster generation on CPU-offloaded experts at comparable GPU memory. | 12-case CPU-offload comparison (2026-12-24): **7/12 untuned** (vs 5/12 untuned Inkling-2-Mini, 10/12 LoRA Inkling-2-Mini) at **40.7 tok/s** vs **14.5 tok/s** (~2.8× faster) at similar GPU VRAM. |
+
+> Both models are larger than the early 8–16B total parameter target in §2 (item 8), by explicit choice: with experts in system RAM on a 32 GB laptop, they stay under ~3–4 GB GPU VRAM while delivering substantially better real-world action accuracy.
+
+### Earlier candidate history (superseded)
+
+**Superseded by D56 (2026-12-19):** **Granite 4.0-H-Tiny** (7B / 1B active, Apache 2.0) and **Ling-mini-2.0** (16B / 1.4B active, MIT) were tested in the Track 1 baseline (D32) and replaced by Inkling-2-Mini. ZAYA1-8B was dropped earlier (math/code reasoning focus). SOTA models are used for comparison only. The tables below are the original ChatGPT-session list, kept for history.
 
 ### Primary (laptop target)
 
@@ -230,7 +241,8 @@ Plan (before D56): use the 5060 Ti for architecture experiments, data generation
 
 | Exp | Model | Training |
 |---|---|---|
-| A | Inkling-2-Mini (D56) | LoRA / QLoRA locally first; full fine-tune only on a rented GPU (about 400 GB, see §9) |
+| A | **Inkling-2-Mini** (D56, D59) | LoRA v2 trained and passing eval gate (267/358); further LoRA iterations from daily-use records; full fine-tune only on a rented GPU (~400 GB, see §9) |
+| B | **Qwen4-35B-A3B** | Finalized high-speed local model option; evaluated untuned (~40.7 tok/s with CPU-offloaded experts); candidate for full eval suite and LoRA tuning |
 | Ref | SOTA models | No training; comparison ceiling on the same test set |
 
 Same dataset and same evaluation environment for all.
