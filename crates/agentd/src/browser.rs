@@ -151,6 +151,14 @@ pub struct State {
     value: Option<String>,
 }
 
+fn letters(t: &str) -> String {
+    t.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+}
+
+fn headings(snapshot: &Value) -> Vec<String> {
+    snapshot["snapshot"].as_str().unwrap_or("").lines().filter_map(node).filter(|n| n.1 == "heading" && !n.2.is_empty()).map(|n| n.2).collect()
+}
+
 /// A look at a whole page: enough to know it again, and to see what is missing.
 #[derive(Clone)]
 pub struct Outline {
@@ -175,6 +183,11 @@ impl Outline {
 }
 
 impl State {
+    /// Letters and digits of what stands there, to see that it is another text now. It leaves the program nowhere.
+    pub fn letters(&self) -> Option<String> {
+        self.value.as_deref().map(letters)
+    }
+
     /// What is not as usual, for the model. A field without `empty` is filled.
     pub fn flags(&self, role: &str, label: &str) -> String {
         let mut l: Vec<String> = Vec::new();
@@ -211,7 +224,6 @@ impl State {
 
     /// After it was filled: what is wrong. `None` = the page has it.
     fn wrong(&self, a: &Act) -> Option<&'static str> {
-        let letters = |t: &str| t.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
         let other = |text: &str| self.value.as_ref().is_some_and(|v| letters(v) != letters(text));
         match a {
             Act::Click => return None,
@@ -347,6 +359,8 @@ pub struct Browser {
     touched: bool,
     /// Where we left each tab.
     left: HashMap<String, String>,
+    /// The heading of the page that was looked at last; empty = it has none.
+    head: std::cell::RefCell<Option<String>>,
 }
 
 impl Browser {
@@ -357,16 +371,21 @@ impl Browser {
             return Some(Err(format!("File not found: {}", program.display())));
         }
         let sockets = xdg("XDG_RUNTIME_DIR", ".cache").join("browser");
-        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), password: keyring(), vault: None, home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }))
+        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), password: keyring(), vault: None, home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new(), head: Default::default() }))
     }
 
     /// The second one beside it, which starts empty each time.
     pub fn second(&self) -> Browser {
         let beside = |p: &PathBuf| p.with_file_name(format!("{}-empty", p.file_name().unwrap_or_default().to_string_lossy()));
-        let mut b = Browser { program: self.program.clone(), firefox: self.firefox.clone(), search: self.search.clone(), own: self.own.clone(), password: self.password.clone(), vault: self.vault.clone(), home: beside(&self.home), sockets: beside(&self.sockets), live: None, names: HashMap::new(), fresh: true, touched: false, left: HashMap::new() };
+        let mut b = Browser { program: self.program.clone(), firefox: self.firefox.clone(), search: self.search.clone(), own: self.own.clone(), password: self.password.clone(), vault: self.vault.clone(), home: beside(&self.home), sockets: beside(&self.sockets), live: None, names: HashMap::new(), fresh: true, touched: false, left: HashMap::new(), head: Default::default() };
         // Left there when the service was killed.
         let _ = b.empty();
         b
+    }
+
+    /// The heading of the page that was looked at since the last time.
+    pub fn head(&self) -> Option<String> {
+        self.head.take()
     }
 
     /// Does this tab belong to it?
@@ -392,7 +411,7 @@ impl Browser {
 
     #[cfg(test)]
     pub fn for_tests(program: PathBuf, firefox: PathBuf, folder: &std::path::Path) -> Browser {
-        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], password: vec![folder.join("secret").to_string_lossy().into_owned()], vault: None, home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }
+        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], password: vec![folder.join("secret").to_string_lossy().into_owned()], vault: None, home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new(), head: Default::default() }
     }
 
     /// As when the user closes the window.
@@ -515,6 +534,9 @@ impl Browser {
             .1;
         let mut v: Value = serde_json::from_slice(&text).map_err(|e| Fail::Tool(format!("no readable answer: {e}")))?;
         if v["success"].as_bool() == Some(true) {
+            if args.first() == Some(&"snapshot") {
+                self.head.replace(Some(headings(&v["data"]).into_iter().next().unwrap_or_default()));
+            }
             return Ok(v["data"].take());
         }
         let e = v["error"].as_str().unwrap_or("no reason given").to_string();
@@ -711,7 +733,7 @@ impl Browser {
     pub fn outline(&mut self, target: &str, cancel: &AtomicBool) -> Result<Outline, Fail> {
         let (tab, (headings, items)) = self.within(target, cancel, |b| {
             let v = b.tool(&["snapshot", "-i"], LIMIT, cancel)?;
-            let headings = v["snapshot"].as_str().unwrap_or("").lines().filter_map(node).filter(|n| n.1 == "heading" && !n.2.is_empty()).map(|n| n.2).collect();
+            let headings = headings(&v);
             let l = parts(&v);
             let states = b.states(&l, cancel)?;
             Ok((headings, l.into_iter().zip(states).map(|(p, state)| Item { role: p.role, list: p.tool_role == "combobox", label: p.label, state }).collect()))

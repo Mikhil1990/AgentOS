@@ -8,7 +8,7 @@ use std::fs::{self, DirBuilder, OpenOptions};
 use std::io::Write;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use agentos_core::chat::{Msg, Role};
 use agentos_core::parse;
@@ -16,6 +16,8 @@ use agentos_core::render::{Format, json_str};
 use agentos_core::types::{Ordered, Scalar};
 use agentos_core::vocab::Vocab;
 use serde::Deserialize;
+
+use crate::record::Record;
 
 const MAX_STEPS: usize = 8;
 /// Questions that are asked before the start, and choices of each.
@@ -266,6 +268,11 @@ impl Workflow {
         }
     }
 
+    /// The text of a version. The marks of the user are no part of it.
+    fn content(&self) -> String {
+        Workflow { state: State::New, ..self.clone() }.to_yaml()
+    }
+
     fn to_yaml(&self) -> String {
         // A JSON string is a YAML string too.
         let mut o = format!("# A saved workflow of AgentOS. You may change it; remove it here or in the window.\nname: {}\ntitle: {}\nwhen: {}\n", self.name, json_str(&self.title), json_str(&self.when));
@@ -430,12 +437,60 @@ fn holes(t: &str) -> Vec<&str> {
     t.split('<').skip(1).filter_map(|p| p.split_once('>').map(|(h, _)| h)).collect()
 }
 
-/// The folder; one change at a time.
-pub struct Store(PathBuf, Mutex<()>);
+/// Who makes a new version of a workflow, and what is new in it.
+pub struct By {
+    /// `claude`, `app` or `owner`.
+    who: &'static str,
+    what: String,
+    /// The first request of the run that made it. A run writes a form down after each page: that is one version.
+    run: Option<i64>,
+}
+
+impl By {
+    pub fn owner(what: &str) -> By {
+        By { who: "owner", what: what.into(), run: None }
+    }
+
+    pub fn run(who: &'static str, run: i64, what: String) -> By {
+        By { who, what, run: Some(run) }
+    }
+}
+
+/// The folder; one change at a time. The record keeps each version.
+pub struct Store(PathBuf, Mutex<()>, Option<Arc<Mutex<Record>>>);
 
 impl Store {
     pub fn new(folder: PathBuf) -> Store {
-        Store(folder, Mutex::default())
+        Store(folder, Mutex::default(), None)
+    }
+
+    pub fn logged(mut self, r: Arc<Mutex<Record>>) -> Store {
+        self.2 = Some(r);
+        self
+    }
+
+    /// Writes the text down, if it is another one than the newest version.
+    fn log(&self, w: &Workflow, by: &By) -> Result<(), String> {
+        let Some(r) = &self.2 else { return Ok(()) };
+        let r = r.lock().unwrap_or_else(|p| p.into_inner());
+        let text = w.content();
+        let last = r.last_version(&w.name)?;
+        // Read and written again, so that another program version with other comments makes no new one.
+        if last.as_ref().is_some_and(|l| parsed(&l.3).is_ok_and(|o| r.hidden(&o.content()) == r.hidden(&text))) {
+            return Ok(());
+        }
+        let again = by.run.is_some() && last.is_some_and(|(_, who, run, _)| who != "owner" && run == by.run);
+        r.version(&w.name, &text, by.who, &by.what, by.run, again).map(|_| ())
+    }
+
+    /// The file as it is now. The user may have changed it by hand, and an old one has no version yet.
+    pub fn seen(&self, w: &Workflow) -> Result<(), String> {
+        let known = match &self.2 {
+            Some(r) => r.lock().unwrap_or_else(|p| p.into_inner()).last_version(&w.name)?.is_some(),
+            None => return Ok(()),
+        };
+        let first = if w.learned.starts_with("from Claude") { "claude" } else { "app" };
+        self.log(w, &if known { By::owner("Changed in the file") } else { By { who: first, what: "The first one that was kept".into(), run: None } })
     }
 
     fn files(&self) -> Vec<PathBuf> {
@@ -461,10 +516,11 @@ impl Store {
     }
 
     /// Changes one in its place. False when there is none.
-    pub fn update(&self, name: &str, change: impl FnOnce(&mut Workflow)) -> Result<bool, String> {
+    pub fn update(&self, name: &str, by: By, change: impl FnOnce(&mut Workflow)) -> Result<bool, String> {
         let _one = self.1.lock().unwrap_or_else(|p| p.into_inner());
         let Some(p) = self.file(name) else { return Ok(false) };
         let mut w = read(&p)?;
+        self.seen(&w)?;
         change(&mut w);
         let new = p.with_extension("new");
         let write = || -> std::io::Result<()> {
@@ -474,12 +530,13 @@ impl Store {
             f.sync_all()?;
             fs::rename(&new, &p)
         };
-        write().map(|()| true).map_err(|e| format!("the workflow was not changed: {e}"))
+        write().map_err(|e| format!("the workflow was not changed: {e}"))?;
+        self.log(&w, &by).map(|()| true)
     }
 
     /// The user marked the answer of a request that used it, or that Claude made it from.
     pub fn marked(&self, name: &str, request: i64, rating: &str, claude: bool) -> Result<bool, String> {
-        self.update(name, |w| {
+        self.update(name, By::owner("It was marked"), |w| {
             // A mark for an older version says nothing about this one.
             let made = w.learned.strip_prefix("from Claude, request ").and_then(|t| t.split(',').next()?.parse::<i64>().ok());
             if made.is_some_and(|m| request < m) {
@@ -496,9 +553,10 @@ impl Store {
     }
 
     /// Saves it; one with the same name goes to `old`, and the answers that the user keeps there stay.
-    pub fn save(&self, w: &mut Workflow, now: i64) -> Result<PathBuf, String> {
+    pub fn save(&self, w: &mut Workflow, now: i64, by: By) -> Result<PathBuf, String> {
         let say = |e: std::io::Error| format!("the workflow was not saved: {e}");
         if let Some(old) = self.file(&w.name).and_then(|p| read(&p).ok()) {
+            self.seen(&old)?;
             for a in w.asks.iter_mut().filter(|a| a.kept().is_none()) {
                 if let Some(t) = old.asks.iter().find(|o| o.name == a.name).and_then(|o| o.kept()) {
                     a.set(t);
@@ -512,6 +570,7 @@ impl Store {
         let p = folder.join(format!("{}.yaml", w.name));
         let mut f = OpenOptions::new().write(true).create_new(true).mode(0o600).open(&p).map_err(say)?;
         f.write_all(w.to_yaml().as_bytes()).map_err(say)?;
+        self.log(w, &by)?;
         Ok(p)
     }
 
@@ -530,7 +589,11 @@ impl Store {
 }
 
 fn read(p: &Path) -> Result<Workflow, String> {
-    fs::read_to_string(p).map_err(|e| e.to_string()).and_then(|t| serde_saphyr::from_str::<Workflow>(&t).map_err(|e| e.to_string())).map(Workflow::flat)
+    fs::read_to_string(p).map_err(|e| e.to_string()).and_then(|t| parsed(&t))
+}
+
+fn parsed(t: &str) -> Result<Workflow, String> {
+    serde_saphyr::from_str::<Workflow>(t).map_err(|e| e.to_string()).map(Workflow::flat)
 }
 
 /// The question to the local model: which workflow fits?
@@ -588,7 +651,7 @@ mod tests {
         let (s, v) = (Store::new(h.0.join("workflows")), crate::agent::vocab().unwrap());
         assert!(s.all(&v, &MAY).is_empty());
         let mut w = good();
-        assert!(s.save(&mut w, 5).unwrap().ends_with("web/look-up-a-fact.yaml"));
+        assert!(s.save(&mut w, 5, By::owner("x")).unwrap().ends_with("web/look-up-a-fact.yaml"));
         // The notes about sites are no workflows.
         fs::create_dir_all(h.0.join("workflows/sites")).unwrap();
         fs::write(h.0.join("workflows/sites/a.example.yaml"), w.to_yaml()).unwrap();
@@ -596,8 +659,8 @@ mod tests {
         let back = &s.all(&v, &MAY)[0];
         assert_eq!((back.block(&[]), &back.when, &back.examples, back.state), (w.block(&[]), &w.when, &w.examples, State::New));
         w.title = "Better".into();
-        s.save(&mut w, 5).unwrap();
-        s.save(&mut w, 5).unwrap();
+        s.save(&mut w, 5, By::owner("x")).unwrap();
+        s.save(&mut w, 5, By::owner("x")).unwrap();
         assert_eq!(s.all(&v, &MAY).iter().map(|w| w.title.as_str()).collect::<Vec<_>>(), ["Better"]);
         assert_eq!(fs::read_dir(h.0.join("workflows/old")).unwrap().count(), 2, "both old ones are kept");
         assert!(s.remove("look-up-a-fact", 6).unwrap() && !s.remove("look-up-a-fact", 6).unwrap() && !s.remove("../x", 6).unwrap());
@@ -629,18 +692,18 @@ mod tests {
     fn questions_states_and_kept_answers_are_saved() {
         let h = crate::tests::home();
         let (s, v) = (Store::new(h.0.join("workflows")), crate::agent::vocab().unwrap());
-        s.save(&mut asking(), 5).unwrap();
+        s.save(&mut asking(), 5, By::owner("x")).unwrap();
         let one = || s.all(&v, &MAY).remove(0);
         assert_eq!((one().asks[0].options.len(), one().asks[0].kept(), one().asks[1].kept()), (2, None, None));
-        assert!(s.update("look-up-a-fact", |w| { w.state = State::Paused; w.asks[0].set("Fri\nday: \"x\"") }).unwrap());
+        assert!(s.update("look-up-a-fact", By::owner("x"), |w| { w.state = State::Paused; w.asks[0].set("Fri\nday: \"x\"") }).unwrap());
         assert_eq!((one().state, one().asks[0].kept()), (State::Paused, Some("Fri day: \"x\"")));
         assert!(lesson(&[], &[one()]).contains("marked its last answer wrong") && !lesson(&[], &[one()]).contains("Fri"), "a kept answer never goes to Claude");
         // Claude writes it again: new, but the kept answer stays.
-        s.save(&mut asking(), 6).unwrap();
+        s.save(&mut asking(), 6, By::owner("x")).unwrap();
         assert_eq!((one().state, one().asks[0].kept()), (State::New, Some("Fri day: \"x\"")));
-        s.update("look-up-a-fact", |w| w.asks[0].set("")).unwrap();
+        s.update("look-up-a-fact", By::owner("x"), |w| w.asks[0].set("")).unwrap();
         assert_eq!(one().asks[0].kept(), None);
-        assert!(!s.update("nothing", |_| {}).unwrap());
+        assert!(!s.update("nothing", By::owner("x"), |_| {}).unwrap());
     }
 
     #[test]

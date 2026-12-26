@@ -335,6 +335,12 @@ pub struct Trail {
     given_next: HashSet<String>,
     /// Pages that a button led on from, until they are in the record (D103).
     pub led: Vec<crate::goes_on::Led>,
+    /// The heading of the page that is open; empty = it has none.
+    pub here: Option<String>,
+    /// What stood in the fields right after we filled them: label and letters, by the mark of the label.
+    pub wrote: HashMap<String, (String, String)>,
+    /// Fields that have another text now, though no model wrote it, until they are in the record.
+    pub fixed: Vec<String>,
 }
 pub type Shared = Arc<Mutex<Trail>>;
 
@@ -355,14 +361,39 @@ impl Trail {
 
     /// Before something is filled: is this a page that is new to the request?
     pub fn before(&mut self, o: Outline) {
+        self.look(&o);
         if !self.first.as_ref().is_some_and(|f| same_page(f, &o)) {
             (self.first, self.failed) = (Some(o), HashMap::new());
+            self.wrote.clear();
+        }
+    }
+
+    /// Before the next step: has the user changed a field that we filled?
+    pub fn look(&mut self, o: &Outline) {
+        if !self.first.as_ref().is_some_and(|f| same_page(f, o)) {
+            return;
+        }
+        for i in &o.items {
+            if let (Some(now), Some(old)) = (i.state.letters(), self.wrote.get_mut(&mark(&i.label)))
+                && now != old.1
+            {
+                self.fixed.push(old.0.clone());
+                old.1 = now;
+            }
         }
     }
 
     /// After a `page.fill`: what was solved is written down at once.
     pub fn filled(&mut self, store: &Store, host: &str, now: &Outline, l: &[Tried]) -> Result<(), String> {
         l.iter().filter_map(|t| t.text).for_each(|t| self.private.extend(words(t)));
+        // The page may have filled others after ours, so all are taken as they are now.
+        let ours = |m: &String, w: &HashMap<String, (String, String)>| w.contains_key(m) || l.iter().any(|t| t.ok && t.text.is_some() && mark(t.label) == *m);
+        for i in &now.items {
+            let m = mark(&i.label);
+            if ours(&m, &self.wrote) && let Some(v) = i.state.letters() {
+                self.wrote.insert(m, (i.label.clone(), v));
+            }
+        }
         let digits = |t: &str| !t.is_empty() && t.chars().all(|c| c.is_ascii_digit());
         let (mut learned, mut bad, mut wrong): (Vec<(String, Way)>, Vec<(String, Way)>, Vec<(String, Way)>) = (vec![], vec![], vec![]);
         for t in l {

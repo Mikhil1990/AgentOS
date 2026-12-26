@@ -641,7 +641,13 @@ impl Actions {
     /// Runs `f` in a browser. Whatever the tool says is only for the record.
     fn browse<T>(&self, which: &Option<browser::Shared>, f: impl FnOnce(&mut browser::Browser, &AtomicBool) -> Result<T, Fail>) -> Result<T, Done> {
         let Some(b) = which else { return Err(plain(err("unavailable", Some("The browser is not set up. Tell the user.")))) };
-        f(&mut b.lock().unwrap_or_else(|p| p.into_inner()), &self.cancel).map_err(|e| match e {
+        let mut b = b.lock().unwrap_or_else(|p| p.into_inner());
+        let r = f(&mut b, &self.cancel);
+        if let Some(h) = b.head() {
+            self.trail.lock().unwrap_or_else(|p| p.into_inner()).here = Some(self.hidden(&h));
+        }
+        drop(b);
+        r.map_err(|e| match e {
             Fail::NoTab => plain(err("not_found", Some(HINT_NO_TAB))),
             Fail::Private => Done { policy: "blocked: this PC or the home network", ..plain(err("blocked", Some(HINT_PRIVATE))) },
             Fail::Changed => plain(err("not_found", Some(HINT_NO_ELEMENT))),
@@ -895,8 +901,16 @@ impl Actions {
         let host = address(&spot.url).map(|a| a.host).unwrap_or_default();
         let presses = matches!(act, Act::Click) && ["button", "submit"].contains(&spot.role.as_str());
         let before = if presses { self.outline(&spot.target).filter(|o| o.items.iter().any(|i| i.role != "link" && i.role != "button") || self.known(&spot.url, o)) } else { None };
-        if let Act::Type { text, .. } | Act::Pick { text, .. } = act {
-            self.trail.lock().unwrap_or_else(|p| p.into_inner()).private(text);
+        {
+            let mut t = self.trail.lock().unwrap_or_else(|p| p.into_inner());
+            if let Some(b) = &before {
+                t.look(b);
+            }
+            // What stands in the fields after this step can come from the page.
+            t.wrote.clear();
+            if let Act::Type { text, .. } | Act::Pick { text, .. } = act {
+                t.private(text);
+            }
         }
         match self.browse(self.with_tab(&spot.target), |b, c| b.act(spot, act, c)) {
             Ok(None) => plain(Outcome { changed: Some(changed.into()), hint: Some("The page closed its tab. Tell the user.".into()), ..blank(true) }),

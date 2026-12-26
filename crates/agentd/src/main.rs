@@ -30,6 +30,7 @@ mod signer;
 mod mail;
 mod queue;
 mod record;
+mod runs;
 mod search;
 mod shape;
 mod sites;
@@ -64,6 +65,7 @@ use zbus::{Connection, fdo, interface};
 use agent::{Agent, Event};
 use aside::{Hub, guard as lock};
 use record::Record;
+use workflows::By;
 
 const PATH: &str = "/org/agentos/Agent1";
 /// The program name of our window. Its requests go first, because a person waits.
@@ -417,7 +419,7 @@ impl Service {
     /// `new`, `checked` or `paused`; the local model does not get a paused one. False when there is none.
     fn set_workflow(&self, name: &str, state: &str) -> fdo::Result<bool> {
         let s = workflows::State::from_word(state).ok_or_else(|| fdo::Error::InvalidArgs("state must be new, checked or paused".into()))?;
-        self.hub.workflows.update(name, |w| w.state = s).map_err(oops)
+        self.hub.workflows.update(name, By::owner("The state was changed"), |w| w.state = s).map_err(oops)
     }
 
     /// Always use this answer to a question of a saved workflow; an empty one = ask each time.
@@ -425,7 +427,7 @@ impl Service {
         if answer.chars().count() > 300 {
             return Err(fdo::Error::InvalidArgs("the answer is too long".into()));
         }
-        self.hub.workflows.update(name, |w| w.asks.iter_mut().filter(|a| a.name == question).for_each(|a| a.set(answer))).map_err(oops)
+        self.hub.workflows.update(name, By::owner(if answer.is_empty() { "A question is asked each time again" } else { "A question is always answered the same" }), |w| w.asks.iter_mut().filter(|a| a.name == question).for_each(|a| a.set(answer))).map_err(oops)
     }
 
     /// Stops a request or takes it out of the queue; 0 stops whatever runs, or else the one whose
@@ -547,6 +549,13 @@ impl Service {
         let changes = rec.changes_of(100, None, Some(request)).map_err(oops)?.into_iter().rev().map(row).collect();
         let p = w.past;
         Ok(((p.id, p.t, p.text, p.kind, p.claude), (w.answer, w.seconds, w.rating, w.note, w.steps, changes, w.workflow, w.for_claude)))
+    }
+
+    /// The whole run that a request belongs to, as JSON (see `runs::Run`): all requests that went on from one
+    /// another, each step with its page and who decided it, and where and why it got stuck.
+    fn run(&self, request: i64) -> fdo::Result<String> {
+        let r = lock(&self.hub.record).whole_run(request).map_err(oops)?.ok_or_else(|| oops("There is no such request."))?;
+        serde_json::to_string(&r).map_err(oops)
     }
 
     /// What is switched on: `files`, `documents`, `web`, `email`, `calendar`.
@@ -723,7 +732,7 @@ fn run() -> Result<(), String> {
         locks: Default::default(),
         question_program,
         backups,
-        workflows: workflows::Store::new(data.join("workflows")),
+        workflows: workflows::Store::new(data.join("workflows")).logged(record.clone()),
         style: look::Look::new(cfg_path.with_file_name("look")),
         signer: signer::Signer::new(cfg_path.with_file_name("name")),
         vault: vault.clone(),

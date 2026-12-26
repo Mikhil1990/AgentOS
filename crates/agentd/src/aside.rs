@@ -23,6 +23,7 @@ use crate::locks::Locks;
 use crate::look::Look;
 use crate::queue::{Job, Queue};
 use crate::record::Record;
+use crate::runs::why;
 use crate::signer::Signer;
 use crate::vault::Vault;
 use crate::workflows::Store;
@@ -33,6 +34,7 @@ pub const STALE: &str = "not run: the file changed after it was read";
 pub const FAILED: &str = "ask: yes, but it failed";
 /// The user said "Allow all" earlier in this request (D98).
 pub const ALL: &str = "ask: not again, all is allowed";
+pub const ALL_FAILED: &str = "ask: not again, all is allowed, but it failed";
 /// Stands beside the button for it.
 const ALL_MEANS: &str = "“Allow all” holds until this request ends. Clicks, forms, files, mails and texts sent to Anthropic then go on without a question, also where there is no undo. Only a new folder, your saved password, a secret value for a new site, a box that confirms something in your name, and the button that sends a form still ask.";
 const LOOK: Duration = Duration::from_millis(50);
@@ -252,6 +254,17 @@ impl Hub {
 
     /// Writes the end of a request down. Returns the kind and what the window shows.
     pub fn save(&self, id: i64, r: Result<End, Stop>, max_seconds: u64) -> (String, String) {
+        let why = match &r {
+            Ok(e) => e.why,
+            Err(Stop::Late) => why::TIME,
+            Err(Stop::Cancelled) => why::STOPPED,
+            Err(Stop::Error(_)) => why::FAILED,
+        };
+        if !why.is_empty()
+            && let Err(e) = self.rec().why(id, why)
+        {
+            eprintln!("{e}");
+        }
         let (kind, answer, error) = match r {
             Ok(e) => (e.kind, e.text, None),
             Err(Stop::Late) => ("stopped".to_string(), format!("I stopped, because this took longer than {max_seconds} seconds."), None),
@@ -392,8 +405,8 @@ impl Hub {
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
-                (Some(c), _) => Ok(End { kind: "undo".into(), text: format!("Undone: {c}.") }),
-                (_, Some("denied")) => Ok(End { kind: "undo".into(), text: "You said no. Nothing was changed.".into() }),
+                (Some(c), _) => Ok(End { kind: "undo".into(), text: format!("Undone: {c}."), why: "" }),
+                (_, Some("denied")) => Ok(End { kind: "undo".into(), text: "You said no. Nothing was changed.".into(), why: "" }),
                 (_, e) => {
                     // The hint is written for the model; its first sentence says what happened.
                     let h = d.shown.hint.unwrap_or_else(|| e.unwrap_or("it failed").to_string());
@@ -624,7 +637,7 @@ impl Hub {
         }
         let question = approval::text(&plan.title, &rows, &plan.texts, &w.text, &w.program);
         let secret = plan.op.gives_password() || again || !new.is_empty() || !declared.is_empty() || plan.op.sends();
-        let yes = if w.all_allowed() && !secret { ALL } else { "ask: yes" };
+        let (yes, no) = if w.all_allowed() && !secret { (ALL, ALL_FAILED) } else { ("ask: yes", FAILED) };
         let row = self.rec().change(id, w.call, &w.action, &args_json(&w.args), &plan.target, &question)?;
         waits();
         match self.ask_step(w, &format!("{}: {}", plan.title, plan.target), question, secret) {
@@ -674,7 +687,7 @@ impl Hub {
                 self.rec().no_undo(&u)?;
             }
             d.shown.undo = undo.map(|_| format!("u{row}"));
-            return Ok(Done { policy: if d.shown.ok { yes } else { FAILED }, ..d });
+            return Ok(Done { policy: if d.shown.ok { yes } else { no }, ..d });
         }
         // The yes was for what the question showed. Is it still the same?
         // What this request changes itself is not news to it. What another one changed before is.
@@ -690,7 +703,7 @@ impl Hub {
         match r {
             Err(e) => {
                 self.rec().change_end(row, "failed", &e, None)?;
-                Ok(Done { policy: FAILED, ..failed(&e) })
+                Ok(Done { policy: no, ..failed(&e) })
             }
             Ok(undo) => {
                 let saved = match &plan.op {

@@ -36,6 +36,8 @@ create table if not exists releases (
   id integer primary key, request_id integer not null references requests(id), call_id integer, t_ms integer not null,
   source text not null, text text not null, answered_ms integer, sent integer);
 create table if not exists steps (id integer primary key, request_id integer not null references requests(id), n integer not null, kind text not null, text text not null);
+create table if not exists versions (
+  id integer primary key, name text not null, n integer not null, t_ms integer not null, made_by text not null, what text not null, run integer, text text not null, unique (name, n));
 create index if not exists steps_request on steps(request_id);
 create index if not exists turns_request on turns(request_id);
 create index if not exists calls_turn on calls(turn_id);
@@ -96,7 +98,7 @@ fn past(r: &rusqlite::Row) -> rusqlite::Result<Past> {
     Ok(Past { id: r.get(0)?, t: r.get(1)?, text: r.get(2)?, kind: r.get(3)?, claude: r.get(4)? })
 }
 
-fn e(x: rusqlite::Error) -> String {
+pub(crate) fn e(x: rusqlite::Error) -> String {
     format!("record: {x}")
 }
 
@@ -121,9 +123,9 @@ impl Record {
         c.query_row("pragma journal_mode=wal", [], |_| Ok(())).map_err(e)?;
         c.execute_batch("pragma synchronous=full; pragma foreign_keys=on;").map_err(e)?;
         c.execute_batch(SCHEMA).map_err(e)?;
-        // Columns that an older file does not have (D68, D70, D85, D89, D103).
-        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text", "goes_on integer"].map(|c| ("requests", c));
-        for (table, col) in old.into_iter().chain([("questions", "kept integer")]) {
+        // Columns that an older file does not have (D68, D70, D85, D89, D103, D107).
+        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text", "goes_on integer", "version integer", "why text"].map(|c| ("requests", c));
+        for (table, col) in old.into_iter().chain([("questions", "kept integer"), ("calls", "page text"), ("calls", "step integer")]) {
             let name = col.split(' ').next().unwrap_or_default();
             if c.query_row("select count(*) from pragma_table_info(?1) where name = ?2", [table, name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
                 c.execute(&format!("alter table {table} add column {col}"), []).map_err(e)?;
@@ -139,6 +141,11 @@ impl Record {
         c.execute("update changes set state='not answered', result='The service stopped. Nothing was changed.', ended_ms=?1 where state='asked'", [now_ms()]).map_err(e)?;
         c.execute("update changes set state='unknown', result='The service stopped during this change. Please check the file.', ended_ms=?1 where state='running'", [now_ms()]).map_err(e)?;
         Ok(Record(c, lost, None))
+    }
+
+    /// For the questions about whole runs.
+    pub(crate) fn db(&self) -> &Connection {
+        &self.0
     }
 
     /// Hands out the lost requests, once.
@@ -219,9 +226,9 @@ impl Record {
         Ok(Some(Before { text, claude, led: led.into_iter().map(|x| x.1).collect(), pressed, ended, url, tab, answers }))
     }
 
-    /// The saved workflow that the local model got, or that Claude wrote from this request.
+    /// The saved workflow that the local model got, or that Claude wrote from this request, as it is now.
     pub fn workflow(&self, request: i64, name: &str) -> R<()> {
-        self.0.execute("update requests set workflow = ?2 where id = ?1", params![request, name]).map(|_| ()).map_err(e)
+        self.0.execute("update requests set workflow = ?2, version = (select max(n) from versions where name = ?2) where id = ?1", params![request, name]).map(|_| ()).map_err(e)
     }
 
     /// How often the local model used a workflow, and how often the user marked that good and wrong.
@@ -259,6 +266,36 @@ impl Record {
     pub fn call(&self, turn: i64, action: &str, args: &str, used: &str) -> R<i64> {
         self.0.execute("insert into calls (turn_id, started_ms, action, args, args_used) values (?1, ?2, ?3, ?4, ?5)", params![turn, now_ms(), action, self.h(args), self.h(used)]).map_err(e)?;
         Ok(self.0.last_insert_rowid())
+    }
+
+    /// Which step of the workflow a call is, and on which page it was made.
+    pub fn place(&self, call: i64, step: Option<usize>, page: Option<&str>) -> R<()> {
+        self.0.execute("update calls set step = ifnull(?2, step), page = ifnull(?3, page) where id = ?1", params![call, step.map(|s| s as i64), page.map(|p| self.h(p))]).map(|_| ()).map_err(e)
+    }
+
+    /// The newest text of a workflow: its number, who made it, in which run, and the text.
+    pub fn last_version(&self, name: &str) -> R<Option<(i64, String, Option<i64>, String)>> {
+        use rusqlite::OptionalExtension;
+        self.0.query_row("select n, made_by, run, text from versions where name = ?1 order by n desc limit 1", [name], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).optional().map_err(e)
+    }
+
+    /// Writes a new version down; in place of the newest one when `again`. Returns its number.
+    pub fn version(&self, name: &str, text: &str, by: &str, what: &str, run: Option<i64>, again: bool) -> R<i64> {
+        let last = self.last_version(name)?.map_or(0, |v| v.0);
+        let n = if again { last } else { last + 1 };
+        let sql = "insert into versions (name, n, t_ms, made_by, what, run, text) values (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+            on conflict (name, n) do update set t_ms = excluded.t_ms, made_by = excluded.made_by, what = excluded.what, text = excluded.text";
+        self.0.execute(sql, params![name, n, now_ms(), by, self.h(what), run, self.h(text)]).map(|_| n).map_err(e)
+    }
+
+    /// The text as the record keeps it.
+    pub fn hidden(&self, t: &str) -> String {
+        self.h(t)
+    }
+
+    /// Why the service ended a request that has no answer, in a word of `runs::why`.
+    pub fn why(&self, request: i64, why: &str) -> R<()> {
+        self.0.execute("update requests set why = ?2 where id = ?1", params![request, why]).map(|_| ()).map_err(e)
     }
 
     pub fn call_end(&self, id: i64, policy: &str, shown: &str, full: &str) -> R<()> {

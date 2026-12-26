@@ -47,10 +47,11 @@ pub fn world_in(web: Web, more: &str, answers: &[&str]) -> World {
     }
     record.setup("tests").unwrap();
     fs::create_dir_all(at("data/old")).unwrap();
+    let record = Arc::new(Mutex::new(record));
     let (out, events) = channel();
     let hub = Arc::new(Hub {
         queue: Arc::default(),
-        record: Arc::new(record.into()),
+        record: record.clone(),
         events: out,
         look: Box::new(|| {}),
         desk: Default::default(),
@@ -58,7 +59,7 @@ pub fn world_in(web: Web, more: &str, answers: &[&str]) -> World {
         locks: Default::default(),
         question_program: at("window"),
         backups: at("data/old"),
-        workflows: crate::workflows::Store::new(at("data/workflows")),
+        workflows: crate::workflows::Store::new(at("data/workflows")).logged(record),
         style: crate::look::Look::new(at("look")),
         signer: crate::signer::Signer::new(at("name")),
         vault: web.a.vault.clone().unwrap_or_else(|| crate::vault::tests::vault(&web.h.0, &[]).0),

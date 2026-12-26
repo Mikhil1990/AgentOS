@@ -16,7 +16,7 @@ use agentos_core::types::{AgentAction, Data, LastAction, OrNone, Ordered, Outcom
 use agentos_core::vocab::{Arg, Vocab};
 
 use crate::actions::{Actions, Done, Has, arg, blank, err, is_change, offered, plain, web_address};
-use crate::aside::{Answer, Card, FAILED, Hub, News, Reads, STALE, Sent, Work, guard, version};
+use crate::aside::{ALL, ALL_FAILED, Answer, Card, FAILED, Hub, News, Reads, STALE, Sent, Work, guard, version};
 use crate::changes::{OPEN_FOUND, Undo};
 use crate::claude::{self, Claude};
 use crate::clock::{self, Clock};
@@ -30,7 +30,8 @@ use crate::record::Record;
 use crate::browser::Spot;
 use crate::tool::Broken;
 use crate::vault::{self, WORD};
-use crate::workflows::{self, State as Marked, Workflow};
+use crate::runs::{self, why};
+use crate::workflows::{self, By, State as Marked, Workflow};
 
 const SEED: u32 = 1;
 const MAX_TOKENS: u32 = 2048;
@@ -55,7 +56,7 @@ const LOOK_AGAIN: Duration = Duration::from_secs(2);
 const MAX_QUESTIONS: u32 = 5;
 /// Claude works through long forms, with something open on each page.
 const CLAUDE_QUESTIONS: u32 = 20;
-/// An answer is recorded and goes to a model, so a password is never one (D107).
+/// An answer is recorded and goes to a model, so a password is never one (D106).
 const NO_PASSWORD: &str = "Never ask for a password: what the user answers is written down. Ask only for the user name, if you need it. When REQUEST wants a sign-in, fill the password field with page.fill and the words saved password, such as e2 = saved password. Else tell the user to sign in in the browser window.";
 const SIGN_IN: &str = "This page has a password field. When REQUEST wants a sign-in or a new account, fill it with page.fill and just these words: e2 = saved password (with its own handle). This program puts the real one in after the user's yes. Never ask for a password. When REQUEST wants no sign-in, tell the user that the page needs one.";
 /// "Next" is the same button on each page of a form. So often it may be pressed, when the page was read in between.
@@ -236,6 +237,9 @@ struct Running {
     /// The private results that are no web pages, and what the pages showed.
     strict: Vec<String>,
     seen: forms::Seen,
+    /// The actions of the saved workflow that it follows, and the step it was at last.
+    way: Vec<String>,
+    at: usize,
     /// It filled in fields. A search box or a list of results with "Next" is no form.
     filled: bool,
 }
@@ -291,6 +295,8 @@ enum Flow {
 pub struct End {
     pub kind: String,
     pub text: String,
+    /// When the service ended it: a word of `runs::why`. Else empty.
+    pub why: &'static str,
 }
 
 #[derive(Clone)]
@@ -571,6 +577,7 @@ impl Agent {
             let conv = opening(&state, "", text);
             return self.work(self.fresh(job, program, conv));
         };
+        self.hub.workflows.seen(&w)?;
         self.rec().workflow(id, &w.name)?;
         self.emit(Event::Step(id, 0, "note", format!("Uses the saved workflow \"{}\"", w.title)));
         for a in &w.asks {
@@ -632,7 +639,7 @@ impl Agent {
                 self.emit(Event::Step(r.job.id, 0, "answer", if t.is_empty() { "It is in my request".into() } else { t.clone() }));
             }
             if keep && !t.is_empty() {
-                self.hub.workflows.update(&w.name, |w| w.asks.iter_mut().filter(|x| x.name == a.name).for_each(|x| x.set(&t)))?;
+                self.hub.workflows.update(&w.name, By::owner("A question is always answered the same"), |w| w.asks.iter_mut().filter(|x| x.name == a.name).for_each(|x| x.set(&t)))?;
             }
             r.said.push(t.clone());
             r.heard.push(a.question.clone());
@@ -650,7 +657,7 @@ impl Agent {
         let mut trail = crate::sites::Trail::default();
         [self.hub.signer.get(), signer::computer()].iter().for_each(|n| trail.private(n));
         let heard = vec![job.text.clone()];
-        Running { heard, trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, sign_told: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false }
+        Running { heard, trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, sign_told: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false, way: Vec::new(), at: 0 }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -721,6 +728,7 @@ impl Agent {
         let used = self.rec().workflow_of(old)?.filter(|_| !r.job.claude).and_then(|(n, _)| self.workflows().into_iter().find(|w| w.name == n && w.form.is_some()));
         let mut way = b.block(tab.as_deref());
         if let Some(mut w) = used {
+            self.hub.workflows.seen(&w)?;
             self.rec().workflow(r.job.id, &w.name)?;
             self.uses_form(r, &w);
             // Its questions were answered in the first part; the answers stand in `way`.
@@ -747,6 +755,7 @@ impl Agent {
     }
 
     fn uses_form(&self, r: &mut Running, w: &Workflow) {
+        (r.way, r.at) = (w.steps.iter().map(|s| s.action.clone()).collect(), 0);
         if let Some(f) = &w.form {
             r.form = Some(w.name.clone());
             r.known = (!f.finished).then(|| f.pages.clone());
@@ -805,11 +814,17 @@ impl Agent {
             w.asks.iter_mut().filter(|b| b.name == a.name).for_each(|b| b.set(&a.answer));
         }
         w.check(&self.vocab, &claude::MAY)?;
+        let run = self.rec().root(r.job.id)?;
+        let by = |w: &Workflow| {
+            let (n, done) = w.form.as_ref().map_or((0, false), |f| (f.pages.len(), f.finished));
+            By::run("app", run, format!("{n} page{} known{}", if n == 1 { "" } else { "s" }, if done { ", done to its end" } else { "" }))
+        };
         if is_new {
-            self.hub.workflows.save(&mut w, clock::now())?;
+            let by = by(&w);
+            self.hub.workflows.save(&mut w, clock::now(), by)?;
             self.emit(Event::Step(r.job.id, r.step, "note", "What is known of this form is saved as a workflow, not finished yet.".into()));
         } else if grown || asks.iter().any(|a| a.kept().is_some()) {
-            self.hub.workflows.update(&w.name.clone(), |x| *x = w.clone())?;
+            self.hub.workflows.update(&w.name.clone(), by(&w), |x| *x = w.clone())?;
         }
         if r.form.is_none() {
             self.rec().workflow(r.job.id, &w.name)?;
@@ -822,6 +837,7 @@ impl Agent {
     fn learn_form(&self, id: i64, step: u32, f: FormLesson) {
         let Some(c) = self.claude.clone() else { return };
         let Some(w) = self.workflows().into_iter().find(|w| w.name == f.name) else { return };
+        let run = self.rec().root(id).unwrap_or(id);
         let hub = self.hub.clone();
         std::thread::spawn(move || {
             let site = w.form.as_ref().map(|f| f.site.clone()).unwrap_or_default();
@@ -838,7 +854,7 @@ impl Agent {
             let new = try_it(step + 1, &lesson).or_else(|why| try_it(step + 2, &format!("{lesson}\n\nYour last answer was not taken: {why}. Write it again.")));
             let done = w.form.as_ref().is_some_and(|f| f.finished);
             let state = if done { "The local model uses it from now on for this form." } else { "It is not finished: the form was not done to its end." };
-            let text = match new.and_then(|n| hub.workflows.update(&w.name, |x| (x.title, x.when, x.examples, x.asks) = (n.title.clone(), n.when.clone(), n.examples.clone(), n.asks.clone())).map(|_| n.title)) {
+            let text = match new.and_then(|n| hub.workflows.update(&w.name, By::run("claude", run, "Claude did this form and found the words for it".into()), |x| (x.title, x.when, x.examples, x.asks) = (n.title.clone(), n.when.clone(), n.examples.clone(), n.asks.clone())).map(|_| n.title)) {
                 Ok(title) => format!("Saved the workflow \"{title}\". {state}"),
                 Err(why) => format!("Saved the workflow \"{}\" in my own words, because those of Claude were not good: {why}. {state}", w.title),
             };
@@ -887,7 +903,8 @@ impl Agent {
                         None => lost += &format!(" The answer to \"{question}\" was not kept, because the workflow does not ask it."),
                     }
                 }
-                hub.workflows.save(&mut w, now)?;
+                let run = guard(&hub.record).root(id)?;
+                hub.workflows.save(&mut w, now, By::run("claude", run, "Claude did this and wrote it down".into()))?;
                 guard(&hub.record).workflow(id, &w.name)?;
                 Ok((w, lost))
             };
@@ -1123,7 +1140,17 @@ impl Agent {
         }
         let Change { call, id: call_id, tokens, .. } = c;
         let change = is_change(&call.action);
-        let led = std::mem::take(&mut guard(&r.trail).led);
+        let (led, fixed, here) = {
+            let mut t = guard(&r.trail);
+            (std::mem::take(&mut t.led), std::mem::take(&mut t.fixed), t.here.clone())
+        };
+        // A step that opens or reads a page belongs to that page, any other to the one where it was made.
+        if ["web.open", "tabs.get"].contains(&call.action.as_str()) && d.shown.ok {
+            self.rec().place(call_id, None, here.as_deref())?;
+        }
+        for label in fixed {
+            self.rec().event(Some(r.job.id), runs::FIELD, &label)?;
+        }
         led.iter().try_for_each(|l| self.rec().event(Some(r.job.id), goes_on::PAGE, &l.to_text(call_id)))?;
         let on = !led.is_empty();
         r.led.extend(led);
@@ -1151,7 +1178,7 @@ impl Agent {
         }
         // After a change, what was read before may be different, and a change that could not even be
         // asked for may be possible now. One that the user was asked about never comes back.
-        if change && (out.ok || policy == STALE || policy == FAILED) {
+        if change && (out.ok || [STALE, FAILED, ALL_FAILED].contains(&policy)) {
             r.made.retain(|m| m.3);
         }
         match call.action.as_str() {
@@ -1191,7 +1218,7 @@ impl Agent {
             eprintln!("the workflow of a form: {e}");
         }
         self.emit(Event::Step(r.job.id, r.step, "result", summary(&out)));
-        r.filled |= call.action == "page.fill" && (policy == crate::aside::ALL || policy.starts_with("ask: yes"));
+        r.filled |= call.action == "page.fill" && (policy.starts_with(ALL) || policy.starts_with("ask: yes"));
         if call.action == "page.fill" && out.ok {
             self.learn_values(r, &call.args);
         }
@@ -1272,7 +1299,7 @@ impl Agent {
             // The same question again would only be cut again, so end here.
             if turn.finish == "length" {
                 return match cut_reply(&turn) {
-                    Some(t) => Ok(Flow::End(End { kind: "reply".into(), text: format!("{t}…\n\n{CUT}") })),
+                    Some(t) => Ok(Flow::End(End { kind: "reply".into(), text: format!("{t}…\n\n{CUT}"), why: "" })),
                     None => Err(Stop::Error("The model's step grew too long.".into())),
                 };
             }
@@ -1296,6 +1323,10 @@ impl Agent {
                 call.args.push(("query".into(), "*".into()));
             }
             let call_id = self.rec().call(turn_id, &call.action, &written, &args_json(&call.args))?;
+            let step = step_of(&r.way, r.at, &call.action);
+            r.at = step.unwrap_or(r.at);
+            let page = guard(&r.trail).here.clone().filter(|_| call.action == "ask" || call.action == "tabs.get" || call.action.starts_with("page."));
+            self.rec().place(call_id, step, page.as_deref())?;
             let offered: Vec<String> = if r.job.claude { self.claude_may() } else { self.offered.clone() }.iter().map(|s| s.to_string()).collect();
             if let Err(e) = parse::check(&call, &self.vocab, &offered) {
                 let hint = if e.error == "unknown_tool" { Some(format!("{} is not in your tool list. Use a listed tool, or tell the user it is not possible yet.", call.action)) } else { e.hint };
@@ -1352,7 +1383,7 @@ impl Agent {
                 } else if r.first_try && call.action == "reply" {
                     self.emit(Event::Step(id, 0, "workflow", FIRST_TRY.into()));
                 }
-                return Ok(Flow::End(End { kind: call.action, text: say }));
+                return Ok(Flow::End(End { kind: call.action, text: say, why: "" }));
             }
             // A reading call whose result was taken out may be made again. A change never.
             // An address that the user wrote is opened without a question.
@@ -1371,7 +1402,7 @@ impl Agent {
             let same = if call.action == "page.click" && same < SAME_CLICKS { r.pressed.iter().filter(|p| p.0 == call.args).count() } else { same }.min(2);
             if same == 2 {
                 self.rec().call_end(call_id, "stopped: repeated call", "", "")?;
-                return Ok(Flow::End(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into() }));
+                return Ok(Flow::End(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into(), why: why::REPEATED }));
             }
             if call.action == "vault.get" {
                 r.heard.extend(arg(&call.args, "key").map(str::to_string));
@@ -1440,7 +1471,7 @@ impl Agent {
             self.settle(&mut r, Change { call, id: call_id, tokens, news: channel().1 }, done)?;
             in_time(&cancel, until)?;
         }
-        Ok(Flow::End(End { kind: "stopped".into(), text: format!("I stopped after {steps} steps without an answer.") }))
+        Ok(Flow::End(End { kind: "stopped".into(), text: format!("I stopped after {steps} steps without an answer."), why: why::STEPS }))
     }
 
     /// The changes of this program that can be undone, the newest first.
@@ -1545,6 +1576,12 @@ fn still_true(past: &[Past], program: &str, holds: impl Fn(i64) -> bool) -> Vec<
 fn opening(state: &str, way: &str, request: &str) -> Vec<Msg> {
     let way = if way.is_empty() { String::new() } else { format!("{way}\n\n") };
     vec![Msg { role: Role::System, text: String::new() }, Msg { role: Role::User, text: format!("{state}\n\n{way}REQUEST\n{request}") }]
+}
+
+/// The number of the step that this call is: the next one with its action, else the first.
+fn step_of(way: &[String], at: usize, action: &str) -> Option<usize> {
+    let is = |a: &String| a == action;
+    way.iter().skip(at).position(is).map(|i| at + i + 1).or_else(|| way.iter().position(is).map(|i| i + 1))
 }
 
 /// The search that found exactly this address, if one more of its pages may be opened.
@@ -1756,6 +1793,9 @@ mod release_tests;
 #[cfg(test)]
 #[path = "form_tests.rs"]
 mod form_tests;
+#[cfg(test)]
+#[path = "run_tests.rs"]
+mod run_tests;
 #[cfg(test)]
 #[path = "vault_tests.rs"]
 mod vault_tests;
