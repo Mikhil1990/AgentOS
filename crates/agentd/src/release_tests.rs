@@ -136,6 +136,36 @@ fn a_yes_sends_exactly_what_the_window_showed() {
 }
 
 #[test]
+fn allow_all_holds_for_one_request() {
+    let read = call("files.read", &[("file", "~/Documents/plain.md")]);
+    let calls = [
+        read.clone(),
+        call("files.edit", &[("file", "~/Documents/plain.md"), ("find", "one"), ("replace", "two")]),
+        read.clone(),
+        call("files.copy", &[("source", "~/Documents/plain.md"), ("dest", "~/Documents/copy.md")]),
+        // A folder stays allowed after the request, so it is asked for all the same.
+        call("files.read", &[("file", "~/Work/Velociraptor/w.md")]),
+    ];
+    let mut w = go(&calls, &["all", "deny", "deny"], false);
+    assert_eq!(w.asked(), 2, "the first text and the folder");
+    let q = w.file("question.1");
+    assert!(q.contains("\nA\t“Allow all” holds until this request ends."), "{q}");
+    assert!(w.file("question.2").contains("\nQ\tAllow this folder?") && !w.file("question.2").contains("\nA\t"));
+    let p = w.prompts();
+    assert!(p[3].contains("Brontosaur two") && !p.last().unwrap().contains("Pterodactyl"));
+    assert_eq!(fs::read_to_string(w.web.h.0.join("Documents/copy.md")).unwrap(), "Brontosaur two\n");
+    // Each step is in the record, with why it did not ask.
+    assert_eq!(w.one("select count(*) || '' from events where kind = 'all allowed'"), "1");
+    assert_eq!(w.one("select count(*) || '' from events where kind = 'not asked: all allowed'"), "3");
+    assert_eq!(w.one("select count(*) || '' from calls where policy = 'ask: not again, all is allowed'"), "2");
+    assert_eq!(w.one("select group_concat(sent, '') from releases"), "11");
+    // The next request starts without it.
+    let mut job = job_of(&mut w);
+    job.claude = true;
+    assert!(!w.agent.fresh(job, "agentos".into(), vec![]).all.load(Ordering::Relaxed));
+}
+
+#[test]
 fn without_a_window_nothing_is_sent() {
     let web = web();
     let h = web.h.0.clone();
@@ -375,7 +405,7 @@ fn with_pages(request: &str, calls: &[String], says: &[&str]) -> World {
     w.agent.actions.handle_for('e', "C\n1/1\nhttps://bank.example/\nbutton\nZanzibar");
     w.push(request);
     w.finish();
-    assert_eq!(w.one("select end_kind from requests"), "reply", "{}", w.one("select error from requests"));
+    assert_eq!(w.one("select end_kind from requests"), "reply", "{} {}", w.one("select error from requests"), w.one("select group_concat(action || ': ' || policy, char(10)) from calls"));
     w
 }
 
@@ -450,4 +480,22 @@ fn a_changed_address_opens_in_the_browser_of_the_user() {
     no_page_in(&w);
     assert_eq!(w.asked(), 3);
     assert!(w.file("calls").contains("wiki.example/tower?a=1") && !w.file("e/calls").contains("a=1"));
+}
+
+#[test]
+fn next_may_be_pressed_on_each_page_of_a_form() {
+    let get = |m: &str| call("tabs.get", &[("tab", "b2"), ("what", "elements"), ("match", m)]);
+    let click = || call("page.click", &[("element", "e2")]);
+    let calls = [
+        call("web.open", &[("url", "https://tea.example/")]),
+        get("bill"),
+        click(),
+        // The page was read since, so it may be the next page.
+        get("bill"),
+        click(),
+        // Not read since: the same step again.
+        click(),
+    ];
+    let w = with_pages("Look at https://tea.example/ for me", &calls, &["allow"; 8]);
+    assert_eq!(w.one("select group_concat(policy, ' | ') from (select substr(policy, 1, 26) as policy from calls where action = 'page.click' order by id)"), "ask: yes | ask: yes | not run: repeated call");
 }

@@ -92,6 +92,11 @@ pub struct Config {
     pub claude_logs: bool,
     #[serde(default = "steps")]
     pub max_steps: u32,
+    /// The same two limits for a request that Claude does: a new workflow, as an application form, is longer.
+    #[serde(default = "claude_steps")]
+    pub claude_steps: u32,
+    #[serde(default = "claude_seconds")]
+    pub claude_seconds: u64,
     /// Above this prompt size, old results are taken out of the prompt (not out of the record).
     #[serde(default = "clear")]
     pub clear_above_tokens: i64,
@@ -122,6 +127,12 @@ fn own_browser() -> Vec<String> {
 }
 fn steps() -> u32 {
     12
+}
+fn claude_steps() -> u32 {
+    40
+}
+fn claude_seconds() -> u64 {
+    900
 }
 fn clear() -> i64 {
     12000

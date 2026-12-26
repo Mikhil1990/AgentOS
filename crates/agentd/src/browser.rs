@@ -18,6 +18,7 @@ use serde_json::Value;
 
 use crate::config::{Config, tilde, xdg};
 use crate::tool::{Broken, MAX_MEMORY, run};
+use crate::aside::version;
 
 /// One command, and the start of Firefox.
 const LIMIT: Duration = Duration::from_secs(30);
@@ -78,6 +79,15 @@ pub enum Fail {
     Person(String),
     /// From the tool or from Firefox; may hold text of a page, so it is only for the record.
     Tool(String),
+    /// A list that the page draws itself has no line with exactly this text, or more than one.
+    NoOption,
+    /// The keyring has no saved password, or is locked.
+    NoPassword,
+}
+
+/// Prints the password that the user saved; made with `secret-tool store` and the same words.
+fn keyring() -> Vec<String> {
+    ["secret-tool", "lookup", "service", "agentos-password", "name", "general"].map(String::from).to_vec()
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -147,7 +157,13 @@ pub struct Aim {
     pub framed: bool,
     /// A list to choose from, not a field to write in.
     pub list: bool,
+    /// It opens a list that the page draws itself.
+    pub drawn: bool,
     pub file: bool,
+    /// A button in a page with exactly one place for a file, which the page hides behind such a button.
+    pub hides_file: bool,
+    /// A real password field: the page shows dots. Not one for a code or a PIN.
+    pub password: bool,
 }
 
 /// What a yes does in a page.
@@ -155,7 +171,26 @@ pub struct Aim {
 pub enum Act {
     Click,
     Type { text: String, list: bool, submit: bool },
+    /// Takes the line with this text from a list that the page draws itself; `typed` = it is a field
+    /// where the text has to be typed first.
+    Pick { text: String, typed: bool },
+    /// On or off, whatever it was before.
+    Check { on: bool },
+    /// Gives a file to the page. `stamp` = the file as the user was asked about it.
+    Send { file: PathBuf, stamp: String, hidden: bool },
+    /// Puts in the password that the user keeps in the keyring. It is read only now, after the yes,
+    /// and stands in no question, result or record.
+    Password,
 }
+
+/// The only place for a file in a page.
+const FILE_INPUT: &str = "input[type=file]";
+/// Leaves the field that was just filled, as a person does: some forms save or check a value only then,
+/// and the tool tells them only that something was typed. A fixed text: nothing of the page or the model is in it.
+const LEAVE: &str = "(() => { const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) { e.dispatchEvent(new Event('change', { bubbles: true })); e.blur(); } })()";
+
+/// Folder in the profile for copies of files that a page gets.
+const SENT: &str = "sent";
 
 struct Live {
     pid: i32,
@@ -168,6 +203,8 @@ pub struct Browser {
     firefox: Vec<String>,
     search: String,
     own: Vec<String>,
+    /// Prints the saved password.
+    password: Vec<String>,
     /// Our data folder of the browser, with the profile in it.
     home: PathBuf,
     sockets: PathBuf,
@@ -192,13 +229,13 @@ impl Browser {
             return Some(Err(format!("File not found: {}", program.display())));
         }
         let sockets = xdg("XDG_RUNTIME_DIR", ".cache").join("browser");
-        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }))
+        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), password: keyring(), home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }))
     }
 
     /// The second one beside it, which starts empty each time.
     pub fn second(&self) -> Browser {
         let beside = |p: &PathBuf| p.with_file_name(format!("{}-empty", p.file_name().unwrap_or_default().to_string_lossy()));
-        let mut b = Browser { program: self.program.clone(), firefox: self.firefox.clone(), search: self.search.clone(), own: self.own.clone(), home: beside(&self.home), sockets: beside(&self.sockets), live: None, names: HashMap::new(), fresh: true, touched: false, left: HashMap::new() };
+        let mut b = Browser { program: self.program.clone(), firefox: self.firefox.clone(), search: self.search.clone(), own: self.own.clone(), password: self.password.clone(), home: beside(&self.home), sockets: beside(&self.sockets), live: None, names: HashMap::new(), fresh: true, touched: false, left: HashMap::new() };
         // Left there when the service was killed.
         let _ = b.empty();
         b
@@ -227,7 +264,7 @@ impl Browser {
 
     #[cfg(test)]
     pub fn for_tests(program: PathBuf, firefox: PathBuf, folder: &std::path::Path) -> Browser {
-        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }
+        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], password: vec![folder.join("secret").to_string_lossy().into_owned()], home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }
     }
 
     /// As when the user closes the window.
@@ -265,6 +302,11 @@ impl Browser {
         let place = profile.to_string_lossy().into_owned();
         fs::write(profile.join("user.js"), PREFS.replace("{profile}", &place)).map_err(say)?;
         fs::write(profile.join("net.pac"), PAC).map_err(say)?;
+        // Copies of files that were given to pages of the last time.
+        match fs::remove_dir_all(profile.join(SENT)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(say(e)),
+            _ => {}
+        }
         let sign = profile.join("WebDriverBiDiServer.json");
         let _ = fs::remove_file(&sign);
         let state = xdg("XDG_STATE_HOME", ".local/state");
@@ -315,15 +357,22 @@ impl Browser {
         }
     }
 
-    /// Runs one command of the tool and returns its `data`.
-    fn tool(&self, args: &[&str], limit: Duration, cancel: &AtomicBool) -> Result<Value, Fail> {
+    /// The tool, connected to our Firefox.
+    fn command(&self) -> Command {
         let port = self.live.as_ref().map_or(0, |l| l.port);
         let mut cmd = Command::new(&self.program);
         // Our own HOME, so that no settings of the user for this tool count.
-        cmd.args(args).current_dir(&self.home).env_clear().env("PATH", "/usr/bin").env("HOME", &self.home).env("LC_ALL", "C.UTF-8");
+        cmd.current_dir(&self.home).env_clear().env("PATH", "/usr/bin").env("HOME", &self.home).env("LC_ALL", "C.UTF-8");
         cmd.env("AGENT_BROWSER_SOCKET_DIR", &self.sockets).env("AGENT_BROWSER_SESSION", "agentos").env("AGENT_BROWSER_JSON", "true");
         // With an address it never starts or looks for a browser itself.
         cmd.env("AGENT_BROWSER_CDP", format!("ws://127.0.0.1:{port}")).env("AGENT_BROWSER_DEFAULT_TIMEOUT", PAGE_LIMIT_MS).env("AGENT_BROWSER_IDLE_TIMEOUT_MS", "0");
+        cmd
+    }
+
+    /// Runs one command of the tool and returns its `data`.
+    fn tool(&self, args: &[&str], limit: Duration, cancel: &AtomicBool) -> Result<Value, Fail> {
+        let mut cmd = self.command();
+        cmd.args(args);
         let text = run(&mut cmd, &[], MAX_MEMORY, limit, cancel)
             .map_err(|e| match e {
                 Broken::Late => Fail::Late,
@@ -471,11 +520,11 @@ impl Browser {
     }
 
     /// The links, buttons and fields whose label has `find`: how many there are, and `n` of them
-    /// after the first `skip`.
+    /// after the first `skip`. A link or button without a label says nothing, and some forms are full of them.
     pub fn elements(&mut self, target: &str, find: &str, skip: usize, n: usize, cancel: &AtomicBool) -> Result<(Tab, usize, Vec<Element>), Fail> {
         let (tab, (total, es)) = self.within(target, cancel, |b| {
             let v = b.tool(&["snapshot", "-i"], LIMIT, cancel)?;
-            let l: Vec<Part> = parts(&v).into_iter().filter(|p| p.label.to_lowercase().contains(find)).collect();
+            let l: Vec<Part> = parts(&v).into_iter().filter(|p| p.label.to_lowercase().contains(find)).filter(|p| !p.label.trim().is_empty() || matches!(p.role, "field" | "checkbox")).collect();
             let total = l.len();
             let mut out = Vec::new();
             for p in l.into_iter().skip(skip).take(n) {
@@ -499,6 +548,7 @@ impl Browser {
         }
         Ok(match role {
             "button" if get("type")?.as_deref() == Some("submit") => "submit",
+            "button" if get("type")?.as_deref() == Some("file") => "file",
             "link" if get("download")?.is_some() => "download",
             r => r,
         })
@@ -524,13 +574,32 @@ impl Browser {
             let v = b.tool(&["snapshot", "-i"], LIMIT, cancel)?;
             let p = b.same(&v, s, cancel)?;
             let text = b.tool(&["get", "text", &format!("@{}", p.id)], LIMIT, cancel)?;
+            let kind = b.attr(&p.id, "type", cancel)?.map(|t| t.to_lowercase());
+            // A real list has none of these; a field that only looks like one has.
+            let mut drawn = false;
+            if p.tool_role == "combobox" {
+                drawn = kind.is_some();
+                for a in ["role", "list", "aria-autocomplete"] {
+                    drawn = drawn || b.attr(&p.id, a, cancel)?.is_some();
+                }
+            } else if s.role == "field" && p.tool_role == "textbox" {
+                // A text field with a list of its own: only a line chosen from it counts for the page.
+                drawn = b.attr(&p.id, "aria-haspopup", cancel)?.as_deref() == Some("listbox") || b.attr(&p.id, "aria-autocomplete", cancel)?.is_some_and(|a| a == "list" || a == "both");
+            } else if s.role == "button" {
+                drawn = b.attr(&p.id, "aria-haspopup", cancel)?.as_deref() == Some("listbox");
+            }
+            let file = kind.as_deref() == Some("file");
+            let hides_file = s.role == "button" && !file && !drawn && b.tool(&["get", "count", FILE_INPUT], LIMIT, cancel)?["count"].as_u64() == Some(1);
             Ok(Aim {
                 title: String::new(),
                 text: if s.role == "field" { String::new() } else { text["text"].as_str().unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ") },
                 leads_to: b.attr(&p.id, "href", cancel)?,
                 framed: in_frame(v["snapshot"].as_str().unwrap_or(""), &p.id),
-                list: p.tool_role == "combobox",
-                file: b.attr(&p.id, "type", cancel)?.is_some_and(|t| t.eq_ignore_ascii_case("file")),
+                list: p.tool_role == "combobox" && !drawn,
+                drawn,
+                file,
+                hides_file,
+                password: kind.as_deref() == Some("password") && !b.attr(&p.id, "autocomplete", cancel)?.is_some_and(|a| a.to_lowercase().contains("one-time")),
             })
         })?;
         if tab.url != s.url {
@@ -554,14 +623,29 @@ impl Browser {
             self.tool(&["tab", &t.id], LIMIT, cancel)?;
         }
         let at = format!("@{}", self.same(&self.tool(&["snapshot", "-i"], LIMIT, cancel)?, s, cancel)?.id);
-        self.touched |= matches!(a, Act::Type { .. });
+        self.touched |= !matches!(a, Act::Click);
         match a {
             Act::Click => self.tool(&["click", &at], LIMIT, cancel)?,
+            Act::Check { on } => self.tool(&[if *on { "check" } else { "uncheck" }, &at], LIMIT, cancel)?,
+            Act::Password => {
+                self.put_password(&at, cancel)?;
+                Value::Null
+            }
+            Act::Send { file, stamp, hidden } => {
+                let copy = self.copy_in(file, stamp)?;
+                self.tool(&["upload", if *hidden { FILE_INPUT } else { &at }, &copy.to_string_lossy()], LIMIT, cancel)?
+            }
+            Act::Pick { text, typed } => {
+                self.pick(s, text, *typed, cancel)?;
+                Value::Null
+            }
             Act::Type { text, list: true, .. } => self.tool(&["select", &at, "--", text], LIMIT, cancel)?,
             Act::Type { text, .. } => self.tool(&["fill", &at, "--", text], LIMIT, cancel)?,
         };
         if matches!(a, Act::Type { submit: true, .. }) {
             self.tool(&["press", "Enter"], LIMIT, cancel)?;
+        } else if matches!(a, Act::Type { list: false, .. } | Act::Password) {
+            self.tool(&["eval", LEAVE], LIMIT, cancel)?;
         }
         // A page that comes because of it needs a moment.
         self.tool(&["wait", "700"], LIMIT, cancel)?;
@@ -570,6 +654,95 @@ impl Browser {
         let new = l.iter().position(|t| t.current && !before.contains(&t.target));
         let i = new.or_else(|| l.iter().position(|t| t.target == s.target));
         Ok(i.map(|i| (l[i].clone(), new.is_some())))
+    }
+
+    /// From the keyring straight to the tool, over its input: a command line can be seen by other programs.
+    /// Whatever goes wrong is said without the tool's own words.
+    fn put_password(&self, at: &str, cancel: &AtomicBool) -> Result<(), Fail> {
+        let Some((first, rest)) = self.password.split_first() else { return Err(Fail::NoPassword) };
+        let secret = match run(Command::new(first).args(rest), &[], MAX_MEMORY, LIMIT, cancel) {
+            Ok((0, out)) => String::from_utf8(out).map_err(|_| Fail::NoPassword)?,
+            Err(Broken::Cancelled) => return Err(Fail::Cancelled),
+            _ => return Err(Fail::NoPassword),
+        };
+        let secret = secret.trim_end_matches('\n');
+        if secret.is_empty() {
+            return Err(Fail::NoPassword);
+        }
+        let input = serde_json::json!([["fill", at, "--", secret]]).to_string();
+        let ok = match run(self.command().args(["batch", "--bail", "--omit-command"]), input.as_bytes(), MAX_MEMORY, LIMIT, cancel) {
+            Ok((code, _)) => code == 0,
+            Err(Broken::Cancelled) => return Err(Fail::Cancelled),
+            Err(_) => false,
+        };
+        if ok { Ok(()) } else { Err(Fail::Tool("the password field could not be filled".into())) }
+    }
+
+    /// Chooses a line of a list that the page draws itself, as a person does: with keys, because some
+    /// lists open only then, and a text that is only typed is no choice for the page. When there is no
+    /// such line, the list stays open for its first letter, so that its lines can be read.
+    fn pick(&self, s: &Spot, text: &str, typed: bool, cancel: &AtomicBool) -> Result<(), Fail> {
+        // Each look at the page numbers its elements anew, and an open list adds some.
+        let field = || Ok(format!("@{}", self.same(&self.tool(&["snapshot", "-i"], LIMIT, cancel)?, s, cancel)?.id));
+        let keys = |t: &str| -> Result<(), Fail> {
+            self.tool(&["focus", &field()?], LIMIT, cancel)?;
+            self.tool(&["press", "Control+a"], LIMIT, cancel)?;
+            self.tool(&["keyboard", "type", "--", t], LIMIT, cancel).map(|_| ())
+        };
+        if typed { keys(text)? } else { self.tool(&["click", &field()?], LIMIT, cancel).map(|_| ())? }
+        let line = match self.option(text, cancel) {
+            Err(Fail::NoOption) if typed => {
+                keys(&text.chars().take(1).collect::<String>())?;
+                self.option(text, cancel)?
+            }
+            r => r?,
+        };
+        self.tool(&["click", &format!("@{line}")], LIMIT, cancel)?;
+        if typed {
+            self.tool(&["wait", "300"], LIMIT, cancel)?;
+            let now = self.tool(&["get", "value", &field()?], LIMIT, cancel)?;
+            if now["value"].as_str().is_some_and(|v| plain(v) != plain(text)) {
+                return Err(Fail::NoOption);
+            }
+        }
+        Ok(())
+    }
+
+    /// The one line with this text in a list that the page draws itself. It may come a moment later.
+    fn option(&self, text: &str, cancel: &AtomicBool) -> Result<String, Fail> {
+        let t = Instant::now();
+        loop {
+            let v = self.tool(&["snapshot", "-i"], LIMIT, cancel)?;
+            let mut l = Vec::new();
+            for (id, r) in v["refs"].as_object().into_iter().flatten() {
+                // The lines of a real list have no such attribute, and cannot be clicked.
+                if r["role"] == "option" && plain(r["name"].as_str().unwrap_or("")) == plain(text) && self.attr(id, "role", cancel)?.is_some() {
+                    l.push(id.clone());
+                }
+            }
+            match l.len() {
+                1 => return Ok(l.remove(0)),
+                0 if t.elapsed() < TEXT_WAIT => std::thread::sleep(Duration::from_millis(300)),
+                _ => return Err(Fail::NoOption),
+            }
+        }
+    }
+
+    /// Firefox may see only its profile, so it gets a copy there: of exactly the file that the user
+    /// was asked about. It stays until the next start, because a page may read it only when the form is sent.
+    fn copy_in(&self, file: &std::path::Path, stamp: &str) -> Result<PathBuf, Fail> {
+        let say = |e: std::io::Error| Fail::Tool(format!("copy: {e}"));
+        let all = self.home.join("profile").join(SENT);
+        DirBuilder::new().recursive(true).mode(0o700).create(&all).map_err(say)?;
+        let folder = all.join(fs::read_dir(&all).map_err(say)?.count().to_string());
+        DirBuilder::new().mode(0o700).create(&folder).map_err(say)?;
+        let to = folder.join(file.file_name().ok_or(Fail::Changed)?);
+        fs::copy(file, &to).map_err(say)?;
+        if version(file) != stamp {
+            let _ = fs::remove_dir_all(&folder);
+            return Err(Fail::Changed);
+        }
+        Ok(to)
     }
 
     pub fn tab(&mut self, target: &str, cancel: &AtomicBool) -> Result<Tab, Fail> {
@@ -631,6 +804,11 @@ impl Browser {
             _ => Ok(()),
         }
     }
+}
+
+/// To compare what stands on a page.
+fn plain(t: &str) -> String {
+    t.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
 fn is_page(url: &str) -> bool {
@@ -700,8 +878,11 @@ fn parts(v: &Value) -> Vec<Part> {
         .flatten()
         .filter_map(|(id, r)| {
             let tool_role = r["role"].as_str()?.to_string();
-            let p = Part { id: id.clone(), role: role(&tool_role)?, tool_role, label: r["name"].as_str().unwrap_or("").to_string(), place: String::new() };
-            Some((tree.find(&format!("ref={id}]")).unwrap_or(usize::MAX), p))
+            let at = tree.find(&format!("ref={id}]"));
+            // A line of a list that the page draws itself is clicked like a button. Those of a real list are not.
+            let role = if tool_role == "option" { if in_real_list(tree, at?) { return None } else { "button" } } else { role(&tool_role)? };
+            let p = Part { id: id.clone(), role, tool_role, label: r["name"].as_str().unwrap_or("").to_string(), place: String::new() };
+            Some((at.unwrap_or(usize::MAX), p))
         })
         .collect();
     l.sort_by(|a, b| (a.0, &a.1.id).cmp(&(b.0, &b.1.id)));
@@ -719,6 +900,14 @@ fn parts(v: &Value) -> Vec<Part> {
         p.place = format!("{n}/{}", count[&(p.role, p.label.clone())]);
     }
     l
+}
+
+/// Is the line of the tree at this place directly below a combobox?
+fn in_real_list(tree: &str, at: usize) -> bool {
+    let depth = |l: &str| l.len() - l.trim_start_matches(' ').len();
+    let start = tree[..at].rfind('\n').map_or(0, |i| i + 1);
+    let mine = depth(&tree[start..]);
+    tree[..start].lines().rev().find(|l| depth(l) < mine).and_then(node).is_some_and(|n| n.1 == "combobox")
 }
 
 /// The roles of 06; `None` = nothing to click or fill.

@@ -34,6 +34,8 @@ struct Question {
     /// The words on the buttons.
     yes: String,
     no: String,
+    /// What "Allow all" means. Empty = there is no such button.
+    all: String,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -58,7 +60,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 /// Lines of a letter, a tab and a text, up to a line with a dot.
 fn read(from: &mut impl BufRead) -> Result<Question, Box<dyn std::error::Error>> {
-    let mut q = Question { dark: false, title: String::new(), parts: vec![], request: String::new(), last: "Allow this once? Closing the window is not an answer.".into(), yes: "Allow".into(), no: "Deny".into() };
+    let mut q = Question { dark: false, title: String::new(), parts: vec![], request: String::new(), last: "Allow this once? Closing the window is not an answer.".into(), yes: "Allow".into(), no: "Deny".into(), all: String::new() };
     let mut label = String::new();
     loop {
         let mut line = String::new();
@@ -78,6 +80,7 @@ fn read(from: &mut impl BufRead) -> Result<Question, Box<dyn std::error::Error>>
             "Q" => q.last = value,
             "Y" => q.yes = value,
             "N" => q.no = value,
+            "A" => q.all = value,
             "K" | "L" => label = value,
             "V" => q.parts.push(Part::Row(std::mem::take(&mut label), value)),
             "B" => q.parts.push(Part::Text(std::mem::take(&mut label), value)),
@@ -115,6 +118,7 @@ enum Message {
     Opened,
     Tick,
     Allow,
+    All,
     Deny,
 }
 
@@ -170,7 +174,8 @@ impl cosmic::Application for App {
             Message::Opened => self.opened = self.opened.or(Some(Instant::now())),
             Message::Tick => self.ready |= self.opened.is_some_and(|o| o.elapsed() >= WAIT),
             Message::Allow if self.ready => self.answer(b"allow\n"),
-            Message::Allow => {}
+            Message::All if self.ready => self.answer(b"all\n"),
+            Message::Allow | Message::All => {}
             Message::Deny => self.answer(b"deny\n"),
         }
         Task::none()
@@ -196,13 +201,18 @@ impl cosmic::Application for App {
         if !self.q.request.is_empty() {
             list = list.push(text::caption(format!("Your request: {}", self.q.request)));
         }
+        let mut foot = widget::column::with_capacity(2).spacing(s.space_xs);
         let list = widget::scrollable(widget::container(list).padding(s.space_m)).height(Length::Fill);
+        if !self.q.all.is_empty() {
+            foot = foot.push(text::caption(&self.q.all));
+        }
         let bar = widget::row::with_capacity(4)
             .spacing(s.space_s)
             .align_y(Alignment::Center)
             .push(widget::container(text::caption(&self.q.last)).width(Length::Fill))
             .push(button::standard(&self.q.no).on_press(Message::Deny))
+            .push_maybe((!self.q.all.is_empty()).then(|| button::standard("Allow all").on_press_maybe(self.ready.then_some(Message::All))))
             .push(button::suggested(&self.q.yes).on_press_maybe(self.ready.then_some(Message::Allow)));
-        widget::column::with_capacity(2).push(list).push(widget::container(bar).padding(s.space_m)).into()
+        widget::column::with_capacity(2).push(list).push(widget::container(foot.push(bar)).padding(s.space_m)).into()
     }
 }

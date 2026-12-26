@@ -32,7 +32,9 @@ case "$1 $2" in
   "get text") say "{\"text\":\"$(cat "$D/label" 2>/dev/null)\"}" ;;
   "eval document.querySelector"*) say "$(cat "$D/results")" ;;
   "eval "*) say '{"result":"visible"}' ;;
+  "get count") say "{\"count\":$(cat "$D/files" 2>/dev/null || echo 0)}" ;;
   "get attr") grep -q "^$3 $4 " "$D/attrs" && say "{\"value\":\"$(sed -n "s/^$3 $4 //p" "$D/attrs")\"}" || say '{"value":null}' ;;
+  "batch "*) cat > "$D/batch"; say '{}' ;;
   *) say '{}' ;;
 esac
 "#;
@@ -100,7 +102,7 @@ fn without_a_browser_the_list_is_as_before() {
     ];
     assert_eq!(offered(Has { office: true, ..Has::default() }), old);
     assert_eq!(offered(Has::default()), old.into_iter().filter(|a| !["docs.edit", "docs.export", "docs.set", "docs.write", "sheets.get", "sheets.set"].contains(a)).collect::<Vec<_>>());
-    assert_eq!(offered(Has { office: true, browser: true, ..Has::default() }).len(), old.len() + 8);
+    assert_eq!(offered(Has { office: true, browser: true, ..Has::default() }).len(), old.len() + 9);
 }
 
 #[test]
@@ -602,4 +604,212 @@ fn the_second_browser_starts_empty_and_sees_when_the_user_was_there() {
     a.kill_for_tests();
     a.stop();
     assert!(!a.untouched() && h.0.join("a/browser/profile/user.js").exists());
+}
+
+const APPLY: (&str, &str) = (
+    r#"{"e1":{"role":"textbox","name":"First name"},"e2":{"role":"textbox","name":"Password"},"e3":{"role":"button","name":"Resume"},"e4":{"role":"button","name":"Country"},"e5":{"role":"combobox","name":"Sponsor"},"e6":{"role":"option","name":"Yes"},"e7":{"role":"checkbox","name":"I agree"},"e8":{"role":"button","name":"Send"},"e9":{"role":"option","name":"India"}}"#,
+    "- textbox \"First name\" [ref=e1]\n- textbox \"Password\" [ref=e2]\n- button \"Resume\" [ref=e3]\n- button \"Country\" [ref=e4]\n- combobox \"Sponsor\" [ref=e5]\n  - option \"Yes\" [ref=e6]\n- checkbox \"I agree\" [ref=e7]\n- button \"Send\" [ref=e8]\n- listbox\n  - option \"India\" [ref=e9]",
+);
+
+#[test]
+fn a_form_is_filled_with_one_question() {
+    let mut w = web();
+    w.run("web.open", &[("url", "tea.example")]);
+    w.page(APPLY.0, APPLY.1);
+    fs::write(w.h.0.join("attrs"), "@e2 type password\n@e3 type file\n@e4 aria-haspopup listbox\n@e9 role option\n").unwrap();
+    let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
+    // The lines of a real list are not buttons; those of a drawn one are.
+    assert!(all.iter().any(|r| r.contains("role=file label=Resume")) && all.iter().any(|r| r.contains("role=button label=India")) && !all.iter().any(|r| r.contains("label=Yes")), "{all:?}");
+    let [name, pw, cv, land, visa, agree, send] = ["first", "password", "resume", "country", "sponsor", "agree", "send"].map(|l| w.element("b1", l));
+    let file = w.h.0.join("Documents/cv.pdf");
+    fs::write(&file, "my cv").unwrap();
+    let path = file.to_string_lossy().into_owned();
+    let list = format!("{name} = Ada = B\nLovelace\n{cv} = {path}\n{land} = india\n{visa} = Yes\n{agree} = no");
+    let p = w.plan("page.fill", &[("fields", &list)]).unwrap();
+    let q = shows(&p);
+    for x in ["Site: tea.example\n", "First name: Ada = B\nLovelace\n", &format!("Resume: the file {path} (5B)\n"), "Country: india\n", "Sponsor: Yes\n", "I agree: off\n", "Fields: 5\n"] {
+        assert!(q.contains(x), "{x} in {q}");
+    }
+    let before = w.calls();
+    assert!(!["fill @", "click @", "upload", "select", "check"].iter().any(|x| before.contains(x)), "nothing is done before the yes");
+    assert!(w.yes(&p).ok);
+    let c = w.calls();
+    let copy = w.h.0.join("browser/profile/sent/0/cv.pdf");
+    for x in ["fill @e1 -- Ada = B\nLovelace\n", &format!("upload @e3 {}\n", copy.display()), "click @e4\n", "click @e9\n", "select @e5 -- Yes\n", "uncheck @e7\n"] {
+        assert!(c.contains(x), "{x} in {c}");
+    }
+    assert_eq!(fs::read_to_string(&copy).unwrap(), "my cv");
+    assert!(!c.contains("@e8\n") || !c.contains("click @e8"), "the button is never pressed");
+    // Refused before anybody is asked.
+    for (l, e) in [
+        (format!("{name} = x\n{pw} = y"), "blocked"),
+        (format!("{send} = yes"), "invalid_arg"),
+        (format!("{agree} = maybe"), "invalid_arg"),
+        (format!("{name} = x\n{name} = y"), "invalid_arg"),
+        (String::new(), "invalid_arg"),
+        ("Ada".to_string(), "not_found"),
+        ("e99 = x".to_string(), "not_found"),
+        (format!("{cv} = {path}.not"), "not_found"),
+        (format!("{cv} = /etc/hostname"), "blocked"),
+        (format!("{cv} = {}/.ssh/id_rsa", w.h.0.display()), "blocked"),
+    ] {
+        assert_eq!(w.plan("page.fill", &[("fields", &l)]).unwrap_err(), e, "{l}");
+    }
+    for a in ["page.click", "page.type"] {
+        assert_eq!(w.plan(a, &[("element", &cv), ("text", &path)]).unwrap_err(), "invalid_arg", "{a}");
+    }
+    // The file is another one than the user was asked about.
+    let p = w.plan("page.fill", &[("fields", &format!("{cv} = {path}"))]).unwrap();
+    fs::write(&file, "another cv").unwrap();
+    assert!(!w.yes(&p).ok && !w.h.0.join("browser/profile/sent/1").exists());
+    // A field that fails ends it, and the answer says which.
+    let p = w.plan("page.fill", &[("fields", &format!("{land} = Mars\n{name} = Zoe"))]).unwrap();
+    let o = w.yes(&p);
+    assert!(!o.ok && o.hint.unwrap().contains("Field 1 of 2") && !w.calls().contains("Zoe"));
+    // A place for a file behind a button: only when the page has exactly one.
+    for (n, ok) in [("0", false), ("1", true), ("2", false)] {
+        fs::write(w.h.0.join("files"), n).unwrap();
+        assert_eq!(w.plan("page.fill", &[("fields", &format!("{send} = {path}"))]).is_ok(), ok, "{n}");
+    }
+}
+
+/// `apply.html` is a made-up application form with lists that the page draws itself.
+#[test]
+fn the_real_browser_fills_a_form() {
+    let (Ok(tool), Ok(ff), Ok(site)) = (std::env::var("AGENTOS_BROWSER"), std::env::var("AGENTOS_FIREFOX"), std::env::var("AGENTOS_SITE")) else {
+        eprintln!("NOT TESTED, no real browser");
+        return;
+    };
+    let h = home();
+    let mut a = Actions::new(guard(&h.0), &[]).unwrap();
+    a.browser = Some(Arc::new(Mutex::new(Browser::for_tests(tool.into(), ff.into(), &h.0))));
+    let mut w = Web { a, h };
+    fs::write(w.h.0.join("Documents/My CV.pdf"), "x".repeat(1234)).unwrap();
+    assert!(w.run("web.open", &[("url", &format!("{site}/apply.html"))]).ok);
+    let t = std::time::Instant::now();
+    let l: Vec<String> = [("first name", "Ada"), ("resume", "FILE"), ("country", "Germany"), ("notice", "60 days"), ("sponsor", "No"), ("relocate no", "yes"), ("agree", "yes")]
+        .iter()
+        .map(|(l, v)| format!("{} = {}", w.element("b1", l), v.replace("FILE", &w.h.0.join("Documents/My CV.pdf").to_string_lossy())))
+        .collect();
+    let p = w.plan("page.fill", &[("fields", &l.join("\n"))]).unwrap();
+    let o = w.yes(&p);
+    assert!(o.ok, "{o:?}");
+    eprintln!("7 fields: {:?}", t.elapsed());
+    let text = w.run("tabs.get", &[("tab", "b1"), ("match", "LOG")]).text.unwrap();
+    assert_eq!(text, "LOG name=Ada cv=My CV.pdf:1234 country=Germany ac=60 days sponsor=No relocate=No agree=true");
+    // A yes for a box that is on already leaves it on.
+    assert!(!p.op.gives_password());
+    let agree = w.element("b1", "agree");
+    let p = w.plan("page.fill", &[("fields", &format!("{agree} = yes"))]).unwrap();
+    assert!(w.yes(&p).ok);
+    assert!(!w.run("tabs.get", &[("tab", "b1"), ("match", "LOG")]).text.unwrap().contains("agree=false"));
+}
+
+#[test]
+fn the_saved_password_is_never_shown() {
+    let mut w = web();
+    w.run("web.open", &[("url", "tea.example")]);
+    w.page(APPLY.0, APPLY.1);
+    fs::write(w.h.0.join("attrs"), "@e2 type password\n").unwrap();
+    let secret = |t: &str| {
+        fs::write(w.h.0.join("secret"), t).unwrap();
+        fs::set_permissions(w.h.0.join("secret"), fs::Permissions::from_mode(0o700)).unwrap();
+    };
+    secret("#!/bin/bash\necho 'Sw0rd\"fish'\n");
+    let pw = w.element("b1", "password");
+    let list = [("fields", format!("{pw} = saved password"))];
+    let list: Vec<(&str, &str)> = list.iter().map(|(k, v)| (*k, v.as_str())).collect();
+    let p = w.plan("page.fill", &list).unwrap();
+    assert!(p.op.gives_password());
+    assert!(shows(&p).contains("Password: your saved password (not shown") && !w.h.0.join("batch").exists());
+    let d = { let Op::Web(x) = &p.op else { panic!() }; w.a.web(x, &p.changed) };
+    assert!(d.shown.ok);
+    assert_eq!(fs::read_to_string(w.h.0.join("batch")).unwrap(), r#"[["fill","@e2","--","Sw0rd\"fish"]]"#);
+    // Not in the question, the result, the record or a command line.
+    for t in [format!("{p:?}"), format!("{:?} {}", d.shown, d.full), w.calls()] {
+        assert!(!t.contains("Sw0rd"), "{t}");
+    }
+    // A password that a model writes itself is refused, and so is a code.
+    assert_eq!(w.plan("page.fill", &[("fields", &format!("{pw} = hunter2"))]).unwrap_err(), "blocked");
+    assert_eq!(w.plan("page.type", &[("element", &pw), ("text", "saved password")]).unwrap_err(), "blocked");
+    fs::write(w.h.0.join("attrs"), "@e2 type password\n@e2 autocomplete one-time-code\n").unwrap();
+    assert_eq!(w.plan("page.fill", &list).unwrap_err(), "blocked");
+    // Nothing is saved: nothing is typed, and the answer says so.
+    fs::remove_file(w.h.0.join("batch")).unwrap();
+    fs::write(w.h.0.join("secret"), "#!/bin/bash\nexit 1\n").unwrap();
+    assert!(!w.yes(&p).ok && !w.h.0.join("batch").exists());
+}
+
+#[test]
+fn a_long_form_can_be_read_to_its_end() {
+    let mut w = web();
+    w.run("web.open", &[("url", "tea.example")]);
+    let n = |i: usize| if i % 2 == 0 { ("button", String::new()) } else { ("textbox", format!("Field {i}")) };
+    let refs: Vec<String> = (1..=70).map(|i| format!(r#""e{i}":{{"role":"{}","name":"{}"}}"#, n(i).0, n(i).1)).chain([r#""e71":{"role":"textbox","name":""}"#.to_string()]).collect();
+    let tree: Vec<String> = (1..=71).map(|i| format!("- x [ref=e{i}]")).collect();
+    w.page(&format!("{{{}}}", refs.join(",")), &tree.join("\n"));
+    // 35 fields with a name and one without; the 35 buttons without one are left out.
+    let o = w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]);
+    assert_eq!((rows(&o).len(), o.more), (30, Some(6)));
+    let o = w.run("tabs.get", &[("tab", "b1"), ("what", "elements"), ("start", "31")]);
+    assert!(rows(&o).len() == 6 && rows(&o)[0].contains("label=Field 61") && o.more.is_none(), "{:?}", rows(&o));
+    for (what, start) in [("elements", "Field 61"), ("text", "Field 61"), ("text", "0")] {
+        assert_eq!(w.run("tabs.get", &[("tab", "b1"), ("what", what), ("start", start)]).error.as_deref(), Some("invalid_arg"), "{start}");
+    }
+}
+
+#[test]
+fn claude_sees_a_long_page_whole() {
+    let mut w = web();
+    w.run("web.open", &[("url", "tea.example")]);
+    let mut fill = |n: usize, long: usize| {
+        let name = |i: usize| format!("Field {i} {}", "x".repeat(long));
+        let refs: Vec<String> = (1..=n).map(|i| format!(r#""e{i}":{{"role":"button","name":"{}"}}"#, name(i))).collect();
+        let tree: Vec<String> = (1..=n).map(|i| format!("- x [ref=e{i}]")).collect();
+        w.page(&format!("{{{}}}", refs.join(",")), &tree.join("\n"));
+        w.a.for_claude = true;
+        w.run("tabs.get", &[("tab", "b1"), ("what", "elements")])
+    };
+    // The form that stopped a real request had 77.
+    let o = fill(77, 0);
+    assert_eq!((rows(&o).len(), o.more), (77, None));
+    // Long names: less at once, but never more than the question to the user can show.
+    let o = fill(200, 140);
+    let n = rows(&o).len();
+    assert!((60..200).contains(&n) && o.more == Some(200 - n as u32), "{n}");
+    assert!(crate::claude::readable(&o).chars().count() < crate::approval::MAX_TEXT);
+}
+
+/// `ui5.html` has lists of a widely used kind (UI5 web components): text fields that count only when a
+/// line is chosen, with lines that come late, and a second field that opens only after the first.
+#[test]
+fn the_real_browser_chooses_from_lists() {
+    let (Ok(tool), Ok(ff), Ok(site)) = (std::env::var("AGENTOS_BROWSER"), std::env::var("AGENTOS_FIREFOX"), std::env::var("AGENTOS_SITE")) else {
+        eprintln!("NOT TESTED, no real browser");
+        return;
+    };
+    let h = home();
+    let mut a = Actions::new(guard(&h.0), &[]).unwrap();
+    a.browser = Some(Arc::new(Mutex::new(Browser::for_tests(tool.into(), ff.into(), &h.0))));
+    let mut w = Web { a, h };
+    assert!(w.run("web.open", &[("url", &format!("{site}/ui5.html"))]).ok);
+    for _ in 0..30 {
+        if w.run("tabs.get", &[("tab", "b1"), ("match", "LOG ready")]).text.is_some_and(|t| t.starts_with("LOG ready")) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }
+    let l: Vec<String> = [("country", "India"), ("state", "Maharashtra"), ("gender", "Male")].iter().map(|(l, v)| format!("{} = {v}", w.element("b1", l))).collect();
+    let p = w.plan("page.fill", &[("fields", &l.join("\n"))]).unwrap();
+    let o = w.yes(&p);
+    let log = |w: &mut Web| w.run("tabs.get", &[("tab", "b1"), ("match", "LOG")]).text.unwrap();
+    assert!(o.ok, "{o:?} {}", log(&mut w));
+    let t = log(&mut w);
+    assert!(["country=India", "state=Maharashtra", "gender=Male"].iter().all(|x| t.contains(x)), "{t}");
+    // No such line: that is said, and the lines can be read then.
+    let e = w.element("b1", "gender");
+    let p = w.plan("page.fill", &[("fields", &format!("{e} = Man"))]).unwrap();
+    assert!(!w.yes(&p).ok);
+    let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
+    assert!(all.iter().any(|r| r.contains("label=Male")), "{all:?}");
 }

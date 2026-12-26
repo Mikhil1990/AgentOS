@@ -48,6 +48,10 @@ const KEEP_IDLE: Duration = Duration::from_secs(3);
 const LOOK_AGAIN: Duration = Duration::from_secs(2);
 /// Questions to the user in one request (D87), and choices that become buttons.
 const MAX_QUESTIONS: u32 = 5;
+/// Claude works through long forms, with something open on each page.
+const CLAUDE_QUESTIONS: u32 = 20;
+/// "Next" is the same button on each page of a form. So often it may be pressed, when the page was read in between.
+const SAME_CLICKS: usize = 15;
 const MAX_CHOICES: usize = 4;
 /// So long a request waits for a change before it steps aside.
 const AT_ONCE: Duration = Duration::from_secs(2);
@@ -139,6 +143,9 @@ struct Running {
     conv: Vec<Msg>,
     /// Each call with the place of its result in `conv`; true = a change that the user was asked about.
     made: Vec<(String, Vec<(String, String)>, usize, bool)>,
+    /// What was pressed since a page was last read. The same button is there on each page of a long
+    /// form, so only these are repeats (D100).
+    pressed: Vec<Vec<(String, String)>>,
     /// The user said no to a change: no other way is tried (D35).
     denied: bool,
     /// Unreadable answers of the model in a row.
@@ -149,6 +156,8 @@ struct Running {
     reads: Reads,
     /// The user did not allow a folder: this request may not ask for another one.
     no_folder: Arc<AtomicBool>,
+    /// The user said "Allow all": the rest of this request asks no more (D98).
+    all: Arc<AtomicBool>,
     /// Something was read, so text of strangers may stand in the conversation.
     read: bool,
     wait: Option<Wait>,
@@ -522,8 +531,8 @@ impl Agent {
     }
 
     fn fresh(&self, job: Job, program: String, conv: Vec<Msg>) -> Running {
-        let left = Duration::from_secs(self.cfg.max_seconds);
-        Running { job, program, conv, made: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false }
+        let left = Duration::from_secs(if job.claude { self.cfg.claude_seconds } else { self.cfg.max_seconds });
+        Running { job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -689,6 +698,7 @@ impl Agent {
         // After a "no" the user has now said what is wanted, so another change may be asked for again.
         r.no_folder.store(false, Ordering::Relaxed);
         if std::mem::take(&mut r.denied) {
+            r.pressed.clear();
             let conv = &r.conv;
             r.made.retain(|m| !(m.3 && conv[m.2].text.contains("\"error\":\"denied\"")));
         }
@@ -703,7 +713,7 @@ impl Agent {
         r.denied |= change && out.error.as_deref() == Some("denied");
         r.read |= out.ok;
         // A click can open a new tab.
-        if let ("web.open" | "page.click" | "page.type", Some(Data::Rows(rows))) = (call.action.as_str(), &out.data) {
+        if let ("web.open" | "page.click" | "page.type" | "page.fill", Some(Data::Rows(rows))) = (call.action.as_str(), &out.data) {
             r.tabs.extend(rows.iter().filter_map(|x| x.get("h").map(ToString::to_string)));
         }
         if let ("web.find", true, Some(Data::Rows(rows))) = (call.action.as_str(), out.ok, &out.data) {
@@ -713,6 +723,11 @@ impl Agent {
         // asked for may be possible now. One that the user was asked about never comes back.
         if change && (out.ok || policy == STALE || policy == FAILED) {
             r.made.retain(|m| m.3);
+        }
+        match call.action.as_str() {
+            "tabs.get" if out.ok => r.pressed.clear(),
+            "page.click" if policy != STALE => r.pressed.push(call.args.clone()),
+            _ => {}
         }
         if policy != STALE {
             r.made.push((call.action.clone(), call.args.clone(), r.conv.len(), change && policy.starts_with("ask")));
@@ -749,7 +764,7 @@ impl Agent {
         let mut actions = self.actions.twin()?;
         actions.in_empty = in_empty;
         actions.for_claude = r.job.claude;
-        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free };
+        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, all: Some(r.all.clone()) };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
             Ok(News::Done(d)) => Some(d),
@@ -780,7 +795,8 @@ impl Agent {
         let (id, cancel) = (r.job.id, r.job.cancel.clone());
         let mut until = Instant::now() + r.left;
         // A question is no step.
-        while r.step < self.cfg.max_steps + r.asked {
+        let steps = if r.job.claude { self.cfg.claude_steps } else { self.cfg.max_steps };
+        while r.step < steps + r.asked {
             r.step += 1;
             let n = r.step;
             let (turn_id, turn) = if r.job.claude { self.claude_turn(id, n, &r.conv, &cancel, until)? } else { self.turn(id, n, &r.conv, &cancel, until)? };
@@ -821,9 +837,10 @@ impl Agent {
                 continue;
             }
             if call.action == "ask" {
+                let most = if r.job.claude { CLAUDE_QUESTIONS } else { MAX_QUESTIONS };
                 let no = match () {
                     _ if question(&call.args).0.is_empty() => Some(("not run: an empty question", err("invalid_arg", Some("The question is empty.")))),
-                    _ if r.asked >= MAX_QUESTIONS => Some(("not run: too many questions", err("failed", Some("You have asked 5 questions already, and no more are possible. Go on with what you know, or call reply and say what is missing.")))),
+                    _ if r.asked >= most => Some(("not run: too many questions", err("failed", Some(&format!("You have asked {most} questions already, and no more are possible. Go on with what you know, or call reply and say what is missing."))))),
                     _ => None,
                 };
                 if let Some((policy, out)) = no {
@@ -862,8 +879,9 @@ impl Agent {
             // where a login is needed, or hold a key itself, so that opens in the other one.
             let in_empty = r.job.claude && (call.action == "web.find" || (here && !named && r.found.iter().any(|(l, _)| l.iter().any(|u| Some(u.as_str()) == arg(&call.args, "url")))));
             // Only pages that this request opened.
-            let other_tab = r.job.claude && ["tabs.get", "page.click", "page.type"].contains(&call.action.as_str()) && !self.actions.tab_in(&call.args).is_some_and(|t| r.tabs.contains(&t));
+            let other_tab = r.job.claude && ["tabs.get", "page.click", "page.type", "page.fill"].contains(&call.action.as_str()) && !self.actions.tab_in(&call.args).is_some_and(|t| r.tabs.contains(&t));
             let same = r.made.iter().filter(|(a, b, at, _)| *a == call.action && *b == call.args && (change || !is_cleared(&r.conv[*at]))).count();
+            let same = if call.action == "page.click" && same < SAME_CLICKS { r.pressed.iter().filter(|p| **p == call.args).count() } else { same }.min(2);
             if same == 2 {
                 self.rec().call_end(call_id, "stopped: repeated call", "", "")?;
                 return Ok(Flow::End(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into() }));
@@ -920,7 +938,7 @@ impl Agent {
             self.settle(&mut r, Change { call, id: call_id, tokens, news: channel().1 }, done)?;
             in_time(&cancel, until)?;
         }
-        Ok(Flow::End(End { kind: "stopped".into(), text: format!("I stopped after {} steps without an answer.", self.cfg.max_steps) }))
+        Ok(Flow::End(End { kind: "stopped".into(), text: format!("I stopped after {steps} steps without an answer.") }))
     }
 
     /// The changes of this program that can be undone, the newest first.
@@ -1155,6 +1173,7 @@ fn describe(action: &str, args: &[(String, String)]) -> String {
         "tabs.close" => "Close a web page",
         "page.click" => "Click in a web page",
         "page.type" => "Type into a web page",
+        "page.fill" => "Fill in a web page",
         "web.find" => "Search the web",
         "web.open" => "Open a web page",
         "email.find" => "Look for mail",
@@ -1286,7 +1305,7 @@ mod tests {
         let v = vocab().unwrap();
         let all = Has { office: true, browser: true, mail: true, calendar: true, logs: true };
         assert!(offered(all).iter().all(|n| v.actions.contains_key(*n)));
-        assert!(offered(all).is_sorted() && offered(all).len() == 43);
+        assert!(offered(all).is_sorted() && offered(all).len() == 44);
         // Without the new parts the list is as before.
         assert_eq!(offered(Has { office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "email", "calendar", "claude"].contains(&n.split('.').next().unwrap())).count(), 0);
         // The folder for a change is asked for, so changes are always there (D90).

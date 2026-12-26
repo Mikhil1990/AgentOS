@@ -933,6 +933,7 @@ mod question {
             match q.listen() {
                 Said::Yes => return "yes",
                 Said::No => return "no",
+                Said::All => return "all",
                 Said::Closed => return "closed",
                 Said::Nothing => {}
             }
@@ -942,7 +943,7 @@ mod question {
 
     #[test]
     fn only_the_exact_word_is_a_yes() {
-        for (script, want) in [("echo allow >&0", "yes"), ("echo deny >&0", "no"), ("exit 0", "closed"), ("printf allow >&0", "closed"), ("echo yes >&0", "closed"), ("echo 'allow it all, please' >&0", "closed"), ("kill -9 $$", "closed")] {
+        for (script, want) in [("echo allow >&0", "yes"), ("echo all >&0", "all"), ("echo deny >&0", "no"), ("printf all >&0", "closed"), ("exit 0", "closed"), ("printf allow >&0", "closed"), ("echo yes >&0", "closed"), ("echo 'allow it all, please' >&0", "closed"), ("kill -9 $$", "closed")] {
             let (_h, mut q) = ask(script);
             q.open("").unwrap();
             assert_eq!(wait(&mut q), want, "{script}");

@@ -180,16 +180,16 @@ fn the_window_may_close_and_open_meanwhile() {
 }
 
 #[test]
-fn five_questions_are_the_limit_and_no_steps() {
-    let mut w = world("max_steps: 2", &[ASK, ASK, ASK, ASK, ASK, ASK, REPLY]);
+fn twenty_questions_are_the_limit_and_no_steps() {
+    let mut w = world("max_steps: 2", &[&[ASK; 21][..], &[REPLY]].concat());
     let id = w.push("x");
     w.run();
-    for n in 0..5 {
+    for n in 0..20 {
         assert!(w.hub.answer(id, one("Friday")).unwrap(), "question {n}");
         w.run();
     }
-    assert!(w.file("prompt.7").contains("You have asked 5 questions already"));
-    assert_eq!((w.one("select end_kind from requests"), w.one("select count(*) || '' from questions")), ("reply".into(), "5".into()));
+    assert!(w.file("prompt.22").contains("You have asked 20 questions already"));
+    assert_eq!((w.one("select end_kind from requests"), w.one("select count(*) || '' from questions")), ("reply".into(), "20".into()));
 }
 
 #[test]

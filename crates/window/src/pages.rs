@@ -176,6 +176,7 @@ pub fn action_word(action: &str) -> &str {
         "tabs.close" => "Close a web page",
         "page.click" => "Click in a web page",
         "page.type" => "Type into a web page",
+        "page.fill" => "Fill in a web page",
         "email.create" => "Write an email draft",
         "email.send" => "Send a mail",
         "calendar.create" => "Add an event",

@@ -152,6 +152,14 @@ D61 (2026-12-24) chooses the apps under these actions. The action names do not c
 | `claude.find` | `query?`, `since?` (today, week, any), `limit?` | read | – | — | `not_found` |
 | `claude.get` | `session`, `match?` (words), `start?` (line number) | read | – | — | `not_found` |
 
+### Forms (D96)
+
+1 more action, only in the app. The cases and the training data so far do not use it.
+
+| Action | Arguments | Kind | Undo | Run | Specific error codes |
+|---|---|---|---|---|---|
+| `page.fill` | `fields` | change | no | S | `not_found`, `invalid_arg`, `blocked` (password or card field), `failed` |
+
 Exceptions to the verb grid, kept for familiar names (D36): `tabs.focus` (like `windows.focus`), `web.download`, `docs.export`, `trash.restore`. A web search that the user wants to see in the browser is `web.open` with a search address; `web.find` returns results as rows.
 
 ### Settings keys (fixed list, D34)

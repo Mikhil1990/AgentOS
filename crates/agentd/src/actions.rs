@@ -28,9 +28,9 @@ use crate::tool::{Broken, Helper};
 const READS: [&str; 17] = [
     "ask", "calendar.find", "claude.find", "claude.get", "email.find", "email.get", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tabs.find", "tabs.get", "tools.find",
 ];
-const ALL: [&str; 43] = [
+const ALL: [&str; 44] = [
     "ask", "calendar.create", "calendar.delete", "calendar.find", "claude.find", "claude.get", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "email.create", "email.find", "email.get", "email.send", "files.compress", "files.copy", "files.create", "files.delete", "files.edit",
-    "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write", "page.click", "page.type", "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tabs.close", "tabs.find", "tabs.focus", "tabs.get", "tools.find", "undo.apply",
+    "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write", "page.click", "page.fill", "page.type", "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tabs.close", "tabs.find", "tabs.focus", "tabs.get", "tools.find", "undo.apply",
     "undo.find", "web.find", "web.open",
 ];
 
@@ -67,7 +67,13 @@ pub fn is_change(action: &str) -> bool {
 const PATHS: [&str; 5] = ["file", "folder", "path", "source", "dest"];
 
 pub const MAX_ROWS: usize = 10;
+/// A form has many fields, and `page.fill` takes them together.
+const MAX_ELEMENTS: usize = 30;
 const MAX_LINES: usize = 50;
+/// Claude reads far more of a web page at once than the local model, which has little room (D99): lines or
+/// elements, and characters, so that the question "Send this to Anthropic?" can still show all of it.
+const CLAUDE_LINES: usize = 300;
+const CLAUDE_CHARS: usize = 17_000;
 pub const MAX_CHARS: usize = 160;
 const MAX_FILE: u64 = 2_000_000;
 const MAX_VISITED: usize = 300_000;
@@ -84,6 +90,27 @@ const HINT_NO_PAGE: &str = "No page is open in the AgentOS browser window. The u
 const HINT_OWN: &str = "The site may refuse a browser that a program runs. Do not try again: call web.open with the same url and where=own_browser, and the user can go on there.";
 const HINT_PRIVATE: &str = "This is an address of this computer or the home network, which the assistant may not open. Tell the user.";
 const HINT_TOOLS: &str = "There are no other tools yet. Use a listed tool, or tell the user it is not possible yet.";
+
+/// The lines `e5 = value` of `page.fill`. A line that does not start like that belongs to the value before it.
+pub fn fields(args: &[(String, String)]) -> Vec<(String, String)> {
+    let mut l: Vec<(String, String)> = Vec::new();
+    for line in arg(args, "fields").unwrap_or("").lines() {
+        let start = line.split_once('=').map(|(h, v)| (h.trim(), v.trim())).filter(|(h, _)| h.strip_prefix('e').is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())));
+        match (start, l.last_mut()) {
+            (Some((h, v)), _) => l.push((h.into(), v.into())),
+            (None, Some(last)) => last.1 += &format!("\n{line}"),
+            (None, None) if line.trim().is_empty() => {}
+            // Its handle is empty, so it is refused.
+            (None, None) => l.push((String::new(), line.into())),
+        }
+    }
+    l
+}
+
+/// The element that a call is about; of `page.fill` the first.
+fn element(args: &[(String, String)]) -> Option<String> {
+    arg(args, "element").map(|e| e.trim().to_string()).or_else(|| fields(args).into_iter().next().map(|f| f.0))
+}
 
 /// What the model sees, and the full result for the record.
 pub struct Done {
@@ -551,7 +578,7 @@ impl Actions {
         let target = match action {
             "web.open" => return self.in_empty && b.untouched(),
             "tabs.get" => self.key_of('b', arg(args, "tab").unwrap_or("").trim()),
-            "page.click" | "page.type" => self.key_of('e', arg(args, "element").unwrap_or("").trim()).and_then(|k| Spot::from_key(&k)).map(|s| s.target),
+            "page.click" | "page.type" | "page.fill" => element(args).and_then(|e| self.key_of('e', &e)).and_then(|k| Spot::from_key(&k)).map(|s| s.target),
             _ => None,
         };
         b.untouched() && target.is_some_and(|t| b.has(&t))
@@ -559,8 +586,8 @@ impl Actions {
 
     /// The handle of the tab that this call is about.
     pub fn tab_in(&self, args: &[(String, String)]) -> Option<String> {
-        match arg(args, "element") {
-            Some(e) => self.key_of('e', e.trim()).and_then(|k| Spot::from_key(&k)).map(|s| self.handle_for('b', &s.target)),
+        match element(args) {
+            Some(e) => self.key_of('e', &e).and_then(|k| Spot::from_key(&k)).map(|s| self.handle_for('b', &s.target)),
             None => arg(args, "tab").map(|t| t.trim().to_string()),
         }
     }
@@ -579,6 +606,8 @@ impl Actions {
             Fail::NoTab => plain(err("not_found", Some(HINT_NO_TAB))),
             Fail::Private => Done { policy: "blocked: this PC or the home network", ..plain(err("blocked", Some(HINT_PRIVATE))) },
             Fail::Changed => plain(err("not_found", Some(HINT_NO_ELEMENT))),
+            Fail::NoPassword => plain(err("failed", Some("There is no saved password in the keyring, or it is locked. The user has to type it in the browser window. Tell the user."))),
+            Fail::NoOption => plain(err("failed", Some("The list of the page has no line with exactly this text, or more than one. It may be open now, and a text may stand in the field: look with tabs.get, what=elements, and click the right line."))),
             Fail::Person(url) => plain(err("unavailable", Some(&format!("The search site wants proof that a person is searching, so there are no results. This does not mean that nothing exists. Do not search again. Tell the user; web.open with url={url} and where=own_browser opens the search in the user's own browser.")))),
             Fail::Late => plain(err("unavailable", Some("The page did not load in time. It may be there by now: look with tabs.find, or tell the user."))),
             Fail::Cancelled => plain(err("unavailable", Some("The user stopped it."))),
@@ -619,6 +648,10 @@ impl Actions {
     }
 
     fn tabs_get(&mut self, args: &[(String, String)]) -> Done {
+        // Else it would begin at the top each time, and a long form would never be read to its end.
+        if arg(args, "start").is_some_and(|s| !s.trim().parse::<usize>().is_ok_and(|n| n > 0)) {
+            return plain(err("invalid_arg", Some("start is a line number, such as 31 after the first 30 lines. To look for words use match.")));
+        }
         let target = match self.tab_of(args) {
             Ok(t) => t,
             Err(d) => return d,
@@ -633,7 +666,8 @@ impl Actions {
             if text.is_empty() {
                 return plain(err("unavailable", Some(&format!("The page shows no text, also after a wait. It may have only pictures. {HINT_OWN}"))));
             }
-            if let Some((shown, more)) = part(&text, args) {
+            let (lines, chars) = if self.for_claude { (CLAUDE_LINES, CLAUDE_CHARS) } else { (MAX_LINES, usize::MAX) };
+            if let Some((shown, more)) = part_of(&text, args, lines, chars) {
                 return Done { shown: Outcome { data: page, text: Some(shown), more, ..blank(true) }, full: text, policy: "allow", wish: None, to_claude: None };
             }
             // "Section 90" where the page says "Part 90": the model took the empty answer for proof.
@@ -650,13 +684,18 @@ impl Actions {
         }
         let find = arg(args, "match").unwrap_or("").to_lowercase();
         let skip = first(args) - 1;
-        let (tab, total, es) = match self.browse(self.with_tab(&target), |b, c| b.elements(&target, &find, skip, MAX_ROWS, c)) {
+        let most = if self.for_claude { CLAUDE_LINES } else { MAX_ELEMENTS };
+        let (tab, total, mut es) = match self.browse(self.with_tab(&target), |b, c| b.elements(&target, &find, skip, most, c)) {
             Ok(x) => x,
             Err(d) => return d,
         };
         if es.is_empty() {
             let data = Some(self.tab_rows(std::slice::from_ref(&tab)));
             return plain(Outcome { data, ..err("not_found", Some("The page in this tab (see data) has no such link, button or field. Is it the right page? If not, open that with web.open. Else try without match.")) });
+        }
+        if self.for_claude {
+            // 50 = the handle, the role and the tab beside the label.
+            es.truncate(fitting(es.iter().map(|e| cut(&e.label).chars().count() + 50), CLAUDE_CHARS));
         }
         let handle = arg(args, "tab").unwrap_or("").trim().to_string();
         let more = total.saturating_sub(skip + es.len());
@@ -679,15 +718,12 @@ impl Actions {
         }
     }
 
-    /// The element of `page.click` and `page.type`, as it is now.
-    pub fn spot(&self, args: &[(String, String)]) -> Result<(Spot, Aim), Done> {
-        let v = arg(args, "element").unwrap_or("").trim();
+    /// The element with this handle, as it is now.
+    pub fn spot(&self, handle: &str) -> Result<(Spot, Aim), Done> {
+        let v = handle.trim();
         let key = self.handles().all.iter().find(|(h, _)| h == v && h.starts_with('e')).map(|(_, k)| k.clone());
         let s = key.and_then(|k| Spot::from_key(&k)).ok_or_else(|| plain(err("not_found", Some(HINT_NO_ELEMENT))))?;
         let aim = self.browse(self.with_tab(&s.target), |b, c| b.look(&s, c))?;
-        if aim.file {
-            return Err(plain(err("invalid_arg", Some("This chooses a file to send. The user has to do it in the browser window. Tell the user."))));
-        }
         Ok((s, aim))
     }
 
@@ -714,6 +750,7 @@ impl Actions {
                     Err(d) => d,
                 };
             }
+            Web::Fill { fields } => return self.fill(fields, changed),
             Web::Act { spot, act } => (spot, act),
         };
         match self.browse(self.with_tab(&spot.target), |b, c| b.act(spot, act, c)) {
@@ -734,6 +771,22 @@ impl Actions {
             Err(d) if d.shown.error.as_deref() == Some("unavailable") => Done { shown: err("failed", Some("The browser did not say whether it worked. Read the page with tabs.get, and tell the user.")), ..d },
             Err(d) => d,
         }
+    }
+
+    /// Fills the fields one after the other, and stops at the first that does not work.
+    fn fill(&mut self, fields: &[(Spot, Act)], changed: &str) -> Done {
+        for (i, (spot, act)) in fields.iter().enumerate() {
+            let r = self.browse(self.with_tab(&spot.target), |b, c| b.act(spot, act, c));
+            let why = match r {
+                Ok(Some((tab, false))) if tab.url == spot.url => continue,
+                Ok(_) if i + 1 == fields.len() => continue,
+                Ok(_) => "the page went on to another one".to_string(),
+                Err(d) => format!("{} {}", d.shown.error.unwrap_or_default(), d.full),
+            };
+            let hint = format!("Field {} of {} in your list did not work. Those before it are filled, those after it are not. Look with tabs.get, what=elements, and go on from there.", i + 1, fields.len());
+            return Done { full: why, ..plain(err("failed", Some(&hint))) };
+        }
+        plain(Outcome { changed: Some(changed.into()), hint: Some("Nothing was sent yet. The page may show other fields now, or say that something is wrong: read it with tabs.get.".into()), ..blank(true) })
     }
 
     pub fn search_host(&self) -> String {
@@ -942,19 +995,30 @@ fn cut(s: &str) -> String {
 
 /// `start`, from 1.
 pub fn first(args: &[(String, String)]) -> usize {
-    arg(args, "start").and_then(|s| s.parse().ok()).unwrap_or(1).max(1)
+    arg(args, "start").and_then(|s| s.trim().parse().ok()).unwrap_or(1).max(1)
 }
 
 /// The lines that `match`, `start` and `limit` pick, and how many come after them. `None` = no match.
 pub fn part(text: &str, args: &[(String, String)]) -> Option<(String, Option<u32>)> {
+    part_of(text, args, MAX_LINES, usize::MAX)
+}
+
+/// How many of these lengths fit into `room`, but at least one.
+fn fitting(lengths: impl Iterator<Item = usize>, room: usize) -> usize {
+    let mut sum = 0;
+    lengths.take_while(|n| { sum += n; sum <= room }).count().max(1)
+}
+
+fn part_of(text: &str, args: &[(String, String)], most: usize, room: usize) -> Option<(String, Option<u32>)> {
     let pick = arg(args, "match").map(str::to_lowercase);
     let lines: Vec<&str> = text.lines().filter(|l| pick.as_ref().is_none_or(|m| l.to_lowercase().contains(m))).collect();
     if lines.is_empty() && pick.is_some() {
         return None;
     }
     let start = first(args) - 1;
-    let limit = arg(args, "limit").and_then(|s| s.parse().ok()).unwrap_or(MAX_LINES).clamp(1, MAX_LINES);
-    let shown: Vec<String> = lines.iter().skip(start).take(limit).map(|l| cut(l)).collect();
+    let limit = arg(args, "limit").and_then(|s| s.parse().ok()).unwrap_or(most).clamp(1, most);
+    let mut shown: Vec<String> = lines.iter().skip(start).take(limit).map(|l| cut(l)).collect();
+    shown.truncate(fitting(shown.iter().map(|l| l.chars().count() + 1), room));
     let more = lines.len().saturating_sub(start + shown.len());
     Some((shown.join("\n"), (more > 0).then_some(more as u32)))
 }
@@ -1018,4 +1082,19 @@ fn process_name(args: &[&str]) -> String {
 pub fn record<T>(items: &[T], line: impl Fn(&T) -> String, cut: bool) -> String {
     let rows: Vec<String> = items.iter().take(MAX_RECORDED_ROWS).map(|i| json_str(&line(i))).collect();
     format!("{{\"total\":{},\"search_cut\":{cut},\"rows\":[{}]}}", items.len(), rows.join(","))
+}
+
+#[cfg(test)]
+mod page_limits {
+    use super::*;
+
+    #[test]
+    fn a_part_ends_where_the_room_ends() {
+        let t = (1..=400).map(|i| format!("line {i}")).collect::<Vec<_>>().join("\n");
+        let n = |args: &[(String, String)], most, room| part_of(&t, args, most, room).map(|(s, more)| (s.lines().count(), more)).unwrap();
+        assert_eq!(n(&[], CLAUDE_LINES, CLAUDE_CHARS), (300, Some(100)));
+        assert_eq!(n(&[("start".into(), "301".into())], CLAUDE_LINES, CLAUDE_CHARS), (100, None));
+        assert_eq!((n(&[], CLAUDE_LINES, 14), n(&[], CLAUDE_LINES, 1)), ((2, Some(398)), (1, Some(399))));
+        assert_eq!(part(&t, &[]).unwrap().1, Some(350));
+    }
 }

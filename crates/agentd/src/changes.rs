@@ -15,8 +15,9 @@ use std::time::{Duration, Instant, SystemTime};
 
 use agentos_core::format::fmt_size;
 
-use crate::actions::{Actions, Done, arg, err, not_found, plain, refused, web_address, HINT_USER_ONLY};
-use crate::browser::{Act, Spot, address};
+use crate::actions::{Actions, Done, fields, arg, err, not_found, plain, refused, web_address, HINT_USER_ONLY};
+use crate::aside::version;
+use crate::browser::{Act, Aim, Spot, address};
 use crate::calendar::Cal;
 use crate::mail::Mail;
 use crate::clock;
@@ -26,6 +27,11 @@ use crate::guard::{Refused, holds_private_key};
 /// Pages of a search that its yes covers (D89).
 pub const OPEN_FOUND: usize = 3;
 const MAX_EDIT: u64 = 2_000_000;
+/// For a file that a web page gets.
+const MAX_SEND: u64 = 20_000_000;
+const MAX_FIELDS: usize = 300;
+/// Stands for the password in the keyring.
+const SAVED_PASSWORD: &str = "saved password";
 const MAX_APPEND: u64 = 20_000_000;
 const MAX_ENTRIES: u64 = 100_000;
 const MAX_UNPACKED: u64 = 5_000_000_000;
@@ -93,6 +99,11 @@ pub enum Op {
 }
 
 impl Op {
+    /// Types the saved password into a page: asked about each time, also after "Allow all" (D98).
+    pub fn gives_password(&self) -> bool {
+        matches!(self, Op::Web(Web::Fill { fields }) if fields.iter().any(|(_, a)| matches!(a, Act::Password)))
+    }
+
     /// How the undo of the draft or event begins that is gone after this (see `Undo::to_text`).
     pub fn ends(&self) -> Option<String> {
         let line = |v: &[&str]| v.iter().map(|s| escape(s) + "\n").collect::<String>();
@@ -119,6 +130,8 @@ pub enum Web {
     Own { url: String },
     Find { words: String, limit: usize },
     Act { spot: Spot, act: Act },
+    /// Several fields of one page, with one question.
+    Fill { fields: Vec<(Spot, Act)> },
     Close { target: String },
 }
 
@@ -659,6 +672,7 @@ impl Actions {
                 Ok(Plan { op: Op::Web(Web::Find { words: words.clone(), limit }), title: "Search the web".into(), rows, texts: vec![], seen: vec![], target: format!("“{words}”"), changed: String::new(), note: None })
             }
             "page.click" | "page.type" => self.plan_act(action, args),
+            "page.fill" => self.plan_fill(args),
             "tabs.close" => {
                 let t = self.tab_now(args)?;
                 let rows = vec![row("Page", visible(&t.title, false)), row("Address", visible(&t.url, false)), row("Undo", "Not possible. What was typed in the page is gone.")];
@@ -1125,10 +1139,71 @@ impl Actions {
         }
     }
 
+    /// The file that a page is to get. The user must be allowed to read it, as with `files.read`.
+    fn file_to_send(&self, text: &str, hidden: bool) -> Result<(Act, String), Done> {
+        let p = self.source(text.trim(), "text")?;
+        let m = fs::metadata(&p).map_err(|e| failed(&e.to_string()))?;
+        if !m.is_file() || m.len() == 0 || m.len() > MAX_SEND {
+            return Err(bad("This needs the path of one file with at most 20 MB."));
+        }
+        let shown = format!("the file {} ({})", visible(&p.to_string_lossy(), false), fmt_size(m.len()));
+        Ok((Act::Send { stamp: version(&p), file: p, hidden }, shown))
+    }
+
+    /// What a value does in a field, and how the question says it.
+    fn fill_one(&self, spot: &Spot, aim: &Aim, value: &str) -> Result<(Act, String), Done> {
+        let text = value.to_string();
+        match spot.role.as_str() {
+            // Only these words, never a password itself: what a model writes is recorded.
+            "password" if value.trim() == SAVED_PASSWORD && aim.password && !aim.framed && spot.url.starts_with("https://") => Ok((Act::Password, "your saved password (not shown here, and not told to the assistant)".into())),
+            "password" | "card" => Err(Done { policy: "blocked: password or card field", ..plain(err("blocked", Some(HINT_USER_ONLY))) }),
+            _ if aim.file || aim.hides_file => self.file_to_send(value, !aim.file),
+            _ if aim.drawn => Ok((Act::Pick { text: text.clone(), typed: spot.role == "field" }, text)),
+            "field" => Ok((Act::Type { text: text.clone(), list: aim.list, submit: false }, text)),
+            "checkbox" => match value.trim().to_lowercase().as_str() {
+                "yes" => Ok((Act::Check { on: true }, "on".into())),
+                "no" => Ok((Act::Check { on: false }, "off".into())),
+                _ => Err(bad("The value of a checkbox or of one choice is yes or no.")),
+            },
+            _ => Err(bad("fields may name only fields, lists, checkboxes and places for a file. Press a button with page.click.")),
+        }
+    }
+
+    /// Many fields of one page, with one question.
+    fn plan_fill(&self, args: &[(String, String)]) -> Result<Plan, Done> {
+        let list = fields(args);
+        if list.is_empty() || list.len() > MAX_FIELDS {
+            return Err(bad("fields must have one line for each field, such as: e5 = Anna. At most 300."));
+        }
+        let (mut out, mut texts, mut first): (Vec<(Spot, Act)>, _, Option<(Spot, Aim)>) = (Vec::new(), Vec::new(), None);
+        for (h, v) in &list {
+            let (spot, aim) = self.spot(h)?;
+            if out.iter().any(|(s, _)| *s == spot) || first.as_ref().is_some_and(|(s, _)| s.target != spot.target) {
+                return Err(bad("Each field may stand there once, and all must be in the same tab."));
+            }
+            let (act, shown) = self.fill_one(&spot, &aim, v)?;
+            let name = format!("{}{}", visible(if spot.label.is_empty() { "(a field without a name)" } else { &spot.label }, false), if aim.framed { " (in a frame, which can belong to another site)" } else { "" });
+            texts.push(row(&name, shown));
+            out.push((spot.clone(), act));
+            first.get_or_insert((spot, aim));
+        }
+        let Some((spot, aim)) = first else { return Err(bad("fields is empty.")) };
+        let host = address(&spot.url).map(|a| a.host).unwrap_or_default();
+        let n = out.len();
+        let rows = vec![row("Site", visible(&host, false)), row("Page", visible(&format!("{} ({})", aim.title, spot.url), false)), row("Fields", n.to_string()), row("Undo", "Not possible. The site can see the values and files at once. No button that sends the form is pressed.")];
+        Ok(Plan { op: Op::Web(Web::Fill { fields: out }), title: "Fill in a web page".into(), rows, texts, seen: vec![], target: format!("{n} fields on {host}"), changed: format!("filled {n} fields on {host}"), note: None })
+    }
+
     /// A click or a typed text. Everything the question shows comes from the page as it is now.
     fn plan_act(&self, action: &str, args: &[(String, String)]) -> Result<Plan, Done> {
-        let (spot, aim) = self.spot(args)?;
+        let (spot, aim) = self.spot(arg(args, "element").unwrap_or(""))?;
         let clicks = action == "page.click";
+        if clicks && aim.file {
+            return Err(bad("This chooses a file to send. Use page.fill, with the path of the file as the value."));
+        }
+        if !clicks && aim.file {
+            return Err(bad("This is a place for a file. Use page.fill, with the path of the file as the value."));
+        }
         if !clicks && ["password", "card"].contains(&spot.role.as_str()) {
             return Err(Done { policy: "blocked: password or card field", ..plain(err("blocked", Some(HINT_USER_ONLY))) });
         }
@@ -1153,7 +1228,7 @@ impl Actions {
         let (title, act, texts) = if clicks {
             ("Click in a web page", Act::Click, vec![])
         } else {
-            (if submit { "Type into a web page and send it" } else { "Type into a web page" }, Act::Type { text: text.clone(), list: aim.list, submit }, vec![row("Text to type", text)])
+            (if submit { "Type into a web page and send it" } else { "Type into a web page" }, if aim.drawn && !submit { Act::Pick { text: text.clone(), typed: true } } else { Act::Type { text: text.clone(), list: aim.list, submit } }, vec![row("Text to type", text)])
         };
         let changed = format!("{} {} on {host}", if clicks { "clicked" } else if submit { "typed and sent" } else { "typed into" }, arg(args, "element").unwrap_or("").trim());
         Ok(Plan { op: Op::Web(Web::Act { spot, act }), title: title.into(), rows, texts, seen: vec![], target: format!("{what} on {host}"), changed, note: None })

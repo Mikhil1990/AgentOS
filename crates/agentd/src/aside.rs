@@ -30,6 +30,10 @@ use crate::workflows::Store;
 pub const STALE: &str = "not run: the file changed after it was read";
 /// The user said yes, and something may be different now all the same.
 pub const FAILED: &str = "ask: yes, but it failed";
+/// The user said "Allow all" earlier in this request (D98).
+pub const ALL: &str = "ask: not again, all is allowed";
+/// Stands beside the button for it.
+const ALL_MEANS: &str = "“Allow all” holds until this request ends. Clicks, forms, files, mails and texts sent to Anthropic then go on without a question, also where there is no undo. Only a new folder and your saved password still ask.";
 const LOOK: Duration = Duration::from_millis(50);
 
 /// What the agent thread and the change threads share.
@@ -77,10 +81,18 @@ pub struct Work {
     pub sent: Option<Sent>,
     /// Why this page is opened without a question.
     pub free: Option<&'static str>,
+    /// True after "Allow all", for the rest of the request. None = that is not offered.
+    pub all: Option<Arc<AtomicBool>>,
 }
 
 /// The texts that the user was asked about in one request, and whether each may go to Claude.
 pub type Sent = Arc<Mutex<HashMap<String, bool>>>;
+
+impl Work {
+    fn all_allowed(&self) -> bool {
+        self.all.as_ref().is_some_and(|a| a.load(Ordering::Relaxed))
+    }
+}
 
 pub enum News {
     /// It takes longer: it waits for a file or for the user.
@@ -361,7 +373,7 @@ impl Hub {
             self.tell(&q);
         }
         let args = vec![("undo_id".to_string(), format!("u{change}"))];
-        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None };
+        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None, all: None };
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
@@ -394,7 +406,7 @@ impl Hub {
         self.rec().event(Some(id), &format!("folder asked: {kind}"), &question)?;
         waits();
         let what = format!("{} {place}", if wish.change { "Change files in" } else { "Read" });
-        let said = match self.ask_user(id, &what, question, &w.cancel) {
+        let said = match self.ask_user(id, &what, question, &w.cancel, None) {
             Err(e) => {
                 self.rec().event(Some(id), "folder not asked", &e)?;
                 return no("ask: no question window", "The user could not be asked for this folder. Tell the user.");
@@ -468,7 +480,8 @@ impl Hub {
                 let question = format!("Q\tSend this text? Closing the window is not an answer.\nY\tSend\nN\tDo not send\n{}", approval::text("Send this to Anthropic?", &rows, &[("The exact text".to_string(), text)], &w.text, &w.program));
                 let id = self.rec().release(w.request, w.call, &from, &exact)?;
                 waits();
-                let yes = match self.ask_user(w.request, &format!("Send to Anthropic: {from}"), question, &w.cancel) {
+                let free = w.all_allowed();
+                let yes = match self.ask_step(w, &format!("Send to Anthropic: {from}"), question, false) {
                     Err(e) => {
                         self.rec().event(Some(w.request), "release not asked", &e)?;
                         d.to_claude = Some(claude::refused(&w.action));
@@ -479,7 +492,7 @@ impl Hub {
                 };
                 self.rec().release_end(id, yes)?;
                 guard(sent).insert(exact, yes);
-                self.emit(Event::Step(w.request, 0, "note", format!("{}: {from}", if yes { "You sent this to Anthropic" } else { "You did not send this to Anthropic" })));
+                self.emit(Event::Step(w.request, 0, "note", format!("{}: {from}", if free { "Sent to Anthropic, because you allowed all" } else if yes { "You sent this to Anthropic" } else { "You did not send this to Anthropic" })));
                 yes
             }
         };
@@ -572,9 +585,11 @@ impl Hub {
             return Ok(Done { policy: STALE, ..plain(err("conflict", Some("The file was changed after you read it. Read it again with files.read, then write the new text."))) });
         }
         let question = approval::text(&plan.title, &plan.rows, &plan.texts, &w.text, &w.program);
+        let secret = plan.op.gives_password();
+        let yes = if w.all_allowed() && !secret { ALL } else { "ask: yes" };
         let row = self.rec().change(id, w.call, &w.action, &args_json(&w.args), &plan.target, &question)?;
         waits();
-        match self.ask_user(id, &format!("{}: {}", plan.title, plan.target), question, &w.cancel) {
+        match self.ask_step(w, &format!("{}: {}", plan.title, plan.target), question, secret) {
             Err(e) => {
                 self.rec().change_end(row, "failed", &e, None)?;
                 return Ok(Done { policy: "ask: no question window", ..failed("the user could not be asked") });
@@ -616,7 +631,7 @@ impl Hub {
                 self.rec().no_undo(&u)?;
             }
             d.shown.undo = undo.map(|_| format!("u{row}"));
-            return Ok(Done { policy: if d.shown.ok { "ask: yes" } else { FAILED }, ..d });
+            return Ok(Done { policy: if d.shown.ok { yes } else { FAILED }, ..d });
         }
         // The yes was for what the question showed. Is it still the same?
         // What this request changes itself is not news to it. What another one changed before is.
@@ -644,7 +659,7 @@ impl Hub {
                 out.shown.error = None;
                 out.shown.changed = Some(plan.changed);
                 out.shown.hint = plan.note;
-                out.policy = "ask: yes";
+                out.policy = yes;
                 match saved {
                     Ok(()) => out.shown.undo = undo.map(|_| format!("u{row}")),
                     Err(e) => out.shown.hint = Some(format!("It was done, but it could not be written into the history, so it cannot be undone here ({e}). Tell the user.")),
@@ -668,8 +683,31 @@ impl Hub {
         w.actions.plan_undo(id, &Undo::from_text(&text).ok_or_else(none)?)
     }
 
+    /// Asks for a step, unless the user has allowed all of this request (D98). `always`: this one asks all the same.
+    fn ask_step(&self, w: &Work, what: &str, question: String, always: bool) -> Result<Option<bool>, String> {
+        let done = w.all_allowed();
+        if done && !always {
+            if w.cancel.load(Ordering::Relaxed) {
+                return Ok(None);
+            }
+            self.rec().event(Some(w.request), "not asked: all allowed", what)?;
+            return Ok(Some(true));
+        }
+        match &w.all {
+            Some(all) if !done => {
+                let r = self.ask_user(w.request, what, format!("A\t{ALL_MEANS}\n{question}"), &w.cancel, Some(all))?;
+                if w.all_allowed() {
+                    self.rec().event(Some(w.request), "all allowed", what)?;
+                    self.emit(Event::Step(w.request, 0, "note", "You allowed all steps of this request".into()));
+                }
+                Ok(r)
+            }
+            _ => self.ask_user(w.request, what, question, &w.cancel, None),
+        }
+    }
+
     /// `None` = the request was stopped. Without an answer it waits for as long as it takes.
-    fn ask_user(&self, id: i64, what: &str, question: String, cancel: &AtomicBool) -> Result<Option<bool>, String> {
+    fn ask_user(&self, id: i64, what: &str, question: String, cancel: &AtomicBool, all: Option<&AtomicBool>) -> Result<Option<bool>, String> {
         let mut q = Question::new(self.question_program.clone(), question);
         let mut said = "";
         let mut place = |state: &'static str| {
@@ -682,6 +720,11 @@ impl Hub {
         let (mut first, mut opened) = (true, false);
         let answer = |s: Said| match s {
             Said::Yes => Some(true),
+            // Only where it was offered.
+            Said::All => all.map(|a| {
+                a.store(true, Ordering::Relaxed);
+                true
+            }),
             Said::No => Some(false),
             _ => None,
         };
@@ -717,16 +760,14 @@ impl Hub {
                 Turn::Nothing => {}
             }
             first = false;
-            match q.listen() {
-                Said::Closed => {
-                    self.desk.sit(id, what, "closed");
-                    place("closed");
-                }
-                s => {
-                    if let Some(a) = answer(s) {
-                        break Some(a);
-                    }
-                }
+            let s = q.listen();
+            let gone = matches!(s, Said::Closed | Said::All);
+            if let Some(a) = answer(s) {
+                break Some(a);
+            }
+            if gone {
+                self.desk.sit(id, what, "closed");
+                place("closed");
             }
         };
         q.close();

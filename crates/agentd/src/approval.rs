@@ -24,6 +24,8 @@ const ENV: [&str; 9] = ["WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "HOME", "LANG", "L
 pub enum Said {
     Nothing,
     Yes,
+    /// Yes, and to all that this request still wants (D98).
+    All,
     No,
     /// The window is gone without an answer.
     Closed,
@@ -102,6 +104,7 @@ impl Question {
         };
         let said = match got.as_slice() {
             b"allow\n" => Said::Yes,
+            b"all\n" => Said::All,
             b"deny\n" => Said::No,
             _ if end || got.len() > 16 => Said::Closed,
             _ => return Said::Nothing,
