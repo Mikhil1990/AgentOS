@@ -18,6 +18,7 @@ use agentos_core::format::fmt_size;
 use crate::actions::{Actions, Done, fields, arg, err, not_found, plain, refused, web_address, HINT_USER_ONLY};
 use crate::aside::version;
 use crate::browser::{Act, Aim, Spot, address};
+use crate::dates::Fit;
 use crate::calendar::Cal;
 use crate::mail::Mail;
 use crate::clock;
@@ -582,6 +583,15 @@ pub fn bad(hint: &str) -> Done {
 
 pub fn failed(why: &str) -> Done {
     plain(err("failed", Some(&format!("The action failed, and nothing was changed: {why}. Tell the user."))))
+}
+
+/// The text as the field wants it: only a date is written in another way.
+fn in_form(text: &str, aim: &Aim) -> Result<String, Done> {
+    match crate::dates::fit(text, aim.format.as_deref().unwrap_or("")) {
+        Fit::Written(t) => Ok(t),
+        Fit::No => Ok(text.to_string()),
+        Fit::Unclear => Err(bad("It is not clear which number is the day and which the month. Write each date as YYYY-MM-DD; it is put into the form that the field wants.")),
+    }
 }
 
 pub fn row(k: &str, v: impl Into<String>) -> (String, String) {
@@ -1152,7 +1162,7 @@ impl Actions {
 
     /// What a value does in a field, and how the question says it.
     fn fill_one(&self, spot: &Spot, aim: &Aim, value: &str) -> Result<(Act, String), Done> {
-        let text = value.to_string();
+        let text = in_form(value, aim)?;
         match spot.role.as_str() {
             // Only these words, never a password itself: what a model writes is recorded.
             "password" if value.trim() == SAVED_PASSWORD && aim.password && !aim.framed && spot.url.starts_with("https://") => Ok((Act::Password, "your saved password (not shown here, and not told to the assistant)".into())),
@@ -1181,6 +1191,10 @@ impl Actions {
             if out.iter().any(|(s, _)| *s == spot) || first.as_ref().is_some_and(|(s, _)| s.target != spot.target) {
                 return Err(bad("Each field may stand there once, and all must be in the same tab."));
             }
+            // A later one may open when those before it are filled; that is seen then.
+            if aim.disabled && out.is_empty() {
+                return Err(self.switched_off(&spot));
+            }
             let (act, shown) = self.fill_one(&spot, &aim, v)?;
             let name = format!("{}{}", visible(if spot.label.is_empty() { "(a field without a name)" } else { &spot.label }, false), if aim.framed { " (in a frame, which can belong to another site)" } else { "" });
             texts.push(row(&name, shown));
@@ -1198,6 +1212,9 @@ impl Actions {
     fn plan_act(&self, action: &str, args: &[(String, String)]) -> Result<Plan, Done> {
         let (spot, aim) = self.spot(arg(args, "element").unwrap_or(""))?;
         let clicks = action == "page.click";
+        if aim.disabled {
+            return Err(self.switched_off(&spot));
+        }
         if clicks && aim.file {
             return Err(bad("This chooses a file to send. Use page.fill, with the path of the file as the value."));
         }
@@ -1223,7 +1240,7 @@ impl Actions {
             rows.push(row("Careful", "It is in a frame, a part of the page that can belong to another site."));
         }
         let submit = arg(args, "submit") == Some("yes");
-        let text = arg(args, "text").unwrap_or("").to_string();
+        let text = if clicks { String::new() } else { in_form(arg(args, "text").unwrap_or(""), &aim)? };
         rows.push(row("Undo", if clicks { "Not possible. A click can send a form, buy or delete something." } else if submit { "Not possible. The text and all else in the form is sent to the site." } else { "Not possible. The site can see the text at once. What stands in the field now is replaced." }));
         let (title, act, texts) = if clicks {
             ("Click in a web page", Act::Click, vec![])

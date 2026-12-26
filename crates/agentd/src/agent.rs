@@ -714,7 +714,7 @@ impl Agent {
         r.read |= out.ok;
         // A click can open a new tab.
         if let ("web.open" | "page.click" | "page.type" | "page.fill", Some(Data::Rows(rows))) = (call.action.as_str(), &out.data) {
-            r.tabs.extend(rows.iter().filter_map(|x| x.get("h").map(ToString::to_string)));
+            r.tabs.extend(rows.iter().filter_map(|x| x.get("h").map(ToString::to_string)).filter(|h| h.starts_with('b')));
         }
         if let ("web.find", true, Some(Data::Rows(rows))) = (call.action.as_str(), out.ok, &out.data) {
             r.found.push((rows.iter().filter_map(|x| x.get("url").map(ToString::to_string)).collect(), OPEN_FOUND));

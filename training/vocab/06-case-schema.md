@@ -109,7 +109,7 @@ Rows start with the handle, then the keys in this order. Rows with no handle (`s
 | `tools.find` | – | Tool lines, as in the offered list (05) |
 | `tabs.find` | `b` | `title`, `url`, `window`, `flags` (active, pinned, playing, form) |
 | `tabs.get` (text) | – | `text` only (text from the page is data, 03) |
-| `tabs.get` (elements) | `e` | `role` (link, button, field, password, checkbox, submit, pay, download), `label`, `tab` |
+| `tabs.get` (elements) | `e` | `role` (link, button, field, password, checkbox, submit, pay, download), `label`, `tab`, `flags` (required, empty, checked, not checked, disabled, error, format; D101) |
 | `web.find` | – | `title`, `url`, `snippet` (cut at 160 characters) |
 | `bookmarks.find` | – | `title`, `url`, `folder` |
 | `sheets.get` | – | `row`, then one key per column letter (`A`, `B`, …); an empty cell is left out |

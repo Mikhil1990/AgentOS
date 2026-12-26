@@ -15,6 +15,7 @@ mod claude_logs;
 mod clock;
 mod config;
 mod convert;
+mod dates;
 mod docs;
 mod edits;
 mod formula;

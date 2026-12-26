@@ -34,7 +34,9 @@ case "$1 $2" in
   "eval "*) say '{"result":"visible"}' ;;
   "get count") say "{\"count\":$(cat "$D/files" 2>/dev/null || echo 0)}" ;;
   "get attr") grep -q "^$3 $4 " "$D/attrs" && say "{\"value\":\"$(sed -n "s/^$3 $4 //p" "$D/attrs")\"}" || say '{"value":null}' ;;
-  "batch "*) cat > "$D/batch"; say '{}' ;;
+  "batch --bail"*) cat > "$D/batch"; say '{}' ;;
+  "batch "*) printf '['; for i in $(grep -o '"@e[0-9]*"' | tr -d '"@e'); do printf '{"success":true,"result":{"x":%s,"y":1,"width":1,"height":1}},' "$i"; done
+     printf '{"success":true,"result":{"result":"%s"}}]' "$(sed 's/"/\\"/g' "$D/fields" 2>/dev/null || echo '[]')" ;;
   *) say '{}' ;;
 esac
 "#;
@@ -630,8 +632,11 @@ fn a_form_is_filled_with_one_question() {
     for x in ["Site: tea.example\n", "First name: Ada = B\nLovelace\n", &format!("Resume: the file {path} (5B)\n"), "Country: india\n", "Sponsor: Yes\n", "I agree: off\n", "Fields: 5\n"] {
         assert!(q.contains(x), "{x} in {q}");
     }
+    let field = |e: u32, rest: &str| format!(r#"{{"box":[{e},1,1,1],"checked":null,"empty":false,"untaken":false,"error":null,"format":null,"value":null{rest}}}"#);
+    let fields = |l: &[String]| fs::write(w.h.0.join("fields"), format!("[{}]", l.join(","))).unwrap();
     let before = w.calls();
     assert!(!["fill @", "click @", "upload", "select", "check"].iter().any(|x| before.contains(x)), "nothing is done before the yes");
+    fields(&[field(1, ""), field(4, ""), field(5, ""), field(7, r#","checked":false"#)]);
     assert!(w.yes(&p).ok);
     let c = w.calls();
     let copy = w.h.0.join("browser/profile/sent/0/cv.pdf");
@@ -722,6 +727,7 @@ fn the_saved_password_is_never_shown() {
     let p = w.plan("page.fill", &list).unwrap();
     assert!(p.op.gives_password());
     assert!(shows(&p).contains("Password: your saved password (not shown") && !w.h.0.join("batch").exists());
+    fs::write(w.h.0.join("fields"), r#"[{"box":[2,1,1,1],"checked":null,"empty":false,"untaken":false}]"#).unwrap();
     let d = { let Op::Web(x) = &p.op else { panic!() }; w.a.web(x, &p.changed) };
     assert!(d.shown.ok);
     assert_eq!(fs::read_to_string(w.h.0.join("batch")).unwrap(), r#"[["fill","@e2","--","Sw0rd\"fish"]]"#);
@@ -812,4 +818,126 @@ fn the_real_browser_chooses_from_lists() {
     assert!(!w.yes(&p).ok);
     let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
     assert!(all.iter().any(|r| r.contains("label=Male")), "{all:?}");
+}
+
+/// `None` = there is no real browser here.
+fn real(page: &str) -> Option<Web> {
+    let (Ok(tool), Ok(ff), Ok(site)) = (std::env::var("AGENTOS_BROWSER"), std::env::var("AGENTOS_FIREFOX"), std::env::var("AGENTOS_SITE")) else {
+        eprintln!("NOT TESTED, no real browser");
+        return None;
+    };
+    let h = home();
+    let mut a = Actions::new(guard(&h.0), &[]).unwrap();
+    a.browser = Some(Arc::new(Mutex::new(Browser::for_tests(tool.into(), ff.into(), &h.0))));
+    let mut w = Web { a, h };
+    assert!(w.run("web.open", &[("url", &format!("{site}/{page}"))]).ok);
+    Some(w)
+}
+
+/// `state.html`: 60 fields, a Next that is disabled, a date with a pattern in shadow DOM, a required box.
+#[test]
+fn the_real_browser_says_the_state_of_a_page() {
+    let Some(mut w) = real("state.html") else { return };
+    w.a.for_claude = true;
+    let t = std::time::Instant::now();
+    let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
+    eprintln!("{} elements in {:?}", all.len(), t.elapsed());
+    let of = |all: &[String], l: &str| all.iter().find(|r| r.contains(&format!("label={l} tab="))).cloned().unwrap_or_else(|| panic!("no {l} in {all:?}"));
+    // One read: all that is required and empty, and nothing else.
+    let open: Vec<&String> = all.iter().filter(|r| r.contains("required, empty") || r.contains("required, not checked")).collect();
+    assert_eq!(open.len(), 7, "{open:?}");
+    assert!(of(&all, "Next").ends_with("flags=disabled") && of(&all, "Locked").ends_with("flags=disabled"));
+    assert!(of(&all, "Date of birth").ends_with("flags=required, empty, format: MMM d, yyyy"), "{}", of(&all, "Date of birth"));
+    assert!(of(&all, "Start day").ends_with("flags=empty, format: YYYY-MM-DD"));
+    assert!(of(&all, "Code word").ends_with("flags=empty, error: Use capital letters only"));
+    // Filled is the usual thing, and the value is not shown.
+    assert!(of(&all, "Question 1").ends_with("tab=b1") && !all.iter().any(|r| r.contains("v1") || r.contains("fixed")));
+
+    // A click on it says why, without a question.
+    let h = |all: &[String], l: &str| of(all, l)[2..].split(' ').next().unwrap().to_string();
+    let next = h(&all, "Next");
+    let d = w.a.plan("page.click", &args(&[("element", &next)])).unwrap_err();
+    let why = rows(&d.shown);
+    assert!(why.len() == 8 && d.shown.hint.as_deref().unwrap().contains("disabled"), "{why:?}");
+    // Claude gets the handles and our words, nothing of the page.
+    let c = rows(&crate::claude::bare("page.click", &d.shown));
+    assert!(c.len() == 8 && c.contains(&format!("h={} problem=required and empty", h(&all, "Date of birth"))) && !c.iter().any(|r| r.contains("label") || r.contains("capital")), "{c:?}");
+
+    // What the page does not take is never called filled.
+    let fill = |w: &mut Web, l: &[(&str, &str)]| {
+        let l: Vec<String> = l.iter().map(|(l, v)| format!("{} = {v}", h(&all, l))).collect();
+        let p = w.plan("page.fill", &[("fields", &l.join("\n"))]).unwrap();
+        w.yes(&p)
+    };
+    let o = fill(&mut w, &[("Short name", "abcdefgh"), ("Picky", "abc"), ("Question 40", "fine"), ("Date of birth", "yesterday")]);
+    let bad = rows(&o);
+    assert!(!o.ok && bad.len() == 3 && o.hint.as_deref().unwrap().starts_with("1 of 4 fields"), "{o:?}");
+    assert!(bad[0].contains("problem=the page changed the text label=Short name") && bad[1].contains("problem=not taken by the page label=Picky") && bad[2].contains("problem=not taken by the page label=Date of birth"), "{bad:?}");
+
+    // An error text of the page that repeats the value is shown without it.
+    let o = fill(&mut w, &[("Code word", "hush")]);
+    assert!(!o.ok && rows(&o)[0].ends_with("problem=the page shows an error label=Code word flags=error: … is wrong"), "{o:?}");
+
+    let o = fill(&mut w, &[("Question 13 *", "a"), ("Question 26 *", "b"), ("Question 39 *", "c"), ("Question 52 *", "d"), ("Level", "High"), ("Date of birth", "31/01/2000"), ("Start day", "1 Feb 2027"), ("I have read the notice", "yes")]);
+    assert!(o.ok, "{o:?}");
+    let log = |w: &mut Web| w.run("tabs.get", &[("tab", "b1"), ("match", "LOG")]).text.unwrap();
+    assert_eq!(log(&mut w), "LOG birth=Jan 31, 2000 start=2027-02-01 next=true");
+    // A date that can be two days is not guessed.
+    let birth = h(&all, "Date of birth");
+    assert_eq!(w.plan("page.fill", &[("fields", &format!("{birth} = 03/04/2000"))]).unwrap_err(), "invalid_arg");
+    let p = w.plan("page.click", &[("element", &next)]).unwrap();
+    assert!(w.yes(&p).ok && log(&mut w) == "LOG PAGE2");
+}
+
+/// The real UI5 components: the kind of field whose text the page had not taken.
+#[test]
+fn the_real_browser_fills_a_date_of_a_kit() {
+    let Some(mut w) = real("ui5date.html") else { return };
+    for _ in 0..30 {
+        if w.run("tabs.get", &[("tab", "b1"), ("match", "LOG ready")]).text.is_some_and(|t| t.starts_with("LOG ready")) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }
+    let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
+    let of = |l: &str| all.iter().find(|r| r.contains(&format!("label={l} tab="))).unwrap_or_else(|| panic!("no {l} in {all:?}")).clone();
+    let h = |l: &str| of(l)[2..].split(' ').next().unwrap().to_string();
+    assert!(of("Date of Birth").contains("flags=required, empty") && of("Date of Birth").contains("format: MMM d, yyyy"), "{all:?}");
+    assert!(of("Family name").contains("required, empty, error: Family name is missing"), "{all:?}");
+    assert!(of("I agree").contains("required, not checked") && of("Next").contains("disabled") && of("Level").contains("required, empty"), "{all:?}");
+    let p = w.plan("page.fill", &[("fields", &format!("{} = someday\n{} = yes", h("Date of Birth"), h("I agree")))]).unwrap();
+    let o = w.yes(&p);
+    assert!(!o.ok && rows(&o).len() == 1 && rows(&o)[0].contains("label=Date of Birth"), "{o:?}");
+    let p = w.plan("page.fill", &[("fields", &format!("{} = 31/01/2000", h("Date of Birth")))]).unwrap();
+    let o = w.yes(&p);
+    let log = w.run("tabs.get", &[("tab", "b1"), ("match", "LOG")]).text.unwrap();
+    assert!(o.ok && log.contains("birth=Jan 31, 2000") && log.contains("ok=true"), "{o:?} {log}");
+}
+
+#[test]
+fn a_secret_field_says_only_empty_or_filled() {
+    let mut w = web();
+    w.run("web.open", &[("url", "tea.example")]);
+    let l = ["Password", "Passport number", "Card number", "Tax ID", "City"];
+    let refs: Vec<String> = l.iter().zip(1..).map(|(n, i)| format!(r#""e{i}":{{"role":"textbox","name":"{n}"}}"#)).collect();
+    let tree: Vec<String> = l.iter().zip(1..).map(|(n, i)| format!("- textbox \"{n}\" [required, ref=e{i}]: X1234567")).collect();
+    w.page(&format!("{{{}}}", refs.join(",")), &tree.join("\n"));
+    let f: Vec<String> = (1..=5).map(|i| format!(r#"{{"box":[{i},1,1,1],"empty":{},"untaken":false,"error":"X1234567 is taken","format":"X0000000","value":"X1234567"}}"#, i == 2)).collect();
+    fs::write(w.h.0.join("fields"), format!("[{}]", f.join(","))).unwrap();
+    let r = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
+    let flags: Vec<&str> = r.iter().map(|r| r.split_once("flags=").unwrap().1).collect();
+    assert_eq!(flags, ["required, error", "required, empty, error", "required, error", "required, error", "required, error: X1234567 is taken, format: X0000000"]);
+}
+
+#[test]
+fn a_field_that_cannot_be_seen_is_not_called_filled() {
+    let mut w = web();
+    w.run("web.open", &[("url", "tea.example")]);
+    w.page(r#"{"e1":{"role":"textbox","name":"City"}}"#, "- textbox \"City\" [ref=e1]");
+    let all = rows(&w.run("tabs.get", &[("tab", "b1"), ("what", "elements")]));
+    assert!(all[0].ends_with("flags=cannot see if it is filled"), "{all:?}");
+    let e = w.element("b1", "city");
+    let p = w.plan("page.fill", &[("fields", &format!("{e} = Rome"))]).unwrap();
+    let o = w.yes(&p);
+    assert!(!o.ok && rows(&o)[0].contains("problem=cannot be seen") && o.hint.unwrap().starts_with("0 of 1"));
 }

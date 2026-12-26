@@ -606,6 +606,7 @@ impl Actions {
             Fail::NoTab => plain(err("not_found", Some(HINT_NO_TAB))),
             Fail::Private => Done { policy: "blocked: this PC or the home network", ..plain(err("blocked", Some(HINT_PRIVATE))) },
             Fail::Changed => plain(err("not_found", Some(HINT_NO_ELEMENT))),
+            Fail::Disabled => plain(err("failed", Some("This is disabled now, so nothing was done. Look with tabs.get, what=elements: flags says which required fields are empty."))),
             Fail::NoPassword => plain(err("failed", Some("There is no saved password in the keyring, or it is locked. The user has to type it in the browser window. Tell the user."))),
             Fail::NoOption => plain(err("failed", Some("The list of the page has no line with exactly this text, or more than one. It may be open now, and a text may stand in the field: look with tabs.get, what=elements, and click the right line."))),
             Fail::Person(url) => plain(err("unavailable", Some(&format!("The search site wants proof that a person is searching, so there are no results. This does not mean that nothing exists. Do not search again. Tell the user; web.open with url={url} and where=own_browser opens the search in the user's own browser.")))),
@@ -694,8 +695,8 @@ impl Actions {
             return plain(Outcome { data, ..err("not_found", Some("The page in this tab (see data) has no such link, button or field. Is it the right page? If not, open that with web.open. Else try without match.")) });
         }
         if self.for_claude {
-            // 50 = the handle, the role and the tab beside the label.
-            es.truncate(fitting(es.iter().map(|e| cut(&e.label).chars().count() + 50), CLAUDE_CHARS));
+            // 60 = the handle, the role and the tab beside the label.
+            es.truncate(fitting(es.iter().map(|e| cut(&e.label).chars().count() + cut(&e.state.flags(e.role, &e.label)).chars().count() + 60), CLAUDE_CHARS));
         }
         let handle = arg(args, "tab").unwrap_or("").trim().to_string();
         let more = total.saturating_sub(skip + es.len());
@@ -705,7 +706,9 @@ impl Actions {
                 // Good for this page only: another address or label is another key.
                 let s = Spot { target: tab.target.clone(), place: e.place.clone(), url: tab.url.clone(), role: e.role.into(), label: e.label.clone() };
                 let h = self.handle_for('e', &s.key());
-                Ordered(vec![("h".into(), Scalar::Text(h)), ("role".into(), Scalar::Text(e.role.into())), ("label".into(), Scalar::Text(cut(&e.label))), ("tab".into(), Scalar::Text(handle.clone()))])
+                let mut r = vec![("h".into(), Scalar::Text(h)), ("role".into(), Scalar::Text(e.role.into())), ("label".into(), Scalar::Text(cut(&e.label))), ("tab".into(), Scalar::Text(handle.clone()))];
+                r.extend(Some(cut(&e.state.flags(e.role, &e.label))).filter(|f| !f.is_empty()).map(|f| ("flags".into(), Scalar::Text(f))));
+                Ordered(r)
             })
             .collect();
         plain(Outcome { data: Some(Data::Rows(rows)), more: (more > 0).then_some(more as u32), ..blank(true) })
@@ -725,6 +728,23 @@ impl Actions {
         let s = key.and_then(|k| Spot::from_key(&k)).ok_or_else(|| plain(err("not_found", Some(HINT_NO_ELEMENT))))?;
         let aim = self.browse(self.with_tab(&s.target), |b, c| b.look(&s, c))?;
         Ok((s, aim))
+    }
+
+    /// Something that is switched off cannot be clicked or filled. Said before anybody is asked, with
+    /// the fields that may be the reason (D101).
+    pub fn switched_off(&self, spot: &Spot) -> Done {
+        let l = self.browse(self.with_tab(&spot.target), |b, c| b.open_points(&spot.target, c)).unwrap_or_default();
+        let rows: Vec<_> = l.iter().filter_map(|e| Some(self.trouble(&Spot { target: spot.target.clone(), place: e.place.clone(), url: spot.url.clone(), role: e.role.into(), label: e.label.clone() }, e.state.problem()?, &e.state))).take(MAX_ELEMENTS).collect();
+        let hint = if rows.is_empty() { "This is disabled now, so nothing was done. No field looks empty or wrong. Read the page with tabs.get: it may say what is missing." } else { "This is disabled now, so nothing was done. The fields in data keep the form from going on: fill them first, then read the page again." };
+        plain(Outcome { data: (!rows.is_empty()).then_some(Data::Rows(rows)), ..err("failed", Some(hint)) })
+    }
+
+    /// A field that is not right. `problem` holds only words of ours.
+    fn trouble(&self, s: &Spot, problem: &str, state: &browser::State) -> Ordered<Scalar> {
+        let flags = cut(&state.flags(&s.role, &s.label));
+        let mut r = vec![("h".into(), Scalar::Text(self.handle_for('e', &s.key()))), ("problem".into(), Scalar::Text(problem.into())), ("label".into(), Scalar::Text(cut(&s.label)))];
+        r.extend((!flags.is_empty()).then(|| ("flags".into(), Scalar::Text(flags))));
+        Ordered(r)
     }
 
     /// The tab of `tabs.close`, as it is now.
@@ -786,7 +806,26 @@ impl Actions {
             let hint = format!("Field {} of {} in your list did not work. Those before it are filled, those after it are not. Look with tabs.get, what=elements, and go on from there.", i + 1, fields.len());
             return Done { full: why, ..plain(err("failed", Some(&hint))) };
         }
-        plain(Outcome { changed: Some(changed.into()), hint: Some("Nothing was sent yet. The page may show other fields now, or say that something is wrong: read it with tabs.get.".into()), ..blank(true) })
+        // The page is asked, not the tool: a field can show a text that the page did not take.
+        let target = fields.first().map(|f| f.0.target.clone()).unwrap_or_default();
+        let gone = self.browse(self.with_tab(&target), |b, c| b.tab(&target, c)).map_or(true, |t| fields.iter().any(|f| f.0.url != t.url));
+        if !gone {
+            let l = match self.browse(self.with_tab(&target), |b, c| b.check(&target, fields, c)) {
+                Ok(l) => l,
+                Err(d) => return Done { full: d.full, ..plain(err("failed", Some("The fields were filled, but it cannot be seen whether the page took them. Look with tabs.get, what=elements."))) },
+            };
+            let rows: Vec<_> = fields.iter().zip(l).filter_map(|((s, _), r)| r.map(|(why, state)| self.trouble(s, why, &state))).collect();
+            if !rows.is_empty() {
+                let hint = format!("{} of {} fields are filled. Those in data are not, or it cannot be seen: look with tabs.get, what=elements, and write them in the form that flags says.", fields.len() - rows.len(), fields.len());
+                return plain(Outcome { data: Some(Data::Rows(rows)), ..err("failed", Some(&hint)) });
+            }
+        }
+        let checked = match () {
+            () if gone => "The page is another one now, so the fields could not be checked.",
+            () if fields.iter().any(|f| matches!(f.1, Act::Send { .. })) => "The page has the values. Whether it took the file cannot be seen: look for its name in the page.",
+            () => "Every field was checked: the page has the values.",
+        };
+        plain(Outcome { changed: Some(changed.into()), hint: Some(format!("{checked} Nothing was sent yet. The page may show other fields now, or say that something is wrong: read it with tabs.get.")), ..blank(true) })
     }
 
     pub fn search_host(&self) -> String {

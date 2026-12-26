@@ -32,6 +32,8 @@ const FIND_WAIT: Duration = Duration::from_secs(8);
 /// or `person` when the site wants proof that a person searches.
 const RESULTS: &str = r#"document.querySelector('[data-testid="anomaly-modal"]')?"person":JSON.stringify([...document.querySelectorAll('article[data-testid="result"]')].map(a=>{const t=a.querySelector('[data-testid="result-title-a"]'),s=a.querySelector('[data-result="snippet"]');return{title:t?t.innerText:"",url:t?t.href:"",snippet:s?s.innerText:""}}))"#;
 const MAX_ADDRESS: usize = 2000;
+/// So many elements are looked through for what keeps a form from going on.
+const MAX_POINTS: usize = 1000;
 /// Firefox gets this answer from the rule file for this PC and the home network.
 const REFUSED: &str = "PROXY_CONNECTION_REFUSED";
 
@@ -83,6 +85,8 @@ pub enum Fail {
     NoOption,
     /// The keyring has no saved password, or is locked.
     NoPassword,
+    /// The element is switched off, also after a moment.
+    Disabled,
 }
 
 /// Prints the password that the user saved; made with `secret-tool store` and the same words.
@@ -121,6 +125,88 @@ pub struct Element {
     pub place: String,
     pub role: &'static str,
     pub label: String,
+    pub state: State,
+}
+
+/// How an element is now (D101). `None` = it cannot be seen. What stands in a field is only there to
+/// compare it, so this has no `Debug`, and nothing of it but `flags` leaves the program.
+#[derive(Clone, Default)]
+pub struct State {
+    pub required: bool,
+    pub disabled: bool,
+    pub checked: Option<bool>,
+    pub empty: Option<bool>,
+    /// A text stands there, but the page has no value: it did not take it.
+    pub untaken: bool,
+    /// The page shows an error there; its text, which may be empty.
+    pub error: Option<String>,
+    /// How the field wants its value: a pattern, or what it shows while it is empty.
+    pub format: Option<String>,
+    value: Option<String>,
+}
+
+impl State {
+    /// What is not as usual, for the model. A field without `empty` is filled.
+    pub fn flags(&self, role: &str, label: &str) -> String {
+        let mut l: Vec<String> = Vec::new();
+        let mut add = |yes: bool, t: &str| l.extend(yes.then(|| t.to_string()));
+        add(self.required, "required");
+        add(self.empty == Some(true), "empty");
+        add(self.checked == Some(true), "checked");
+        add(self.required && self.checked == Some(false), "not checked");
+        add(self.disabled, "disabled");
+        add(self.untaken, "not taken by the page");
+        add(role == "field" && self.empty.is_none(), "cannot see if it is filled");
+        // These never say more than that.
+        let quiet = role != "field" && role != "checkbox" || id_number(label);
+        let clean = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
+        if let Some(e) = &self.error {
+            l.push(if quiet || e.is_empty() { "error".into() } else { format!("error: {}", clean(e)) });
+        }
+        if let Some(f) = self.format.as_deref().map(clean).filter(|f| !quiet && !f.is_empty() && f != label) {
+            l.push(format!("format: {f}"));
+        }
+        l.join(", ")
+    }
+
+    /// Why a form may not go on because of it.
+    pub fn problem(&self) -> Option<&'static str> {
+        Some(match () {
+            () if self.untaken => "not taken by the page",
+            () if self.required && self.empty == Some(true) => "required and empty",
+            () if self.required && self.checked == Some(false) => "required and not checked",
+            () if self.error.is_some() => "the page shows an error",
+            () => return None,
+        })
+    }
+
+    /// After it was filled: what is wrong. `None` = the page has it.
+    fn wrong(&self, a: &Act) -> Option<&'static str> {
+        let letters = |t: &str| t.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
+        let other = |text: &str| self.value.as_ref().is_some_and(|v| letters(v) != letters(text));
+        match a {
+            Act::Click => return None,
+            Act::Check { on } => return match self.checked {
+                Some(c) if c == *on => None,
+                Some(_) => Some("not taken by the page"),
+                None => Some("cannot be seen"),
+            },
+            // Many pages take a file and empty its place again; the answer says to look.
+            Act::Send { .. } => return None,
+            Act::Type { text, .. } if text.trim().is_empty() => return (self.empty != Some(true)).then_some("not empty"),
+            _ => {}
+        }
+        Some(match (self.empty, a) {
+            _ if self.untaken => "not taken by the page",
+            (Some(true), _) => "not taken by the page",
+            _ if self.error.is_some() => "the page shows an error",
+            (None, Act::Pick { text, .. }) if !other(text) => return None,
+            (None, _) => "cannot be seen",
+            // A list may show another text than it was asked for; a date may be written in another way.
+            (_, Act::Type { text, list: false, .. }) if other(text) && !self.format.as_deref().is_some_and(|f| crate::dates::fit("2000-01-31", f) != crate::dates::Fit::No) => "the page changed the text",
+            _ => return None,
+        })
+    }
 }
 
 /// An element as the model saw it.
@@ -164,6 +250,9 @@ pub struct Aim {
     pub hides_file: bool,
     /// A real password field: the page shows dots. Not one for a code or a PIN.
     pub password: bool,
+    pub disabled: bool,
+    /// See `State`.
+    pub format: Option<String>,
 }
 
 /// What a yes does in a page.
@@ -187,7 +276,11 @@ pub enum Act {
 const FILE_INPUT: &str = "input[type=file]";
 /// Leaves the field that was just filled, as a person does: some forms save or check a value only then,
 /// and the tool tells them only that something was typed. A fixed text: nothing of the page or the model is in it.
-const LEAVE: &str = "(() => { const e = document.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) { e.dispatchEvent(new Event('change', { bubbles: true })); e.blur(); } })()";
+/// In a web component the real field is inside of it.
+const LEAVE: &str = "(() => { let e = document.activeElement; while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement; if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) { e.dispatchEvent(new Event('change', { bubbles: true })); e.blur(); } })()";
+
+/// Reads the state of all fields. A fixed text too.
+const STATE: &str = include_str!("state.js");
 
 /// Folder in the profile for copies of files that a page gets.
 const SENT: &str = "sent";
@@ -526,13 +619,83 @@ impl Browser {
             let v = b.tool(&["snapshot", "-i"], LIMIT, cancel)?;
             let l: Vec<Part> = parts(&v).into_iter().filter(|p| p.label.to_lowercase().contains(find)).filter(|p| !p.label.trim().is_empty() || matches!(p.role, "field" | "checkbox")).collect();
             let total = l.len();
+            let l: Vec<Part> = l.into_iter().skip(skip).take(n).collect();
+            let states = b.states(&l, cancel)?;
             let mut out = Vec::new();
-            for p in l.into_iter().skip(skip).take(n) {
-                out.push(Element { role: b.kind(&p.id, p.role, &p.label, cancel)?, place: p.place, label: p.label });
+            for (p, state) in l.into_iter().zip(states) {
+                out.push(Element { role: b.kind(&p.id, p.role, &p.label, cancel)?, place: p.place, label: p.label, state });
             }
             Ok((total, out))
         })?;
         Ok((tab, total, es))
+    }
+
+    /// Several commands of the tool in one call; `None` for one that did not work.
+    fn batch(&self, l: &[Vec<&str>], cancel: &AtomicBool) -> Result<Vec<Option<Value>>, Fail> {
+        let out = match run(self.command().args(["batch", "--omit-command"]), serde_json::json!(l).to_string().as_bytes(), MAX_MEMORY, LIMIT, cancel) {
+            Ok((_, out)) => out,
+            Err(Broken::Late) => return Err(Fail::Late),
+            Err(Broken::Cancelled) => return Err(Fail::Cancelled),
+            Err(e) => return Err(Fail::Tool(format!("{e:?}"))),
+        };
+        let v: Vec<Value> = serde_json::from_slice(&out).unwrap_or_default();
+        Ok((0..l.len()).map(|i| v.get(i).filter(|x| x["success"] == true).map(|x| x["result"].clone())).collect())
+    }
+
+    /// How these elements are now. The tool says what is required, checked and disabled; the rest comes
+    /// from a script, whose fields are found by their place on the screen.
+    fn states(&self, l: &[Part], cancel: &AtomicBool) -> Result<Vec<State>, Fail> {
+        let ids: Vec<String> = l.iter().map(|p| format!("@{}", p.id)).collect();
+        let mut ask: Vec<Vec<&str>> = ids.iter().map(|id| vec!["get", "box", id]).collect();
+        ask.push(vec!["eval", STATE]);
+        let got = self.batch(&ask, cancel)?;
+        let fields: Vec<Value> = got.last().and_then(|v| v.as_ref()).and_then(|v| v["result"].as_str()).and_then(|t| serde_json::from_str(t).ok()).unwrap_or_default();
+        let near = |f: &&Value, b: &Value| ["x", "y", "width", "height"].iter().enumerate().all(|(i, k)| f["box"][i].as_f64().zip(b[*k].as_f64()).is_some_and(|(p, q)| (p - q).abs() < 1.0));
+        Ok(l.iter()
+            .zip(got)
+            .map(|(p, at)| {
+                let has = |f: &str| p.flags.iter().any(|x| x == f);
+                let mut s = State { required: has("required"), disabled: has("disabled"), checked: (p.role == "checkbox").then(|| has("checked") || has("checked=true")), ..State::default() };
+                let same: Vec<&Value> = at.iter().flat_map(|b| fields.iter().filter(|f| near(f, b)).collect::<Vec<_>>()).collect();
+                // Two at the same place: there is no way to tell which.
+                if let [f] = same[..] {
+                    let text = |k: &str| f[k].as_str().map(str::to_string);
+                    s.checked = f["checked"].as_bool().or(s.checked);
+                    (s.empty, s.untaken, s.error, s.format, s.value) = (f["empty"].as_bool(), f["untaken"] == true, text("error"), text("format"), text("value"));
+                }
+                s
+            })
+            .collect())
+    }
+
+    /// The fields that can keep a form from going on.
+    pub fn open_points(&mut self, target: &str, cancel: &AtomicBool) -> Result<Vec<Element>, Fail> {
+        let l = self.elements(target, "", 0, MAX_POINTS, cancel)?.2;
+        Ok(l.into_iter().filter(|e| ["field", "checkbox", "password", "card"].contains(&e.role) && e.state.problem().is_some()).collect())
+    }
+
+    /// Did the page take all of this? One answer for each: what is wrong, and how the element is now.
+    pub fn check(&mut self, target: &str, l: &[(Spot, Act)], cancel: &AtomicBool) -> Result<Vec<Option<(&'static str, State)>>, Fail> {
+        let r = self.within(target, cancel, |b| {
+            let v = b.tool(&["snapshot", "-i"], LIMIT, cancel)?;
+            let mut found = Vec::new();
+            for (s, a) in l {
+                found.push(match (b.same(&v, s, cancel), a) {
+                    (Ok(p), _) => Some(p),
+                    // A button that opens a list has the chosen line as its label then.
+                    (Err(Fail::Changed), Act::Pick { text, .. }) => parts(&v).into_iter().find(|p| p.role == "button" && plain(&p.label).contains(&plain(text)) && p.tool_role != "option"),
+                    (Err(Fail::Changed), _) => None,
+                    (Err(e), _) => return Err(e),
+                });
+            }
+            let there: Vec<Part> = found.iter().flatten().cloned().collect();
+            let mut states = b.states(&there, cancel)?.into_iter();
+            Ok(found.iter().zip(l).map(|(p, (_, a))| {
+                let s = p.as_ref().and_then(|_| states.next()).unwrap_or_default();
+                s.wrong(a).map(|w| (w, s))
+            }).collect())
+        })?;
+        Ok(r.1)
     }
 
     /// The finer kind of a field, button or link, from the element itself.
@@ -589,6 +752,7 @@ impl Browser {
                 drawn = b.attr(&p.id, "aria-haspopup", cancel)?.as_deref() == Some("listbox");
             }
             let file = kind.as_deref() == Some("file");
+            let state = b.states(std::slice::from_ref(&p), cancel)?.remove(0);
             let hides_file = s.role == "button" && !file && !drawn && b.tool(&["get", "count", FILE_INPUT], LIMIT, cancel)?["count"].as_u64() == Some(1);
             Ok(Aim {
                 title: String::new(),
@@ -600,6 +764,8 @@ impl Browser {
                 file,
                 hides_file,
                 password: kind.as_deref() == Some("password") && !b.attr(&p.id, "autocomplete", cancel)?.is_some_and(|a| a.to_lowercase().contains("one-time")),
+                disabled: state.disabled,
+                format: state.format,
             })
         })?;
         if tab.url != s.url {
@@ -622,7 +788,18 @@ impl Browser {
         if !t.current {
             self.tool(&["tab", &t.id], LIMIT, cancel)?;
         }
-        let at = format!("@{}", self.same(&self.tool(&["snapshot", "-i"], LIMIT, cancel)?, s, cancel)?.id);
+        // Some fields open only a moment after the one before them was filled.
+        let start = Instant::now();
+        let at = loop {
+            let p = self.same(&self.tool(&["snapshot", "-i"], LIMIT, cancel)?, s, cancel)?;
+            if !p.flags.iter().any(|f| f == "disabled") {
+                break format!("@{}", p.id);
+            }
+            if start.elapsed() > TEXT_WAIT {
+                return Err(Fail::Disabled);
+            }
+            std::thread::sleep(Duration::from_millis(300));
+        };
         self.touched |= !matches!(a, Act::Click);
         match a {
             Act::Click => self.tool(&["click", &at], LIMIT, cancel)?,
@@ -862,8 +1039,11 @@ fn say_close(port: u16) -> std::io::Result<()> {
 
 /// Something to click or fill, from the tool's list. Not from its drawing of the page: what the
 /// user typed into a field could pretend to be a button there.
+#[derive(Clone)]
 struct Part {
     id: String,
+    /// What the tool says of it: `required`, `disabled`, `checked=false`.
+    flags: Vec<String>,
     tool_role: String,
     role: &'static str,
     label: String,
@@ -881,7 +1061,8 @@ fn parts(v: &Value) -> Vec<Part> {
             let at = tree.find(&format!("ref={id}]"));
             // A line of a list that the page draws itself is clicked like a button. Those of a real list are not.
             let role = if tool_role == "option" { if in_real_list(tree, at?) { return None } else { "button" } } else { role(&tool_role)? };
-            let p = Part { id: id.clone(), role, tool_role, label: r["name"].as_str().unwrap_or("").to_string(), place: String::new() };
+            let flags = at.and_then(|at| node(tree[..at].rfind('\n').map_or(tree, |i| &tree[i + 1..]).lines().next()?)).and_then(|n| n.3.split_once('[').map(|x| x.1.split(']').next().unwrap_or("").split(", ").map(str::to_string).collect()));
+            let p = Part { id: id.clone(), flags: flags.unwrap_or_default(), role, tool_role, label: r["name"].as_str().unwrap_or("").to_string(), place: String::new() };
             Some((at.unwrap_or(usize::MAX), p))
         })
         .collect();
@@ -919,6 +1100,12 @@ fn role(r: &str) -> Option<&'static str> {
         "checkbox" | "radio" | "switch" | "menuitemcheckbox" | "menuitemradio" => "checkbox",
         _ => return None,
     })
+}
+
+/// A number that a person is known by. Its field says only whether it is filled.
+pub fn id_number(label: &str) -> bool {
+    let l = label.to_lowercase();
+    ["passport", "social security", "national id", "identity", "id number", "id card", "tax id", "tax number", "aadhaar", "aadhar", "pan number", "pan card", "driving licen", "driver's licen", "driver licen", "ausweis", "steuer"].iter().any(|x| l.contains(x)) || l.split(|c: char| !c.is_alphanumeric()).any(|w| ["ssn", "pan", "nino", "tin"].contains(&w))
 }
 
 /// A field that only the user may fill in, from the field itself: its type, what it asks the browser to
