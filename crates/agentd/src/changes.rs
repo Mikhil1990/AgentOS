@@ -138,7 +138,7 @@ impl Op {
         let search = |l: &str| ["search", "find", "such", "recherche", "query"].iter().any(|w| l.to_lowercase().contains(w));
         match self {
             Op::Web(Web::Act { spot, act: Act::Type { submit: true, .. }, .. }) => !search(&spot.label),
-            Op::Web(Web::Act { spot, act: Act::Click, .. }) => self.presses() && crate::vault::sends(&spot.label),
+            Op::Web(Web::Act { spot, act: Act::Click, .. }) => self.presses() && (crate::vault::sends(&spot.label) || crate::vault::makes_account(&spot.label)),
             _ => false,
         }
     }

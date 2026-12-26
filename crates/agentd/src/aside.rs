@@ -38,6 +38,8 @@ pub const ALL: &str = "ask: not again, all is allowed";
 pub const ALL_FAILED: &str = "ask: not again, all is allowed, but it failed";
 /// Not an action: what a request did so far, for Claude, who does a part of it (D112).
 pub const SO_FAR: &str = "steps so far";
+/// Nor this: what the local model answered earlier in the thread, for Claude (D113).
+pub const EARLIER: &str = "earlier answers";
 /// The cards of a request that waits because it is stuck, or because the user paused it.
 pub const STUCK: &str = "stuck";
 pub const PAUSED: &str = "paused";
@@ -66,7 +68,13 @@ pub struct Hub {
     pub signer: Signer,
     /// The saved values of the user (D104).
     pub vault: Arc<Vault>,
+    /// Ways that can be saved as a workflow when the user says so (D113), by their request. They are gone with the service.
+    pub offers: Mutex<Vec<Offer>>,
 }
+
+/// Writes the workflow: true = as a new version of the one that helped.
+pub type Save = Box<dyn FnOnce(bool) + Send>;
+pub type Offer = (i64, Save);
 
 /// The files that a request has read, each as it was then.
 pub type Reads = Arc<Mutex<HashMap<PathBuf, String>>>;
@@ -579,6 +587,7 @@ impl Hub {
                 let mail = w.action.starts_with("email.");
                 let place = match ["file", "folder", "message"].iter().find_map(|k| arg(&args, k)) {
                     _ if w.action == SO_FAR => "what this request did so far, with your answers and the names of your saved data".into(),
+                    _ if w.action == EARLIER => "the answers of the local model earlier in this request".into(),
                     Some(p) if w.action == "email.get" => format!("your mail {p}"),
                     Some(p) if mail => format!("your mail ({p})"),
                     Some(p) => p.to_string(),
@@ -594,7 +603,7 @@ impl Hub {
                     None if w.action == "email.find" => format!("the list of {place}"),
                     None => place,
                 };
-                let part: Vec<_> = args.iter().filter(|(k, _)| w.action != SO_FAR && !["file", "folder", "query", "message", "tab", "key"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
+                let part: Vec<_> = args.iter().filter(|(k, _)| ![SO_FAR, EARLIER].contains(&w.action.as_str()) && !["file", "folder", "query", "message", "tab", "key"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
                 let mut rows = vec![row("From", visible(&from, false))];
                 if !part.is_empty() {
                     rows.push(row("Part", visible(&part.join(", "), false)));
@@ -667,7 +676,7 @@ impl Hub {
 
     /// Lines up, plans, asks the user, does it, and writes it into the history.
     fn change(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
-        if w.action == SO_FAR {
+        if [SO_FAR, EARLIER].contains(&w.action.as_str()) {
             let mut d = plain(err("", None));
             (d.shown.ok, d.shown.error, d.shown.text) = (true, None, arg(&w.args, "text").map(str::to_string));
             return Ok(d);
@@ -713,7 +722,8 @@ impl Hub {
             return Ok(Done { policy: STALE, ..plain(err("conflict", Some("The file was changed after you read it. Read it again with files.read, then write the new text."))) });
         }
         // It may have worked before the request broke off, so this asks also after "Allow all".
-        let again = plan.op.presses() && w.pressed.contains(&plan.target);
+        let once = plan.op.presses() || ["email.send", "calendar.create"].contains(&w.action.as_str());
+        let again = once && w.pressed.contains(&plan.target);
         let mut rows = plan.rows.clone();
         if again {
             rows.insert(0, row("Careful", "This was pressed before in this request, and it may have worked. Say yes only if you know that nothing was sent."));

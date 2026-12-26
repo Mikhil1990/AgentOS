@@ -1,4 +1,4 @@
-//! The runs of one workflow (part 2 of docs/ui-plan.md): how often it finished, how long it takes, where it
+//! The runs of one workflow (part 2 of docs/ui-plan.md): how often it ended with an answer, how long it takes, where it
 //! stops, and the same for each version, so that a change of it can be judged.
 
 use std::collections::HashMap;
@@ -129,7 +129,7 @@ impl App {
             return c.push(flow::empty("changes", "No runs yet", "Ask for something that this workflow is for. Each run then stands here with its steps.", None)).into();
         }
         let all = sum(h.runs.iter());
-        let mut tiles = vec![tile(all.runs.to_string(), if all.runs == 1 { "run" } else { "runs" }), tile(all.share(), "finished"), tile(all.time(), "usual time")];
+        let mut tiles = vec![tile(all.runs.to_string(), if all.runs == 1 { "run" } else { "runs" }), tile(all.share(), "ended with an answer"), tile(all.time(), "usual time")];
         if let Some((page, n)) = stops(&h.runs) {
             tiles.push(tile(page.to_string(), if n == 1 { "stopped here once" } else { "usually stops here" }));
         }
@@ -203,7 +203,7 @@ impl App {
                 _ => "by the app",
             };
             let words = widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(text::body(format!("Version {}", v.n))).push(word(format!("{}  ·  {by}  ·  {}", v.what, time::ago(v.t))));
-            let numbers = if x.runs == 0 { "No runs yet".into() } else { format!("{} of {} finished  ·  {}", x.finished, many(x.runs, "run"), x.time()) };
+            let numbers = if x.runs == 0 { "No runs yet".into() } else { format!("{} of {} with an answer  ·  {}", x.finished, many(x.runs, "run"), x.time()) };
             if i > 0 {
                 l = l.push(widget::divider::horizontal::light());
             }

@@ -16,6 +16,7 @@ mod request;
 mod service;
 mod sidebar;
 mod start;
+mod thread;
 mod time;
 
 use std::time::{Duration, Instant};
@@ -97,6 +98,19 @@ pub enum Message {
     Send,
     /// Claude does what stands in the request box.
     AskClaude,
+    /// The workflow to help the next request, by its place in the list; and the same from its card.
+    Reference(usize),
+    Refer(String),
+    Thread(usize, Result<(Vec<thread::Read>, String), String>),
+    /// Shows or hides the steps of an earlier turn.
+    EarlierSteps(usize, usize),
+    /// Delete the thread of an entry; false = ask first.
+    Delete(usize, bool),
+    Keep2(usize),
+    Deleted(usize, Result<Vec<i64>, String>),
+    /// Saves the longer way: a new version (true) or a new workflow (false); none = do not.
+    SaveWay(usize, Option<bool>),
+    WaySaved(usize, Result<(), String>),
     /// The same request once more; true = Claude does it.
     Again(usize, bool),
     Asked(usize, Result<i64, String>),
@@ -233,6 +247,10 @@ pub struct App {
     start: Option<start::Start>,
     start_problem: String,
     data: data::Data,
+    /// The titles of the workflows that can help a request, "None" first; their names beside them.
+    references: (Vec<String>, Vec<String>),
+    /// The name of the chosen one; empty = none.
+    reference: String,
 }
 
 impl App {
@@ -312,6 +330,12 @@ impl App {
 
     /// Shows a page, and reads what it needs.
     fn go(&mut self, page: Page) -> Task<Message> {
+        // A thread keeps the workflow that helps it; a new request starts without one.
+        match page {
+            Page::Request(i) => self.reference = self.entries.get(i).map_or(String::new(), |e| e.reference.clone()),
+            Page::New if self.page != Page::New => self.reference.clear(),
+            _ => {}
+        }
         self.page = page;
         // What is typed or shown there does not stay.
         self.data = Default::default();
@@ -329,7 +353,7 @@ impl App {
                 data::lock();
                 self.read_data()
             }
-            Page::Request(i) => Task::batch([self.read_whole(i), self.read_run(i)]),
+            Page::Request(i) => Task::batch([self.read_whole(i), self.read_run(i), self.read_flows()]),
             // A yes in the question window may have added one.
             Page::New => Task::batch([self.call(|a| async move { a.folders().await }, Message::Folders), self.read_flows()]),
             Page::Settings => self.call(|a| async move { a.folders().await }, Message::Folders),
@@ -359,7 +383,7 @@ impl App {
         match &self.entries[i] {
             Entry { id: Some(id), end: Some(_), undo: false, .. } => {
                 let id = *id;
-                Task::batch([self.call(move |a| async move { a.request(id).await }, move |r| Message::Whole(i, r)), self.call(move |a| async move { a.stopped(id).await }, move |r| Message::Stopped(i, r))])
+                Task::batch([self.call(move |a| async move { a.request(id).await }, move |r| Message::Whole(i, r)), self.call(move |a| async move { a.stopped(id).await }, move |r| Message::Stopped(i, r)), self.call(move |a| async move { thread::read(a, id).await }, move |r| Message::Thread(i, r))])
             }
             _ => Task::none(),
         }
@@ -383,10 +407,26 @@ impl App {
         }
     }
 
-    fn send(&mut self, request: String, claude: bool) -> Task<Message> {
+    /// The request that the box goes on from: the one that is shown, when it is over.
+    fn goes_on(&self) -> Option<usize> {
+        match self.page {
+            Page::Request(i) => self.entries.get(i).filter(|e| e.id.is_some() && !e.undo && e.end.is_some()).map(|_| i),
+            _ => None,
+        }
+    }
+
+    /// `after`: the entry that it goes on from.
+    fn send(&mut self, request: String, claude: bool, after: Option<usize>, reference: String) -> Task<Message> {
         let i = self.add(None, request.clone());
-        self.entries[i].claude = claude;
-        let ask = self.call(move |a| async move { if claude { a.ask_claude(&request).await } else { a.ask(&request).await } }, move |r| Message::Asked(i, r));
+        let mut old = 0;
+        if let Some(e) = after.map(|k| &self.entries[k]) {
+            let mut earlier = e.earlier.clone();
+            earlier.push(thread::Earlier::of(e));
+            old = e.id.unwrap_or(0);
+            (self.entries[i].earlier, self.entries[i].follow) = (earlier, true);
+        }
+        (self.entries[i].claude, self.entries[i].reference) = (claude, reference.clone());
+        let ask = self.call(move |a| async move { a.send(old, &request, claude, &reference).await }, move |r| Message::Asked(i, r));
         // A click on the button took the focus away.
         Task::batch([ask, self.go(Page::Request(i)), self.focus()])
     }
@@ -559,7 +599,7 @@ impl App {
     fn view_box(&self) -> Element<'_, Message> {
         let s = theme::spacing();
         let can = !self.input.trim().is_empty() && self.agent.is_some();
-        let input = text_input("Type a request", &self.input).id(self.input_id.clone()).on_input(Message::Input).on_submit(|_| Message::Send).width(Length::Fill);
+        let input = text_input(if self.goes_on().is_some() { "What next?" } else { "Type a request" }, &self.input).id(self.input_id.clone()).on_input(Message::Input).on_submit(|_| Message::Send).width(Length::Fill);
         let quiet = self.shown().is_some_and(|e| self.needs_user(e) || !e.stopped.is_empty() || e.keep.is_some());
         let ask = if quiet { button::standard("Ask") } else { button::suggested("Ask") }.on_press_maybe(can.then_some(Message::Send));
         // One click = the yes to send this request to Anthropic.
@@ -568,9 +608,21 @@ impl App {
             if can { claude_button(b) } else { b.into() }
         });
         let row = |n| widget::row::with_capacity(n).spacing(s.space_xs).align_y(Alignment::Center);
-        let c = widget::column::with_capacity(3).spacing(s.space_xs).max_width(WIDTH).push_maybe(self.view_state());
+        let c = widget::column::with_capacity(6).spacing(s.space_xs).max_width(WIDTH).push_maybe(self.view_state());
         // The input stands in a row both times: else it loses the focus when the width changes.
-        if self.core.is_condensed() { c.push(row(1).push(input)).push(row(2).push(ask).push_maybe(claude)) } else { c.push(row(3).push(input).push(ask).push_maybe(claude)) }.into()
+        let request = matches!(self.page, Page::Request(_));
+        let goes_on = self.goes_on().is_some();
+        let c = c.push_maybe(request.then(|| self.view_goes_on(goes_on)));
+        let reference = (self.references.0.len() > 1).then(|| self.view_reference());
+        let sends = (self.claude && goes_on).then(|| crate::process::word("Ask Claude sends to Anthropic: your words in this request, the chosen workflow, and Claude's earlier answers. An answer of the local model is shown to you first."));
+        let c = if self.core.is_condensed() {
+            c.push(row(1).push(input)).push_maybe(reference).push(row(2).push(ask).push_maybe(claude))
+        } else if let Some(reference) = reference {
+            c.push(row(1).push(input)).push(row(3).push(widget::container(reference).width(Length::Fill)).push(ask).push_maybe(claude))
+        } else {
+            c.push(row(3).push(input).push(ask).push_maybe(claude))
+        };
+        c.push_maybe(sends).into()
     }
 
     /// Something needs the user, and neither the page nor the sidebar shows it.
@@ -667,6 +719,8 @@ impl cosmic::Application for App {
             start: None,
             start_problem: String::new(),
             data: Default::default(),
+            references: (vec!["None".into()], vec![String::new()]),
+            reference: String::new(),
         };
         app.set_header_title("AgentOS".into());
         let title = match app.core.main_window_id() {
@@ -751,6 +805,47 @@ impl cosmic::Application for App {
                 }
                 Err(why) => self.entries[i].problem = Some(format!("The steps cannot be read: {why}")),
             },
+            Message::Thread(i, Ok((turns, reference))) => {
+                thread::put(&mut self.entries[i], turns, reference);
+                if self.page == Page::Request(i) {
+                    self.reference = self.entries[i].reference.clone();
+                }
+            }
+            Message::Thread(i, Err(why)) => self.entries[i].problem = Some(format!("The earlier turns cannot be read: {why}")),
+            Message::Reference(k) => self.reference = self.references.1.get(k).cloned().unwrap_or_default(),
+            Message::Refer(name) => {
+                let go = self.go(Page::New);
+                self.reference = name;
+                return Task::batch([go, self.focus()]);
+            }
+            Message::EarlierSteps(i, k) => {
+                if let Some(t) = self.entries[i].earlier.get_mut(k) {
+                    t.show = !t.show;
+                }
+            }
+            Message::Delete(i, false) => self.entries[i].deleting = true,
+            Message::Keep2(i) => self.entries[i].deleting = false,
+            Message::Delete(i, true) => {
+                let Some(id) = self.entries[i].id else { return Task::none() };
+                self.entries[i].deleting = false;
+                return self.call(move |a| async move { a.delete(id).await }, move |r| Message::Deleted(i, r));
+            }
+            Message::Deleted(i, Err(why)) => self.entries[i].problem = Some(format!("It was not deleted: {why}")),
+            Message::Deleted(_, Ok(ids)) => {
+                // The entries keep their places, but nothing of them stays.
+                for e in self.entries.iter_mut().filter(|e| e.id.is_some_and(|id| ids.contains(&id))) {
+                    *e = Entry::new(None, String::new());
+                    e.finish("cancelled", String::new());
+                }
+                self.past.retain(|p| !ids.contains(&p.0));
+                return Task::batch([self.go(Page::New), self.read_past(), self.focus()]);
+            }
+            Message::SaveWay(i, how) => {
+                self.entries[i].offered = true;
+                let (Some(id), Some(version)) = (self.entries[i].id, how) else { return Task::none() };
+                return self.call(move |a| async move { a.save_way(id, version).await }, move |r| Message::WaySaved(i, r));
+            }
+            Message::WaySaved(i, r) => self.entries[i].problem = r.err().map(|why| format!("It was not saved: {why}")),
             Message::Past(Ok(list)) => {
                 // Older ones that were read before stay.
                 match list.last().and_then(|l| self.past.iter().position(|p| p.0 == l.0)) {
@@ -780,12 +875,18 @@ impl cosmic::Application for App {
                     return Task::none();
                 }
                 self.input.clear();
-                return self.send(request, matches!(m, Message::AskClaude));
+                let after = self.goes_on();
+                return self.send(request, matches!(m, Message::AskClaude), after, self.reference.clone());
             }
             Message::Again(i, claude) => {
-                let request = self.entries[i].request.clone();
+                let (request, reference) = (self.entries[i].request.clone(), self.entries[i].reference.clone());
+                // In a thread, or with a workflow as a help, it is sent again the same way.
+                if self.entries[i].id.is_some() && (self.entries[i].follow || !reference.is_empty()) {
+                    let after = self.entries[i].follow.then_some(i);
+                    return self.send(request, claude, after, reference);
+                }
                 // One that was started with the button of a workflow uses that again.
-                let Some(id) = self.entries[i].id else { return self.send(request, claude) };
+                let Some(id) = self.entries[i].id else { return self.send(request, claude, None, reference) };
                 let n = self.add(None, request);
                 self.entries[n].claude = claude;
                 let ask = self.call(move |a| async move { a.again(id, claude).await }, move |r| Message::Asked(n, r));
@@ -830,7 +931,9 @@ impl cosmic::Application for App {
                 // Once only.
                 self.entries[old].stopped.clear();
                 let i = self.add(None, self.entries[old].request.clone());
-                self.entries[i].claude = claude;
+                let mut earlier = self.entries[old].earlier.clone();
+                earlier.push(thread::Earlier::of(&self.entries[old]));
+                (self.entries[i].claude, self.entries[i].earlier, self.entries[i].reference) = (claude, earlier, self.entries[old].reference.clone());
                 // The text stays in the old one too, for when this fails.
                 let text = self.entries[old].tell.text().trim().to_string();
                 let ask = self.call(move |a| async move { if text.is_empty() { a.go_on(id).await } else { a.go_on_with(id, &text).await } }, move |r| Message::Asked(i, r));
@@ -873,6 +976,7 @@ impl cosmic::Application for App {
             Message::Saved(r) => match r.and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string())) {
                 Ok(list) => {
                     let mut list: Vec<flows::Flow> = list;
+                    self.references = thread::choices(&list);
                     // The last used one stands first.
                     list.sort_by_key(|f| std::cmp::Reverse(f.last));
                     (self.workflows, self.workflows_problem) = (list, String::new());
@@ -895,7 +999,7 @@ impl cosmic::Application for App {
                 return self.workflow(move |a| async move { a.forget_workflow(&name).await });
             }
             Message::State(name, state) => return self.workflow(move |a| async move { a.set_workflow(&name, state).await }),
-            Message::Improve(request) => return self.send(request, true),
+            Message::Improve(request) => return self.send(request, true, None, String::new()),
             Message::Undo(change) => {
                 let what = self.history.iter().chain(self.entries.iter().flat_map(|e| &e.changes)).find(|r| r.0 == change).map(|r| r.5.clone()).unwrap_or_default();
                 let i = self.add(None, format!("Undo: {what}"));

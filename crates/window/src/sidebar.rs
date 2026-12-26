@@ -40,11 +40,13 @@ impl App {
                 list = list.push(head(if needs { format!("{title} ({n})") } else { title.to_string() }));
             }
             for (i, e) in live(needs) {
-                list = list.push(item(None, e.request.clone(), mark, open(i), Message::Show(i)));
+                list = list.push(item(None, e.title().to_string(), mark, open(i), Message::Show(i)));
             }
         }
         let (mut day, here) = (String::new(), if let Page::Request(i) = self.page { self.entries[i].id } else { None });
-        for (id, t, request, kind, _) in &self.past {
+        // A thread that goes on stands above already.
+        let going: Vec<i64> = self.entries.iter().filter(|e| e.end.is_none()).flat_map(|e| e.earlier.iter().filter_map(|t| t.id)).collect();
+        for (id, t, request, kind, _) in self.past.iter().filter(|p| !going.contains(&p.0)) {
             let d = time::day(*t);
             if d != day {
                 list = list.push(head(d.clone()));

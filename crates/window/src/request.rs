@@ -12,7 +12,7 @@ use crate::process::{State, badge, word};
 use crate::{ANSWER_TO_CLAUDE, App, LOST, Message, claude_button, claude_too, service, short};
 
 /// Kinds of steps that stand under the answer, not among the steps.
-const AFTER: [&str; 2] = ["files", "workflow"];
+const AFTER: [&str; 3] = ["files", "workflow", "offer"];
 /// Lines of an answer before it is cut, and characters that count as one line.
 const LINES: usize = 40;
 const WIDE: usize = 100;
@@ -70,6 +70,15 @@ pub struct Entry {
     /// What the user said to this run may be remembered for the next one; and what came of the last one.
     pub keep: Option<crate::fix::Keep>,
     pub kept: String,
+    /// The turns of its thread before this one, and whether the user typed this one below them.
+    pub earlier: Vec<crate::thread::Earlier>,
+    pub follow: bool,
+    /// The workflow that helps it; empty = none.
+    pub reference: String,
+    /// "Delete" was clicked, and not yet confirmed.
+    pub deleting: bool,
+    /// The offer to save the longer way was answered.
+    pub offered: bool,
 }
 
 /// One or more questions, and what the user has picked or typed so far.
@@ -125,7 +134,7 @@ impl Entry {
         Entry {
             id, request, undo: false, claude: false, before: None, started: now, since: now, steps: Vec::new(), end: None, seconds: 0.0, changes: Vec::new(),
             show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, workflow: String::new(), for_claude: false, stopped: String::new(),
-            process: false, run: None, run_problem: String::new(), parts: Default::default(), tell: Default::default(), pausing: false, fixing: None, keep: None, kept: String::new(),
+            process: false, run: None, run_problem: String::new(), parts: Default::default(), tell: Default::default(), pausing: false, fixing: None, keep: None, kept: String::new(), earlier: Vec::new(), follow: false, reference: String::new(), deleting: false, offered: false,
         }
     }
 
@@ -275,7 +284,15 @@ impl App {
 
     pub fn view_request<'a>(&'a self, i: usize, e: &'a Entry) -> Element<'a, Message> {
         let s = theme::spacing();
-        let c = widget::column::with_capacity(8).spacing(s.space_s).push(text::title4(&e.request)).push_maybe((e.id.is_some() && !e.undo).then(|| crate::process::tabs(i, e.process)));
+        let delete = (e.id.is_some() && !e.undo && e.end.is_some()).then(|| button::text("Delete").leading_icon(icon::from_name("user-trash-symbolic").size(16)).on_press(Message::Delete(i, false)));
+        let head = widget::row::with_capacity(2).align_y(Alignment::Center).push(text::title4(e.title()).width(Length::Fill)).push_maybe(delete);
+        let mut c = widget::column::with_capacity(10).spacing(s.space_s).push(head).push_maybe((e.id.is_some() && !e.undo).then(|| crate::process::tabs(i, e.process)));
+        if e.deleting {
+            c = c.push(self.view_delete(i));
+        }
+        if !e.earlier.is_empty() && !e.process {
+            c = c.push(self.view_earlier(i, e));
+        }
         if e.process {
             // A question can be answered from both tabs.
             return c.push(self.view_process(i, e, if e.end.is_none() { Some(self.view_now(i, e)) } else { self.view_continue(i, e).or_else(|| self.view_keep(i, e)) })).into();
@@ -305,7 +322,7 @@ impl App {
         let answer = widget::column::with_capacity(3).spacing(s.space_s).push(top).push(said).push_maybe(part.is_some().then(|| button::text("Show all").on_press(Message::ShowAll(i))));
         let mut c = c.push(crate::process::card(widget::container(answer).padding(s.space_s), None));
         // Above the list of steps, which can be long.
-        c = c.push_maybe(self.view_continue(i, e)).push_maybe(self.view_keep(i, e));
+        c = c.push_maybe(self.view_continue(i, e)).push_maybe(self.view_keep(i, e)).push_maybe(self.view_offer(i, e));
         // From the service, not from the model.
         c = match self.view_changes_of(e) {
             Some(changes) => c.push(changes),

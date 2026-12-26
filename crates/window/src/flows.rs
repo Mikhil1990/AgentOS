@@ -67,7 +67,7 @@ impl Flow {
         l.push(match (self.last, self.ended.as_str()) {
             (0, _) => "Not used yet".into(),
             (_, "running") => "Runs now".into(),
-            (t, "finished") => format!("Last run {}: finished", time::ago(t).to_lowercase()),
+            (t, "finished") => format!("Last run {}: ended with an answer", time::ago(t).to_lowercase()),
             (t, why) => format!("Last run {}: stopped, {why}", time::ago(t).to_lowercase()),
         });
         l.retain(|t| !t.is_empty());
@@ -139,12 +139,15 @@ impl App {
         if paused && right {
             about = about.push(word("I choose it for no request. The button \"Run\" still works."));
         }
-        let share = f.share(56.0).map(|r| widget::column::with_capacity(2).align_x(Alignment::Center).push(r).push(word("% finished")));
+        let share = f.share(56.0).map(|r| widget::column::with_capacity(2).align_x(Alignment::Center).push(r).push(word("% with an answer")));
         let body = widget::row::with_capacity(2).spacing(s.space_m).push(about).push_maybe(share);
         let named = |b: widget::button::TextButton<'a, Message>, word: &str| b.name(format!("{word} {}", f.title));
         let mut buttons: Vec<Element<'a, Message>> = Vec::new();
         if right {
             buttons.push(named(button::standard("Run").leading_icon(icon::from_name("media-playback-start-symbolic").size(16)), "Run").on_press(Message::Start(start::Say::Open(f.name.clone()))).into());
+        }
+        if right {
+            buttons.push(named(button::text("Use as reference"), "Use as reference:").on_press(Message::Refer(f.name.clone())).into());
         }
         if f.readable {
             buttons.push(named(button::text("Edit"), "Edit").on_press(Message::Edit(Say::Open(f.name.clone()))).into());

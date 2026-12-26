@@ -548,6 +548,13 @@ pub fn sends(label: &str) -> bool {
     declares(label) || w.iter().any(|w| l.contains(&w.as_str())) && !w.iter().any(|w| ["filter", "filters", "code"].contains(&w.as_str()))
 }
 
+/// A button that makes an account in the user's name (D113).
+pub fn makes_account(label: &str) -> bool {
+    let w: Vec<String> = label.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_lowercase).collect();
+    let l = format!(" {} ", w.join(" "));
+    ["sign up", "signup", "create account", "create an account", "create your account", "create my account", "create profile", "join now", "konto erstellen", "konto anlegen", "créer un compte"].iter().any(|p| l.contains(&format!(" {p} ")))
+}
+
 /// What only the user can say: a model may not work it out from other data (D106).
 pub fn personal(t: &str) -> Option<&'static str> {
     let t = t.replace('_', " ");

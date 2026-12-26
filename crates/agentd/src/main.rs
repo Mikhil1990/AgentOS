@@ -36,6 +36,7 @@ mod search;
 mod shape;
 mod sites;
 mod sheets;
+mod thread;
 mod tool;
 mod vault;
 mod workflows;
@@ -300,6 +301,66 @@ impl Service {
         let client = sender(&header)?;
         let program = program(conn, &client).await;
         self.queue_up(&client, &program, text, true, |_, _| Ok(()))
+    }
+
+    /// Like `Ask` and `AskClaude`, from the window (D113): `after` = the request that these words go on from,
+    /// or 0 for a new one; `reference` = a saved workflow that helps, or empty. With Claude the click is the yes to
+    /// send the words of the user and Claude's earlier answers.
+    async fn send(&self, after: i64, text: &str, claude: bool, reference: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
+        only_window(&header, conn).await?;
+        let text = text.trim();
+        if text.is_empty() || text.len() > MAX_REQUEST {
+            return Err(fdo::Error::InvalidArgs(format!("a request has 1 to {MAX_REQUEST} characters")));
+        }
+        let text = &self.without_secrets(text).await?;
+        if !reference.is_empty() && !self.hub.workflows.all(&self.vocab, &claude::MAY).iter().any(|w| w.name == reference) {
+            return Err(oops("This workflow is not there any more, or it is not right."));
+        }
+        if after != 0 && !lock(&self.hub.record).may_follow(after).map_err(oops)? {
+            return Err(oops("Go on from the newest answer of this request, or wait until it is over."));
+        }
+        self.queue_up(&sender(&header)?, WINDOW, text, claude, |rec, id| {
+            if after != 0 {
+                rec.follows(id, after)?;
+            }
+            if reference.is_empty() { Ok(()) } else { rec.refer(id, reference) }
+        })
+    }
+
+    /// The requests of the thread of this one up to it, the first one first: number, words, and whether the user
+    /// typed them there (else it is a "Continue"). Then the workflow that helps it, or nothing.
+    async fn thread(&self, request: i64) -> fdo::Result<(Vec<(i64, String, bool)>, String)> {
+        let rec = lock(&self.hub.record);
+        let mut l = Vec::new();
+        for id in rec.chain(request).map_err(oops)? {
+            let words = rec.text_of(id).map_err(oops)?.map_or(String::new(), |x| x.0);
+            l.push((id, words, rec.is_follow(id).map_err(oops)?));
+        }
+        Ok((l, rec.reference(request).map_err(oops)?.unwrap_or_default()))
+    }
+
+    /// Takes the whole thread of a request out of the history, with its steps, answers and the old versions
+    /// that "Undo" needs. Returns the numbers of its requests.
+    async fn delete(&self, request: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<Vec<i64>> {
+        only_window(&header, conn).await?;
+        let (ids, changes) = lock(&self.hub.record).delete_thread(request).map_err(oops)?.ok_or_else(|| oops("Stop it first. A request that runs or waits cannot be deleted."))?;
+        for c in changes {
+            let _ = std::fs::remove_file(self.hub.backups.join(c.to_string()));
+        }
+        lock(&self.hub.offers).retain(|o| !ids.contains(&o.0));
+        Ok(ids)
+    }
+
+    /// Saves the way that Claude went beyond a workflow, when the user says so: `version` = as a new version of
+    /// that workflow, else as a new one.
+    async fn save_way(&self, request: i64, version: bool, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<()> {
+        only_window(&header, conn).await?;
+        let mut l = lock(&self.hub.offers);
+        let i = l.iter().position(|o| o.0 == request).ok_or_else(|| oops("This cannot be saved any more. The service was started again since."))?;
+        let (_, write) = l.remove(i);
+        drop(l);
+        write(version);
+        Ok(())
     }
 
     /// What a request had done before it broke off, in words for the user; empty = it cannot go on (D103).
@@ -790,7 +851,8 @@ impl Service {
         }
         let rec = lock(&self.hub.record);
         let ok = rec.rate(request, rating, note).map_err(oops)?;
-        let used = rec.workflow_of(request).map_err(oops)?.filter(|_| ok);
+        let helped = rec.reference(request).map_err(oops)?.is_some();
+        let used = rec.workflow_of(request).map_err(oops)?.filter(|_| ok && !helped);
         drop(rec);
         if let Some((name, claude)) = used {
             self.hub.workflows.marked(&name, request, rating, claude).map_err(oops)?;
@@ -901,6 +963,7 @@ fn run() -> Result<(), String> {
     let steps = Arc::new(Mutex::new(Steps::new()));
     let look = Mutex::new(wake.clone());
     let hub = Arc::new(Hub {
+        offers: Default::default(),
         queue: Arc::default(),
         record: shared,
         events: out,

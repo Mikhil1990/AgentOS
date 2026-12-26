@@ -157,7 +157,7 @@ impl App {
             if can { claude_button(b) } else { b.into() }
         });
         let row = || widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center);
-        let c = widget::column::with_capacity(3).spacing(s.space_xs);
+        let c = widget::column::with_capacity(4).spacing(s.space_xs);
         let c = if self.core.is_condensed() { c.push(row().push(input)).push(row().push(ask).push_maybe(claude)) } else { c.push(row().push(input).push(ask).push_maybe(claude)) };
         // Only what needs a button or a reason; the rest is said in the sky.
         let trouble = ["none", "failed", "waiting"].contains(&self.state.as_str());
@@ -167,6 +167,7 @@ impl App {
             let shadow = Shadow { color: Color { a: 0.28, ..Color::BLACK }, offset: Vector::new(0.0, 6.0), blur_radius: 20.0 };
             container::Style { text_color: Some(c.on_primary_component_color().into()), icon_color: Some(c.on_primary_component_color().into()), background: Some(Background::Color(back.into())), border: Border { radius: 16.0.into(), ..Default::default() }, shadow, ..Default::default() }
         });
+        let c = c.push_maybe((self.references.0.len() > 1).then(|| self.view_reference()));
         container(c.push_maybe(self.view_state().filter(|_| trouble))).padding(s.space_xs).width(Length::Fill).class(paper).into()
     }
 

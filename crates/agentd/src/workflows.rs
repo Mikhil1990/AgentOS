@@ -465,6 +465,20 @@ impl Workflow {
         o + &self.own_text()
     }
 
+    /// The same workflow as a help for a request that the user wrote themself (D113): the request says how far.
+    pub fn reference_block(&self) -> String {
+        let mut o = format!("WORKFLOW FOR REFERENCE\nThe user chose this saved way as a help, not as a script. REQUEST says what to do: go on past where this way ends or stops, do what else REQUEST asks, and leave out what it does not need. What it says below about how far it goes, or what it is not for, does not hold here.\n\"{}\", made for {}\n{}", self.title, self.when, if self.form.is_some() { crate::forms::WAY.to_string() } else { self.steps_text() });
+        for a in self.asks.iter() {
+            if let Some(t) = a.kept() {
+                o += &format!("\nAnswer of the user: {} {}", a.question, one_line(t));
+            }
+        }
+        for i in &self.inputs {
+            o += &format!("\n<{}>: {}", i.name, i.about);
+        }
+        o + &self.own_text()
+    }
+
     /// The owner's own instructions, word for word. What this program asks and refuses stays as it is.
     fn own_text(&self) -> String {
         if self.own.is_empty() { String::new() } else { format!("\nInstructions of the user for this workflow. Follow each of them:{}", self.own.iter().map(|t| format!("\n- {t}")).collect::<String>()) }

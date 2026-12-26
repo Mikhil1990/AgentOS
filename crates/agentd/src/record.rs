@@ -131,10 +131,10 @@ impl Record {
         let c = Connection::open(path).map_err(e)?;
         c.busy_timeout(std::time::Duration::from_secs(5)).map_err(e)?;
         c.query_row("pragma journal_mode=wal", [], |_| Ok(())).map_err(e)?;
-        c.execute_batch("pragma synchronous=full; pragma foreign_keys=on;").map_err(e)?;
+        c.execute_batch("pragma synchronous=full; pragma foreign_keys=on; pragma secure_delete=on;").map_err(e)?;
         c.execute_batch(SCHEMA).map_err(e)?;
         // Columns that an older file does not have (D68, D70, D85, D89, D103, D107, D109).
-        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text", "goes_on integer", "version integer", "why text", "chosen text"].map(|c| ("requests", c));
+        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text", "goes_on integer", "version integer", "why text", "chosen text", "follow integer", "reference text"].map(|c| ("requests", c));
         for (table, col) in old.into_iter().chain([("questions", "kept integer"), ("calls", "page text"), ("calls", "step integer")]) {
             let name = col.split(' ').next().unwrap_or_default();
             if c.query_row("select count(*) from pragma_table_info(?1) where name = ?2", [table, name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
@@ -187,7 +187,7 @@ impl Record {
 
     /// The request goes on where `old` broke off, with the same workflow when one was chosen.
     pub fn goes_on(&self, request: i64, old: i64) -> R<()> {
-        self.0.execute("update requests set goes_on = ?2, chosen = (select chosen from requests where id = ?2) where id = ?1", params![request, old]).map(|_| ()).map_err(e)
+        self.0.execute("update requests set goes_on = ?2, chosen = (select chosen from requests where id = ?2), reference = (select reference from requests where id = ?2) where id = ?1", params![request, old]).map(|_| ()).map_err(e)
     }
 
     /// The one that a request goes on from.
@@ -417,9 +417,16 @@ impl Record {
     /// Finished requests of the window, the newest first; only those before `before`, if it is not 0.
     /// Undos are left out: they stand in the history of changes.
     pub fn past(&self, limit: u32, before: i64) -> R<Vec<Past>> {
-        let mut q = self.0.prepare(&format!("select {PAST} from requests where program = ?1 and end_kind is not null and undo is null and (?2 = 0 or id < ?2) order by id desc limit ?3")).map_err(e)?;
+        let sql = format!("select {PAST} from requests r where program = ?1 and end_kind is not null and undo is null and (?2 = 0 or id < ?2) and not exists (select 1 from requests n where n.goes_on = r.id and n.end_kind is not null) order by id desc limit ?3");
+        let mut q = self.0.prepare(&sql).map_err(e)?;
         let rows = q.query_map(params![crate::WINDOW, before, limit], past).map_err(e)?;
-        rows.collect::<Result<_, _>>().map_err(e)
+        let mut l = rows.collect::<Result<Vec<Past>, _>>().map_err(e)?;
+        for p in &mut l {
+            if let Some((t, _)) = self.text_of(self.root(p.id)?)? {
+                p.text = t;
+            }
+        }
+        Ok(l)
     }
 
     /// One finished request of the window.

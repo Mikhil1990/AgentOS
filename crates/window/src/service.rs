@@ -9,6 +9,14 @@ use zbus::proxy;
 pub trait Agent {
     fn ask(&self, text: &str) -> zbus::Result<i64>;
     fn ask_claude(&self, text: &str) -> zbus::Result<i64>;
+    /// `after` = the request that these words go on from, 0 = a new one; `reference` = a workflow that helps.
+    fn send(&self, after: i64, text: &str, claude: bool, reference: &str) -> zbus::Result<i64>;
+    /// The thread of a request up to it: number, words, whether the user typed them below the one before. And
+    /// the workflow that helps the last one.
+    fn thread(&self, request: i64) -> zbus::Result<(Vec<(i64, String, bool)>, String)>;
+    /// The whole thread goes; returns its requests.
+    fn delete(&self, request: i64) -> zbus::Result<Vec<i64>>;
+    fn save_way(&self, request: i64, version: bool) -> zbus::Result<()>;
     /// What was done before a request broke off; empty = it cannot go on.
     fn stopped(&self, request: i64) -> zbus::Result<String>;
     fn go_on(&self, request: i64) -> zbus::Result<i64>;

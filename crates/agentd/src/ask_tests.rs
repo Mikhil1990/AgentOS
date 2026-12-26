@@ -50,6 +50,7 @@ pub fn world_in(web: Web, more: &str, answers: &[&str]) -> World {
     let record = Arc::new(Mutex::new(record));
     let (out, events) = channel();
     let hub = Arc::new(Hub {
+        offers: Default::default(),
         queue: Arc::default(),
         record: record.clone(),
         events: out,
