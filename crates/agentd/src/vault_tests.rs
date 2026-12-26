@@ -9,27 +9,27 @@ use crate::browser_tests::web;
 use crate::vault::Trouble;
 use crate::vault::tests::{Memory, vault};
 
-const NO: &str = "X1234567";
+pub const NO: &str = "X1234567";
 const FORM: &str = r#"{"refs":{"e1":{"role":"textbox","name":"Passport number"},"e2":{"role":"textbox","name":"City"},"e3":{"role":"checkbox","name":"I declare that all is true"},"e4":{"role":"button","name":"Next"}},"snapshot":"- main\n  - paragraph\n    - StaticText \"Your number is X123-4567.\"\n  - textbox \"Passport number\" [ref=e1]\n  - textbox \"City\" [ref=e2]\n  - checkbox \"I declare that all is true\" [ref=e3]\n  - button \"Next\" [ref=e4]"}"#;
 
-fn call(action: &str, args: &[(&str, &str)]) -> String {
+pub fn call(action: &str, args: &[(&str, &str)]) -> String {
     let args: Vec<(String, String)> = args.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
     format!("{{\"action\":{},\"args\":{}}}", json_str(action), args_json(&args))
 }
 
-fn reply(t: &str) -> String {
+pub fn reply(t: &str) -> String {
     call("reply", &[("text", t)])
 }
 
-fn opened() -> [String; 2] {
+pub fn opened() -> [String; 2] {
     [call("web.open", &[("url", "https://tea.example/")]), call("tabs.get", &[("tab", "b1"), ("what", "elements")])]
 }
 
-fn fill(t: &str) -> String {
+pub fn fill(t: &str) -> String {
     call("page.fill", &[("fields", t)])
 }
 
-fn start(values: &[(&str, bool, &str)], calls: &[String], says: &[&str]) -> (World, Memory) {
+pub fn start(values: &[(&str, bool, &str)], calls: &[String], says: &[&str]) -> (World, Memory) {
     let mut web = web();
     let h = web.h.0.clone();
     let (v, ring) = vault(&h, values);
@@ -49,7 +49,7 @@ fn start(values: &[(&str, bool, &str)], calls: &[String], says: &[&str]) -> (Wor
 }
 
 /// Goes on until a card of this kind is there, and answers it.
-fn answer(w: &mut World, id: i64, kind: &str, with: &str) -> (String, Vec<String>) {
+pub fn answer(w: &mut World, id: i64, kind: &str, with: &str) -> (String, Vec<String>) {
     let t = Instant::now();
     while w.hub.asks.list().is_empty() && t.elapsed() < Duration::from_secs(20) {
         w.run();
@@ -62,14 +62,14 @@ fn answer(w: &mut World, id: i64, kind: &str, with: &str) -> (String, Vec<String
 }
 
 impl World {
-    fn ended(&self) -> String {
+    pub fn ended(&self) -> String {
         self.one("select end_kind || ': ' || coalesce(answer, error) from requests order by id desc limit 1")
     }
-    fn policies(&self) -> String {
+    pub fn policies(&self) -> String {
         self.one("select group_concat(action || ' ' || policy, ' | ') from (select * from calls order by id)")
     }
     /// The secret stands nowhere: prompts, questions, events, history, workflows, command lines.
-    fn no_secret(&self) {
+    pub fn no_secret(&self) {
         let h = &self.web.h.0;
         let mut texts: Vec<(String, String)> = self.events.try_iter().map(|e| ("event".into(), format!("{:?}", e.without(&self.hub.vault)))).collect();
         let mut look = vec![h.join("data")];
@@ -385,5 +385,30 @@ fn a_button_that_was_disabled_may_be_pressed_after_the_field_is_filled() {
     w.finish();
     assert_eq!(w.file("calls").matches("click @e4").count(), 1, "{}", w.policies());
     // Pressed once, it is not pressed again without a look.
+    assert_eq!(w.policies().matches("page.click not run: repeated call").count(), 1, "{}", w.policies());
+}
+
+#[test]
+fn a_disabled_button_may_be_pressed_later_also_when_it_worked_on_the_page_before() {
+    let [a, b] = opened();
+    let next = || call("page.click", &[("element", "e4")]);
+    let look = call("tabs.get", &[("tab", "b1"), ("what", "elements"), ("match", "x")]);
+    let calls = [a, b, next(), look, next(), call("ask", &[("question", "Which city?")]), fill("e2 = Lakeside"), next(), next(), reply("Done.")];
+    let (mut w, _) = start(&[], &calls, &["all"]);
+    let page = w.web.h.0.join("page");
+    let id = w.push("Fill in https://tea.example/ for me");
+    let wait = |w: &mut World, done: &dyn Fn(&World) -> bool| {
+        let t = Instant::now();
+        while !done(w) && t.elapsed() < Duration::from_secs(20) {
+            w.run();
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    };
+    fs::write(w.web.h.0.join("then.click"), FORM.replace("[ref=e4]", "[disabled, ref=e4]")).unwrap();
+    wait(&mut w, &|w| !w.hub.asks.list().is_empty());
+    fs::write(&page, FORM).unwrap();
+    answer(&mut w, id, "claude", "Lakeside");
+    w.finish();
+    assert_eq!(w.file("calls").matches("click @e4").count(), 2, "{}", w.policies());
     assert_eq!(w.policies().matches("page.click not run: repeated call").count(), 1, "{}", w.policies());
 }

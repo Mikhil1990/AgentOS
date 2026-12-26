@@ -541,6 +541,13 @@ pub fn declares(t: &str) -> bool {
     has(t, &["confirm", "declar", "consent", "agree", "certify", "accept", "acknowledge", "terms", "privacy", "data protection", "true and", "have read", "marketing", "newsletter", "sharing", "share my", "job alert", "einverstanden", "bestätig", "zustimm", "datenschutz", "akzept", "einwillig", "send it", "submit", "absenden"])
 }
 
+/// A button that sends a form, or gives something in the user's name. By its words, so one with other words is not found.
+pub fn sends(label: &str) -> bool {
+    let w: Vec<String> = label.split(|c: char| !c.is_alphanumeric()).map(str::to_lowercase).collect();
+    let l = ["send", "submit", "apply", "finish", "complete", "confirm", "order", "buy", "pay", "purchase", "book", "publish", "post", "register", "absenden", "abschicken", "senden", "einreichen", "bewerben", "bestellen", "kaufen", "bezahlen", "buchen", "registrieren", "envoyer", "soumettre", "postuler"];
+    declares(label) || w.iter().any(|w| l.contains(&w.as_str())) && !w.iter().any(|w| ["filter", "filters", "code"].contains(&w.as_str()))
+}
+
 /// Something that is good only once, or that this program never fills in.
 fn never(t: &str) -> bool {
     let code = has(t, &["code", "captcha", "one-time", "otp"]) && !has(t, &["postal", "post code", "postcode", "zip", "country code", "country_code", "area code", "dial", "pin code", "pincode"]);

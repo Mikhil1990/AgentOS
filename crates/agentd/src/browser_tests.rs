@@ -29,6 +29,7 @@ case "$1 $2" in
   "tab new") case "$4" in *slow*) sleep 60 ;; *nosuch*) no "Navigation failed: net::ERR_NAME_NOT_RESOLVED" ;; *home*) no "Navigation failed: Error: NS_ERROR_PROXY_CONNECTION_REFUSED" ;; *) say '{"tabId":"t2"}' ;; esac ;;
   "network requests") say "$(cat "$D/requests")" ;;
   "snapshot "*) say "$(cat "$D/page")" ;;
+  "click "*) for f in "$D"/then.*; do [ -f "$f" ] && mv "$f" "$D/page"; break; done; say '{}' ;;
   "get text") say "{\"text\":\"$(cat "$D/label" 2>/dev/null)\"}" ;;
   "eval document.querySelector"*) say "$(cat "$D/results")" ;;
   "eval "*) say '{"result":"visible"}' ;;

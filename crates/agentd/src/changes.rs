@@ -134,6 +134,17 @@ impl Op {
         matches!(self, Op::Web(Web::Act { spot, act }) if matches!(act, Act::Type { submit: true, .. }) || matches!(act, Act::Click) && ["button", "submit"].contains(&spot.role.as_str()))
     }
 
+    /// The button that sends a form for good, or Enter in a field that is no search. The user says yes to it each time,
+    /// also after "Allow all" (D105).
+    pub fn sends(&self) -> bool {
+        let search = |l: &str| ["search", "find", "such", "recherche", "query"].iter().any(|w| l.to_lowercase().contains(w));
+        match self {
+            Op::Web(Web::Act { spot, act: Act::Type { submit: true, .. } }) => !search(&spot.label),
+            Op::Web(Web::Act { spot, act: Act::Click }) => self.presses() && crate::vault::sends(&spot.label),
+            _ => false,
+        }
+    }
+
     /// How the undo of the draft or event begins that is gone after this (see `Undo::to_text`).
     pub fn ends(&self) -> Option<String> {
         let line = |v: &[&str]| v.iter().map(|s| escape(s) + "\n").collect::<String>();

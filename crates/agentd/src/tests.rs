@@ -983,7 +983,7 @@ fn what_was_pressed_before_a_request_broke_off() {
         r.change_runs(n).unwrap();
         if let Some((page, to, fields)) = end {
             r.change_end(n, "done", "", None).unwrap();
-            r.event(Some(id), crate::goes_on::PAGE, &crate::goes_on::Led { page: page.into(), to: to.into(), fields }.to_text(c)).unwrap();
+            r.event(Some(id), crate::goes_on::PAGE, &crate::goes_on::Led { page: page.into(), to: to.into(), fields, ..Default::default() }.to_text(c)).unwrap();
         }
     };
     let pressed = |r: &crate::record::Record| r.before(id).unwrap().unwrap().pressed;

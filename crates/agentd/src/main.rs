@@ -19,6 +19,7 @@ mod dates;
 mod docs;
 mod edits;
 mod formula;
+mod forms;
 mod goes_on;
 mod guard;
 mod html;
@@ -392,7 +393,8 @@ impl Service {
             let rec = lock(&self.hub.record);
             let ((n, good, wrong), again, steps) = (rec.uses(&w.name)?, rec.last_wrong(&w.name)?, w.steps_text());
             let asks = w.asks.into_iter().map(|a| (a.kept().unwrap_or_default().to_string(), a)).map(|(kept, a)| (a.name, a.question, a.options, kept)).collect();
-            Ok((w.name, w.title, w.when, steps, n, good, wrong, w.state.word().into(), asks, again))
+            let title = if w.form.as_ref().is_some_and(|f| !f.finished) { format!("{} (not finished)", w.title) } else { w.title };
+            Ok((w.name, title, w.when, steps, n, good, wrong, w.state.word().into(), asks, again))
         };
         self.hub.workflows.all(&self.vocab, &claude::MAY).into_iter().map(row).collect::<Result<_, String>>().map_err(oops)
     }

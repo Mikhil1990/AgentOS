@@ -125,7 +125,7 @@ fn plain(t: &str) -> String {
 }
 
 /// FNV-1a: the same in each version of the program.
-fn mark(label: &str) -> String {
+pub fn mark(label: &str) -> String {
     let h = plain(label).bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
     format!("{h:016x}")
 }
@@ -422,7 +422,7 @@ impl Trail {
         let given = self.given_next.contains(&m);
         if on && !back {
             let head = |o: &Outline| o.headings.first().cloned().unwrap_or_default();
-            self.led.push(crate::goes_on::Led { page: head(before), to: head(after), fields: after.items.iter().any(is_field) });
+            self.led.push(crate::goes_on::Led { page: head(before), to: head(after), fields: after.items.iter().any(is_field), host: host.into(), sends: crate::vault::sends(button) });
         }
         store.change(host, |s| {
             if on && !back {

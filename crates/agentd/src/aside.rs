@@ -34,7 +34,7 @@ pub const FAILED: &str = "ask: yes, but it failed";
 /// The user said "Allow all" earlier in this request (D98).
 pub const ALL: &str = "ask: not again, all is allowed";
 /// Stands beside the button for it.
-const ALL_MEANS: &str = "“Allow all” holds until this request ends. Clicks, forms, files, mails and texts sent to Anthropic then go on without a question, also where there is no undo. Only a new folder, your saved password, a secret value for a new site, and a box that confirms something in your name still ask.";
+const ALL_MEANS: &str = "“Allow all” holds until this request ends. Clicks, forms, files, mails and texts sent to Anthropic then go on without a question, also where there is no undo. Only a new folder, your saved password, a secret value for a new site, a box that confirms something in your name, and the button that sends a form still ask.";
 const LOOK: Duration = Duration::from_millis(50);
 
 /// What the agent thread and the change threads share.
@@ -623,7 +623,7 @@ impl Hub {
             rows.insert(0, row("Careful", visible(&format!("This confirms in your name: {}", l.join(" and ")), false)));
         }
         let question = approval::text(&plan.title, &rows, &plan.texts, &w.text, &w.program);
-        let secret = plan.op.gives_password() || again || !new.is_empty() || !declared.is_empty();
+        let secret = plan.op.gives_password() || again || !new.is_empty() || !declared.is_empty() || plan.op.sends();
         let yes = if w.all_allowed() && !secret { ALL } else { "ask: yes" };
         let row = self.rec().change(id, w.call, &w.action, &args_json(&w.args), &plan.target, &question)?;
         waits();

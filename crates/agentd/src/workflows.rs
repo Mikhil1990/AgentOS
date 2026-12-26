@@ -69,9 +69,10 @@ pub struct Ask {
 }
 
 impl Ask {
-    /// The answer that the user wants to be used always.
+    /// The answer that the user wants to be used always. A declaration, a consent and the yes to send are
+    /// given each time anew, whatever the file says.
     pub fn kept(&self) -> Option<&str> {
-        Some(self.answer.as_str()).filter(|a| self.keep == Keep::Always && !a.is_empty())
+        Some(self.answer.as_str()).filter(|a| self.keep == Keep::Always && !a.is_empty() && !crate::vault::declares(&self.question))
     }
 
     pub fn set(&mut self, answer: &str) {
@@ -135,6 +136,21 @@ pub struct Workflow {
     pub learned: String,
     #[serde(default)]
     pub state: State,
+    /// Only for a web form (D105).
+    #[serde(default)]
+    pub form: Option<Form>,
+}
+
+/// Which form it is, and how far it is known.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Form {
+    pub site: String,
+    /// The marks of the pages that were finished.
+    #[serde(default)]
+    pub pages: Vec<String>,
+    /// It was filled in to its end and sent. A file that does not say it is not finished.
+    #[serde(default)]
+    pub finished: bool,
 }
 
 #[derive(Deserialize)]
@@ -183,7 +199,13 @@ impl Workflow {
         if !(1..=MAX_STEPS).contains(&self.steps.len()) || self.inputs.len() > 8 || self.examples.len() > 8 || self.problems.len() > 8 {
             return Err("it has too many or too few parts".into());
         }
-        if self.asks.len() > MAX_ASKS || self.asks.iter().any(|a| a.options.len() > MAX_OPTIONS) {
+        if let Some(f) = &self.form {
+            let host = !f.site.is_empty() && f.site.chars().all(|c| c.is_ascii_alphanumeric() || "-.:[]".contains(c));
+            if !host || f.pages.len() > 100 || f.pages.iter().any(|p| p.len() != 16 || !p.bytes().all(|b| b.is_ascii_hexdigit())) {
+                return Err("what it says about the form is not readable".into());
+            }
+        }
+        if self.asks.len() > if self.form.is_some() { crate::forms::MAX_ASKS } else { MAX_ASKS } || self.asks.iter().any(|a| a.options.len() > MAX_OPTIONS) {
             return Err("it asks too much".into());
         }
         for (i, a) in self.asks.iter().enumerate() {
@@ -282,13 +304,33 @@ impl Workflow {
         }
         o += &format!("check: {}\n", json_str(&self.check));
         list(&mut o, "problems", &self.problems);
-        o + &format!("learned: {}\n# new, checked (you marked it good) or paused (it is not used)\nstate: {}\n", json_str(&self.learned), self.state.word())
+        let form = self.form.as_ref().map_or(String::new(), |f| format!("# finished: false = nobody has done this form to its end yet\nform:\n  site: {}\n  finished: {}\n  pages: [{}]\n", json_str(&f.site), f.finished, f.pages.iter().map(|p| json_str(p)).collect::<Vec<_>>().join(", ")));
+        o + &format!("learned: {}\n# new, checked (you marked it good) or paused (it is not used)\nstate: {}\n{form}", json_str(&self.learned), self.state.word())
+    }
+
+    /// For a form: the loop, how far it is known, and the answers.
+    fn form_block(&self, f: &Form, said: &[String]) -> String {
+        let mut o = format!("WORKFLOW\nThe form at {} was filled in this way before.\n{}", f.site, crate::forms::WAY);
+        if !f.finished {
+            o += &format!("\nNOT FINISHED: only the first {} pages of it were ever done. This program tells you when you are past them. Then call ask before you do anything else there.", f.pages.len());
+        }
+        let l: String = self.asks.iter().zip(said).map(|(a, t)| format!("\n- {} {}", a.question, if t.is_empty() { "It stands in REQUEST.".into() } else { one_line(t) })).collect();
+        if l.is_empty() { o } else { format!("{o}\nAnswers of the user, for the fields that ask for exactly this:{l}") }
+    }
+
+    /// Which steps are done again for each page of a form.
+    fn again(&self) -> Option<(usize, usize)> {
+        self.form.as_ref()?;
+        let at = |a: &str| self.steps.iter().position(|s| s.action == a);
+        at(crate::forms::LOOP.0).zip(at(crate::forms::LOOP.1)).filter(|(a, b)| a < b)
     }
 
     pub fn steps_text(&self) -> String {
+        let again = self.again();
         let step = |(i, s): (usize, &Step)| {
             let args: String = s.args.0.iter().map(|(k, v)| format!(" {k}={}", json_str(&v.to_string()))).collect();
-            format!("{}. {}{args}{}", i + 1, s.action, if s.note.is_empty() { String::new() } else { format!(" - {}", s.note) })
+            let head = if again.is_some_and(|(a, _)| a == i) { format!("Steps {} to {}: again for each page of the form.\n", i + 1, again.map_or(0, |x| x.1 + 1)) } else { String::new() };
+            format!("{head}{}. {}{args}{}", i + 1, s.action, if s.note.is_empty() { String::new() } else { format!(" - {}", s.note) })
         };
         self.steps.iter().enumerate().map(step).collect::<Vec<_>>().join("\n")
     }
@@ -296,6 +338,9 @@ impl Workflow {
     /// What the local model gets, before the request. `said` are the answers to `asks`, in their order;
     /// an empty one stands in the request.
     pub fn block(&self, said: &[String]) -> String {
+        if let Some(f) = &self.form {
+            return self.form_block(f, said);
+        }
         let mut w = self.clone();
         let known: Vec<(String, String)> = self.asks.iter().zip(said).filter(|(_, t)| !t.is_empty()).map(|(a, t)| (format!("<{}>", a.name), one_line(t))).collect();
         for (_, v) in w.steps.iter_mut().flat_map(|s| &mut s.args.0) {
@@ -320,6 +365,12 @@ impl Workflow {
     }
 }
 
+/// What was written for it by a person or a model. Not the steps, which are ours for a form.
+pub fn texts(w: &Workflow) -> Vec<&String> {
+    let asks = w.asks.iter().flat_map(|a| [&a.name, &a.question, &a.answer].into_iter().chain(&a.options));
+    [&w.title, &w.when, &w.check].into_iter().chain(&w.examples).chain(&w.problems).chain(asks).collect()
+}
+
 /// The area of some actions. Most requests look for a file first, so `files` counts only alone.
 fn area<'a>(actions: impl Iterator<Item = &'a str>) -> &'a str {
     let mut found = "other";
@@ -337,13 +388,14 @@ fn area<'a>(actions: impl Iterator<Item = &'a str>) -> &'a str {
 pub fn near(mut there: Vec<Workflow>, conv: &[Msg]) -> Vec<Workflow> {
     let calls: Vec<String> = conv.iter().filter(|m| m.role == Role::Model).filter_map(|m| parse::parse(&m.text, Format::B)).map(|c| c.action).collect();
     let here = area(calls.iter().map(String::as_str));
-    there.retain(|w| w.area() == here);
+    // A form is written by the program (D105).
+    there.retain(|w| w.area() == here && w.form.is_none());
     there
 }
 
 /// What can give a private text away: addresses, file names, numbers of two digits and more, and each
 /// run of four words, all in one way of writing.
-fn marks(t: &str) -> Vec<String> {
+pub fn marks(t: &str) -> Vec<String> {
     let t = t.to_lowercase();
     let mut out = Vec::new();
     for w in t.split(|c: char| c.is_whitespace() || "\"“”‘’`<>()[]{},;|".contains(c)) {
@@ -369,7 +421,7 @@ fn marks(t: &str) -> Vec<String> {
     out
 }
 
-fn one_line(t: &str) -> String {
+pub fn one_line(t: &str) -> String {
     t.split(['\n', '\r', '\t', ' ']).filter(|p| !p.is_empty()).collect::<Vec<_>>().join(" ")
 }
 
@@ -483,7 +535,8 @@ fn read(p: &Path) -> Result<Workflow, String> {
 
 /// The question to the local model: which workflow fits?
 pub fn choice(list: &[Workflow], request: &str) -> String {
-    let line = |(i, w): (usize, &Workflow)| format!("{}. {}. For: {} Examples: {}", i + 1, w.title.trim_end_matches('.'), w.when, w.examples.join(" | "));
+    let only = |w: &Workflow| w.form.as_ref().map_or(String::new(), |f| format!(" Only the site {}.", f.site));
+    let line = |(i, w): (usize, &Workflow)| format!("{}. {}. For: {}{} Examples: {}", i + 1, w.title.trim_end_matches('.'), w.when, only(w), w.examples.join(" | "));
     let lines: Vec<_> = list.iter().take(MAX_CHOICE).enumerate().map(line).collect();
     format!("SAVED WORKFLOWS\n{}\n\nREQUEST\n{request}\n\nDo not do the request now. Which saved workflow is for requests of this kind? Your call is reply, and its text is only the number, or 0 if none fits.", lines.join("\n"))
 }

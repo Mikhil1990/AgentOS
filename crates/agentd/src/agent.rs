@@ -1,6 +1,7 @@
 //! One request from start to end: state summary, model turns, read actions, answer. Everything goes
 //! into the record as it happens (D63).
 
+use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -20,6 +21,7 @@ use crate::changes::{OPEN_FOUND, Undo};
 use crate::claude::{self, Claude};
 use crate::clock::{self, Clock};
 use crate::config::Config;
+use crate::forms;
 use crate::goes_on;
 use crate::llama::{self, Llama, LoadError};
 use crate::queue::Job;
@@ -66,6 +68,10 @@ const REFUSED: &str = "No workflow was saved, because you refused a step and the
 const IN_PARTS: &str = "No workflow was saved, because this request was done in parts. What was learned about the pages is saved.";
 const FOUND: &str = "allow: found by the search that the user allowed";
 const SAVED_ASK: &str = "asked by the service for the saved workflow";
+/// The user did not say yes to a step of a form whose workflow is saved already.
+const FORM_REFUSED: &str = "The workflow of this form stays as it is, because you refused a step and the request ended there.";
+/// The saved way ends on this page (D105).
+const PAST: &str = "The saved workflow ends here: nobody has done this page or what comes after it. Before anything else on it call ask: say which page this is and what you would do there, and let the user decide.";
 /// One step of Claude, and the writing of a workflow.
 const CLAUDE_STEP: Duration = Duration::from_secs(120);
 /// In the record: the call was a question to the user.
@@ -130,6 +136,16 @@ struct Lesson {
     private: Vec<String>,
     /// But these addresses it may name.
     sites: Vec<String>,
+    /// Its workflow is one of a form, and is written already: only the words are missing.
+    form: Option<FormLesson>,
+}
+
+struct FormLesson {
+    name: String,
+    request: String,
+    strict: Vec<String>,
+    seen: forms::Seen,
+    mine: HashSet<String>,
 }
 
 /// An action of an earlier request.
@@ -148,8 +164,8 @@ struct Running {
     /// Each call with the place of its result in `conv`; true = a change that the user was asked about.
     made: Vec<(String, Vec<(String, String)>, usize, bool)>,
     /// What was pressed since a page was last read. The same button is there on each page of a long
-    /// form, so only these are repeats (D100).
-    pressed: Vec<Vec<(String, String)>>,
+    /// form, so only these are repeats (D100). true = the user was asked, so it was really pressed.
+    pressed: Vec<(Vec<(String, String)>, bool)>,
     /// The user said no to a change: no other way is tried (D35).
     denied: bool,
     /// Unreadable answers of the model in a row.
@@ -200,6 +216,21 @@ struct Running {
     /// Said that no page can be read, because of the keyring.
     blind_said: bool,
     new_keys: Arc<Mutex<Vec<String>>>,
+    /// The pages of a form that it finished, and those of the requests before it.
+    led: Vec<goes_on::Led>,
+    /// The saved workflow of the form that it fills in.
+    form: Option<String>,
+    /// That workflow is not finished: its pages. After them the user is asked.
+    known: Option<Vec<String>>,
+    /// It is past them, and the user was not asked yet.
+    past: bool,
+    /// Questions of Claude that a workflow of a form can ask before the start.
+    asks: Vec<workflows::Ask>,
+    /// The private results that are no web pages, and what the pages showed.
+    strict: Vec<String>,
+    seen: forms::Seen,
+    /// It filled in fields. A search box or a list of results with "Next" is no form.
+    filled: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -542,6 +573,7 @@ impl Agent {
         }
         let mut r = self.fresh(job, program, Vec::new());
         r.first_try = w.state == Marked::New;
+        self.uses_form(&mut r, &w);
         self.from_vault(&mut r, &mut w);
         // The service asks, so it does not depend on the model.
         let open: Vec<_> = w.asks.iter().filter(|a| a.kept().is_none()).map(|a| (a.question.clone(), a.options.clone())).collect();
@@ -609,14 +641,16 @@ impl Agent {
         let left = Duration::from_secs(if job.claude { self.cfg.claude_seconds } else { self.cfg.max_seconds });
         let mut trail = crate::sites::Trail::default();
         [self.hub.signer.get(), signer::computer()].iter().for_each(|n| trail.private(n));
-        Running { trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, new_keys: Arc::default() }
+        Running { trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, new_keys: Arc::default(), led: Vec::new(), form: None, known: None, past: false, asks: Vec::new(), strict: Vec::new(), seen: forms::Seen::default(), filled: false }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
     /// always, so the server can reuse that. No clear answer = none.
     fn choose(&mut self, id: i64, text: &str, cancel: &AtomicBool) -> Result<Option<(i64, Workflow)>, Stop> {
         let mut list = self.workflows();
-        list.retain(|w| w.state != Marked::Paused);
+        // The workflow of a form is only for its own site.
+        let sites = forms::sites_in(text);
+        list.retain(|w| w.state != Marked::Paused && w.form.as_ref().is_none_or(|f| sites.contains(&f.site.to_lowercase())));
         if list.is_empty() {
             return Ok(None);
         }
@@ -673,8 +707,20 @@ impl Agent {
         r.tabs.extend(tab.clone());
         // Text of strangers was read before, and the model wrote its questions after that.
         (r.read, r.went_on, r.pressed_before) = (true, true, Arc::new(b.pressed.clone()));
+        let host = crate::browser::address(&b.url).map(|a| a.host).unwrap_or_default();
+        r.led = std::mem::take(&mut b.led).into_iter().map(|l| if l.host.is_empty() { goes_on::Led { host: host.clone(), ..l } } else { l }).collect();
+        let used = self.rec().workflow_of(old)?.filter(|_| !r.job.claude).and_then(|(n, _)| self.workflows().into_iter().find(|w| w.name == n && w.form.is_some()));
+        let mut way = b.block(tab.as_deref());
+        if let Some(mut w) = used {
+            self.rec().workflow(r.job.id, &w.name)?;
+            self.uses_form(r, &w);
+            // Its questions were answered in the first part; the answers stand in `way`.
+            w.asks.clear();
+            way = format!("{}\n\n{way}", w.block(&[]));
+        }
         self.emit(Event::Step(r.job.id, 0, "note", format!("Goes on with the request that broke off. {}", if tab.is_some() { "Its page is still open." } else { "Its page has to be opened again." })));
-        Ok(Some(b.block(tab.as_deref())))
+        self.is_past(r);
+        Ok(Some(way))
     }
 
     /// One step of Claude, recorded like one of the local model.
@@ -691,11 +737,115 @@ impl Agent {
         })
     }
 
+    fn uses_form(&self, r: &mut Running, w: &Workflow) {
+        if let Some(f) = &w.form {
+            r.form = Some(w.name.clone());
+            r.known = (!f.finished).then(|| f.pages.clone());
+        }
+    }
+
+    /// Is the page that is open now after the known ones? True only the first time.
+    fn is_past(&self, r: &mut Running) -> bool {
+        let Some((l, known)) = r.led.last().zip(r.known.as_ref()) else { return false };
+        let past = !known.contains(&crate::sites::mark(&l.to)) || forms::way(&r.led).0.len() >= known.len();
+        if past {
+            (r.past, r.known) = (true, None);
+        }
+        past
+    }
+
+    /// Words that are the user's own: the name, the address and the like.
+    fn mine(&self) -> HashSet<String> {
+        let own = |k: &str| ["name", "mail", "street", "address", "city", "state", "phone", "mobile", "github", "linkedin", "website", "employer", "company"].iter().any(|w| k.contains(w));
+        let l = self.hub.vault.all().into_iter().filter(|e| !e.secret && own(&e.key)).map(|e| e.value);
+        let words = l.chain([self.hub.signer.get(), signer::computer()]).collect::<Vec<_>>().join(" ").to_lowercase();
+        words.split(|c: char| !c.is_alphanumeric()).filter(|w| w.chars().count() > 2).map(str::to_string).collect()
+    }
+
+    /// Writes down which form this is and how far it is known, after each finished page (D105). Claude's work
+    /// makes a new workflow; what the local model finishes only completes one. `end` = the request is over.
+    fn keep_form(&self, r: &mut Running, end: bool) -> Result<(), String> {
+        let Some(site) = r.led.first().map(|l| l.host.clone()).filter(|h| !h.is_empty()) else { return Ok(()) };
+        let (pages, sent) = forms::way(&r.led);
+        let there: Vec<Workflow> = self.workflows();
+        let old = r.form.as_ref().and_then(|n| there.iter().find(|w| w.name == *n)).or_else(|| forms::same(&there, &site, &pages)).cloned();
+        if old.is_none() && !(r.job.claude && r.filled) {
+            return Ok(());
+        }
+        let is_new = old.is_none();
+        let day = self.clock.minute(clock::now());
+        let mut w = old.unwrap_or_else(|| Workflow { learned: format!("from Claude, request {}, {day}", r.job.id), ..forms::new(&site, pages.clone(), &there) });
+        let mine = self.mine();
+        let strict: Vec<String> = r.strict.iter().chain(&r.said).cloned().collect();
+        let private = forms::Private { strict: &strict, seen: &r.seen, mine: &mine, site: &site };
+        let values: Vec<(String, String)> = self.hub.vault.all().into_iter().filter(|e| !e.secret).map(|e| (e.key, e.value)).collect();
+        let mut asks = Vec::new();
+        for a in &r.asks {
+            let a = workflows::Ask { question: self.hub.vault.hide(&forms::keyed(&a.question, &values)), ..a.clone() };
+            // An answer that is always used is the user's own wish, so it stays.
+            if private.check(&[vec![a.name.replace('_', " "), a.question.clone()], a.options.clone()].concat()).is_ok() {
+                asks.push(a);
+            }
+        }
+        let mut grown = forms::grow(&mut w, &pages, &asks, end && sent && !r.refused);
+        if end && r.job.claude && !r.refused && w.state == Marked::Paused {
+            // Claude did it again after a wrong answer.
+            (w.state, w.learned, grown) = (Marked::New, format!("from Claude, request {}, {day}", r.job.id), true);
+        }
+        for a in asks.iter().filter(|a| a.kept().is_some()) {
+            w.asks.iter_mut().filter(|b| b.name == a.name).for_each(|b| b.set(&a.answer));
+        }
+        w.check(&self.vocab, &claude::MAY)?;
+        if is_new {
+            self.hub.workflows.save(&mut w, clock::now())?;
+            self.emit(Event::Step(r.job.id, r.step, "note", "What is known of this form is saved as a workflow, not finished yet.".into()));
+        } else if grown || asks.iter().any(|a| a.kept().is_some()) {
+            self.hub.workflows.update(&w.name.clone(), |x| *x = w.clone())?;
+        }
+        if r.form.is_none() {
+            self.rec().workflow(r.job.id, &w.name)?;
+            r.form = Some(w.name);
+        }
+        Ok(())
+    }
+
+    /// The words for the workflow of a form. It is there already, so without them it stays as the program wrote it.
+    fn learn_form(&self, id: i64, step: u32, f: FormLesson) {
+        let Some(c) = self.claude.clone() else { return };
+        let Some(w) = self.workflows().into_iter().find(|w| w.name == f.name) else { return };
+        let hub = self.hub.clone();
+        std::thread::spawn(move || {
+            let site = w.form.as_ref().map(|f| f.site.clone()).unwrap_or_default();
+            let values: Vec<(String, String)> = hub.vault.all().into_iter().filter(|e| !e.secret).map(|e| (e.key, e.value)).collect();
+            let lesson = forms::lesson(&w, &forms::keyed(&f.request, &values));
+            let try_it = |n: u32, prompt: &str| -> Result<Workflow, String> {
+                let (_, r) = said(&hub, &c, id, n, forms::WRITE, prompt, CLAUDE_STEP, &AtomicBool::new(false))?;
+                let t = r.map_err(|e| format!("Claude did not answer ({e:?})"))?;
+                let new = forms::worded(&w, &hub.vault.hide(&forms::keyed(&t.content, &values)))?;
+                new.check(&vocab()?, &claude::MAY)?;
+                forms::Private { strict: &f.strict, seen: &f.seen, mine: &f.mine, site: &site }.check(&forms::written(&new))?;
+                Ok(new)
+            };
+            let new = try_it(step + 1, &lesson).or_else(|why| try_it(step + 2, &format!("{lesson}\n\nYour last answer was not taken: {why}. Write it again.")));
+            let done = w.form.as_ref().is_some_and(|f| f.finished);
+            let state = if done { "The local model uses it from now on for this form." } else { "It is not finished: the form was not done to its end." };
+            let text = match new.and_then(|n| hub.workflows.update(&w.name, |x| (x.title, x.when, x.examples, x.asks) = (n.title.clone(), n.when.clone(), n.examples.clone(), n.asks.clone())).map(|_| n.title)) {
+                Ok(title) => format!("Saved the workflow \"{title}\". {state}"),
+                Err(why) => format!("Saved the workflow \"{}\" in my own words, because those of Claude were not good: {why}. {state}", w.title),
+            };
+            let _ = guard(&hub.record).event(Some(id), "workflow", &text);
+            let _ = hub.events.send(Event::Step(id, 0, "workflow", text));
+        });
+    }
+
     /// Claude writes down how it did the request. The user has the answer already, so this runs beside
     /// the next request.
     fn learn(&self, l: Lesson) {
         let Some(c) = self.claude.clone() else { return };
-        let Lesson { id, steps: step, conv, answers, private, sites } = l;
+        let Lesson { id, steps: step, conv, answers, private, sites, form } = l;
+        if let Some(f) = form {
+            return self.learn_form(id, step, f);
+        }
         let (hub, there, now) = (self.hub.clone(), workflows::near(self.workflows(), &conv), clock::now());
         let day = self.clock.minute(now);
         std::thread::spawn(move || {
@@ -792,6 +942,18 @@ impl Agent {
         self.emit(Event::Step(r.job.id, r.step, "question", text.clone()));
         if r.job.claude {
             r.answers.push((text.clone(), Answer::default()));
+            let key = match &r.key {
+                Some(Key::Normal(k)) => Some(k.as_str()),
+                _ => None,
+            };
+            let ask = forms::asked(text.lines().next().unwrap_or(""), &options, key);
+            r.asks.extend(ask.map(|a| workflows::Ask { asked: r.answers.len(), ..a }));
+        }
+        if std::mem::take(&mut r.past) {
+            // What was held back may be done now.
+            let conv = &r.conv;
+            r.made.retain(|m| !conv[m.2].text.contains(&PAST[..40]));
+            r.pressed.clear();
         }
         let card = match &r.key {
             // Its window writes the value straight into the keyring; here the key stands in place of the choices.
@@ -831,6 +993,13 @@ impl Agent {
         }
         if let Some(q) = r.answers.last_mut() {
             q.1 = a.clone();
+        }
+        // An answer that is in My data now is not asked again, so the workflow needs no question for it.
+        let n = r.answers.len();
+        if matches!(&key, Some(Key::Normal(k)) if self.hub.vault.get(k).is_some()) {
+            r.asks.retain(|q| q.asked != n);
+        } else if let Some(q) = r.asks.last_mut().filter(|q| a.1 && r.job.claude && q.asked == n) {
+            q.set(&a.0);
         }
         let answer = a.0.as_str();
         let said = if answer.is_empty() { YOU_DECIDE } else { answer };
@@ -909,7 +1078,7 @@ impl Agent {
 
     /// A value that the user gave as an answer, and that the model then wrote into a field, is saved under
     /// the name of the field. For a model that gave no key with its question.
-    fn learn_values(&self, r: &Running, args: &[(String, String)]) {
+    fn learn_values(&self, r: &mut Running, args: &[(String, String)]) {
         for (h, v) in crate::actions::fields(args) {
             let same = |a: &String| a.trim().eq_ignore_ascii_case(v.trim());
             if v.contains(WORD) || !r.said.iter().any(same) || self.hub.vault.key_for(&v).is_some() {
@@ -919,6 +1088,8 @@ impl Agent {
             let key = vault::slug(&s.label);
             if vault::may_save(&s.label, &key) && !crate::browser::id_number(&s.label) && self.hub.vault.get(&key).is_none() {
                 self.save_value(r, &key, &v);
+                // So a workflow finds the answer there.
+                r.asks.iter_mut().filter(|a| a.name.starts_with(&key)).for_each(|a| a.name = key.clone());
             }
         }
     }
@@ -931,6 +1102,13 @@ impl Agent {
         }
         let Change { call, id: call_id, tokens, .. } = c;
         let change = is_change(&call.action);
+        let led = std::mem::take(&mut guard(&r.trail).led);
+        led.iter().try_for_each(|l| self.rec().event(Some(r.job.id), goes_on::PAGE, &l.to_text(call_id)))?;
+        let on = !led.is_empty();
+        r.led.extend(led);
+        if on && self.is_past(r) {
+            d.shown.hint = Some([PAST, d.shown.hint.as_deref().unwrap_or("")].join(" ").trim().to_string());
+        }
         let (out, full, policy) = (d.shown, d.full, d.policy);
         r.denied |= change && out.error.as_deref() == Some("denied");
         r.read |= out.ok;
@@ -959,12 +1137,9 @@ impl Agent {
             "tabs.get" if out.ok => r.pressed.clear(),
             // The next page came with the answer.
             "page.click" if out.ok && claude::has_page(&call.action, &out) => r.pressed.clear(),
-            "page.click" if policy != STALE => r.pressed.push(call.args.clone()),
+            "page.click" if policy != STALE => r.pressed.push((call.args.clone(), policy.starts_with("ask"))),
             // A button that was disabled was never pressed: after its missing field is filled it may be.
-            "page.fill" | "page.type" if out.ok => {
-                let made = &r.made;
-                r.pressed.retain(|p| made.iter().any(|m| m.0 == "page.click" && m.1 == *p && m.3));
-            }
+            "page.fill" | "page.type" if out.ok => r.pressed.retain(|p| p.1),
             _ => {}
         }
         if policy != STALE {
@@ -978,6 +1153,12 @@ impl Agent {
             // Not the public pages.
             if guard(&r.sent).get(&shown) == Some(&true) {
                 r.private.extend(claude::values(&to));
+                if ["web.", "tabs.", "page."].iter().any(|a| call.action.starts_with(a)) {
+                    let mine = self.mine();
+                    r.seen.add(&to, &mine);
+                } else {
+                    r.strict.extend(claude::values(&to));
+                }
             }
             shown
         } else {
@@ -985,9 +1166,11 @@ impl Agent {
             self.answer(&mut r.conv, &out)?
         };
         self.rec().call_end(call_id, policy, &shown, if full.is_empty() { &shown } else { &full })?;
-        let led = std::mem::take(&mut guard(&r.trail).led);
-        led.iter().try_for_each(|l| self.rec().event(Some(r.job.id), goes_on::PAGE, &l.to_text(call_id)))?;
+        if on && let Err(e) = self.keep_form(r, false) {
+            eprintln!("the workflow of a form: {e}");
+        }
         self.emit(Event::Step(r.job.id, r.step, "result", summary(&out)));
+        r.filled |= call.action == "page.fill" && (policy == crate::aside::ALL || policy.starts_with("ask: yes"));
         if call.action == "page.fill" && out.ok {
             self.learn_values(r, &call.args);
         }
@@ -1128,12 +1311,22 @@ impl Agent {
                     say += &o.split('|').map(|x| format!("\n• {}", x.trim())).collect::<String>();
                 }
                 self.rec().call_end(call_id, "allow", "", "")?;
-                if r.job.claude && r.refused {
+                if !r.led.is_empty() && call.action == "reply" && let Err(e) = self.keep_form(&mut r, true) {
+                    eprintln!("the workflow of a form: {e}");
+                }
+                if let Some(name) = r.form.clone().filter(|_| r.job.claude) {
+                    if r.refused {
+                        self.emit(Event::Step(id, 0, "workflow", FORM_REFUSED.into()));
+                    } else {
+                        let form = FormLesson { name, request: r.job.text.clone(), strict: r.strict.iter().chain(&r.said).cloned().collect(), seen: r.seen, mine: self.mine() };
+                        self.lesson = Some(Lesson { id, steps: n, conv: vec![], answers: vec![], private: vec![], sites: vec![], form: Some(form) });
+                    }
+                } else if r.job.claude && r.refused {
                     self.emit(Event::Step(id, 0, "workflow", REFUSED.into()));
                 } else if r.job.claude && r.went_on {
                     self.emit(Event::Step(id, 0, "workflow", IN_PARTS.into()));
                 } else if r.job.claude {
-                    self.lesson = Some(Lesson { id, steps: n, conv: r.conv, answers: r.answers, private: r.private, sites: r.sites });
+                    self.lesson = Some(Lesson { id, steps: n, conv: r.conv, answers: r.answers, private: r.private, sites: r.sites, form: None });
                 } else if r.first_try && call.action == "reply" {
                     self.emit(Event::Step(id, 0, "workflow", FIRST_TRY.into()));
                 }
@@ -1153,7 +1346,7 @@ impl Agent {
             // Only pages that this request opened.
             let other_tab = r.job.claude && ["tabs.get", "page.click", "page.type", "page.fill"].contains(&call.action.as_str()) && !self.actions.tab_in(&call.args).is_some_and(|t| r.tabs.contains(&t));
             let same = r.made.iter().filter(|(a, b, at, _)| *a == call.action && *b == call.args && (change || !is_cleared(&r.conv[*at]))).count();
-            let same = if call.action == "page.click" && same < SAME_CLICKS { r.pressed.iter().filter(|p| **p == call.args).count() } else { same }.min(2);
+            let same = if call.action == "page.click" && same < SAME_CLICKS { r.pressed.iter().filter(|p| p.0 == call.args).count() } else { same }.min(2);
             if same == 2 {
                 self.rec().call_end(call_id, "stopped: repeated call", "", "")?;
                 return Ok(Flow::End(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into() }));
@@ -1175,6 +1368,8 @@ impl Agent {
                 not_run("not run: no keyring", err("unavailable", Some(&format!("{why} Web pages cannot be used until then. Tell the user, and do not try again."))))
             } else if !in_web && call.action != "vault.get" && call.args.iter().any(|(_, v)| v.contains(WORD) && self.hub.vault.put(v).is_ok_and(|p| !matches!(p, vault::Put::Text(_)))) {
                 not_run("not run: a key in place of a value", err("invalid_arg", Some("vault:<key> works only in page.fill and page.type. Read a normal value with vault.get, and write the value itself here.")))
+            } else if r.past && ["page.fill", "page.type", "page.click"].contains(&call.action.as_str()) {
+                not_run("not run: after the known part of the form", err("failed", Some(PAST)))
             } else if other_tab {
                 not_run("not run: a tab that Claude did not open", err("not_found", Some("You may only use tabs that you opened with web.open for this request, and elements that tabs.get showed you there.")))
             } else if same == 1 {
@@ -1533,6 +1728,9 @@ fn summary(o: &Outcome) -> String {
 #[cfg(test)]
 #[path = "release_tests.rs"]
 mod release_tests;
+#[cfg(test)]
+#[path = "form_tests.rs"]
+mod form_tests;
 #[cfg(test)]
 #[path = "vault_tests.rs"]
 mod vault_tests;
