@@ -105,6 +105,11 @@ impl Op {
         matches!(self, Op::Web(Web::Fill { fields }) if fields.iter().any(|(_, a)| matches!(a, Act::Password)))
     }
 
+    /// Can it send a form?
+    pub fn presses(&self) -> bool {
+        matches!(self, Op::Web(Web::Act { spot, act }) if matches!(act, Act::Type { submit: true, .. }) || matches!(act, Act::Click) && ["button", "submit"].contains(&spot.role.as_str()))
+    }
+
     /// How the undo of the draft or event begins that is gone after this (see `Undo::to_text`).
     pub fn ends(&self) -> Option<String> {
         let line = |v: &[&str]| v.iter().map(|s| escape(s) + "\n").collect::<String>();

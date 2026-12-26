@@ -20,6 +20,7 @@ use crate::changes::{OPEN_FOUND, Undo};
 use crate::claude::{self, Claude};
 use crate::clock::{self, Clock};
 use crate::config::Config;
+use crate::goes_on;
 use crate::llama::{self, Llama, LoadError};
 use crate::queue::Job;
 use crate::signer;
@@ -60,6 +61,7 @@ const KEEP_LAST: usize = 20;
 const SHOWN_LAST: usize = 5;
 const FIRST_TRY: &str = "This saved workflow is new. Please check the answer, and mark it Good or Wrong.";
 const REFUSED: &str = "No workflow was saved, because you refused a step and the request ended there.";
+const IN_PARTS: &str = "No workflow was saved, because this request was done in parts. What was learned about the pages is saved.";
 const FOUND: &str = "allow: found by the search that the user allowed";
 const SAVED_ASK: &str = "asked by the service for the saved workflow";
 /// One step of Claude, and the writing of a workflow.
@@ -180,6 +182,9 @@ struct Running {
     refused: bool,
     /// What it did in web pages, for the notes (D102).
     trail: crate::sites::Shared,
+    /// It goes on from one that broke off: what was pressed there and may have sent something (D103).
+    pressed_before: Arc<Vec<String>>,
+    went_on: bool,
 }
 
 /// What a request waits for while it stands aside.
@@ -478,6 +483,12 @@ impl Agent {
         let state = render::state_block(&self.state_summary(&program));
         self.rec().input(id, &state, &format!("[{}]", self.tools.join(",")))?;
         self.need_model(&job.cancel)?;
+        if self.rec().went_on(id)?.is_some() {
+            let mut r = self.fresh(job, program, Vec::new());
+            let way = self.from_before(&mut r)?.unwrap_or_default();
+            r.conv = opening(&state, &way, &r.job.text);
+            return self.work(r);
+        }
         let Some((turn, w)) = self.choose(id, text, &job.cancel)? else {
             let conv = opening(&state, "", text);
             return self.work(self.fresh(job, program, conv));
@@ -536,7 +547,7 @@ impl Agent {
         let left = Duration::from_secs(if job.claude { self.cfg.claude_seconds } else { self.cfg.max_seconds });
         let mut trail = crate::sites::Trail::default();
         [self.hub.signer.get(), signer::computer()].iter().for_each(|n| trail.private(n));
-        Running { trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false }
+        Running { trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -576,7 +587,25 @@ impl Agent {
         self.rec().input(id, &state, &self.claude_may().join(","))?;
         self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the public web pages it reads go to Anthropic. Text from your files, your mail, your calendar and pages where you may be signed in goes there only when you say yes to it.".into()));
         let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &self.claude_may())? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
-        self.work(self.fresh(job, program, conv))
+        let mut r = self.fresh(job, program, conv);
+        if let Some(way) = self.from_before(&mut r)? {
+            r.conv[1].text = format!("{state}\n\n{way}\n\nREQUEST\n{}", r.job.text);
+        }
+        self.work(r)
+    }
+
+    /// For a request that goes on from one that broke off: what the model has to know (D103).
+    fn from_before(&mut self, r: &mut Running) -> Result<Option<String>, Stop> {
+        let old = self.rec().went_on(r.job.id)?;
+        let Some(old) = old else { return Ok(None) };
+        let Some(b) = self.rec().before(old)? else { return Ok(None) };
+        // Only if the same browser still runs. A new one has other names for its tabs.
+        let tab = b.tab.as_ref().filter(|t| self.actions.has_tab(t)).map(|t| self.actions.handle_for('b', t));
+        r.tabs.extend(tab.clone());
+        // Text of strangers was read before, and the model wrote its questions after that.
+        (r.read, r.went_on, r.pressed_before) = (true, true, Arc::new(b.pressed.clone()));
+        self.emit(Event::Step(r.job.id, 0, "note", format!("Goes on with the request that broke off. {}", if tab.is_some() { "Its page is still open." } else { "Its page has to be opened again." })));
+        Ok(Some(b.block(tab.as_deref())))
     }
 
     /// One step of Claude, recorded like one of the local model.
@@ -718,7 +747,16 @@ impl Agent {
         r.read |= out.ok;
         // A click can open a new tab.
         if let ("web.open" | "page.click" | "page.type" | "page.fill", Some(Data::Rows(rows))) = (call.action.as_str(), &out.data) {
-            r.tabs.extend(rows.iter().flat_map(|x| [x.get("h"), x.get("tab")]).flatten().map(ToString::to_string).filter(|h| h.starts_with('b')));
+            let new: Vec<String> = rows.iter().flat_map(|x| [x.get("h"), x.get("tab")]).flatten().map(ToString::to_string).filter(|h| h.starts_with('b') && r.tabs.last() != Some(h)).collect();
+            for h in new {
+                if r.tabs.last() == Some(&h) {
+                    continue;
+                }
+                if let Some(target) = self.actions.key_of('b', &h) {
+                    self.rec().event(Some(r.job.id), goes_on::TAB, &target)?;
+                }
+                r.tabs.push(h);
+            }
         }
         if let ("web.find", true, Some(Data::Rows(rows))) = (call.action.as_str(), out.ok, &out.data) {
             r.found.push((rows.iter().filter_map(|x| x.get("url").map(ToString::to_string)).collect(), OPEN_FOUND));
@@ -753,6 +791,8 @@ impl Agent {
             self.answer(&mut r.conv, &out)?
         };
         self.rec().call_end(call_id, policy, &shown, if full.is_empty() { &shown } else { &full })?;
+        let led = std::mem::take(&mut guard(&r.trail).led);
+        led.iter().try_for_each(|l| self.rec().event(Some(r.job.id), goes_on::PAGE, &l.to_text(call_id)))?;
         self.emit(Event::Step(r.job.id, r.step, "result", summary(&out)));
         self.remember(&r.program, &call, &out);
         if tokens + (shown.len() / 3) as i64 > self.cfg.clear_above_tokens {
@@ -771,7 +811,7 @@ impl Agent {
         actions.trail = r.trail.clone();
         actions.in_empty = in_empty;
         actions.for_claude = r.job.claude;
-        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, all: Some(r.all.clone()) };
+        let w = Work { request: id, call: Some(call_id), action: call.action.clone(), args: call.args.clone(), text: r.job.text.clone(), program: r.program.clone(), cancel: r.job.cancel.clone(), actions, reads: r.reads.clone(), no_folder: r.no_folder.clone(), sent: r.job.claude.then(|| r.sent.clone()), free, pressed: r.pressed_before.clone(), all: Some(r.all.clone()) };
         self.hub.start(w, out);
         let mut done = match news.recv_timeout(AT_ONCE) {
             Ok(News::Done(d)) => Some(d),
@@ -867,6 +907,8 @@ impl Agent {
                 self.rec().call_end(call_id, "allow", "", "")?;
                 if r.job.claude && r.refused {
                     self.emit(Event::Step(id, 0, "workflow", REFUSED.into()));
+                } else if r.job.claude && r.went_on {
+                    self.emit(Event::Step(id, 0, "workflow", IN_PARTS.into()));
                 } else if r.job.claude {
                     self.lesson = Some(Lesson { id, steps: n, conv: r.conv, answers: r.answers, private: r.private, sites: r.sites });
                 } else if r.first_try && call.action == "reply" {

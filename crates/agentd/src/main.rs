@@ -19,6 +19,7 @@ mod dates;
 mod docs;
 mod edits;
 mod formula;
+mod goes_on;
 mod guard;
 mod html;
 mod llama;
@@ -187,6 +188,36 @@ impl Service {
         }
         let id = lock(&self.hub.record).request(self.setup, text, &program).map_err(oops)?;
         q.push_claude(id, &client, text, front);
+        self.hub.tell(&q);
+        self.wake.send(Wake::Look).map_err(oops)?;
+        Ok(id)
+    }
+
+    /// What a request had done before it broke off, in words for the user; empty = it cannot go on (D103).
+    fn stopped(&self, request: i64) -> fdo::Result<String> {
+        Ok(lock(&self.hub.record).stopped(request).map_err(oops)?.map_or(String::new(), |b| b.words()))
+    }
+
+    /// A new request that goes on where this one broke off, with the same model. Returns its number.
+    async fn go_on(&self, request: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
+        let client = sender(&header)?;
+        let program = program(conn, &client).await;
+        let mut q = lock(&self.hub.queue);
+        q.seen(&client, &program);
+        let front = program == WINDOW;
+        if q.full(&client, front) {
+            return Err(fdo::Error::LimitsExceeded("Too many requests already wait. Try again later.".into()));
+        }
+        let rec = lock(&self.hub.record);
+        let b = rec.stopped(request).map_err(oops)?.ok_or_else(|| oops("This request cannot go on. Send it again."))?;
+        if b.claude && !self.claude {
+            return Err(fdo::Error::NotSupported("Claude is not set up in the settings.".into()));
+        }
+        let id = rec.request(self.setup, &b.text, &program).map_err(oops)?;
+        rec.goes_on(id, request).map_err(oops)?;
+        drop(rec);
+        if b.claude { q.push_claude(id, &client, &b.text, front) } else { q.push(id, &client, &b.text, front) }
+        q.go_on();
         self.hub.tell(&q);
         self.wake.send(Wake::Look).map_err(oops)?;
         Ok(id)

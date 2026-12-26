@@ -619,6 +619,12 @@ impl Actions {
         }
     }
 
+    /// Is this tab of the AgentOS browser still open?
+    pub fn has_tab(&self, target: &str) -> bool {
+        let there = |b: &browser::Shared| b.lock().unwrap_or_else(|p| p.into_inner()).running();
+        self.browser.as_ref().is_some_and(there) && self.browse(&self.browser, |b, c| b.tabs(c)).is_ok_and(|l| l.iter().any(|t| t.target == target))
+    }
+
     /// Ends the second browser and forgets all that it had.
     pub fn close_empty(&self) {
         if let Some(mut b) = self.empty.as_ref().and_then(|b| b.try_lock().ok()).filter(|b| b.running()) {

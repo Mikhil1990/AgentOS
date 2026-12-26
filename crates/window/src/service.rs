@@ -9,6 +9,9 @@ use zbus::proxy;
 pub trait Agent {
     fn ask(&self, text: &str) -> zbus::Result<i64>;
     fn ask_claude(&self, text: &str) -> zbus::Result<i64>;
+    /// What was done before a request broke off; empty = it cannot go on.
+    fn stopped(&self, request: i64) -> zbus::Result<String>;
+    fn go_on(&self, request: i64) -> zbus::Result<i64>;
     fn claude(&self) -> zbus::Result<bool>;
     fn workflows(&self) -> zbus::Result<Vec<Saved>>;
     fn forget_workflow(&self, name: &str) -> zbus::Result<bool>;

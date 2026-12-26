@@ -966,3 +966,49 @@ mod question {
         assert!(Question::new("/none/agentos-question".into(), ".\n".into()).open("").is_err());
     }
 }
+
+#[test]
+fn what_was_pressed_before_a_request_broke_off() {
+    let h = home();
+    let db = h.0.join("data/history.db");
+    let r = crate::record::Record::open(&db).unwrap();
+    let s = r.setup("x").unwrap();
+    let id = r.request(s, "fill it", "agentos").unwrap();
+    let t = r.turn(id, 1, "{}").unwrap();
+    let c = r.call(t, "web.open", "{}", "{\"url\":\"https://a.example/f\"}").unwrap();
+    r.call_end(c, "allow", "<result>{\"ok\":true}</result>", "").unwrap();
+    let press = |r: &crate::record::Record, what: &str, end: Option<(&str, &str, bool)>| {
+        let c = r.call(t, "page.click", "{}", "{}").unwrap();
+        let n = r.change(id, Some(c), "page.click", "{}", what, "?").unwrap();
+        r.change_runs(n).unwrap();
+        if let Some((page, to, fields)) = end {
+            r.change_end(n, "done", "", None).unwrap();
+            r.event(Some(id), crate::goes_on::PAGE, &crate::goes_on::Led { page: page.into(), to: to.into(), fields }.to_text(c)).unwrap();
+        }
+    };
+    let pressed = |r: &crate::record::Record| r.before(id).unwrap().unwrap().pressed;
+    press(&r, "button Next", Some(("One", "Two", true)));
+    assert!(pressed(&r).is_empty() && r.stopped(id).unwrap().is_none(), "it still runs");
+    press(&r, "button Next", Some(("Two", "Review", false)));
+    // Nobody knows yet that this was not the end.
+    assert_eq!(pressed(&r), ["button Next"]);
+    assert!(r.before(id).unwrap().unwrap().ended, "but the page behind it was seen");
+    press(&r, "button Send", None);
+    assert_eq!(pressed(&r), ["button Send"]);
+    assert!(!r.before(id).unwrap().unwrap().ended);
+    press(&r, "link Help", None);
+    drop(r);
+    // The service stopped while Send was pressed.
+    let mut r = crate::record::Record::open(&db).unwrap();
+    assert_eq!(r.lost(), [(id, "fill it".to_string())]);
+    let b = r.stopped(id).unwrap().unwrap();
+    assert_eq!((b.pressed.len(), b.led.len(), b.claude), (1, 2, false));
+    // It goes on, and breaks off again before anything was done.
+    let next = r.request(s, "fill it", "agentos").unwrap();
+    r.goes_on(next, id).unwrap();
+    assert!(r.stopped(id).unwrap().is_none());
+    drop(r);
+    let mut r = crate::record::Record::open(&db).unwrap();
+    assert_eq!(r.lost().len(), 1);
+    assert_eq!(r.stopped(next).unwrap().unwrap(), b);
+}

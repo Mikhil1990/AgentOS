@@ -53,6 +53,8 @@ pub struct Entry {
     pub workflow: String,
     /// Claude could do it.
     pub for_claude: bool,
+    /// What it had done before it broke off. Empty = it cannot go on.
+    pub stopped: String,
 }
 
 /// One or more questions, and what the user has picked or typed so far.
@@ -97,7 +99,7 @@ impl Entry {
         let now = Instant::now();
         Entry {
             id, request, undo: false, claude: false, before: None, started: now, since: now, steps: Vec::new(), end: None, seconds: 0.0, changes: Vec::new(),
-            show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, workflow: String::new(), for_claude: false,
+            show_steps: false, show_all: false, rating: String::new(), note: String::new(), note_open: false, problem: None, asks: None, workflow: String::new(), for_claude: false, stopped: String::new(),
         }
     }
 
@@ -250,6 +252,11 @@ impl App {
                 None => selectable_text(whole),
             })
             .push_maybe(part.is_some().then(|| button::text("Show all").on_press(Message::ShowAll(i))));
+        // Above the list of steps, which can be long.
+        c = c.push_maybe((!e.stopped.is_empty()).then(|| {
+            let go = button::suggested("Continue").on_press(Message::Continue(i));
+            widget::container(widget::column::with_capacity(2).spacing(s.space_s).push(text::body(&e.stopped)).push(go)).padding(s.space_s).width(Length::Fill).class(theme::Container::Card)
+        }));
         // From the service, not from the model.
         c = match self.view_changes_of(e) {
             Some(changes) => c.push(changes),
@@ -258,7 +265,7 @@ impl App {
         c = c.push_maybe(e.steps.iter().rev().find(|s| s.kind == "workflow").map(|w| text::caption(&w.text)));
         let mut buttons: Vec<Element<'a, Message>> = Vec::new();
         if !e.undo && (failed || kind == LOST || kind == "cancelled") {
-            buttons.push(button::standard(if kind == LOST { "Send again" } else { "Try again" }).on_press(Message::Again(i, e.claude)).into());
+            buttons.push(button::standard(if !e.stopped.is_empty() { "Start over" } else if kind == LOST { "Send again" } else { "Try again" }).on_press(Message::Again(i, e.claude)).into());
         }
         if e.claude && failed {
             buttons.push(button::standard("Use the local model").on_press(Message::Again(i, false)).into());

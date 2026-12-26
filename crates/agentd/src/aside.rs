@@ -81,6 +81,8 @@ pub struct Work {
     pub sent: Option<Sent>,
     /// Why this page is opened without a question.
     pub free: Option<&'static str>,
+    /// Buttons that may have sent something before the request broke off (D103).
+    pub pressed: Arc<Vec<String>>,
     /// True after "Allow all", for the rest of the request. None = that is not offered.
     pub all: Option<Arc<AtomicBool>>,
 }
@@ -373,7 +375,7 @@ impl Hub {
             self.tell(&q);
         }
         let args = vec![("undo_id".to_string(), format!("u{change}"))];
-        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None, all: None };
+        let w = Work { request: job.id, call: None, action: "undo.apply".into(), args, text: job.text.clone(), program, cancel: job.cancel.clone(), actions, reads: Reads::default(), no_folder: Arc::default(), sent: None, free: None, pressed: Arc::default(), all: None };
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.safely(&w, &|| {}).and_then(|d| match (d.shown.changed, d.shown.error.as_deref()) {
@@ -588,8 +590,14 @@ impl Hub {
         {
             return Ok(Done { policy: STALE, ..plain(err("conflict", Some("The file was changed after you read it. Read it again with files.read, then write the new text."))) });
         }
-        let question = approval::text(&plan.title, &plan.rows, &plan.texts, &w.text, &w.program);
-        let secret = plan.op.gives_password();
+        // It may have worked before the request broke off, so this asks also after "Allow all".
+        let again = plan.op.presses() && w.pressed.contains(&plan.target);
+        let mut rows = plan.rows.clone();
+        if again {
+            rows.insert(0, row("Careful", "This was pressed before this request broke off, and it may have worked. Say yes only if you know that nothing was sent."));
+        }
+        let question = approval::text(&plan.title, &rows, &plan.texts, &w.text, &w.program);
+        let secret = plan.op.gives_password() || again;
         let yes = if w.all_allowed() && !secret { ALL } else { "ask: yes" };
         let row = self.rec().change(id, w.call, &w.action, &args_json(&w.args), &plan.target, &question)?;
         waits();

@@ -74,6 +74,9 @@ pub enum Message {
     /// The same request once more; true = Claude does it.
     Again(usize, bool),
     Asked(usize, Result<i64, String>),
+    /// What a request had done before it broke off; empty = it cannot go on.
+    Stopped(usize, Result<String, String>),
+    Continue(usize),
     /// Stops a request, or takes it out of the queue.
     Stop(i64),
     Load,
@@ -278,7 +281,7 @@ impl App {
         match &self.entries[i] {
             Entry { id: Some(id), end: Some(_), undo: false, .. } => {
                 let id = *id;
-                self.call(move |a| async move { a.request(id).await }, move |r| Message::Whole(i, r))
+                Task::batch([self.call(move |a| async move { a.request(id).await }, move |r| Message::Whole(i, r)), self.call(move |a| async move { a.stopped(id).await }, move |r| Message::Stopped(i, r))])
             }
             _ => Task::none(),
         }
@@ -351,7 +354,9 @@ impl App {
                     Some(i) if self.page == Page::New => self.go(Page::Request(i)),
                     _ => Task::none(),
                 };
-                Task::batch([load, self.apply_look(), show, self.read_past(), self.call(|a| async move { a.lost().await }, |r| Message::Lost(r.unwrap_or_default()))])
+                // The service is back: which of those that it lost can go on?
+                let lost: Vec<_> = (0..self.entries.len()).filter(|i| self.entries[*i].end.as_ref().is_some_and(|e| e.0 == LOST)).map(|i| self.read_whole(i)).collect();
+                Task::batch([Task::batch(lost), load, self.apply_look(), show, self.read_past(), self.call(|a| async move { a.lost().await }, |r| Message::Lost(r.unwrap_or_default()))])
             }
             Update::Gone(why) => {
                 (self.state, self.state_text) = ("none".into(), why);
@@ -649,6 +654,16 @@ impl cosmic::Application for App {
             Message::Again(i, claude) => {
                 let request = self.entries[i].request.clone();
                 return self.send(request, claude);
+            }
+            Message::Stopped(i, r) => self.entries[i].stopped = r.unwrap_or_default(),
+            Message::Continue(old) => {
+                let (Some(id), claude) = (self.entries[old].id, self.entries[old].claude) else { return Task::none() };
+                // Once only.
+                self.entries[old].stopped.clear();
+                let i = self.add(None, self.entries[old].request.clone());
+                self.entries[i].claude = claude;
+                let ask = self.call(move |a| async move { a.go_on(id).await }, move |r| Message::Asked(i, r));
+                return Task::batch([ask, self.go(Page::Request(i))]);
             }
             Message::Asked(i, r) => {
                 match r {

@@ -551,3 +551,54 @@ fn the_text_of_a_page_that_came_with_a_click_is_page_text() {
     }
     assert!(!claude::has_page("page.click", &o(row(&[("h", "b1")]), None)));
 }
+
+/// As the window does it with "Continue". `None` = it cannot go on.
+fn go_on(w: &mut World, old: i64) -> Option<i64> {
+    let b = guard(&w.hub.record).stopped(old).unwrap()?;
+    let id = w.push(&b.text);
+    guard(&w.hub.record).goes_on(id, old).unwrap();
+    w.finish();
+    Some(id)
+}
+
+#[test]
+fn a_request_goes_on_where_it_broke_off() {
+    let click = || call("page.click", &[("element", "e1")]);
+    let read = || call("tabs.get", &[("tab", "b1"), ("what", "elements"), ("match", "bill")]);
+    let calls = [
+        call("web.open", &[("url", "https://tea.example/")]), read(), click(), call("ask", &[("question", "Which bill?")]),
+        call("tabs.get", &[("tab", "b1"), ("what", "elements"), ("match", "code")]),
+        // The limit of steps ends it here. The second one:
+        read(), click(), REPLY.to_string(),
+    ];
+    let web = web();
+    let h = web.h.0.clone();
+    fs::write(h.join("page"), TREE.replace("TEXT", "Dear Quillfeather").replace("NAME", "Pay bill").replace("FIELD", "Zanzibar code")).unwrap();
+    fs::write(h.join("tabs"), r#"{"tabs":[{"tabId":"t2","targetId":"B","title":"Inbox of Quillfeather","url":"https://tea.example/konto/4711","active":true}]}"#).unwrap();
+    fs::write(h.join("say"), "allow\n").unwrap();
+    // "Allow all" in the second one, before the button that was pressed already.
+    let mut w = world_in(web, "max_steps: 40\nclaude_steps: 4", &calls.iter().map(String::as_str).collect::<Vec<_>>());
+    let old = w.push("Look at https://tea.example/ for me");
+    let t = Instant::now();
+    while w.hub.asks.list().is_empty() && t.elapsed() < Duration::from_secs(20) {
+        w.run();
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(w.hub.answer(old, vec![("The Zanzibar one".into(), false)]).unwrap());
+    w.finish();
+    assert_eq!(w.one("select end_kind from requests"), "stopped", "{}", w.one("select error from requests"));
+    let b = guard(&w.hub.record).stopped(old).unwrap().unwrap();
+    assert_eq!((b.pressed.clone(), b.url.as_str(), b.answers.len()), (vec!["button “Pay bill” on tea.example".to_string()], "https://tea.example/", 1), "{b:?}");
+    let asked = w.asked();
+    fs::write(w.web.h.0.join(format!("say.{}", asked + 1)), "all\n").unwrap();
+    let first = w.prompts().len();
+    let id = go_on(&mut w, old).unwrap();
+    let p = &w.prompts()[first];
+    assert!(p.contains("THIS REQUEST GOES ON") && p.contains("The user answered: The Zanzibar one") && p.contains("call ask") && p.contains("Look at https://tea.example/"), "{p}");
+    assert!(!p.contains("Pay bill") && !p.contains("Quillfeather") && !p.contains("konto"), "no text of the page: {p}");
+    // After "Allow all" the button that was pressed before still asks, and says why.
+    let q = w.file(&format!("question.{}", w.asked()));
+    assert!(q.contains("Click in a web page") && q.contains("pressed before this request broke off"), "{} windows: {q}", w.asked());
+    assert_eq!(go_on(&mut w, old), None, "only once");
+    assert!(guard(&w.hub.record).stopped(id).unwrap().is_none(), "it has an answer");
+}

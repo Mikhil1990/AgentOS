@@ -9,6 +9,7 @@ use agentos_core::stream::Turn;
 use rusqlite::{Connection, params};
 
 use crate::clock::now_ms;
+use crate::goes_on::{self, Before, Led};
 
 const SCHEMA: &str = "
 create table if not exists setups (id integer primary key, first_used integer not null, text text not null unique);
@@ -110,8 +111,8 @@ impl Record {
         c.query_row("pragma journal_mode=wal", [], |_| Ok(())).map_err(e)?;
         c.execute_batch("pragma synchronous=full; pragma foreign_keys=on;").map_err(e)?;
         c.execute_batch(SCHEMA).map_err(e)?;
-        // Columns that an older file does not have (D68, D70, D85, D89).
-        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text"].map(|c| ("requests", c));
+        // Columns that an older file does not have (D68, D70, D85, D89, D103).
+        let old = ["program text", "run_ms integer", "undo integer", "teacher text", "workflow text", "goes_on integer"].map(|c| ("requests", c));
         for (table, col) in old.into_iter().chain([("questions", "kept integer")]) {
             let name = col.split(' ').next().unwrap_or_default();
             if c.query_row("select count(*) from pragma_table_info(?1) where name = ?2", [table, name], |r| r.get::<_, i64>(0)).map_err(e)? == 0 {
@@ -155,6 +156,57 @@ impl Record {
     /// Claude does this request, not the local model.
     pub fn teacher(&self, request: i64) -> R<()> {
         self.0.execute("update requests set teacher = 'claude' where id = ?1", [request]).map(|_| ()).map_err(e)
+    }
+
+    /// The request goes on where `old` broke off.
+    pub fn goes_on(&self, request: i64, old: i64) -> R<()> {
+        self.0.execute("update requests set goes_on = ?2 where id = ?1", params![request, old]).map(|_| ()).map_err(e)
+    }
+
+    /// The one that a request goes on from.
+    pub fn went_on(&self, request: i64) -> R<Option<i64>> {
+        self.0.query_row("select goes_on from requests where id = ?1", [request], |r| r.get(0)).map_err(e)
+    }
+
+    /// A request of the window that worked in web pages and broke off. None = it cannot go on, or did already.
+    pub fn stopped(&self, id: i64) -> R<Option<Before>> {
+        use rusqlite::OptionalExtension;
+        let sql = "select request, teacher is not null from requests r where id = ?1 and program = ?2 and undo is null and end_kind in ('interrupted', 'stopped', 'error', 'cancelled') and not exists (select 1 from requests n where n.goes_on = r.id)";
+        if self.0.query_row(sql, params![id, crate::WINDOW], |_| Ok(())).optional().map_err(e)?.is_none() {
+            return Ok(None);
+        }
+        self.before(id)
+    }
+
+    /// The same without the check, for a request that goes on from it already.
+    pub fn before(&self, id: i64) -> R<Option<Before>> {
+        // This one and all that it went on from. A number is always larger than those before it.
+        const ALL: &str = "with recursive all_of(id) as (select ?1 union select r.goes_on from requests r join all_of a on r.id = a.id where r.goes_on is not null)";
+        let list = |sql: &str| -> R<Vec<(String, String)>> { self.0.prepare(&format!("{ALL} {sql}")).and_then(|mut s| s.query_map([id], |r| Ok((r.get(0)?, r.get(1)?)))?.collect()).map_err(e) };
+        let opened = list("select c.args_used, '' from calls c join turns t on t.id = c.turn_id where t.request_id in all_of and c.action = 'web.open' and c.result_shown like '%\"ok\":true%' order by c.id desc limit 1")?;
+        let url = opened.first().and_then(|(a, _)| serde_json::from_str::<serde_json::Value>(a).ok()).and_then(|v| v["url"].as_str().map(str::to_string));
+        let Some(url) = url else { return Ok(None) };
+        let (text, claude) = self.0.query_row("select request, teacher is not null from requests where id = ?1", [id], |r| Ok((r.get(0)?, r.get(1)?))).map_err(e)?;
+        let led: Vec<(i64, Led)> = list(&format!("select detail, '' from events where request_id in all_of and kind = '{}' order by id", goes_on::PAGE))?.iter().filter_map(|(d, _)| Led::from_text(d)).collect();
+        let tab = list(&format!("select detail, '' from events where request_id in all_of and kind = '{}' order by id desc limit 1", goes_on::TAB))?.pop().map(|x| x.0);
+        let answers = list("select text, answer from questions where request_id in all_of and answered_ms is not null order by id")?;
+        // Of those that failed or broke off nobody knows whether the site got them.
+        let all = list("select target, ifnull(call_id, 0) || '' from changes where request_id in all_of and state in ('done', 'failed', 'running', 'unknown') and (action = 'page.click' and (target like 'button %' or target like 'submit %') or action = 'page.type' and json_extract(args, '$.submit') = 'yes') order by id")?;
+        let led_on = |call: &str| led.iter().any(|(c, l)| c.to_string() == call && l.fields);
+        let mut pressed: Vec<String> = Vec::new();
+        let mut ended = true;
+        for (i, (target, call)) in all.iter().enumerate() {
+            // "Next" also leads to the last page, that only shows all values: it is no sending button when it
+            // led on elsewhere, and something was pressed after it.
+            let leads = i + 1 < all.len() && led.iter().any(|(c, _)| c.to_string() == *call) && all.iter().any(|(t, c)| t == target && led_on(c));
+            if !led_on(call) && !leads {
+                ended &= led.iter().any(|(c, _)| c.to_string() == *call);
+                if !pressed.contains(target) {
+                    pressed.push(target.clone());
+                }
+            }
+        }
+        Ok(Some(Before { text, claude, led: led.into_iter().map(|x| x.1).collect(), pressed, ended, url, tab, answers }))
     }
 
     /// The saved workflow that the local model got, or that Claude wrote from this request.

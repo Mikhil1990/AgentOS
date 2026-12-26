@@ -333,6 +333,8 @@ pub struct Trail {
     /// The notes that this request got.
     given: HashSet<(String, Way)>,
     given_next: HashSet<String>,
+    /// Pages that a button led on from, until they are in the record (D103).
+    pub led: Vec<crate::goes_on::Led>,
 }
 pub type Shared = Arc<Mutex<Trail>>;
 
@@ -418,6 +420,10 @@ impl Trail {
         let m = mark(button);
         let (first, private) = (self.first.as_ref().filter(|f| same_page(f, before)), &self.private);
         let given = self.given_next.contains(&m);
+        if on && !back {
+            let head = |o: &Outline| o.headings.first().cloned().unwrap_or_default();
+            self.led.push(crate::goes_on::Led { page: head(before), to: head(after), fields: after.items.iter().any(is_field) });
+        }
         store.change(host, |s| {
             if on && !back {
                 let i = s.update(before, first, private);
