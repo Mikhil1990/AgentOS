@@ -23,16 +23,17 @@ use crate::guard::{Guard, Refused, Wish, holds_private_key};
 use crate::search;
 use crate::sites;
 use crate::tool::{Broken, Helper};
+use crate::vault::Vault;
 
 /// The actions that work now, by name. The list never changes during a run, so the server can reuse
 /// the part of the prompt that holds it.
-const READS: [&str; 17] = [
-    "ask", "calendar.find", "claude.find", "claude.get", "email.find", "email.get", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tabs.find", "tabs.get", "tools.find",
+const READS: [&str; 18] = [
+    "ask", "calendar.find", "claude.find", "claude.get", "email.find", "email.get", "files.find", "files.get", "files.read", "processes.find", "reply", "sheets.get", "suggest", "system.get", "tabs.find", "tabs.get", "tools.find", "vault.get",
 ];
-const ALL: [&str; 44] = [
+const ALL: [&str; 45] = [
     "ask", "calendar.create", "calendar.delete", "calendar.find", "claude.find", "claude.get", "docs.create", "docs.edit", "docs.export", "docs.set", "docs.write", "email.create", "email.find", "email.get", "email.send", "files.compress", "files.copy", "files.create", "files.delete", "files.edit",
     "files.extract", "files.find", "files.get", "files.move", "files.read", "files.write", "page.click", "page.fill", "page.type", "processes.find", "reply", "sheets.get", "sheets.set", "suggest", "system.get", "tabs.close", "tabs.find", "tabs.focus", "tabs.get", "tools.find", "undo.apply",
-    "undo.find", "web.find", "web.open",
+    "undo.find", "vault.get", "web.find", "web.open",
 ];
 
 /// They open office files, so they need the converters.
@@ -50,7 +51,7 @@ pub struct Has {
 
 pub fn offered(has: Has) -> Vec<&'static str> {
     let on = |a: &str| match a.split('.').next().unwrap_or("") {
-        "page" | "tabs" | "web" => has.browser,
+        "page" | "tabs" | "vault" | "web" => has.browser,
         "email" => has.mail,
         "calendar" => has.calendar,
         "claude" => has.logs,
@@ -179,6 +180,8 @@ pub struct Actions {
     /// What was learned about the pages of a site (D102), and what this request has tried there.
     pub sites: Option<Arc<sites::Store>>,
     pub trail: sites::Shared,
+    /// The saved values of the user (D104).
+    pub vault: Option<Arc<Vault>>,
     /// Stops a slow page.
     pub cancel: Arc<AtomicBool>,
     /// Shared with the changes that run beside the model.
@@ -225,12 +228,12 @@ pub fn not_found(what: &str, domain: &str) -> Done {
 
 impl Actions {
     pub fn new(guard: Guard, skip: &[String]) -> Result<Actions, String> {
-        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, for_claude: false, searx: None, mail: None, calendar: None, logs: None, sites: None, trail: Default::default(), cancel: Arc::default(), handles: Arc::default() })
+        Ok(Actions { guard, skip: skip.to_vec(), clock: Clock::new()?, trash: crate::changes::trash_folder(), office: None, browser: None, empty: None, in_empty: false, for_claude: false, searx: None, mail: None, calendar: None, logs: None, sites: None, vault: None, trail: Default::default(), cancel: Arc::default(), handles: Arc::default() })
     }
 
     /// For another thread: the same settings and the same handles.
     pub fn twin(&self) -> Result<Actions, String> {
-        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, for_claude: self.for_claude, searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), logs: self.logs.clone(), sites: self.sites.clone(), trail: self.trail.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
+        Ok(Actions { guard: self.guard.clone(), skip: self.skip.clone(), clock: Clock::new()?, trash: self.trash.clone(), office: self.office.as_ref().map(Converters::twin), browser: self.browser.clone(), empty: self.empty.clone(), in_empty: false, for_claude: self.for_claude, searx: self.searx.clone(), mail: self.mail.clone(), calendar: self.calendar.clone(), logs: self.logs.clone(), sites: self.sites.clone(), vault: self.vault.clone(), trail: self.trail.clone(), cancel: self.cancel.clone(), handles: self.handles.clone() })
     }
 
     fn handles(&self) -> MutexGuard<'_, Handles> {
@@ -247,6 +250,7 @@ impl Actions {
             "processes.find" => self.processes_find(args),
             "tabs.find" => self.tabs_find(args),
             "tabs.get" => self.tabs_get(args),
+            "vault.get" => self.vault_get(arg(args, "key").unwrap_or("")),
             "tabs.focus" => self.tabs_focus(args),
             "email.find" => self.email_find(args),
             "email.get" => self.email_get(args),
@@ -641,6 +645,7 @@ impl Actions {
             Fail::Changed => plain(err("not_found", Some(HINT_NO_ELEMENT))),
             Fail::Disabled => plain(err("failed", Some("This is disabled now, so nothing was done. Look with tabs.get, what=elements: flags says which required fields are empty."))),
             Fail::NoPassword => plain(err("failed", Some("There is no saved password in the keyring, or it is locked. The user has to type it in the browser window. Tell the user."))),
+            Fail::NoSecret => plain(err("failed", Some("This secret value is not in the keyring any more, or it is locked. Tell the user."))),
             Fail::NoOption(l) if l.is_empty() => plain(err("failed", Some("The list of the page has no line with exactly this text, or more than one. Look with tabs.get, what=elements, and click the right line."))),
             Fail::NoOption(l) => plain(Outcome { data: Some(Data::Rows(vec![Ordered(vec![("problem".into(), Scalar::Text(NO_LINE.into())), ("lines".into(), Scalar::Text(joined(&l)))])])), ..err("failed", Some("Take one of the lines in data, word for word.")) }),
             Fail::Person(url) => plain(err("unavailable", Some(&format!("The search site wants proof that a person is searching, so there are no results. This does not mean that nothing exists. Do not search again. Tell the user; web.open with url={url} and where=own_browser opens the search in the user's own browser.")))),
@@ -680,6 +685,17 @@ impl Actions {
         let full = record(&tabs, |t| format!("{}\t{}", t.title, t.url), false);
         tabs.truncate(MAX_ROWS);
         Done { shown: Outcome { data: Some(self.tab_rows(&tabs)), more: (more > 0).then_some(more as u32), ..blank(true) }, full, policy: "allow", wish: None, to_claude: None }
+    }
+
+    /// One normal value of the user. A secret one is never read out.
+    fn vault_get(&self, key: &str) -> Done {
+        let key = key.trim().trim_start_matches(crate::vault::WORD);
+        match self.vault.as_ref().map(|v| (v.get(key), v.put(&format!("{}{key}", crate::vault::WORD)))) {
+            Some((Some(e), _)) if e.secret => Done { policy: "blocked: secret value", ..plain(err("blocked", Some("This value is secret. You never see it. Write vault:<key> as the value of its field.")))  },
+            Some((Some(e), _)) => plain(Outcome { data: Some(Data::Rows(vec![Ordered(vec![("key".into(), Scalar::Text(e.key)), ("value".into(), Scalar::Text(e.value))])])), ..blank(true) }),
+            Some((None, Err(why))) => plain(err("not_found", Some(&why))),
+            _ => plain(err("unavailable", Some("No values are saved. Ask the user."))),
+        }
     }
 
     fn tabs_get(&mut self, args: &[(String, String)]) -> Done {
@@ -757,16 +773,25 @@ impl Actions {
             .iter()
             .map(|e| {
                 let s = Spot { target: tab.target.clone(), place: e.place.clone(), url: tab.url.clone(), role: e.role.into(), label: e.label.clone() };
-                (self.handle_for('e', &s.key()), e.label.clone(), e.role, e.state.format.is_some())
+                (self.handle_for('e', &s.key()), self.hidden(&e.label), e.role, e.state.format.is_some())
             })
             .collect();
         self.trail.lock().unwrap_or_else(|p| p.into_inner()).notes(&site, &now, &there)
     }
 
+    fn hidden(&self, t: &str) -> String {
+        self.vault.as_ref().map_or_else(|| t.to_string(), |v| v.hide(t))
+    }
+
     /// The page as a whole; nothing when it cannot be read.
     fn outline(&self, target: &str) -> Option<Outline> {
         self.sites.as_ref()?;
-        self.browse(self.with_tab(target), |b, c| b.outline(target, c)).ok()
+        let mut o = self.browse(self.with_tab(target), |b, c| b.outline(target, c)).ok()?;
+        // So no secret gets into a note, not even as a mark.
+        if let Some(v) = &self.vault {
+            o.headings.iter_mut().chain(o.items.iter_mut().map(|i| &mut i.label)).for_each(|t| *t = v.hide(t));
+        }
+        Some(o)
     }
 
     /// Notes are a help: a request goes on without them.
@@ -897,7 +922,7 @@ impl Actions {
                 }
                 let Some(now) = after else { return d };
                 match &before {
-                    Some(b) if ready => self.note(|s, t| t.pressed(s, &host, &spot.label, b, &now)),
+                    Some(b) if ready => self.note(|s, t| t.pressed(s, &host, &self.hidden(&spot.label), b, &now)),
                     _ => {}
                 }
                 if before.as_ref().is_some_and(|b| sites::same_page(b, &now)) { d } else { self.with_known(d, &tab, Some(now)) }
@@ -955,15 +980,20 @@ impl Actions {
                 let list = matches!(act, Act::Pick { .. } | Act::Type { list: true, .. });
                 // What cannot be seen is no fact.
                 if !r.as_ref().is_some_and(|x| x.0 == "cannot be seen") {
-                    tried.push(sites::Tried { label: &spot.label, text, pick: list, ok: r.is_none() });
+                    tried.push((self.hidden(&spot.label), text, list, r.is_none()));
                 }
                 let Some((why, state)) = r else { continue };
                 let mut row = self.trouble(spot, why, &state);
                 if let Some(l) = lines.get(&i).filter(|l| !l.is_empty()) {
+                    // The local model wrote perhaps only a key: with the value it can choose a line at once.
+                    if let Some(t) = text.filter(|_| !self.for_claude) {
+                        row.0.push(("value".into(), Scalar::Text(t.into())));
+                    }
                     row.0.push(("lines".into(), Scalar::Text(joined(l))));
                 }
                 rows.push(row);
             }
+            let tried: Vec<_> = tried.iter().map(|(label, text, pick, ok)| sites::Tried { label, text: *text, pick: *pick, ok: *ok }).collect();
             if let Some(now) = self.outline(&target) {
                 self.note(|s, t| t.filled(s, &host, &now, &tried));
             }

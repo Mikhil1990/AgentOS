@@ -44,7 +44,8 @@ create index if not exists calls_turn on calls(turn_id);
 /// A request of the window that a stop of the service left open: number and text.
 pub type Lost = Vec<(i64, String)>;
 
-pub struct Record(Connection, Lost);
+/// The third takes the secret values of the vault out of all that is written (D104).
+pub struct Record(Connection, Lost, Option<std::sync::Arc<crate::vault::Vault>>);
 
 /// One row of the history.
 #[derive(Debug, Clone)]
@@ -100,6 +101,15 @@ fn e(x: rusqlite::Error) -> String {
 }
 
 impl Record {
+    pub fn guarded(mut self, v: std::sync::Arc<crate::vault::Vault>) -> Record {
+        self.2 = Some(v);
+        self
+    }
+
+    fn h(&self, t: &str) -> String {
+        self.2.as_ref().map_or_else(|| t.to_string(), |v| v.hide(t))
+    }
+
     pub fn open(path: &Path) -> R<Record> {
         if let Some(d) = path.parent() {
             std::fs::DirBuilder::new().recursive(true).mode(0o700).create(d).map_err(|x| format!("{}: {x}", d.display()))?;
@@ -128,7 +138,7 @@ impl Record {
         // Changes too: one that was not answered did not run; one that ran may be done or not.
         c.execute("update changes set state='not answered', result='The service stopped. Nothing was changed.', ended_ms=?1 where state='asked'", [now_ms()]).map_err(e)?;
         c.execute("update changes set state='unknown', result='The service stopped during this change. Please check the file.', ended_ms=?1 where state='running'", [now_ms()]).map_err(e)?;
-        Ok(Record(c, lost))
+        Ok(Record(c, lost, None))
     }
 
     /// Hands out the lost requests, once.
@@ -144,7 +154,7 @@ impl Record {
 
     /// `program` is the name of the program that asked, so tests and own requests can be told apart.
     pub fn request(&self, setup: i64, text: &str, program: &str) -> R<i64> {
-        self.0.execute("insert into requests (setup_id, started_ms, request, program) values (?1, ?2, ?3, ?4)", params![setup, now_ms(), text, program]).map_err(e)?;
+        self.0.execute("insert into requests (setup_id, started_ms, request, program) values (?1, ?2, ?3, ?4)", params![setup, now_ms(), self.h(text), program]).map_err(e)?;
         Ok(self.0.last_insert_rowid())
     }
 
@@ -225,12 +235,12 @@ impl Record {
     }
 
     pub fn input(&self, request: i64, state: &str, tools: &str) -> R<()> {
-        self.0.execute("update requests set state = ?2, tools = ?3 where id = ?1", params![request, state, tools]).map(|_| ()).map_err(e)
+        self.0.execute("update requests set state = ?2, tools = ?3 where id = ?1", params![request, self.h(state), tools]).map(|_| ()).map_err(e)
     }
 
     /// Before the model is asked: the exact body.
     pub fn turn(&self, request: i64, n: u32, body: &str) -> R<i64> {
-        self.0.execute("insert into turns (request_id, n, started_ms, body) values (?1, ?2, ?3, ?4)", params![request, n, now_ms(), body]).map_err(e)?;
+        self.0.execute("insert into turns (request_id, n, started_ms, body) values (?1, ?2, ?3, ?4)", params![request, n, now_ms(), self.h(body)]).map_err(e)?;
         Ok(self.0.last_insert_rowid())
     }
 
@@ -239,7 +249,7 @@ impl Record {
         self.0
             .execute(
                 "update turns set ended_ms=?2, raw_reply=?3, thinking=?4, content=?5, call=?6, finish=?7, error=?8, cache_n=?9, prompt_n=?10, prompt_ms=?11, predicted_n=?12, predicted_ms=?13 where id=?1",
-                params![id, now_ms(), t.raw, t.reasoning, t.content, call, t.finish, error, t.timings.cache_n, t.timings.prompt_n, t.timings.prompt_ms, t.timings.predicted_n, t.timings.predicted_ms],
+                params![id, now_ms(), self.h(&t.raw), self.h(&t.reasoning), self.h(&t.content), self.h(call), t.finish, error.map(|e| self.h(e)), t.timings.cache_n, t.timings.prompt_n, t.timings.prompt_ms, t.timings.predicted_n, t.timings.predicted_ms],
             )
             .map(|_| ())
             .map_err(e)
@@ -247,37 +257,37 @@ impl Record {
 
     /// `args` as the model wrote them, `used` as they ran.
     pub fn call(&self, turn: i64, action: &str, args: &str, used: &str) -> R<i64> {
-        self.0.execute("insert into calls (turn_id, started_ms, action, args, args_used) values (?1, ?2, ?3, ?4, ?5)", params![turn, now_ms(), action, args, used]).map_err(e)?;
+        self.0.execute("insert into calls (turn_id, started_ms, action, args, args_used) values (?1, ?2, ?3, ?4, ?5)", params![turn, now_ms(), action, self.h(args), self.h(used)]).map_err(e)?;
         Ok(self.0.last_insert_rowid())
     }
 
     pub fn call_end(&self, id: i64, policy: &str, shown: &str, full: &str) -> R<()> {
-        self.0.execute("update calls set ended_ms=?2, policy=?3, result_shown=?4, result_full=?5 where id=?1", params![id, now_ms(), policy, shown, full]).map(|_| ()).map_err(e)
+        self.0.execute("update calls set ended_ms=?2, policy=?3, result_shown=?4, result_full=?5 where id=?1", params![id, now_ms(), policy, self.h(shown), self.h(full)]).map(|_| ()).map_err(e)
     }
 
     pub fn end(&self, request: i64, kind: &str, answer: &str, error: Option<&str>) -> R<()> {
-        self.0.execute("update requests set ended_ms=?2, end_kind=?3, answer=?4, error=?5 where id=?1", params![request, now_ms(), kind, answer, error]).map(|_| ()).map_err(e)
+        self.0.execute("update requests set ended_ms=?2, end_kind=?3, answer=?4, error=?5 where id=?1", params![request, now_ms(), kind, self.h(answer), error.map(|e| self.h(e))]).map(|_| ()).map_err(e)
     }
 
     /// Returns false when there is no such finished request.
     pub fn rate(&self, request: i64, rating: &str, note: &str) -> R<bool> {
-        self.0.execute("update requests set rating=?2, rating_note=?3, rated_ms=?4 where id=?1 and end_kind is not null", params![request, rating, note, now_ms()]).map(|n| n == 1).map_err(e)
+        self.0.execute("update requests set rating=?2, rating_note=?3, rated_ms=?4 where id=?1 and end_kind is not null", params![request, rating, self.h(note), now_ms()]).map(|n| n == 1).map_err(e)
     }
 
     /// A question of the model to the user (D87), before it is shown. Without an answer it stays empty.
     pub fn question(&self, request: i64, call: i64, text: &str, options: &str) -> R<i64> {
-        self.0.execute("insert into questions (request_id, call_id, t_ms, text, options) values (?1, ?2, ?3, ?4, ?5)", params![request, call, now_ms(), text, options]).map_err(e)?;
+        self.0.execute("insert into questions (request_id, call_id, t_ms, text, options) values (?1, ?2, ?3, ?4, ?5)", params![request, call, now_ms(), self.h(text), self.h(options)]).map_err(e)?;
         Ok(self.0.last_insert_rowid())
     }
 
     /// An empty answer = the user said "You decide", or "It is in my request". `kept` = always use it.
     pub fn question_end(&self, id: i64, answer: &str, kept: bool) -> R<()> {
-        self.0.execute("update questions set answered_ms=?2, answer=?3, kept=?4 where id=?1", params![id, now_ms(), answer, kept]).map(|_| ()).map_err(e)
+        self.0.execute("update questions set answered_ms=?2, answer=?3, kept=?4 where id=?1", params![id, now_ms(), self.h(answer), kept]).map(|_| ()).map_err(e)
     }
 
     /// The user is asked whether exactly this text may go to Anthropic (D91).
     pub fn release(&self, request: i64, call: Option<i64>, source: &str, text: &str) -> R<i64> {
-        self.0.execute("insert into releases (request_id, call_id, t_ms, source, text) values (?1, ?2, ?3, ?4, ?5)", params![request, call, now_ms(), source, text]).map_err(e)?;
+        self.0.execute("insert into releases (request_id, call_id, t_ms, source, text) values (?1, ?2, ?3, ?4, ?5)", params![request, call, now_ms(), self.h(source), self.h(text)]).map_err(e)?;
         Ok(self.0.last_insert_rowid())
     }
 
@@ -300,7 +310,7 @@ impl Record {
 
     /// A step as the window showed it.
     pub fn step(&self, request: i64, n: u32, kind: &str, text: &str) -> R<()> {
-        self.0.execute("insert into steps (request_id, n, kind, text) values (?1, ?2, ?3, ?4)", params![request, n, kind, text]).map(|_| ()).map_err(e)
+        self.0.execute("insert into steps (request_id, n, kind, text) values (?1, ?2, ?3, ?4)", params![request, n, kind, self.h(text)]).map(|_| ()).map_err(e)
     }
 
     /// Finished requests of the window, the newest first; only those before `before`, if it is not 0.
@@ -336,7 +346,7 @@ impl Record {
     /// Before the user is asked. `call` is empty for an undo from the history.
     pub fn change(&self, request: i64, call: Option<i64>, action: &str, args: &str, target: &str, question: &str) -> R<i64> {
         self.0
-            .execute("insert into changes (request_id, call_id, t_ms, action, args, target, question, state) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'asked')", params![request, call, now_ms(), action, args, target, question])
+            .execute("insert into changes (request_id, call_id, t_ms, action, args, target, question, state) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'asked')", params![request, call, now_ms(), action, self.h(args), self.h(target), self.h(question)])
             .map_err(e)?;
         Ok(self.0.last_insert_rowid())
     }
@@ -349,7 +359,7 @@ impl Record {
 
     /// `state`: `done`, `failed`, `denied`, `stopped`.
     pub fn change_end(&self, id: i64, state: &str, result: &str, undo: Option<&str>) -> R<()> {
-        self.0.execute("update changes set state=?2, result=?3, undo=?4, ended_ms=?5, answered_ms=ifnull(answered_ms, ?5) where id=?1", params![id, state, result, undo, now_ms()]).map_err(e)?;
+        self.0.execute("update changes set state=?2, result=?3, undo=?4, ended_ms=?5, answered_ms=ifnull(answered_ms, ?5) where id=?1", params![id, state, self.h(result), undo, now_ms()]).map_err(e)?;
         if state == "denied" {
             self.0.execute("update calls set user_answer='no' where id=(select call_id from changes where id=?1)", [id]).map_err(e)?;
         }
@@ -422,6 +432,6 @@ impl Record {
     }
 
     pub fn event(&self, request: Option<i64>, kind: &str, detail: &str) -> R<()> {
-        self.0.execute("insert into events (request_id, t_ms, kind, detail) values (?1, ?2, ?3, ?4)", params![request, now_ms(), kind, detail]).map(|_| ()).map_err(e)
+        self.0.execute("insert into events (request_id, t_ms, kind, detail) values (?1, ?2, ?3, ?4)", params![request, now_ms(), kind, self.h(detail)]).map(|_| ()).map_err(e)
     }
 }

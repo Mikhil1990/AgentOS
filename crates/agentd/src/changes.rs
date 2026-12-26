@@ -24,6 +24,7 @@ use crate::mail::Mail;
 use crate::clock;
 use crate::convert::{Doc, MAX_DOC, picture_names};
 use crate::guard::{Refused, holds_private_key};
+use crate::vault::Put;
 
 /// Pages of a search that its yes covers (D89).
 pub const OPEN_FOUND: usize = 3;
@@ -103,6 +104,29 @@ impl Op {
     /// Types the saved password into a page: asked about each time, also after "Allow all" (D98).
     pub fn gives_password(&self) -> bool {
         matches!(self, Op::Web(Web::Fill { fields }) if fields.iter().any(|(_, a)| matches!(a, Act::Password)))
+    }
+
+    /// The boxes that it ticks and that declare or allow something in the name of the user (D104).
+    pub fn declares(&self) -> Vec<String> {
+        let of = |s: &Spot, a: &Act| (s.role == "checkbox" && matches!(a, Act::Click | Act::Check { on: true }) && crate::vault::declares(&s.label)).then(|| s.label.clone());
+        match self {
+            Op::Web(Web::Fill { fields }) => fields.iter().filter_map(|(s, a)| of(s, a)).collect(),
+            Op::Web(Web::Act { spot, act }) => of(spot, act).into_iter().collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The secret values of the vault that it types, each with the site (D104).
+    pub fn secrets(&self) -> Vec<(String, String)> {
+        let of = |(s, a): (&Spot, &Act)| match a {
+            Act::Secret { key } => Some((address(&s.url).ok()?.host, key.clone())),
+            _ => None,
+        };
+        match self {
+            Op::Web(Web::Fill { fields }) => fields.iter().filter_map(|(s, a)| of((s, a))).collect(),
+            Op::Web(Web::Act { spot, act }) => of((spot, act)).into_iter().collect(),
+            _ => Vec::new(),
+        }
     }
 
     /// Can it send a form?
@@ -1167,6 +1191,40 @@ impl Actions {
 
     /// What a value does in a field, and how the question says it.
     fn fill_one(&self, spot: &Spot, aim: &Aim, value: &str) -> Result<(Act, String), Done> {
+        let (value, keys) = match self.from_vault(value)? {
+            Put::Secret(key) => return self.secret(spot, aim, &key),
+            Put::Text(t) => (t, String::new()),
+            // A yes or no comes from the user each time: the box may be a declaration.
+            Put::Normal(..) if spot.role == "checkbox" => return Err(bad("A checkbox or one choice takes only yes or no, not a saved value. When it declares or allows something, ask the user.")),
+            Put::Normal(t, k) => (t, format!("   (from My data: {})", k.join(", "))),
+        };
+        let (act, shown) = self.fill_with(spot, aim, &value)?;
+        Ok((act, shown + &keys))
+    }
+
+    fn from_vault(&self, value: &str) -> Result<Put, Done> {
+        match &self.vault {
+            Some(v) => v.put(value).map_err(|why| bad(&why)),
+            None => Ok(Put::Text(value.into())),
+        }
+    }
+
+    /// A secret value: only into a plain field of a page itself, and only over https, as the saved password.
+    fn secret(&self, spot: &Spot, aim: &Aim, key: &str) -> Result<(Act, String), Done> {
+        let no = |policy, hint: &str| Err(Done { policy, ..plain(err("blocked", Some(hint))) });
+        if ["password", "card"].contains(&spot.role.as_str()) {
+            return no("blocked: password or card field", HINT_USER_ONLY);
+        }
+        if spot.role != "field" || aim.list || aim.drawn || aim.file || aim.hides_file {
+            return no("blocked: secret value", "A secret value goes only into a normal text field. Tell the user.");
+        }
+        if aim.framed || !spot.url.starts_with("https://") {
+            return no("blocked: secret value", "A secret value goes only into a page with https, and not into a frame of another site. The user can type it in the browser window. Tell the user.");
+        }
+        Ok((Act::Secret { key: key.into() }, format!("{}{key}   (secret; not shown here, and not told to the assistant)", crate::vault::WORD)))
+    }
+
+    fn fill_with(&self, spot: &Spot, aim: &Aim, value: &str) -> Result<(Act, String), Done> {
         let text = in_form(value, aim)?;
         match spot.role.as_str() {
             // Only these words, never a password itself: what a model writes is recorded.
@@ -1245,12 +1303,27 @@ impl Actions {
             rows.push(row("Careful", "It is in a frame, a part of the page that can belong to another site."));
         }
         let submit = arg(args, "submit") == Some("yes");
-        let text = if clicks { String::new() } else { in_form(arg(args, "text").unwrap_or(""), &aim)? };
+        let given = if clicks { Put::Text(String::new()) } else { self.from_vault(arg(args, "text").unwrap_or(""))? };
+        let (text, shown, secret) = match given {
+            Put::Secret(_) if submit => return Err(bad("Fill a secret value in with page.fill, then press the button of the form.")),
+            Put::Secret(key) => {
+                let (act, shown) = self.secret(&spot, &aim, &key)?;
+                (String::new(), shown, Some(act))
+            }
+            Put::Text(t) => {
+                let t = if clicks { t } else { in_form(&t, &aim)? };
+                (t.clone(), t, None)
+            }
+            Put::Normal(t, k) => {
+                let t = in_form(&t, &aim)?;
+                (t.clone(), format!("{t}   (from My data: {})", k.join(", ")), None)
+            }
+        };
         rows.push(row("Undo", if clicks { "Not possible. A click can send a form, buy or delete something." } else if submit { "Not possible. The text and all else in the form is sent to the site." } else { "Not possible. The site can see the text at once. What stands in the field now is replaced." }));
         let (title, act, texts) = if clicks {
             ("Click in a web page", Act::Click, vec![])
         } else {
-            (if submit { "Type into a web page and send it" } else { "Type into a web page" }, if aim.drawn && !submit { Act::Pick { text: text.clone(), typed: true } } else { Act::Type { text: text.clone(), list: aim.list, submit } }, vec![row("Text to type", text)])
+            (if submit { "Type into a web page and send it" } else { "Type into a web page" }, match secret { Some(a) => a, None if aim.drawn && !submit => Act::Pick { text, typed: true }, None => Act::Type { text, list: aim.list, submit } }, vec![row("Text to type", shown)])
         };
         let changed = format!("{} {} on {host}", if clicks { "clicked" } else if submit { "typed and sent" } else { "typed into" }, arg(args, "element").unwrap_or("").trim());
         Ok(Plan { op: Op::Web(Web::Act { spot, act }), title: title.into(), rows, texts, seen: vec![], target: format!("{what} on {host}"), changed, note: None })

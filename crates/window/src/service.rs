@@ -18,6 +18,16 @@ pub trait Agent {
     /// Host and text of what was learned about the pages of web sites.
     fn sites(&self) -> zbus::Result<Vec<(String, String)>>;
     fn forget_site(&self, host: &str) -> zbus::Result<bool>;
+    /// What is wrong with the keyring, and the saved values: key, secret, value (not of a secret one), sites that may get it.
+    fn my_data(&self) -> zbus::Result<(String, Vec<Datum>)>;
+    fn set_data(&self, key: &str, value: &str) -> zbus::Result<()>;
+    /// This window wrote a secret value into the keyring; false = the service does not find it.
+    fn data_written(&self, key: &str) -> zbus::Result<bool>;
+    fn forget_data(&self, key: &str) -> zbus::Result<bool>;
+    fn ask_again_for(&self, key: &str) -> zbus::Result<()>;
+    /// A file with such values: its path and the keys that are not saved, each with whether it is secret.
+    fn data_offer(&self) -> zbus::Result<(String, Vec<(String, bool)>)>;
+    fn take_data(&self, keys: Vec<String>) -> zbus::Result<u32>;
     fn cancel(&self, request: i64) -> zbus::Result<bool>;
     fn load(&self) -> zbus::Result<()>;
     /// One answer for each question; true = always use it.
@@ -57,6 +67,8 @@ trait Desktop {
     fn setting_changed(&self, group: String, key: String, value: zbus::OwnedVariant) -> zbus::Result<()>;
 }
 
+pub type Datum = (String, bool, String, Vec<String>);
+
 /// A finished request: number, time, text, how it ended, Claude did it.
 pub type Past = (i64, i64, String, String, bool);
 
@@ -79,7 +91,8 @@ pub type SavedAsk = (String, String, Vec<String>, String);
 pub type Asked = (i64, String, String);
 
 /// What a request asks the user in words: request, who asks (`model`, `claude`, `saved` = a saved workflow
-/// needs it), and the questions, each with up to 4 choices.
+/// needs it, `secret` = the value under the key in place of the choices, `vault` = which of two values is right), and the
+/// questions, each with up to 4 choices.
 pub type Asking = (i64, String, Vec<(String, Vec<String>)>);
 
 /// What the service knows when a window opens.

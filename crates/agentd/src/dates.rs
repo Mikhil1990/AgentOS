@@ -108,6 +108,14 @@ fn of_example(t: &str) -> Option<Vec<String>> {
     (!l.iter().any(other)).then_some(l)
 }
 
+/// A date in words or numbers as YYYY-MM-DD, when it is clear.
+pub fn iso(text: &str) -> Option<String> {
+    match read(text)? {
+        Read::Date(y, m, d) => Some(format!("{y}-{m:02}-{d:02}")),
+        Read::Unclear => None,
+    }
+}
+
 enum Read {
     Date(u32, u32, u32),
     Unclear,

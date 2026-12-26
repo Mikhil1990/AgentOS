@@ -3,7 +3,7 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
-use std::sync::{Arc, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use agentos_core::chat::{Msg, Role};
@@ -14,7 +14,7 @@ use agentos_core::stream::{self, StreamError, Turn};
 use agentos_core::types::{AgentAction, Data, LastAction, OrNone, Ordered, Outcome, RecentFile, Scalar, State, User};
 use agentos_core::vocab::{Arg, Vocab};
 
-use crate::actions::{Actions, Done, Has, arg, err, is_change, offered, plain, web_address};
+use crate::actions::{Actions, Done, Has, arg, blank, err, is_change, offered, plain, web_address};
 use crate::aside::{Answer, Card, FAILED, Hub, News, Reads, STALE, Sent, Work, guard, version};
 use crate::changes::{OPEN_FOUND, Undo};
 use crate::claude::{self, Claude};
@@ -25,7 +25,9 @@ use crate::llama::{self, Llama, LoadError};
 use crate::queue::Job;
 use crate::signer;
 use crate::record::Record;
+use crate::browser::Spot;
 use crate::tool::Broken;
+use crate::vault::{self, WORD};
 use crate::workflows::{self, State as Marked, Workflow};
 
 const SEED: u32 = 1;
@@ -185,6 +187,41 @@ struct Running {
     /// It goes on from one that broke off: what was pressed there and may have sent something (D103).
     pressed_before: Arc<Vec<String>>,
     went_on: bool,
+    /// Under which key the answer to the question now is saved (D104).
+    key: Option<Key>,
+    /// The key had another value: the key, the new one and the old one. The user is asked which is right.
+    which: Option<(String, String, String)>,
+    /// Keys that the model was sent to, instead of asking the user.
+    told: Vec<String>,
+    /// What the user answered.
+    said: Vec<String>,
+    /// The model has the list of keys.
+    data_told: bool,
+    /// Said that no page can be read, because of the keyring.
+    blind_said: bool,
+    new_keys: Arc<Mutex<Vec<String>>>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum Key {
+    Normal(String),
+    Secret(String),
+}
+
+impl Event {
+    /// The same, with no secret value of the vault in it.
+    pub fn without(self, v: &vault::Vault) -> Event {
+        match self {
+            Event::Step(id, n, k, t) => Event::Step(id, n, k, v.hide(&t)),
+            Event::Finished(id, k, t) => Event::Finished(id, k, v.hide(&t)),
+            Event::Approval(id, k, t) => Event::Approval(id, k, v.hide(&t)),
+            Event::Asks(id, mut c) => {
+                c.questions.iter_mut().for_each(|q| q.0 = v.hide(&q.0));
+                Event::Asks(id, c)
+            }
+            e => e,
+        }
+    }
 }
 
 /// What a request waits for while it stands aside.
@@ -192,6 +229,8 @@ enum Wait {
     Change(Change),
     /// The user's answer to the question that this call asked.
     Answer(i64, Receiver<Vec<Answer>>),
+    /// Which value of a key is right: the key and the new value.
+    Which(String, String, Receiver<Vec<Answer>>),
     /// The answers that a saved workflow needs. The model has not started yet.
     Saved(Box<Workflow>, i64, Receiver<Vec<Answer>>),
 }
@@ -480,6 +519,7 @@ impl Agent {
     fn request(&mut self, job: Job, program: String) -> Result<Flow, Stop> {
         let (id, text) = (job.id, &job.text);
         self.rec().run(id)?;
+        self.hub.vault.refresh();
         let state = render::state_block(&self.state_summary(&program));
         self.rec().input(id, &state, &format!("[{}]", self.tools.join(",")))?;
         self.need_model(&job.cancel)?;
@@ -489,7 +529,7 @@ impl Agent {
             r.conv = opening(&state, &way, &r.job.text);
             return self.work(r);
         }
-        let Some((turn, w)) = self.choose(id, text, &job.cancel)? else {
+        let Some((turn, mut w)) = self.choose(id, text, &job.cancel)? else {
             let conv = opening(&state, "", text);
             return self.work(self.fresh(job, program, conv));
         };
@@ -502,6 +542,7 @@ impl Agent {
         }
         let mut r = self.fresh(job, program, Vec::new());
         r.first_try = w.state == Marked::New;
+        self.from_vault(&mut r, &mut w);
         // The service asks, so it does not depend on the model.
         let open: Vec<_> = w.asks.iter().filter(|a| a.kept().is_none()).map(|a| (a.question.clone(), a.options.clone())).collect();
         if open.is_empty() {
@@ -510,10 +551,30 @@ impl Agent {
         }
         let call = self.rec().call(turn, "ask", "{}", &format!("{{\"workflow\":{}}}", json_str(&w.name)))?;
         self.rec().call_end(call, SAVED_ASK, "", "")?;
-        let answers = self.hub.ask(&r.job, call, Card { kind: "saved", questions: open })?;
+        let answers = self.hub.ask(&r.job, call, Card { kind: "saved".into(), questions: open })?;
         r.wait = Some(Wait::Saved(Box::new(w), call, answers));
         self.aside.push(r);
         Ok(Flow::Aside)
+    }
+
+    /// Of the questions of a workflow for web forms, those that My data answers are not asked. A secret value is never
+    /// asked here, where the answer is text for the model, and a declaration is asked each time.
+    fn from_vault(&self, r: &mut Running, w: &mut Workflow) {
+        let form = w.steps.iter().any(|s| ["page.fill", "page.type"].contains(&s.action.as_str()));
+        for a in &mut w.asks {
+            let v = &self.hub.vault;
+            let secret = vault::wants_secret(&a.question, &a.name, !a.options.is_empty());
+            let known = v.get(secret.as_deref().unwrap_or(&a.name)).filter(|e| form && (e.secret || vault::may_save(&a.question, &a.name)));
+            if vault::declares(&a.question) {
+                a.set("");
+            } else if let Some(e) = known {
+                self.emit(Event::Step(r.job.id, 0, "note", format!("Not asked, because it is in My data: {}", e.key)));
+                r.told.push(e.key.clone());
+                a.set(&format!("{WORD}{}", e.key));
+            } else if secret.is_some() {
+                a.set("not asked yet; ask the user when the field is there");
+            }
+        }
     }
 
     /// The user answered what a saved workflow needs: now the model can start.
@@ -534,6 +595,7 @@ impl Agent {
             if keep && !t.is_empty() {
                 self.hub.workflows.update(&w.name, |w| w.asks.iter_mut().filter(|x| x.name == a.name).for_each(|x| x.set(&t)))?;
             }
+            r.said.push(t.clone());
             said.push(t);
         }
         let state = render::state_block(&self.state_summary(&r.program));
@@ -547,7 +609,7 @@ impl Agent {
         let left = Duration::from_secs(if job.claude { self.cfg.claude_seconds } else { self.cfg.max_seconds });
         let mut trail = crate::sites::Trail::default();
         [self.hub.signer.get(), signer::computer()].iter().for_each(|n| trail.private(n));
-        Running { trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false }
+        Running { trail: Arc::new(trail.into()), job, program, conv, made: Vec::new(), pressed: Vec::new(), denied: false, bad: 0, step: 0, left, reads: Reads::default(), no_folder: Arc::default(), all: Arc::default(), read: false, wait: None, asked: 0, answers: Vec::new(), first_try: false, found: Vec::new(), tabs: Vec::new(), sent: Sent::default(), private: Vec::new(), sites: Vec::new(), refused: false, pressed_before: Arc::default(), went_on: false, key: None, which: None, told: Vec::new(), said: Vec::new(), data_told: false, blind_said: false, new_keys: Arc::default() }
     }
 
     /// Which saved workflow fits? The local model says it, with the same first part of the prompt as
@@ -579,13 +641,14 @@ impl Agent {
     fn ask_claude(&mut self, job: Job, program: String) -> Result<Flow, Stop> {
         let id = job.id;
         self.rec().run(id)?;
+        self.hub.vault.refresh();
         if self.claude.is_none() {
             return Err(Stop::Error("Claude is not set up. Name its program with `claude:` in the settings.".into()));
         }
         let state = render::state_block(&claude::state(self.clock.state_time(clock::now())));
         self.rec().teacher(id)?;
         self.rec().input(id, &state, &self.claude_may().join(","))?;
-        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the public web pages it reads go to Anthropic. Text from your files, your mail, your calendar and pages where you may be signed in goes there only when you say yes to it.".into()));
+        self.emit(Event::Step(id, 0, "claude", "Claude does this one. Your request and the public web pages it reads go to Anthropic. Text from your files, your mail, your calendar and pages where you may be signed in goes there only when you say yes to it. In a web page it also gets the names of your saved data, such as city, but not the values.".into()));
         let conv = vec![Msg { role: Role::System, text: claude::system(&self.vocab, &self.claude_may())? }, Msg { role: Role::User, text: format!("{state}\n\nREQUEST\n{}", job.text) }];
         let mut r = self.fresh(job, program, conv);
         if let Some(way) = self.from_before(&mut r)? {
@@ -598,7 +661,13 @@ impl Agent {
     fn from_before(&mut self, r: &mut Running) -> Result<Option<String>, Stop> {
         let old = self.rec().went_on(r.job.id)?;
         let Some(old) = old else { return Ok(None) };
-        let Some(b) = self.rec().before(old)? else { return Ok(None) };
+        let Some(mut b) = self.rec().before(old)? else { return Ok(None) };
+        // An answer that is saved goes to the model as its key.
+        for (_, a) in &mut b.answers {
+            if let Some(k) = self.hub.vault.key_for(a) {
+                *a = format!("{WORD}{k}");
+            }
+        }
         // Only if the same browser still runs. A new one has other names for its tabs.
         let tab = b.tab.as_ref().filter(|t| self.actions.has_tab(t)).map(|t| self.actions.handle_for('b', t));
         r.tabs.extend(tab.clone());
@@ -685,6 +754,20 @@ impl Agent {
             Wait::Answer(call_id, answer) => {
                 let a = answer.try_recv().ok().and_then(|a| a.into_iter().next()).ok_or_else(lost)?;
                 self.answered(&mut r, call_id, a)?;
+                if let Some((key, new, old)) = r.which.take() {
+                    let text = format!("My data has another value for {key}. Which one is right from now on?");
+                    let news = self.hub.ask(&r.job, call_id, Card { kind: "vault".into(), questions: vec![(text, vec![new.clone(), old])] })?;
+                    r.wait = Some(Wait::Which(key, new, news));
+                    self.aside.push(r);
+                    return Ok(Flow::Aside);
+                }
+            }
+            Wait::Which(key, new, answer) => {
+                let a = answer.try_recv().ok().and_then(|a| a.into_iter().next()).ok_or_else(lost)?;
+                // No answer = the old one stays.
+                if a.0 == new {
+                    self.save_value(&r, &key, &new);
+                }
             }
             Wait::Saved(w, call_id, answers) => {
                 let answers = answers.try_recv().map_err(|_| lost())?;
@@ -710,22 +793,55 @@ impl Agent {
         if r.job.claude {
             r.answers.push((text.clone(), Answer::default()));
         }
-        let card = Card { kind: if r.job.claude { "claude" } else { "model" }, questions: vec![(text, options)] };
+        let card = match &r.key {
+            // Its window writes the value straight into the keyring; here the key stands in place of the choices.
+            Some(Key::Secret(k)) => Card { kind: "secret".into(), questions: vec![(text, vec![k.clone()])] },
+            k => Card { kind: format!("{}{}", if r.job.claude { "claude" } else { "model" }, if let Some(Key::Normal(k)) = k { format!(":{k}") } else { String::new() }), questions: vec![(text, options)] },
+        };
         r.wait = Some(Wait::Answer(call_id, self.hub.ask(&r.job, call_id, card)?));
         self.aside.push(r);
         Ok(Flow::Aside)
     }
 
     /// The user's answer goes to the model. It is text and no yes: every change still asks.
-    fn answered(&mut self, r: &mut Running, call_id: i64, a: Answer) -> Result<(), Stop> {
+    fn answered(&mut self, r: &mut Running, call_id: i64, mut a: Answer) -> Result<(), Stop> {
+        let key = r.key.take();
+        let mut more = String::new();
+        if let Some(Key::Secret(k)) = &key {
+            // Whatever came as the answer: it counts only when it is in the keyring.
+            let saved = !a.0.is_empty() && self.hub.vault.written(k);
+            a.0 = if saved { format!("{WORD}{k}") } else { "I do not give this value.".into() };
+            more = if saved { "\nThe user saved the value as a secret one. Write this as the value of its field; you never see it.".into() } else { "\nDo not ask for it again. Leave its field empty and go on; say so in your answer.".into() };
+            if saved {
+                self.new_key(r, k);
+            }
+        } else if !a.0.is_empty() {
+            r.said.push(a.0.clone());
+            if let Some(Key::Normal(k)) = &key {
+                match self.hub.vault.get(k) {
+                    Some(e) if e.value != a.0 => {
+                        r.which = Some((k.clone(), a.0.clone(), e.value));
+                        more = "\nFor this request write exactly these words, not the saved value.".into();
+                    }
+                    Some(_) => more = format!("\nWrite {WORD}{k} as the value."),
+                    None if self.save_value(r, k, &a.0) => more = format!("\nThis is saved now: write {WORD}{k} as the value."),
+                    None => {}
+                }
+            }
+        }
         if let Some(q) = r.answers.last_mut() {
             q.1 = a.clone();
         }
         let answer = a.0.as_str();
         let said = if answer.is_empty() { YOU_DECIDE } else { answer };
-        self.emit(Event::Step(r.job.id, r.step, "answer", if answer.is_empty() { "You decide".into() } else { answer.into() }));
+        let shown = match &key {
+            Some(Key::Secret(k)) if answer.starts_with(WORD) => format!("saved as a secret value, {k}"),
+            _ if answer.is_empty() => "You decide".into(),
+            _ => answer.into(),
+        };
+        self.emit(Event::Step(r.job.id, r.step, "answer", shown));
         // The local model was trained on this form. Claude gets nothing of this computer.
-        let text = if r.job.claude { format!("ANSWER OF THE USER\n{said}") } else { format!("{said}\n{}", render::state_block(&self.state_summary(&r.program))) };
+        let text = if r.job.claude { format!("ANSWER OF THE USER\n{said}{more}") } else { format!("{said}{more}\n{}", render::state_block(&self.state_summary(&r.program))) };
         self.rec().call_end(call_id, ASKED, &text, "")?;
         r.conv.push(Msg { role: Role::User, text });
         // After a "no" the user has now said what is wanted, so another change may be asked for again.
@@ -738,8 +854,81 @@ impl Agent {
         Ok(())
     }
 
+    fn new_key(&self, r: &Running, key: &str) {
+        let mut l = guard(&r.new_keys);
+        if !l.iter().any(|k| k == key) {
+            l.push(key.into());
+        }
+    }
+
+    /// True when it is in the keyring.
+    fn save_value(&self, r: &Running, key: &str, value: &str) -> bool {
+        match self.hub.vault.set(key, false, value) {
+            Ok(()) => {
+                self.new_key(r, key);
+                true
+            }
+            Err(e) => {
+                self.emit(Event::Step(r.job.id, r.step, "note", format!("Your answer was not saved in My data: {e}")));
+                false
+            }
+        }
+    }
+
+    /// Before the user is asked: the value may be saved already. Else it says how the answer is kept.
+    fn from_data(&self, r: &mut Running, args: &[(String, String)]) -> Option<(&'static str, Outcome)> {
+        let (text, options) = question(args);
+        let key = vault::slug(arg(args, "key").unwrap_or(""));
+        let v = &self.hub.vault;
+        let secret = vault::wants_secret(&text, &key, !options.is_empty());
+        let known = v.get(secret.as_deref().unwrap_or(&key)).filter(|e| !r.told.contains(&e.key) && (e.secret || vault::may_save(&text, &key)));
+        if let Some(e) = known {
+            r.told.push(e.key.clone());
+            let read = if e.secret { "It is secret, you never see it." } else { "If you need its words, read it with vault.get." };
+            self.emit(Event::Step(r.job.id, r.step, "note", format!("Not asked, because it is in My data: {}", e.key)));
+            return Some(("not asked: in the vault", Outcome { hint: Some(format!("The user saved this before, so nobody was asked. Write {WORD}{} as the value. {read} Only if it does not fit this question, ask again.", e.key)), ..blank(true) }));
+        }
+        r.key = match secret {
+            Some(_) if v.trouble().is_some() => {
+                let why = v.trouble().map_or("", |t| t.text());
+                self.emit(Event::Step(r.job.id, r.step, "note", why.into()));
+                return Some(("not run: no keyring", err("unavailable", Some(&format!("{why} So the user cannot give a secret value now. Leave its field empty, and tell the user.")))));
+            }
+            Some(k) => Some(Key::Secret(k)),
+            None if vault::may_save(&text, &key) && v.trouble().is_some() => {
+                if !std::mem::replace(&mut r.blind_said, true) {
+                    self.emit(Event::Step(r.job.id, r.step, "note", format!("{} So your answers are not saved.", v.trouble().map_or("", |t| t.text()))));
+                }
+                None
+            }
+            None if vault::may_save(&text, &key) && !v.get(&key).is_some_and(|e| e.secret) => Some(Key::Normal(key)),
+            None => None,
+        };
+        None
+    }
+
+    /// A value that the user gave as an answer, and that the model then wrote into a field, is saved under
+    /// the name of the field. For a model that gave no key with its question.
+    fn learn_values(&self, r: &Running, args: &[(String, String)]) {
+        for (h, v) in crate::actions::fields(args) {
+            let same = |a: &String| a.trim().eq_ignore_ascii_case(v.trim());
+            if v.contains(WORD) || !r.said.iter().any(same) || self.hub.vault.key_for(&v).is_some() {
+                continue;
+            }
+            let Some(s) = self.actions.key_of('e', &h).and_then(|k| Spot::from_key(&k)).filter(|s| s.role == "field") else { continue };
+            let key = vault::slug(&s.label);
+            if vault::may_save(&s.label, &key) && !crate::browser::id_number(&s.label) && self.hub.vault.get(&key).is_none() {
+                self.save_value(r, &key, &v);
+            }
+        }
+    }
+
     /// The result of a call goes to the model, the record and the window.
-    fn settle(&mut self, r: &mut Running, c: Change, d: Done) -> Result<(), Stop> {
+    fn settle(&mut self, r: &mut Running, c: Change, mut d: Done) -> Result<(), Stop> {
+        self.hub.vault.clean(&mut d.shown);
+        if let Some(o) = &mut d.to_claude {
+            self.hub.vault.clean(o);
+        }
         let Change { call, id: call_id, tokens, .. } = c;
         let change = is_change(&call.action);
         let (out, full, policy) = (d.shown, d.full, d.policy);
@@ -771,6 +960,11 @@ impl Agent {
             // The next page came with the answer.
             "page.click" if out.ok && claude::has_page(&call.action, &out) => r.pressed.clear(),
             "page.click" if policy != STALE => r.pressed.push(call.args.clone()),
+            // A button that was disabled was never pressed: after its missing field is filled it may be.
+            "page.fill" | "page.type" if out.ok => {
+                let made = &r.made;
+                r.pressed.retain(|p| made.iter().any(|m| m.0 == "page.click" && m.1 == *p && m.3));
+            }
             _ => {}
         }
         if policy != STALE {
@@ -794,6 +988,17 @@ impl Agent {
         let led = std::mem::take(&mut guard(&r.trail).led);
         led.iter().try_for_each(|l| self.rec().event(Some(r.job.id), goes_on::PAGE, &l.to_text(call_id)))?;
         self.emit(Event::Step(r.job.id, r.step, "result", summary(&out)));
+        if call.action == "page.fill" && out.ok {
+            self.learn_values(r, &call.args);
+        }
+        // Into the request itself, because long results are taken out later. Only when a page is there.
+        if !r.data_told && ["web.open", "tabs.get", "page.click"].contains(&call.action.as_str()) && out.ok {
+            r.data_told = true;
+            let block = self.hub.vault.block();
+            if let (false, Some(i)) = (block.is_empty(), r.conv[1].text.find("REQUEST\n")) {
+                r.conv[1].text.insert_str(i, &format!("{block}\n\n"));
+            }
+        }
         self.remember(&r.program, &call, &out);
         if tokens + (shown.len() / 3) as i64 > self.cfg.clear_above_tokens {
             clear_old(&mut r.conv);
@@ -838,7 +1043,17 @@ impl Agent {
     }
 
     /// Model turns and actions until there is an answer, or until the request steps aside.
-    fn work(&mut self, mut r: Running) -> Result<Flow, Stop> {
+    fn work(&mut self, r: Running) -> Result<Flow, Stop> {
+        let (id, new) = (r.job.id, r.new_keys.clone());
+        let end = self.steps(r);
+        let new = guard(&new);
+        if !matches!(end, Ok(Flow::Aside)) && !new.is_empty() {
+            self.emit(Event::Step(id, 0, "note", format!("New in My data: {}. You can change or remove them there.", new.join(", "))));
+        }
+        end
+    }
+
+    fn steps(&mut self, mut r: Running) -> Result<Flow, Stop> {
         let (id, cancel) = (r.job.id, r.job.cancel.clone());
         let mut until = Instant::now() + r.left;
         // A question is no step.
@@ -846,6 +1061,8 @@ impl Agent {
         while r.step < steps + r.asked {
             r.step += 1;
             let n = r.step;
+            // Also what came before a secret was saved, as the request itself.
+            r.conv.iter_mut().for_each(|m| m.text = self.hub.vault.hide(&m.text));
             let (turn_id, turn) = if r.job.claude { self.claude_turn(id, n, &r.conv, &cancel, until)? } else { self.turn(id, n, &r.conv, &cancel, until)? };
             // The same question again would only be cut again, so end here.
             if turn.finish == "length" {
@@ -896,6 +1113,12 @@ impl Agent {
                     in_time(&cancel, until)?;
                     continue;
                 }
+                if let Some((policy, out)) = self.from_data(&mut r, &call.args) {
+                    let shown = self.answer(&mut r.conv, &out)?;
+                    self.rec().call_end(call_id, policy, &shown, "")?;
+                    in_time(&cancel, until)?;
+                    continue;
+                }
                 r.left = until.saturating_duration_since(Instant::now());
                 return self.ask(r, &call, call_id);
             }
@@ -936,6 +1159,7 @@ impl Agent {
                 return Ok(Flow::End(End { kind: "stopped".into(), text: "I stopped, because the model repeated the same step.".into() }));
             }
             self.emit(Event::Step(id, n, "call", describe(&call.action, &self.actions.with_paths(&call.args))));
+            let in_web = ["web.", "tabs.", "page."].iter().any(|a| call.action.starts_with(a));
             let tokens = turn.timings.cache_n + turn.timings.prompt_n + turn.timings.predicted_n;
             let not_run = |policy, out| Done { policy, ..plain(out) };
             let done = if r.denied && change {
@@ -943,6 +1167,14 @@ impl Agent {
             } else if call.action == "undo.apply" && !was_shown(&r.conv, arg(&call.args, "undo_id").unwrap_or("")) {
                 // A guessed number is often a real one, of another change.
                 not_run("not run: a guessed undo number", err("not_found", Some("You did not look yet which changes there are. Call undo.find, then use the handle of the right one.")))
+            } else if in_web && self.hub.vault.blind() {
+                let why = self.hub.vault.trouble().map_or("A secret value cannot be read from the keyring.", |t| t.text());
+                if !std::mem::replace(&mut r.blind_said, true) {
+                    self.emit(Event::Step(id, n, "note", format!("{why} Until then I read no web pages, because I could not keep your secret values out of what a model gets.")));
+                }
+                not_run("not run: no keyring", err("unavailable", Some(&format!("{why} Web pages cannot be used until then. Tell the user, and do not try again."))))
+            } else if !in_web && call.action != "vault.get" && call.args.iter().any(|(_, v)| v.contains(WORD) && self.hub.vault.put(v).is_ok_and(|p| !matches!(p, vault::Put::Text(_)))) {
+                not_run("not run: a key in place of a value", err("invalid_arg", Some("vault:<key> works only in page.fill and page.type. Read a normal value with vault.get, and write the value itself here.")))
             } else if other_tab {
                 not_run("not run: a tab that Claude did not open", err("not_found", Some("You may only use tabs that you opened with web.open for this request, and elements that tabs.get showed you there.")))
             } else if same == 1 {
@@ -1015,7 +1247,8 @@ impl Agent {
 
     /// One model turn. The exact body is recorded before it is sent.
     fn turn(&mut self, id: i64, n: u32, conv: &[Msg], cancel: &AtomicBool, until: Instant) -> Result<(i64, Turn), Stop> {
-        let mut messages = native_messages(conv, &[]).0;
+        let clean: Vec<Msg> = conv.iter().map(|m| Msg { role: m.role, text: self.hub.vault.hide(&m.text) }).collect();
+        let mut messages = native_messages(&clean, &[]).0;
         messages[0] = format!("{{\"role\":\"system\",\"content\":{}}}", json_str(SYSTEM_TEXT_NATIVE));
         let body = format!(
             "{{\"messages\":[{}],\"tools\":[{}],\"parallel_tool_calls\":false,\"temperature\":0,\"seed\":{SEED},\"max_tokens\":{MAX_TOKENS},\"cache_prompt\":true,\"stream\":true}}",
@@ -1138,6 +1371,14 @@ pub fn vocab() -> Result<Vocab, String> {
     if let Some(a) = v.actions.get_mut("email.find") {
         a.args.push(Arg { name: "unread".into(), optional: true, closed: Some(vec!["yes".into()]) });
     }
+    // In the app only: the saved values of the user (D104).
+    if let Some(a) = v.actions.get_mut("ask") {
+        a.args.push(Arg { name: "key".into(), optional: true, closed: None });
+        a.about = "Ask the user a question and wait for the answer. key is a short name for a lasting fact about the user, such as notice_period: the answer is saved under it. Leave key out for anything else. Read only.".into();
+    }
+    if let Some(a) = v.actions.get("tabs.get").cloned() {
+        v.actions.insert("vault.get".into(), agentos_core::vocab::Action { args: vec![Arg { name: "key".into(), optional: false, closed: None }], about: "Read one saved value of the user by its key. Read only.".into(), order: v.actions.len(), ..a });
+    }
     // In the app only: some sites refuse the browser of the assistant.
     if let Some(a) = v.actions.get_mut("web.open") {
         a.args.push(Arg { name: "where".into(), optional: true, closed: Some(vec!["own_browser".into()]) });
@@ -1152,6 +1393,8 @@ pub fn vocab() -> Result<Vocab, String> {
 /// One answer of Claude with its record: the number of the turn, and what came.
 #[allow(clippy::too_many_arguments)]
 fn said(hub: &Hub, c: &Claude, id: i64, n: u32, system: &str, prompt: &str, limit: Duration, cancel: &AtomicBool) -> Result<(i64, Result<Turn, Broken>), String> {
+    // The one way of a text to Claude: no secret value of the vault goes with it (D104).
+    let prompt = &hub.vault.hide(prompt);
     let turn_id = guard(&hub.record).turn(id, n, &format!("{{\"system\":{},\"prompt\":{}}}", json_str(system), json_str(prompt)))?;
     let r = c.ask(system, prompt, limit, cancel);
     let (none, why) = (Turn::default(), r.as_ref().err().map(|e| format!("{e:?}")));
@@ -1251,6 +1494,7 @@ fn describe(action: &str, args: &[(String, String)]) -> String {
         "files.extract" => "Unpack",
         "files.delete" => "Move to the trash",
         "undo.find" => "Look for changes to undo",
+        "vault.get" => "Read a value of My data",
         "undo.apply" => "Undo",
         a => a,
     };
@@ -1289,6 +1533,9 @@ fn summary(o: &Outcome) -> String {
 #[cfg(test)]
 #[path = "release_tests.rs"]
 mod release_tests;
+#[cfg(test)]
+#[path = "vault_tests.rs"]
+mod vault_tests;
 #[cfg(test)]
 #[path = "ask_tests.rs"]
 pub mod ask_tests;
@@ -1355,9 +1602,9 @@ mod tests {
         let v = vocab().unwrap();
         let all = Has { office: true, browser: true, mail: true, calendar: true, logs: true };
         assert!(offered(all).iter().all(|n| v.actions.contains_key(*n)));
-        assert!(offered(all).is_sorted() && offered(all).len() == 44);
+        assert!(offered(all).is_sorted() && offered(all).len() == 45);
         // Without the new parts the list is as before.
-        assert_eq!(offered(Has { office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "email", "calendar", "claude"].contains(&n.split('.').next().unwrap())).count(), 0);
+        assert_eq!(offered(Has { office: true, ..Has::default() }).iter().filter(|n| ["web", "tabs", "page", "vault", "email", "calendar", "claude"].contains(&n.split('.').next().unwrap())).count(), 0);
         // The folder for a change is asked for, so changes are always there (D90).
         assert!(["undo.apply", "files.move"].iter().all(|n| offered(Has::default()).contains(n)));
         // What the list calls a change is what 01 calls one.

@@ -41,7 +41,10 @@ pub fn world_in(web: Web, more: &str, answers: &[&str]) -> World {
     for (i, a) in answers.iter().enumerate() {
         fs::write(at(&format!("answer.{}", i + 1)), format!("{{\"is_error\":false,\"result\":{}}}", json_str(&format!("<call>{a}</call>")))).unwrap();
     }
-    let record = Record::open(&at("data/history.db")).unwrap();
+    let mut record = Record::open(&at("data/history.db")).unwrap();
+    if let Some(v) = &web.a.vault {
+        record = record.guarded(v.clone());
+    }
     record.setup("tests").unwrap();
     fs::create_dir_all(at("data/old")).unwrap();
     let (out, events) = channel();
@@ -58,6 +61,7 @@ pub fn world_in(web: Web, more: &str, answers: &[&str]) -> World {
         workflows: crate::workflows::Store::new(at("data/workflows")),
         style: crate::look::Look::new(at("look")),
         signer: crate::signer::Signer::new(at("name")),
+        vault: web.a.vault.clone().unwrap_or_else(|| crate::vault::tests::vault(&web.h.0, &[]).0),
     });
     let cfg: Config = serde_saphyr::from_str(&format!("server: none\nmodel: none\nfolders: []\n{more}")).unwrap();
     let mut agent = Agent::new(cfg, web.a.twin().unwrap(), hub.clone()).unwrap();
@@ -104,7 +108,7 @@ fn a_question_pauses_and_the_same_request_goes_on() {
     let mut w = world("max_seconds: 1", &[ASK, REPLY]);
     let id = w.push("Compare train and bus");
     w.run();
-    assert_eq!(w.hub.asks.list(), [(id, Card { kind: "claude", questions: vec![("Which day do you travel?".into(), vec!["Friday".into(), "Saturday".into()])] })]);
+    assert_eq!(w.hub.asks.list(), [(id, Card { kind: "claude".into(), questions: vec![("Which day do you travel?".into(), vec!["Friday".into(), "Saturday".into()])] })]);
     assert!(w.events.try_iter().any(|e| matches!(e, Event::Asks(i, c) if i == id && c.questions[0].1.len() == 2)));
     {
         // The model is free for others meanwhile.
@@ -161,7 +165,7 @@ fn a_waiting_question_can_be_stopped() {
     let id = w.push("x");
     let job = guard(&w.hub.queue).next().unwrap();
     job.cancel.store(true, Ordering::Relaxed);
-    assert!(matches!(w.hub.ask(&job, 1, Card { kind: "claude", questions: vec![] }), Err(Stop::Cancelled)));
+    assert!(matches!(w.hub.ask(&job, 1, Card { kind: "claude".into(), questions: vec![] }), Err(Stop::Cancelled)));
     assert!(w.hub.asks.list().is_empty() && guard(&w.hub.queue).running() == Some(id));
 }
 

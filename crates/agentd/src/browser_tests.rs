@@ -104,7 +104,7 @@ fn without_a_browser_the_list_is_as_before() {
     ];
     assert_eq!(offered(Has { office: true, ..Has::default() }), old);
     assert_eq!(offered(Has::default()), old.into_iter().filter(|a| !["docs.edit", "docs.export", "docs.set", "docs.write", "sheets.get", "sheets.set"].contains(a)).collect::<Vec<_>>());
-    assert_eq!(offered(Has { office: true, browser: true, ..Has::default() }).len(), old.len() + 9);
+    assert_eq!(offered(Has { office: true, browser: true, ..Has::default() }).len(), old.len() + 10);
 }
 
 #[test]

@@ -34,6 +34,7 @@ mod shape;
 mod sites;
 mod sheets;
 mod tool;
+mod vault;
 mod workflows;
 mod xml;
 #[cfg(test)]
@@ -142,6 +143,64 @@ async fn program(conn: &Connection, client: &str) -> String {
     pid.and_then(|p| std::fs::read_to_string(format!("/proc/{p}/comm")).ok()).map(|s| s.trim().to_string()).unwrap_or_default()
 }
 
+/// Waits in a thread of its own, as for the keyring: a method of the D-Bus service may not block.
+async fn apart<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> fdo::Result<T> {
+    use std::task::{Poll, Waker};
+    type Place<T> = std::sync::Mutex<(Option<std::thread::Result<T>>, Option<Waker>)>;
+    let place: Arc<Place<T>> = Arc::new(std::sync::Mutex::new((None, None)));
+    let there = place.clone();
+    std::thread::spawn(move || {
+        let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
+        let mut p = lock(&there);
+        p.0 = Some(done);
+        if let Some(w) = p.1.take() {
+            w.wake();
+        }
+    });
+    std::future::poll_fn(move |c| {
+        let mut p = lock(&place);
+        match p.0.take() {
+            Some(r) => Poll::Ready(r.map_err(|_| oops("It broke off."))),
+            None => {
+                p.1 = Some(c.waker().clone());
+                Poll::Pending
+            }
+        }
+    })
+    .await
+}
+
+impl Service {
+    /// A secret value that the user typed into a request, as far as the vault knows it (D104).
+    async fn without_secrets(&self, text: &str) -> fdo::Result<String> {
+        let (v, text) = (self.hub.vault.clone(), text.to_string());
+        apart(move || {
+            v.refresh();
+            v.hide(&text)
+        })
+        .await
+    }
+}
+
+/// The file with values that the user has already, and what of it is not saved yet.
+fn own_file(folders: &guard::Guard, v: &vault::Vault) -> Option<(std::path::PathBuf, Vec<(String, bool, String)>)> {
+    const NAME: &str = "Job_Application_Profile.md";
+    let ok = |p: &std::path::Path| folders.check(p).ok().filter(|p| p.is_file());
+    let below = |d: &std::path::Path| std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect::<Vec<_>>();
+    let mut dirs = folders.roots();
+    for _ in 0..3 {
+        if let Some(p) = dirs.iter().find_map(|d| ok(&d.join(NAME))) {
+            let text = std::fs::read_to_string(&p).ok()?;
+            return Some((p, vault::of_file(&text).into_iter().filter(|x| v.get(&x.0).is_none()).collect()));
+        }
+        dirs = dirs.iter().flat_map(|d| below(d)).take(2000).collect();
+    }
+    None
+}
+
+/// Key, secret or not, the value (empty for a secret one), and the sites that may get it.
+type Datum = (String, bool, String, Vec<String>);
+
 #[interface(name = "org.agentos.Agent1")]
 impl Service {
     /// Puts a request in the queue and returns its number. Where it stands, its steps and the
@@ -151,6 +210,7 @@ impl Service {
         if text.is_empty() || text.len() > MAX_REQUEST {
             return Err(fdo::Error::InvalidArgs(format!("a request has 1 to {MAX_REQUEST} characters")));
         }
+        let text = &self.without_secrets(text).await?;
         let client = sender(&header)?;
         let program = program(conn, &client).await;
         let mut q = lock(&self.hub.queue);
@@ -178,6 +238,7 @@ impl Service {
         if text.is_empty() || text.len() > MAX_REQUEST {
             return Err(fdo::Error::InvalidArgs(format!("a request has 1 to {MAX_REQUEST} characters")));
         }
+        let text = &self.without_secrets(text).await?;
         let client = sender(&header)?;
         let program = program(conn, &client).await;
         let mut q = lock(&self.hub.queue);
@@ -246,9 +307,78 @@ impl Service {
         if self.hub.answer(request, answers).map_err(oops)? { Ok(()) } else { Err(over()) }
     }
 
+    /// The saved values of the user (D104), and what is wrong with the keyring, or nothing. A secret value
+    /// is not in it: the window reads that from the keyring itself, when the user wants to see it.
+    async fn my_data(&self) -> fdo::Result<(String, Vec<Datum>)> {
+        let v = self.hub.vault.clone();
+        apart(move || {
+            v.refresh();
+            let l = v.all().into_iter().map(|e| {
+                let sites = v.sites_of(&e.key);
+                (e.key, e.secret, if e.secret { String::new() } else { e.value }, sites)
+            });
+            (v.trouble().map_or(String::new(), |t| t.text().into()), l.collect())
+        })
+        .await
+    }
+
+    /// Saves a normal value. A secret one never comes this way.
+    async fn set_data(&self, key: String, value: String) -> fdo::Result<()> {
+        let v = self.hub.vault.clone();
+        apart(move || {
+            if v.get(&key).is_some_and(|e| e.secret) {
+                return Err(oops("This key has a secret value. Remove it first."));
+            }
+            v.set(&key, false, &value).map_err(oops)
+        })
+        .await?
+    }
+
+    /// The window has written a secret value into the keyring. False = it is not there.
+    async fn data_written(&self, key: String) -> fdo::Result<bool> {
+        let v = self.hub.vault.clone();
+        apart(move || v.written(&key)).await
+    }
+
+    async fn forget_data(&self, key: String) -> fdo::Result<bool> {
+        let v = self.hub.vault.clone();
+        apart(move || v.remove(&key).map_err(oops)).await?
+    }
+
+    /// Asks again for each site before this secret value goes there.
+    fn ask_again_for(&self, key: &str) -> fdo::Result<()> {
+        self.hub.vault.ask_again(key).map_err(oops)
+    }
+
+    /// A file of the user with such values: its path, and the keys that are not saved yet, each with
+    /// whether it is secret. No values.
+    async fn data_offer(&self) -> fdo::Result<(String, Vec<(String, bool)>)> {
+        let (v, folders) = (self.hub.vault.clone(), self.folders.clone());
+        apart(move || {
+            v.refresh();
+            own_file(&folders, &v).map_or_else(Default::default, |(p, l)| (p.to_string_lossy().into_owned(), l.into_iter().map(|x| (x.0, x.1)).collect()))
+        })
+        .await
+    }
+
+    /// After the user's yes in the window: saves these keys of that file. The file stays.
+    async fn take_data(&self, keys: Vec<String>) -> fdo::Result<u32> {
+        let (v, folders) = (self.hub.vault.clone(), self.folders.clone());
+        apart(move || {
+            let Some((_, l)) = own_file(&folders, &v) else { return Ok(0) };
+            let mut n = 0;
+            for (k, secret, value) in l.into_iter().filter(|x| keys.contains(&x.0)) {
+                v.set(&k, secret, &value).map_err(|e| oops(format!("{k}: {e} {n} values were saved.")))?;
+                n += 1;
+            }
+            Ok(n)
+        })
+        .await?
+    }
+
     /// What requests ask the user now, as in the signal `Asks`.
     fn asking(&self) -> Vec<Asking> {
-        self.hub.asks.list().into_iter().map(|(id, c)| (id, c.kind.to_string(), c.questions)).collect()
+        self.hub.asks.list().into_iter().map(|(id, c)| (id, c.kind, c.questions)).collect()
     }
 
     /// Can Claude be asked?
@@ -508,7 +638,8 @@ fn run() -> Result<(), String> {
     let cfg_path = std::env::args().nth(1).map(Into::into).unwrap_or_else(|| config::xdg("XDG_CONFIG_HOME", ".config").join("config.yaml"));
     let (cfg, cfg_text) = config::load(&cfg_path)?;
     let data = config::xdg("XDG_DATA_HOME", ".local/share");
-    let record = Record::open(&data.join("history.db"))?;
+    let vault = Arc::new(vault::Vault::new(Box::new(vault::Desktop::default()), cfg_path.with_file_name("vault-sites")));
+    let record = Record::open(&data.join("history.db"))?.guarded(vault.clone());
     let setup = record.setup(&setup_text(&cfg, &cfg_text))?;
     let folders: Vec<_> = cfg.folders.iter().map(|f| config::tilde(f)).collect();
     let guard = guard::Guard::new(&config::home(), &folders, &cfg.secret_names);
@@ -535,6 +666,8 @@ fn run() -> Result<(), String> {
     }
     match browser::Browser::new(&cfg) {
         Some(Ok(b)) => {
+            let mut b = b;
+            b.vault = Some(vault.clone());
             let b = Arc::new(Mutex::new(b));
             // Claude reads there what a search found (D93). It starts with the first such page.
             acts.empty = cfg.claude.is_some().then(|| Arc::new(Mutex::new(lock(&b).second())));
@@ -566,6 +699,7 @@ fn run() -> Result<(), String> {
             None => {}
         }
     }
+    acts.vault = Some(vault.clone());
     acts.logs = cfg.claude_logs.then(|| claude_logs::Logs { code: config::home().join(".claude/projects"), history: data.join("history.db") });
     let folders = acts.guard.clone();
     let shared = Arc::new(Mutex::new(record));
@@ -590,6 +724,7 @@ fn run() -> Result<(), String> {
         workflows: workflows::Store::new(data.join("workflows")),
         style: look::Look::new(cfg_path.with_file_name("look")),
         signer: signer::Signer::new(cfg_path.with_file_name("name")),
+        vault: vault.clone(),
     });
     let notes = Arc::new(sites::Store::new(data.join("workflows")));
     acts.sites = Some(notes.clone());
@@ -630,6 +765,7 @@ fn run() -> Result<(), String> {
     // Signals go out in order from this thread.
     let emitter = SignalEmitter::new(&conn, PATH).map_err(|e| e.to_string())?;
     for e in events {
+        let e = e.without(&vault);
         note(&mut lock(&steps), &e);
         // Kept for the list of past requests. Thinking is in the record of its turn.
         if let Event::Step(id, n, k, t) = &e
@@ -648,7 +784,7 @@ fn run() -> Result<(), String> {
                 }
                 Event::Step(id, n, k, t) => Service::step(&emitter, *id, *n, k, t).await,
                 Event::Approval(id, s, t) => Service::approval(&emitter, *id, s, t).await,
-                Event::Asks(id, c) => Service::asks(&emitter, *id, c.kind, c.questions.clone()).await,
+                Event::Asks(id, c) => Service::asks(&emitter, *id, &c.kind, c.questions.clone()).await,
                 Event::Queued(id, n) => Service::queued(&emitter, *id, *n).await,
                 Event::Finished(id, k, t) => Service::finished(&emitter, *id, k, t).await,
             }

@@ -59,8 +59,11 @@ pub struct Entry {
 
 /// One or more questions, and what the user has picked or typed so far.
 pub struct Card {
-    /// `model`, `claude`, or `saved` = what a saved workflow needs.
+    /// `model`, `claude`, `saved` = what a saved workflow needs, `secret` = a value for the keyring, or `vault` =
+    /// which of two saved values is right.
     pub kind: String,
+    /// The answer is saved in My data under this key; may be empty.
+    pub key: String,
     pub questions: Vec<Asked>,
 }
 
@@ -85,12 +88,14 @@ impl Asked {
 
 impl Card {
     pub fn new(kind: String, questions: Vec<(String, Vec<String>)>) -> Card {
-        Card { kind, questions: questions.into_iter().map(|(text, options)| Asked { text, options, ..Asked::default() }).collect() }
+        let (kind, key) = kind.split_once(':').map_or((kind.clone(), String::new()), |(a, b)| (a.into(), b.into()));
+        Card { kind, key, questions: questions.into_iter().map(|(text, options)| Asked { text, options, ..Asked::default() }).collect() }
     }
 
     /// All answers, if none is missing.
     pub fn answers(&self) -> Option<Vec<(String, bool)>> {
-        self.questions.iter().map(|q| q.answer().map(|t| (t, q.always))).collect()
+        // What is typed for a secret one goes nowhere but the keyring.
+        self.questions.iter().map(|q| if self.kind == "secret" { q.picked.clone() } else { q.answer() }.map(|t| (t, q.always))).collect()
     }
 }
 
@@ -157,7 +162,7 @@ impl App {
         let s = theme::spacing();
         let mut c = widget::column::with_capacity(e.steps.len()).spacing(s.space_xxs);
         // The question that is open stands in its card, and the present step in the line below.
-        let open = e.asks.as_ref().filter(|c| c.kind != "saved").and_then(|_| e.steps.iter().rposition(|s| s.kind == "question"));
+        let open = e.asks.as_ref().filter(|c| !["saved", "vault"].contains(&c.kind.as_str())).and_then(|_| e.steps.iter().rposition(|s| s.kind == "question"));
         let now = if e.end.is_none() { e.running_call() } else { None };
         for (i, step) in e.steps.iter().enumerate().filter(|(i, s)| !AFTER.contains(&s.kind.as_str()) && s.kind != "thinking" && Some(*i) != open && Some(*i) != now) {
             let line = |mark: &'static str, t: Element<'a, Message>| Element::from(widget::row::with_capacity(2).spacing(s.space_xs).push(icon::from_name(mark).size(16).icon()).push(t));
@@ -306,6 +311,10 @@ impl App {
         let (one, saved) = (card.questions.len() == 1, card.kind == "saved");
         let mut c = widget::column::with_capacity(8).spacing(if one { s.space_s } else { s.space_m }).push(text::caption_heading(if one { "Question" } else { "Questions" }));
         for (k, q) in card.questions.iter().enumerate() {
+            if card.kind == "secret" {
+                c = c.push(self.view_secret(i, q));
+                continue;
+            }
             let choice = |name: String, value: String, quiet: bool| {
                 let picked = q.reply.trim().is_empty() && q.picked.as_ref() == Some(&value);
                 // Never by colour alone.
@@ -317,6 +326,10 @@ impl App {
                 Element::from(b.on_press(Message::Pick(i, k, value)))
             };
             let mut buttons: Vec<Element<'a, Message>> = q.options.iter().map(|o| choice(short(o, 60), o.clone(), false)).collect();
+            if card.kind == "vault" {
+                c = c.push(selectable_text(&q.text)).push(widget::flex_row(buttons).row_spacing(s.space_xs).column_spacing(s.space_xs));
+                continue;
+            }
             buttons.push(choice(if saved { "It is in my request" } else { "You decide" }.into(), String::new(), true));
             let field = text_input(if q.options.is_empty() { "Your answer" } else { "Another answer" }, &q.reply).on_input(move |t| Message::Reply(i, k, t)).on_submit(move |_| Message::Answer(i)).width(Length::Fill);
             let field = widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(field);
@@ -326,13 +339,13 @@ impl App {
                 .push(widget::flex_row(buttons).row_spacing(s.space_xs).column_spacing(s.space_xs))
                 .push(field.push_maybe(one.then(|| self.send_button(i, card))))
                 // Only what a saved workflow asks can be answered once for all.
-                .push_maybe((card.kind != "model").then(|| {
+                .push_maybe((card.kind != "model" && card.key.is_empty()).then(|| {
                     let r = |name, value: bool| radio(text::body(name), value, Some(q.always), move |v| Message::Keep(i, k, v));
                     widget::flex_row(vec![r("Ask me each time", false).into(), r("Always use this answer", true).into()]).row_spacing(s.space_xxs).column_spacing(s.space_m)
                 }));
             c = c.push(part);
         }
-        c = c.push_maybe((!one).then(|| self.send_button(i, card))).push_maybe((card.kind == "claude").then(|| text::caption(ANSWER_TO_CLAUDE))).push_maybe(e.problem.as_ref().map(text::caption));
+        c = c.push_maybe((!one).then(|| self.send_button(i, card))).push_maybe((!card.key.is_empty()).then(|| text::caption(format!("I save your answer in My data as {}, and do not ask for it again.", card.key)))).push_maybe((card.kind == "claude").then(|| text::caption(ANSWER_TO_CLAUDE))).push_maybe(e.problem.as_ref().map(text::caption));
         let foot = widget::row::with_capacity(2)
             .spacing(s.space_xs)
             .align_y(Alignment::Center)
@@ -373,6 +386,11 @@ mod tests {
         c.questions[0].reply = "Monday".into();
         c.questions[1] = Asked { picked: Some(String::new()), ..Asked::default() };
         assert_eq!(c.answers(), Some(vec![("Monday".into(), false), (String::new(), false)]));
+        let c = Card::new("claude:city".into(), vec![("City?".into(), vec![])]);
+        assert_eq!((c.kind.as_str(), c.key.as_str()), ("claude", "city"));
+        let mut c = Card::new("secret".into(), vec![("Number?".into(), vec!["id_number".into()])]);
+        c.questions[0].reply = "X1234567".into();
+        assert_eq!(c.answers(), None, "a secret value is never an answer");
     }
 
     #[test]

@@ -24,6 +24,7 @@ use crate::look::Look;
 use crate::queue::{Job, Queue};
 use crate::record::Record;
 use crate::signer::Signer;
+use crate::vault::Vault;
 use crate::workflows::Store;
 
 /// The model wrote a new text from an old reading of the file.
@@ -33,7 +34,7 @@ pub const FAILED: &str = "ask: yes, but it failed";
 /// The user said "Allow all" earlier in this request (D98).
 pub const ALL: &str = "ask: not again, all is allowed";
 /// Stands beside the button for it.
-const ALL_MEANS: &str = "“Allow all” holds until this request ends. Clicks, forms, files, mails and texts sent to Anthropic then go on without a question, also where there is no undo. Only a new folder and your saved password still ask.";
+const ALL_MEANS: &str = "“Allow all” holds until this request ends. Clicks, forms, files, mails and texts sent to Anthropic then go on without a question, also where there is no undo. Only a new folder, your saved password, a secret value for a new site, and a box that confirms something in your name still ask.";
 const LOOK: Duration = Duration::from_millis(50);
 
 /// What the agent thread and the change threads share.
@@ -53,6 +54,8 @@ pub struct Hub {
     pub workflows: Store,
     pub style: Look,
     pub signer: Signer,
+    /// The saved values of the user (D104).
+    pub vault: Arc<Vault>,
 }
 
 /// The files that a request has read, each as it was then.
@@ -211,8 +214,10 @@ struct Ask {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Card {
     /// `model` = the local model asks, `claude` = Claude asks, `saved` = the service asks what a saved
-    /// workflow needs (D89). Answers to the last two can be kept.
-    pub kind: &'static str,
+    /// workflow needs (D89). Answers to the last two can be kept. `secret` = the window writes the answer into the
+    /// keyring itself, under the key that stands in place of the choices; `vault` = which of two values is right (D104).
+    /// `model:key` and `claude:key` = the answer is saved in My data under that key.
+    pub kind: String,
     /// Each with its choices.
     pub questions: Vec<(String, Vec<String>)>,
 }
@@ -289,6 +294,10 @@ impl Hub {
             let mut q = guard(&self.queue);
             let mut l = guard(&self.asks.0);
             let Some(i) = l.iter().position(|a| a.request == request) else { return Ok(false) };
+            let secret = l[i].card.kind == "secret";
+            // A secret value itself never comes this way; only that it was saved.
+            let key = l[i].card.questions.first().and_then(|q| q.1.first()).cloned().unwrap_or_default();
+            let answers: Vec<Answer> = answers.into_iter().map(|(t, k)| (if secret && !t.is_empty() { format!("{}{key}", crate::vault::WORD) } else { self.vault.hide(&t) }, k && !secret)).collect();
             if answers.len() != l[i].rows.len() {
                 return Err(format!("this card has {} questions", l[i].rows.len()));
             }
@@ -333,7 +342,11 @@ impl Hub {
     }
 
     fn safely(&self, w: &Work, waits: &dyn Fn()) -> Result<Done, Stop> {
-        let r = catch_unwind(AssertUnwindSafe(|| self.change(w, waits).and_then(|d| self.release(w, d, waits))));
+        let r = catch_unwind(AssertUnwindSafe(|| self.change(w, waits).and_then(|mut d| {
+            // Before the question to the user, so that it shows exactly what is sent.
+            self.vault.clean(&mut d.shown);
+            self.release(w, d, waits)
+        })));
         if self.desk.leave(w.request) {
             self.emit(Event::Approval(w.request, "answered", String::new()));
         }
@@ -467,6 +480,7 @@ impl Hub {
                     Some(p) if mail => format!("your mail ({p})"),
                     Some(p) => p.to_string(),
                     None if page => "the web page after this step".into(),
+                    None if w.action == "vault.get" => format!("My data, {}", arg(&args, "key").unwrap_or("")),
                     None if w.action == "tabs.get" => format!("the web page {}", arg(&args, "tab").unwrap_or("")),
                     None if mail => "your mail (inbox)".into(),
                     None if w.action == "calendar.find" => "your calendar".into(),
@@ -477,7 +491,7 @@ impl Hub {
                     None if w.action == "email.find" => format!("the list of {place}"),
                     None => place,
                 };
-                let part: Vec<_> = args.iter().filter(|(k, _)| !["file", "folder", "query", "message", "tab"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
+                let part: Vec<_> = args.iter().filter(|(k, _)| !["file", "folder", "query", "message", "tab", "key"].contains(&k.as_str())).map(|(k, v)| format!("{k}: {v}")).collect();
                 let mut rows = vec![row("From", visible(&from, false))];
                 if !part.is_empty() {
                     rows.push(row("Part", visible(&part.join(", "), false)));
@@ -596,8 +610,20 @@ impl Hub {
         if again {
             rows.insert(0, row("Careful", "This was pressed before this request broke off, and it may have worked. Say yes only if you know that nothing was sent."));
         }
+        // The first time that this site gets this secret value. The yes is kept, for this site and this key.
+        let new: Vec<_> = plan.op.secrets().into_iter().filter(|(h, k)| !self.vault.may(h, k)).collect();
+        if let Some((host, _)) = new.first() {
+            let keys: Vec<_> = new.iter().map(|n| n.1.as_str()).collect();
+            rows.insert(0, row("Careful", visible(&format!("{host} gets a secret value of yours for the first time: {}. Say yes only if you trust this site with it. For this site I do not ask about it again.", keys.join(", ")), false)));
+        }
+        // Only the user can declare something, each time anew.
+        let declared = plan.op.declares();
+        if !declared.is_empty() {
+            let l: Vec<_> = declared.iter().map(|d| format!("“{d}”")).collect();
+            rows.insert(0, row("Careful", visible(&format!("This confirms in your name: {}", l.join(" and ")), false)));
+        }
         let question = approval::text(&plan.title, &rows, &plan.texts, &w.text, &w.program);
-        let secret = plan.op.gives_password() || again;
+        let secret = plan.op.gives_password() || again || !new.is_empty() || !declared.is_empty();
         let yes = if w.all_allowed() && !secret { ALL } else { "ask: yes" };
         let row = self.rec().change(id, w.call, &w.action, &args_json(&w.args), &plan.target, &question)?;
         waits();
@@ -615,6 +641,11 @@ impl Hub {
                 return Ok(Done { policy: "ask: no", ..plain(err("denied", Some("auto"))) });
             }
             Ok(Some(true)) => {}
+        }
+        if !new.is_empty()
+            && let Err(e) = self.vault.allow(&new)
+        {
+            self.rec().event(Some(id), "yes for a site not kept", &e)?;
         }
         self.rec().change_runs(row)?;
         if matches!(plan.op, Op::Web(_) | Op::Mail(_) | Op::Cal(_)) {
@@ -706,7 +737,8 @@ impl Hub {
             return Ok(Some(true));
         }
         match &w.all {
-            Some(all) if !done => {
+            // One wrong click there would give a password or a secret value away, so it is not offered then.
+            Some(all) if !done && !always => {
                 let r = self.ask_user(w.request, what, format!("A\t{ALL_MEANS}\n{question}"), &w.cancel, Some(all))?;
                 if w.all_allowed() {
                     self.rec().event(Some(w.request), "all allowed", what)?;
@@ -720,7 +752,7 @@ impl Hub {
 
     /// `None` = the request was stopped. Without an answer it waits for as long as it takes.
     fn ask_user(&self, id: i64, what: &str, question: String, cancel: &AtomicBool, all: Option<&AtomicBool>) -> Result<Option<bool>, String> {
-        let mut q = Question::new(self.question_program.clone(), question);
+        let mut q = Question::new(self.question_program.clone(), self.vault.hide(&question));
         let mut said = "";
         let mut place = |state: &'static str| {
             if said != state {

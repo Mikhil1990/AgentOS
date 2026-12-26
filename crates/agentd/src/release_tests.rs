@@ -40,7 +40,7 @@ fn go(calls: &[String], says: &[&str], office: bool) -> World {
 }
 
 impl World {
-    fn prompts(&self) -> Vec<String> {
+    pub fn prompts(&self) -> Vec<String> {
         (1..).map(|n| self.file(&format!("prompt.{n}"))).take_while(|p| !p.is_empty()).collect()
     }
     fn asked(&self) -> usize {

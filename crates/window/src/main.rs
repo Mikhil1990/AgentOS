@@ -2,6 +2,7 @@
 //! them: its steps, a question, the answer. It only talks to agentos-agentd over D-Bus and never runs
 //! an action itself.
 
+mod data;
 mod pages;
 mod request;
 mod service;
@@ -49,6 +50,7 @@ pub enum Page {
     Request(usize),
     Workflows,
     Changes,
+    Data,
     Settings,
 }
 
@@ -106,6 +108,8 @@ pub enum Message {
     Undo(i64),
     Saved(Result<Vec<service::Saved>, String>),
     Forget(String),
+    /// The page "My data", and a secret value that a request asks for.
+    Data(data::Say),
     Folders(Result<(Vec<String>, Vec<String>), String>),
     /// The folder, and whether only changes in it end.
     RemoveFolder(String, bool),
@@ -173,6 +177,7 @@ pub struct App {
     workflows: Vec<service::Saved>,
     workflows_problem: String,
     sites: Vec<(String, String)>,
+    data: data::Data,
 }
 
 impl App {
@@ -253,6 +258,8 @@ impl App {
     /// Shows a page, and reads what it needs.
     fn go(&mut self, page: Page) -> Task<Message> {
         self.page = page;
+        // What is typed or shown there does not stay.
+        self.data = Default::default();
         // In a narrow window the sidebar lies over the page.
         if self.core.is_condensed() {
             self.core.nav_bar_set_toggled(false);
@@ -261,6 +268,10 @@ impl App {
         let read = match page {
             Page::Workflows => Task::batch([self.call(|a| async move { a.workflows().await }, Message::Saved), self.call(|a| async move { a.sites().await }, Message::Sites)]),
             Page::Changes => self.read_changes(),
+            Page::Data => {
+                data::lock();
+                self.read_data()
+            }
             Page::Request(i) => self.read_whole(i),
             // A yes in the question window may have added one.
             Page::New | Page::Settings => self.call(|a| async move { a.folders().await }, Message::Folders),
@@ -328,6 +339,9 @@ impl App {
             Update::Here(a, state, text, before) => {
                 self.agent = Some(a);
                 (self.state, self.state_text) = (state, text);
+                if before.asking.iter().any(|a| a.1 == "secret") {
+                    data::lock();
+                }
                 self.folders = before.folders;
                 self.claude = before.claude;
                 self.asked = before.questions;
@@ -394,6 +408,9 @@ impl App {
                 Task::none()
             }
             Update::Asks((id, kind, questions)) => {
+                if kind == "secret" {
+                    data::lock();
+                }
                 if let Some(e) = self.entry(id).filter(|e| e.end.is_none()) {
                     (e.asks, e.problem) = (Some(Card::new(kind, questions)), None);
                 }
@@ -542,6 +559,7 @@ impl cosmic::Application for App {
             workflows: Vec::new(),
             workflows_problem: String::new(),
             sites: Vec::new(),
+            data: Default::default(),
         };
         app.set_header_title("AgentOS".into());
         let title = match app.core.main_window_id() {
@@ -683,6 +701,7 @@ impl cosmic::Application for App {
                 return request_token(Some("org.agentos.Question".into()), Some(w)).map(move |t| cosmic::Action::App(Message::Token(id, t)));
             }
             Message::Token(id, t) => return self.call(move |a| async move { a.show_question_of(id, &t.unwrap_or_default()).await }, |_| Message::Nothing),
+            Message::Data(s) => return self.on_data(s),
             Message::Rows(Ok(rows)) => (self.history, self.history_problem) = (rows, String::new()),
             Message::Rows(Err(e)) => self.history_problem = e,
             Message::Folders(Ok(f)) => (self.folders, self.folders_problem) = (f, String::new()),
@@ -773,7 +792,7 @@ impl cosmic::Application for App {
             Message::Choice(n) => {
                 let Page::Request(i) = self.page else { return Task::none() };
                 // Of several questions, the first without an answer.
-                let Some(c) = &self.entries[i].asks else { return Task::none() };
+                let Some(c) = self.entries[i].asks.as_ref().filter(|c| c.kind != "secret") else { return Task::none() };
                 let k = c.questions.iter().position(|q| q.picked.is_none() && q.reply.trim().is_empty()).unwrap_or(0);
                 let Some(o) = c.questions.get(k).and_then(|q| q.options.get(n)).cloned() else { return Task::none() };
                 return self.update(Message::Pick(i, k, o));
@@ -835,6 +854,7 @@ impl cosmic::Application for App {
             Page::Request(i) => self.view_request(i, &self.entries[i]),
             Page::Workflows => self.view_workflows(&self.workflows),
             Page::Changes => self.view_changes(&self.history),
+            Page::Data => self.view_data(),
             Page::Settings => self.view_settings(),
         };
         let page = widget::scrollable(widget::container(widget::container(page).width(Length::Fill).max_width(WIDTH)).padding(s.space_m).center_x(Length::Fill)).id(self.list_id.clone()).height(Length::Fill);

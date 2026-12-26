@@ -45,6 +45,8 @@ user_pref("network.proxy.failover_direct", false);
 user_pref("browser.shell.checkDefaultBrowser", false);
 user_pref("browser.aboutwelcome.enabled", false);
 user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("browser.formfill.enable", false);
+user_pref("browser.sessionstore.privacy_level", 2);
 user_pref("toolkit.startup.max_resumed_crashes", -1);
 user_pref("datareporting.policy.dataSubmissionEnabled", false);
 user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
@@ -85,6 +87,8 @@ pub enum Fail {
     NoOption(Vec<String>),
     /// The keyring has no saved password, or is locked.
     NoPassword,
+    /// A secret value of the vault is not there any more (D104).
+    NoSecret,
     /// The element is switched off, also after a moment.
     Disabled,
 }
@@ -293,6 +297,8 @@ pub enum Act {
     /// Puts in the password that the user keeps in the keyring. It is read only now, after the yes,
     /// and stands in no question, result or record.
     Password,
+    /// The same with a secret value of the vault, which has this key (D104).
+    Secret { key: String },
 }
 
 /// The only place for a file in a page.
@@ -323,6 +329,7 @@ pub struct Browser {
     own: Vec<String>,
     /// Prints the saved password.
     password: Vec<String>,
+    pub vault: Option<std::sync::Arc<crate::vault::Vault>>,
     /// Our data folder of the browser, with the profile in it.
     home: PathBuf,
     sockets: PathBuf,
@@ -347,13 +354,13 @@ impl Browser {
             return Some(Err(format!("File not found: {}", program.display())));
         }
         let sockets = xdg("XDG_RUNTIME_DIR", ".cache").join("browser");
-        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), password: keyring(), home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }))
+        Some(Ok(Browser { program, firefox: c.firefox.clone(), search: c.search.clone(), own: c.own_browser.clone(), password: keyring(), vault: None, home: xdg("XDG_DATA_HOME", ".local/share").join("browser"), sockets, live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }))
     }
 
     /// The second one beside it, which starts empty each time.
     pub fn second(&self) -> Browser {
         let beside = |p: &PathBuf| p.with_file_name(format!("{}-empty", p.file_name().unwrap_or_default().to_string_lossy()));
-        let mut b = Browser { program: self.program.clone(), firefox: self.firefox.clone(), search: self.search.clone(), own: self.own.clone(), password: self.password.clone(), home: beside(&self.home), sockets: beside(&self.sockets), live: None, names: HashMap::new(), fresh: true, touched: false, left: HashMap::new() };
+        let mut b = Browser { program: self.program.clone(), firefox: self.firefox.clone(), search: self.search.clone(), own: self.own.clone(), password: self.password.clone(), vault: self.vault.clone(), home: beside(&self.home), sockets: beside(&self.sockets), live: None, names: HashMap::new(), fresh: true, touched: false, left: HashMap::new() };
         // Left there when the service was killed.
         let _ = b.empty();
         b
@@ -382,7 +389,7 @@ impl Browser {
 
     #[cfg(test)]
     pub fn for_tests(program: PathBuf, firefox: PathBuf, folder: &std::path::Path) -> Browser {
-        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], password: vec![folder.join("secret").to_string_lossy().into_owned()], home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }
+        Browser { program, firefox: vec![firefox.to_string_lossy().into_owned()], search: "https://find.example/?q=".into(), own: vec![folder.join("own").to_string_lossy().into_owned()], password: vec![folder.join("secret").to_string_lossy().into_owned()], vault: None, home: folder.join("browser"), sockets: folder.join("s"), live: None, names: HashMap::new(), fresh: false, touched: false, left: HashMap::new() }
     }
 
     /// As when the user closes the window.
@@ -733,7 +740,9 @@ impl Browser {
             let mut states = b.states(&there, cancel)?.into_iter();
             Ok(found.iter().zip(l).map(|(p, (_, a))| {
                 let s = p.as_ref().and_then(|_| states.next()).unwrap_or_default();
-                s.wrong(a).map(|w| (w, s))
+                // Compared here, so that a field which cuts it off is seen; the value goes nowhere.
+                let secret = if let Act::Secret { key } = a { b.vault.as_ref().and_then(|v| v.get(key)).map(|e| Act::Type { text: e.value, list: false, submit: false }) } else { None };
+                s.wrong(secret.as_ref().unwrap_or(a)).map(|w| (w, s))
             }).collect())
         })?;
         Ok(r.1)
@@ -849,6 +858,11 @@ impl Browser {
                 self.put_password(&at, cancel)?;
                 Value::Null
             }
+            Act::Secret { key } => {
+                let v = self.vault.as_ref().and_then(|v| v.get(key)).filter(|e| e.secret).ok_or(Fail::NoSecret)?;
+                self.put_in(&at, &v.value, cancel)?;
+                Value::Null
+            }
             Act::Send { file, stamp, hidden } => {
                 let copy = self.copy_in(file, stamp)?;
                 self.tool(&["upload", if *hidden { FILE_INPUT } else { &at }, &copy.to_string_lossy()], LIMIT, cancel)?
@@ -871,7 +885,7 @@ impl Browser {
         };
         if matches!(a, Act::Type { submit: true, .. }) {
             self.tool(&["press", "Enter"], LIMIT, cancel)?;
-        } else if matches!(a, Act::Type { list: false, .. } | Act::Password) {
+        } else if matches!(a, Act::Type { list: false, .. } | Act::Password | Act::Secret { .. }) {
             self.tool(&["eval", LEAVE], LIMIT, cancel)?;
         }
         // A page that comes because of it needs a moment.
@@ -896,13 +910,17 @@ impl Browser {
         if secret.is_empty() {
             return Err(Fail::NoPassword);
         }
+        self.put_in(at, secret, cancel)
+    }
+
+    fn put_in(&self, at: &str, secret: &str, cancel: &AtomicBool) -> Result<(), Fail> {
         let input = serde_json::json!([["fill", at, "--", secret]]).to_string();
         let ok = match run(self.command().args(["batch", "--bail", "--omit-command"]), input.as_bytes(), MAX_MEMORY, LIMIT, cancel) {
             Ok((code, _)) => code == 0,
             Err(Broken::Cancelled) => return Err(Fail::Cancelled),
             Err(_) => false,
         };
-        if ok { Ok(()) } else { Err(Fail::Tool("the password field could not be filled".into())) }
+        if ok { Ok(()) } else { Err(Fail::Tool("the secret value could not be filled in".into())) }
     }
 
     /// Chooses a line of a list that the page draws itself, as a person does: with keys, because some
@@ -1210,7 +1228,7 @@ pub fn id_number(label: &str) -> bool {
 
 /// A field that only the user may fill in, from the field itself: its type, what it asks the browser to
 /// fill in, and its names.
-fn secret_field(kind: &str, auto: &str, words: &[String]) -> Option<&'static str> {
+pub fn secret_field(kind: &str, auto: &str, words: &[String]) -> Option<&'static str> {
     if kind == "password" || auto.contains("password") || auto.contains("one-time-code") {
         return Some("password");
     }

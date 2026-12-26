@@ -180,6 +180,7 @@ pub fn action_word(action: &str) -> &str {
         "sheets.set" => "Change a cell",
         "web.find" => "Search the web",
         "web.open" => "Open a web page",
+        "vault.get" => "Read a value of My data",
         "tabs.close" => "Close a web page",
         "page.click" => "Click in a web page",
         "page.type" => "Type into a web page",

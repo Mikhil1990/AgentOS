@@ -13,7 +13,7 @@ path = "src/main.rs"
 # Already in the service and the question window: the local time zone.
 libc = "0.2"
 futures-util = "0.3"
-tokio = { version = "1", features = ["time"] }
+tokio = { version = "1", features = ["rt", "time"] }
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy"] }
 
 # Pinned: the API is not stable. MPL-2.0.
