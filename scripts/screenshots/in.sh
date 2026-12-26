@@ -8,7 +8,17 @@ model: /s/model.py
 port: 8099
 folders: [~/Documents]
 change_folders: [~/Documents]
+# Switched on, so that their cards are in the pictures. No picture needs the programs themselves.
+browser: /usr/bin/true
+claude: /usr/bin/true
+email: /usr/bin/true
+email_settings: ~/.config/agentos/none.toml
+record_mail: true
+calendar: /usr/bin/true
+calendar_settings: ~/.config/agentos/none.toml
+claude_logs: true
 Y
+touch $HOME/.config/agentos/none.toml; chmod 600 $HOME/.config/agentos/none.toml
 Xvfb :9 -screen 0 1200x1800x24 >/dev/null 2>&1 & sleep .5
 printf 'output * resolution 1200x900\ndefault_border none\n' > /tmp/sway.cfg
 eval "$(dbus-daemon --session --fork --print-address=1 | sed 's/^/export DBUS_SESSION_BUS_ADDRESS=/;s/,guid.*//')"

@@ -1,5 +1,7 @@
 //! Times in words. The local time zone comes from the C library, so no crate for it is needed.
 
+const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
 fn now() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
 }
@@ -13,6 +15,19 @@ fn date(t: i64) -> (i32, i32, i32, i32) {
         d
     };
     (d.tm_year + 1900, d.tm_yday, d.tm_mon, d.tm_mday)
+}
+
+/// The hour of the clock, and the day in words: "Sunday, 27 December".
+pub fn today() -> (i32, String) {
+    const DAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    let t = now();
+    // SAFETY: both pointers lead to valid values of this function.
+    let d = unsafe {
+        let mut d: libc::tm = std::mem::zeroed();
+        libc::localtime_r(&t, &mut d);
+        d
+    };
+    (d.tm_hour, format!("{}, {} {}", DAYS[d.tm_wday.clamp(0, 6) as usize], d.tm_mday, MONTHS[d.tm_mon.clamp(0, 11) as usize]))
 }
 
 /// Seconds in words: "38 s", "2 min 10 s".
@@ -31,7 +46,6 @@ pub fn day(t: i64) -> String {
 }
 
 fn day_at(t: i64, now: i64) -> String {
-    const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     let (d, today) = (date(t), date(now));
     let month = MONTHS[d.2.clamp(0, 11) as usize];
     match () {

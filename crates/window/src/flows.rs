@@ -8,8 +8,8 @@ use cosmic::widget::{self, button, container, icon, selectable_text, text};
 use serde::Deserialize;
 
 use crate::edit::{Say, state_of};
-use crate::process::{State, badge, card, many, tile, word};
-use crate::{App, Message, claude_button, start, time};
+use crate::process::{State, badge, card, faint, many, word};
+use crate::{App, Message, art, claude_button, start, time};
 
 /// A workflow as the service gives it (`editor::Card`).
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -42,6 +42,24 @@ impl Flow {
     /// Its state as icon and word.
     fn state(&self) -> (State, &'static str) {
         if self.trouble.is_empty() { state_of(&self.state, self.finished) } else { (State::Failed, "Not right") }
+    }
+
+    /// The area whose sign it has.
+    pub fn sign(&self) -> &str {
+        if self.site.is_empty() { &self.area } else { "web" }
+    }
+
+    /// How many of the last runs came to their end, as a ring with the number in it.
+    pub fn share<'a>(&self, size: f32) -> Option<Element<'a, Message>> {
+        if self.runs == 0 {
+            return None;
+        }
+        let t = theme::active();
+        let (share, c) = (self.done as f32 / self.runs as f32, t.cosmic());
+        let number = text((100 * self.done + self.runs / 2).checked_div(self.runs).unwrap_or(0).to_string()).size(size * 0.3).font(cosmic::font::semibold());
+        let ring = art::ring(share, State::Done.colors(c).0, faint(c, 0.14), size);
+        let ring = cosmic::iced::widget::Stack::new().push(ring).push(container(number).center(Length::Fixed(size)));
+        Some(widget::tooltip(ring, text::caption(format!("{} of the last {} came to the end", self.done, many(self.runs, "run"))), widget::tooltip::Position::Top).into())
     }
 
     fn about(&self) -> String {
@@ -115,17 +133,14 @@ impl App {
         let s = theme::spacing();
         let (state, name) = f.state();
         let (paused, right) = (f.state == "paused", f.trouble.is_empty());
-        let head = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(text::heading(&f.title).width(Length::Fill)).push(badge(state, name));
+        let head = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(art::tile(f.sign(), 32.0)).push(text::heading(&f.title).width(Length::Fill)).push(badge(state, name));
         let mut about = widget::column::with_capacity(4).spacing(s.space_xxs).width(Length::Fill);
         about = if right { about.push(text::body(&f.when)) } else { about.push(text::body(format!("The file is not right, so I do not use it: {}", f.trouble))) };
         about = about.push(word(f.about()));
         if paused && right {
             about = about.push(word("I choose it for no request. The button \"Run\" still works."));
         }
-        let share = (f.runs > 0).then(|| {
-            let t = tile(format!("{} %", (100 * f.done + f.runs / 2) / f.runs), "finished");
-            widget::tooltip(t, text::caption(format!("{} of the last {} came to the end", f.done, many(f.runs, "run"))), widget::tooltip::Position::Top)
-        });
+        let share = f.share(56.0).map(|r| widget::column::with_capacity(2).align_x(Alignment::Center).push(r).push(word("% finished")));
         let body = widget::row::with_capacity(2).spacing(s.space_m).push(about).push_maybe(share);
         let named = |b: widget::button::TextButton<'a, Message>, word: &str| b.name(format!("{word} {}", f.title));
         let mut buttons: Vec<Element<'a, Message>> = Vec::new();
@@ -133,10 +148,10 @@ impl App {
             buttons.push(named(button::standard("Run").leading_icon(icon::from_name("media-playback-start-symbolic").size(16)), "Run").on_press(Message::Start(start::Say::Open(f.name.clone()))).into());
         }
         if f.readable {
-            buttons.push(named(button::standard("Edit"), "Edit").on_press(Message::Edit(Say::Open(f.name.clone()))).into());
+            buttons.push(named(button::text("Edit"), "Edit").on_press(Message::Edit(Say::Open(f.name.clone()))).into());
         }
         if f.last > 0 {
-            buttons.push(named(button::standard("Runs"), "Runs of").on_press(Message::Runs(f.name.clone(), f.title.clone())).into());
+            buttons.push(named(button::text("Runs"), "Runs of").on_press(Message::Runs(f.name.clone(), f.title.clone())).into());
         }
         if right && paused && self.claude && !f.wrong.is_empty() {
             about_wrong(&mut buttons, f);

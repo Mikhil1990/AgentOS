@@ -16,6 +16,8 @@ use crate::{App, Message, Page, time};
 const BARS: usize = 20;
 const FEW_BARS: usize = 8;
 const HIGH: f64 = 96.0;
+/// The widest that a bar becomes.
+const WIDE: f32 = 64.0;
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
@@ -155,11 +157,12 @@ impl App {
         let shown: Vec<&Brief> = runs.iter().filter(|r| r.end > 0).take(if self.core.is_condensed() { FEW_BARS } else { BARS }).collect();
         let most = shown.iter().map(|r| r.worked()).fold(1.0, f64::max);
         let mut row = widget::row::with_capacity(shown.len()).spacing(s.space_xxs).align_y(Alignment::End);
+        let (mut under, mut before) = (widget::row::with_capacity(shown.len()).spacing(s.space_xxs), 0);
         for r in shown.iter().rev() {
             let state = r.state();
             let high = (HIGH * r.worked() / most).max(4.0) as f32;
             // One that stopped is an outline with a mark on it, so that the colour is not the only sign.
-            let bar = container(widget::space()).width(24.0).height(high).class(Container::custom(move |t| {
+            let bar = container(widget::space()).width(Length::Fill).height(high).class(Container::custom(move |t| {
                 let c = state.colors(t.cosmic()).0;
                 let hollow = state == State::Failed;
                 container::Style {
@@ -169,21 +172,25 @@ impl App {
                 }
             }));
             let mark = (state == State::Failed).then(|| icon::from_name("dialog-warning-symbolic").size(14).icon());
-            let col = widget::column::with_capacity(2).spacing(2).align_x(Alignment::Center).push_maybe(mark).push(bar);
+            let col = widget::column::with_capacity(2).spacing(2).width(Length::Fill).align_x(Alignment::Center).push_maybe(mark).push(bar);
             let mut about = format!("{}, {}. Version {}, {}", result(r), time::span(r.worked()), r.version, time::ago(r.start));
             if let Some(x) = r.stuck.as_ref().filter(|x| !x.page.is_empty()) {
                 about += &format!(". At \"{}\"", x.page);
             }
-            let b = button::custom(col).name(about.clone()).class(Button::ListItem([4.0, 4.0, 0.0, 0.0])).padding(0).on_press(open(r));
-            row = row.push(widget::tooltip(b, text::caption(about), widget::tooltip::Position::Top));
+            let b = button::custom(col).name(about.clone()).class(Button::ListItem([4.0, 4.0, 0.0, 0.0])).padding(0).width(Length::Fill).on_press(open(r));
+            row = row.push(container(widget::tooltip(b, text::caption(about), widget::tooltip::Position::Top)).width(Length::Fill).max_width(WIDE));
+            // Under the first bar of each version, so that one sees what a change of the workflow did.
+            let name = if r.version > 0 && r.version != before { format!("v{}", r.version) } else { String::new() };
+            before = r.version;
+            under = under.push(container(word(name)).width(Length::Fill).max_width(WIDE));
         }
         let key = |state, name| badge(state, name);
         let head = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center).push(container(text::heading("Time of the last runs")).width(Length::Fill)).push(key(State::Done, "Finished")).push_maybe(shown.iter().any(|r| r.stuck.is_some()).then(|| key(State::Failed, "Stopped")));
-        let (row, longest) = (container(row).height(HIGH as f32 + 18.0).align_y(Alignment::End), word(time::span(most)));
-        let plot: Element<'a, Message> = if self.core.is_condensed() { widget::column::with_capacity(2).push(longest).push(row).into() } else { widget::row::with_capacity(2).spacing(s.space_s).push(longest).push(row).into() };
-        // The bars stand on the line.
-        let plot = widget::column::with_capacity(2).push(plot).push(widget::divider::horizontal::default());
-        widget::column::with_capacity(3).spacing(s.space_xxs).push(head).push(plot).push(word("Oldest first. The time at the top is the longest one.")).into()
+        // The upper line is the longest time; the bars stand on the lower one. A mark has its place above the bar.
+        let top = widget::column::with_capacity(2).push(word(time::span(most))).push(widget::divider::horizontal::light());
+        let row = container(row).height(HIGH as f32 + 18.0).align_y(Alignment::End);
+        let plot = widget::column::with_capacity(4).push(top).push(row).push(widget::divider::horizontal::default()).push(under);
+        widget::column::with_capacity(3).spacing(s.space_xxs).push(head).push(plot).push(word("Oldest first. The upper line is the longest time; v1, v2 and so on is where a new version began.")).into()
     }
 
     fn view_versions<'a>(&self, h: &'a History) -> Element<'a, Message> {

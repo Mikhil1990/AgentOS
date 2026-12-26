@@ -34,6 +34,14 @@ pub struct Run {
     pub ahead: Vec<Ahead>,
 }
 
+impl Run {
+    pub fn read(t: &str) -> Result<Run, String> {
+        let mut r: Run = serde_json::from_str(t).map_err(|e| e.to_string())?;
+        name_all(&mut r.steps);
+        Ok(r)
+    }
+}
+
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Stuck {
@@ -55,6 +63,11 @@ pub struct Step {
     pub who: String,
     pub policy: String,
     pub thinking: String,
+    /// What it asked the user, with the answers.
+    pub asked: Vec<(String, String)>,
+    /// What the elements in its arguments are called on the page that was open then. Worked out once by `Run::read`.
+    #[serde(skip)]
+    names: HashMap<String, String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -137,7 +150,7 @@ fn parts(r: &Run, over: bool, waits: bool) -> Vec<Part> {
             Some(p) if pages && (s.action.is_empty() || r.steps[p.steps.0].page == s.page) => p.steps.1 = i + 1,
             _ => {
                 let title = match () {
-                    _ if !pages => did(s, &HashMap::new()),
+                    _ if !pages => did(s),
                     _ if !s.page.is_empty() => s.page.clone(),
                     _ if l.is_empty() => "Get ready".into(),
                     _ if s.action == "reply" => "Give the answer".into(),
@@ -165,17 +178,20 @@ fn data(s: &Step) -> serde_json::Value {
     serde_json::from_str(t).unwrap_or_default()
 }
 
-/// What the elements of the pages are called: a model writes only their handles.
-fn labels(steps: &[Step]) -> HashMap<String, String> {
-    let mut l = HashMap::new();
+/// Finds what the elements are called: a model writes only their handles. A browser gives the same handles again
+/// on the next page, so each step gets the names of the page that was read last before it.
+fn name_all(steps: &mut [Step]) {
+    let mut known: HashMap<String, String> = HashMap::new();
     for s in steps {
+        let mut used: Vec<String> = arg(s, "fields").lines().filter_map(|l| Some(l.split_once('=')?.0.trim().to_string())).collect();
+        used.push(arg(s, "element"));
+        s.names = used.into_iter().filter_map(|h| known.get(&h).cloned().map(|n| (h, n))).collect();
         for row in data(s)["data"].as_array().into_iter().flatten() {
             if let (Some(h), Some(t)) = (row["handle"].as_str(), row["label"].as_str()) {
-                l.insert(h.to_string(), t.trim_end_matches([' ', '*', ':']).to_string());
+                known.insert(h.to_string(), t.trim_end_matches([' ', '*', ':']).to_string());
             }
         }
     }
-    l
 }
 
 fn arg(s: &Step, name: &str) -> String {
@@ -188,11 +204,11 @@ fn arg(s: &Step, name: &str) -> String {
 }
 
 /// The fields of one `page.fill`: label and value. A value of My data shows only its key.
-fn fields(s: &Step, names: &HashMap<String, String>) -> Vec<(String, String)> {
+fn fields(s: &Step) -> Vec<(String, String)> {
     if s.action != "page.fill" {
         return Vec::new();
     }
-    let line = |l: &str| l.split_once('=').map(|(h, v)| (names.get(h.trim()).cloned().unwrap_or_else(|| "A field".into()), v.trim().to_string()));
+    let line = |l: &str| l.split_once('=').map(|(h, v)| (s.names.get(h.trim()).cloned().unwrap_or_else(|| "A field".into()), v.trim().to_string()));
     arg(s, "fields").lines().filter_map(line).collect()
 }
 
@@ -201,14 +217,14 @@ pub fn many(n: usize, one: &str) -> String {
 }
 
 /// One step in words.
-fn did(s: &Step, names: &HashMap<String, String>) -> String {
-    let button = names.get(&arg(s, "element"));
+fn did(s: &Step) -> String {
+    let button = s.names.get(&arg(s, "element"));
     match s.action.as_str() {
         "" if s.error.is_empty() => "Think about the next step".into(),
         "" => "No step that could be read".into(),
         "web.open" => "Open the page".into(),
         "tabs.get" => "Read the page".into(),
-        "page.fill" => format!("Fill {}", many(fields(s, names).len(), "field")),
+        "page.fill" => format!("Fill {}", many(fields(s).len(), "field")),
         "page.click" => button.map_or("Press a button".into(), |b| format!("Press \"{b}\"")),
         "ask" => "Ask you".into(),
         "vault.get" => "Look into My data".into(),
@@ -218,14 +234,14 @@ fn did(s: &Step, names: &HashMap<String, String>) -> String {
 }
 
 /// What a page came to, in one line.
-fn about(steps: &[Step], names: &HashMap<String, String>) -> String {
+fn about(steps: &[Step]) -> String {
     let good = |a: &str| steps.iter().filter(|s| s.action == a && s.error.is_empty()).collect::<Vec<_>>();
     // Of a call that failed, the fields that it does not name are filled.
     let mut filled = std::collections::HashSet::new();
-    for s in steps.iter().filter(|s| s.action == "page.fill" && !data(s)["data"].is_null() || s.error.is_empty()) {
+    for s in steps.iter().filter(|s| s.action == "page.fill" && (s.error.is_empty() || !data(s)["data"].is_null())) {
         let v = data(s);
         let bad: Vec<&str> = v["data"].as_array().into_iter().flatten().filter(|r| r["problem"].is_string()).filter_map(|r| r["label"].as_str()).map(|l| l.trim_end_matches([' ', '*', ':'])).collect();
-        filled.extend(fields(s, names).into_iter().map(|f| f.0).filter(|l| !bad.contains(&l.as_str())));
+        filled.extend(fields(s).into_iter().map(|f| f.0).filter(|l| !bad.contains(&l.as_str())));
     }
     let mut l = Vec::new();
     if !filled.is_empty() {
@@ -235,7 +251,7 @@ fn about(steps: &[Step], names: &HashMap<String, String>) -> String {
     if asked > 0 {
         l.push(many(asked, "question"));
     }
-    if let Some(b) = good("page.click").last().and_then(|s| names.get(&arg(s, "element"))) {
+    if let Some(b) = good("page.click").last().and_then(|s| s.names.get(&arg(s, "element"))) {
         l.push(format!("pressed \"{b}\""));
     }
     if l.is_empty() {
@@ -331,12 +347,12 @@ impl App {
             let t = text::body(if e.run_problem.is_empty() { "Reading the steps".into() } else { format!("The steps cannot be read: {}", e.run_problem) });
             return widget::column::with_capacity(2).spacing(s.space_s).push(t).push_maybe(now).into();
         };
-        let (over, names) = (e.end.is_some(), labels(&r.steps));
+        let over = e.end.is_some();
         let list = parts(r, over, self.needs_user(e));
         let mut c = widget::column::with_capacity(list.len() + r.ahead.len() + 2).push(self.view_sum(r, e, &list)).push_maybe(now.map(|n| container(n).padding([s.space_s, 0, 0, 0]))).push(widget::space::vertical().height(s.space_m));
         let last = list.len() + r.ahead.len();
         for (k, p) in list.iter().enumerate() {
-            c = c.push(rail(p.state, k.checked_sub(1).map(|b| list[b].state), k + 1 == last, view_part(i, k, r, p, &names, e.parts.contains(&k))));
+            c = c.push(rail(p.state, k.checked_sub(1).map(|b| list[b].state), k + 1 == last, view_part(i, k, r, p, e.parts.contains(&k))));
         }
         for (k, a) in r.ahead.iter().enumerate() {
             let t = widget::row::with_capacity(2).align_y(Alignment::Center).push(widget::column::with_capacity(2).width(Length::Fill).push(faded(if a.page.is_empty() { "One more page" } else { &a.page })).push(word(if a.sends { "Asks you before it sends" } else { "Known from last time" }))).push(badge(State::NotYet, State::NotYet.word()));
@@ -376,7 +392,9 @@ impl App {
             tiles.push(tile(format!("{done} of {}", pages + r.ahead.len()), "pages done"));
         }
         tiles.push(tile(r.steps.len().to_string(), if r.steps.len() == 1 { "step" } else { "steps" }));
-        tiles.push(tile(time::span(if e.end.is_some() { r.seconds } else { e.started.elapsed().as_secs_f64() }), "time"));
+        // The run history shows the same number: the wait for the user says nothing about the work.
+        let (worked, waited) = if e.end.is_some() { ((r.seconds - r.waited).max(0.0), r.waited) } else { (e.started.elapsed().as_secs_f64(), 0.0) };
+        tiles.push(tile(time::span(worked), if waited >= 1.0 { format!("work, and {} waiting for you", time::span(waited)) } else { "work".into() }));
         tiles.push(tile(r.questions.to_string(), if r.questions == 1 { "question" } else { "questions" }));
         tiles.push(tile(r.approvals.to_string(), if r.approvals == 1 { "approval" } else { "approvals" }));
         let stuck = r.stuck.as_ref().map(|x| {
@@ -390,7 +408,7 @@ impl App {
     }
 }
 
-pub fn tile<'a>(n: String, what: &'a str) -> Element<'a, Message> {
+pub fn tile<'a>(n: String, what: impl Into<std::borrow::Cow<'a, str>> + 'a) -> Element<'a, Message> {
     widget::column::with_capacity(2).push(text::title3(n)).push(word(what)).into()
 }
 
@@ -418,14 +436,14 @@ pub fn rail_of<'a>(mark: Element<'a, Message>, state: State, before: Option<Stat
 }
 
 /// One page of the run. It opens to each step.
-fn view_part<'a>(i: usize, k: usize, r: &'a Run, p: &Part, names: &HashMap<String, String>, turned: bool) -> Element<'a, Message> {
+fn view_part<'a>(i: usize, k: usize, r: &'a Run, p: &Part, turned: bool) -> Element<'a, Message> {
     let s = theme::spacing();
     let steps = &r.steps[p.steps.0..p.steps.1];
     // What needs a look is open from the start.
     let open = turned != (p.state == State::Failed);
     let secs: f64 = steps.iter().map(|s| s.seconds.max(0.0)).sum();
     let tried = steps.iter().filter(|s| !s.error.is_empty()).count();
-    let mut line = about(steps, names);
+    let mut line = about(steps);
     if tried > 0 && p.state != State::Failed {
         line += &format!("  ·  {} did not work at first", many(tried, "step"));
     }
@@ -442,21 +460,22 @@ fn view_part<'a>(i: usize, k: usize, r: &'a Run, p: &Part, names: &HashMap<Strin
     if open {
         let mut l = widget::column::with_capacity(steps.len()).spacing(s.space_s);
         for step in steps {
-            l = l.push(view_step(r, step, names));
+            l = l.push(view_step(step));
         }
         c = c.push(widget::divider::horizontal::light()).push(container(l).padding(s.space_s));
     }
     card(c, (p.state != State::Done).then_some(p.state))
 }
 
-fn view_step<'a>(r: &'a Run, step: &'a Step, names: &HashMap<String, String>) -> Element<'a, Message> {
+fn view_step<'a>(step: &'a Step) -> Element<'a, Message> {
     let s = theme::spacing();
     let bad = !step.error.is_empty();
     let state = if bad { State::Failed } else if step.seconds < 0.0 { State::Running } else { State::Done };
-    let mut head = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center).push(text::body(did(step, names)));
+    let mut head = widget::row::with_capacity(3).spacing(s.space_xs).align_y(Alignment::Center).push(text::body(did(step)));
     head = head.push(container(word(who(step).unwrap_or_default())).width(Length::Fill)).push_maybe((step.seconds >= 0.0).then(|| word(time::span(step.seconds))));
     let mut c = widget::column::with_capacity(5).spacing(s.space_xxs).width(Length::Fill).push(head);
-    let l = fields(step, names);
+    let mut l = fields(step);
+    l.extend(others(step));
     if !l.is_empty() {
         let mut t = widget::column::with_capacity(l.len()).spacing(2);
         for (label, value) in l {
@@ -469,17 +488,70 @@ fn view_step<'a>(r: &'a Run, step: &'a Step, names: &HashMap<String, String>) ->
         c = c.push(t);
     }
     if step.action == "ask" {
-        let q = arg(step, "question");
-        let a = r.corrections.iter().find(|c| c.kind == "answer" && c.what.trim() == q.trim()).map(|c| format!("You: {}", if c.said.is_empty() { "You decide" } else { &c.said }));
-        c = c.push(word(q)).push_maybe(a.map(|a| selectable_text(a).size(13.0)));
+        // A question that is still open has no answer yet.
+        if step.asked.is_empty() {
+            c = c.push(word(arg(step, "question")));
+        }
+        for (q, a) in &step.asked {
+            c = c.push(word(q.as_str())).push(selectable_text(format!("You: {}", if a.is_empty() { "You decide" } else { a })).size(13.0));
+        }
     }
     if bad {
-        c = c.push(selectable_text(trouble(step)).size(13.0));
+        c = c.push(alarm(trouble(step)));
+    } else if let Some(t) = came(step) {
+        c = c.push(word(t));
     }
     if !step.thinking.trim().is_empty() {
         c = c.push(word(format!("Thought: {}", short(&step.thinking.split_whitespace().collect::<Vec<_>>().join(" "), 260))));
     }
     widget::row::with_capacity(2).spacing(s.space_xs).push(dot(state, 18)).push(c).into()
+}
+
+/// The arguments of a step that is no form, in the words of the vocabulary.
+fn others(s: &Step) -> Vec<(String, String)> {
+    if ["page.fill", "ask", "reply"].contains(&s.action.as_str()) {
+        return Vec::new();
+    }
+    let v: serde_json::Value = serde_json::from_str(&s.args).unwrap_or_default();
+    let one = |(k, v): (&String, &serde_json::Value)| {
+        // A handle says nothing to a person; a button is named in the line above.
+        let t = match (k.as_str(), s.names.get(&arg(s, k))) {
+            ("element", _) if s.action == "page.click" => return None,
+            ("element", Some(name)) => name.clone(),
+            _ => v.as_str().map_or_else(|| v.to_string(), str::to_string),
+        };
+        let t = t.trim();
+        let name: String = k.chars().take(1).flat_map(char::to_uppercase).chain(k.chars().skip(1)).collect();
+        (!t.is_empty()).then(|| (name.replace('_', " "), if t.starts_with("vault:") { t.to_string() } else { short(t, 160) }))
+    };
+    v.as_object().into_iter().flatten().filter_map(one).collect()
+}
+
+/// What a step that worked came to, when that is not clear from the step itself.
+fn came(s: &Step) -> Option<String> {
+    if ["", "page.fill", "ask", "reply"].contains(&s.action.as_str()) {
+        return None;
+    }
+    let v = data(s);
+    let text = ["changed", "text", "hint"].iter().find_map(|k| v[*k].as_str()).map(|t| t.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|t| !t.is_empty());
+    match v["data"].as_array().map(Vec::len) {
+        Some(0) => Some("Nothing found".into()),
+        // Of a page these are its fields and buttons.
+        Some(n) if s.action.starts_with("web.open") || s.action.starts_with("tabs.") || s.action.starts_with("page.") => Some(format!("{} on the page", many(n, "element"))),
+        Some(n) => Some(format!("{} found", n)),
+        None => text.map(|t| short(&t, 200)),
+    }
+}
+
+/// Why something did not work, set apart from the values around it.
+fn alarm<'a>(t: String) -> Element<'a, Message> {
+    let s = theme::spacing();
+    let style = Container::custom(|t| {
+        let c = State::Failed.colors(t.cosmic()).0;
+        container::Style { background: Some(Background::Color(Color { a: 0.12, ..c })), border: Border { radius: t.cosmic().radius_s().into(), width: 1.0, color: Color { a: 0.4, ..c } }, ..Default::default() }
+    });
+    let row = widget::row::with_capacity(2).spacing(s.space_xs).align_y(Alignment::Center).push(icon::from_name("dialog-warning-symbolic").size(14).icon()).push(selectable_text(t).size(13.0).width(Length::Fill));
+    container(row).padding([s.space_xxs, s.space_xs]).width(Length::Fill).class(style).into()
 }
 
 /// A value that stays in My data: only its name.
@@ -499,16 +571,16 @@ mod tests {
 
     #[test]
     fn a_run_is_cut_into_its_pages() {
-        let steps = vec![
+        let mut steps = vec![
             step(1, "", "vault.get", "{}", "{}", ""),
             step(2, "One", "web.open", "{}", r#"{"data":[{"handle":"e1","label":"City *"},{"handle":"e2","label":"Code *"},{"handle":"e3","label":"Next"}]}"#, ""),
             step(3, "One", "page.fill", r#"{"fields":"e1 = vault:city\ne2 = 12"}"#, r#"{"data":[{"label":"Code *","problem":"too short"}]}"#, "failed"),
             step(4, "One", "page.click", r#"{"element":"e3"}"#, "{}", ""),
             step(5, "Two", "page.click", r#"{"element":"e3"}"#, "{}", "failed"),
         ];
-        let names = labels(&steps);
-        assert_eq!(about(&steps[1..4], &names), "1 field filled  ·  pressed \"Next\"");
-        assert_eq!((fields(&steps[2], &names)[0].clone(), trouble(&steps[2])), (("City".into(), "vault:city".into()), "Code: too short".into()));
+        name_all(&mut steps);
+        assert_eq!(about(&steps[1..4]), "1 field filled  ·  pressed \"Next\"");
+        assert_eq!((fields(&steps[2])[0].clone(), trouble(&steps[2])), (("City".into(), "vault:city".into()), "Code: too short".into()));
         let mut r = Run { steps, stuck: Some(Stuck { call: 5, ..Stuck::default() }), ..Run::default() };
         let l = |r: &Run, over, waits| parts(r, over, waits).into_iter().map(|p| (p.title, p.state)).collect::<Vec<_>>();
         assert_eq!(l(&r, true, false), [("Get ready".into(), State::Done), ("One".into(), State::Done), ("Two".into(), State::Failed)]);
@@ -516,10 +588,31 @@ mod tests {
         assert_eq!((l(&r, false, false)[2].1, l(&r, false, true)[2].1, l(&r, true, false)[2].1), (State::Running, State::Waits, State::Done));
         // While the model thinks, the run is still on its page.
         r.steps.push(Step { seconds: -1.0, ..Step::default() });
-        assert_eq!((l(&r, false, false).len(), did(&r.steps[5], &names).as_str()), (3, "Think about the next step"));
+        assert_eq!((l(&r, false, false).len(), did(&r.steps[5]).as_str()), (3, "Think about the next step"));
         r.steps.pop();
         // Without pages, each step stands alone.
         r.steps.iter_mut().for_each(|s| s.page.clear());
         assert_eq!(l(&r, true, false).len(), 5);
+    }
+
+    #[test]
+    fn each_page_keeps_the_names_of_its_own_fields() {
+        let page = |label: &str| format!(r#"{{"data":[{{"handle":"e1","label":"{label}"}},{{"handle":"e2","label":"Next"}}]}}"#);
+        let fill = r#"{"fields":"e1 = x"}"#;
+        let mut l = vec![
+            step(1, "One", "web.open", r#"{"url":"https://a.example/"}"#, &page("City"), ""),
+            step(2, "One", "page.fill", fill, "{}", ""),
+            // The answer to this click is the next page already.
+            step(3, "One", "page.click", r#"{"element":"e2"}"#, &page("Street").replace("Next", "Send"), ""),
+            step(4, "Two", "page.fill", fill, "{}", ""),
+            step(5, "Two", "page.click", r#"{"element":"e2"}"#, "{}", ""),
+            step(6, "Two", "page.type", r#"{"element":"e1","text":"vault:street"}"#, "{}", ""),
+        ];
+        name_all(&mut l);
+        assert_eq!((fields(&l[1])[0].0.as_str(), fields(&l[3])[0].0.as_str()), ("City", "Street"));
+        assert_eq!((did(&l[2]), did(&l[4])), ("Press \"Next\"".into(), "Press \"Send\"".into()));
+        let s = |a: &str, b: &str| (a.to_string(), b.to_string());
+        assert_eq!((others(&l[0]), others(&l[2]), others(&l[5])), (vec![s("Url", "https://a.example/")], vec![], vec![s("Element", "Street"), s("Text", "vault:street")]));
+        assert_eq!((came(&l[0]), came(&l[1])), (Some("2 elements on the page".into()), None));
     }
 }

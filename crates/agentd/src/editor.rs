@@ -187,19 +187,44 @@ fn mark_yours(w: &mut Workflow, old: &Workflow) {
     }
 }
 
-/// The texts of an old version again. What is known of a form today stays known.
-pub fn back(w: &mut Workflow, then: Workflow, vocab: &Vocab, may: &[&str]) -> Vec<Fault> {
+/// The texts of an old version again. What is known of a form today stays known. The rules of today hold for them
+/// too: a value that became secret since then is not written back, and no answer that may not be kept.
+pub fn back(w: &mut Workflow, then: Workflow, v: &Vault, vocab: &Vocab, may: &[&str]) -> Vec<Fault> {
     let old = w.clone();
     let form = match (&old.form, then.form.as_ref()) {
         (Some(now), t) => Some(workflows::Form { notes: t.map_or(vec![], |t| t.notes.iter().filter(|n| now.pages.contains(&n.page)).cloned().collect()), ..now.clone() }),
         (None, _) => None,
     };
+    let then = without_secrets(then, v);
     *w = Workflow { name: old.name.clone(), learned: old.learned.clone(), state: old.state, form, ..then };
     if old.form.is_some() {
         (w.steps, w.inputs) = (old.steps.clone(), old.inputs.clone());
     }
     mark_yours(w, &old);
     w.faults(vocab, may)
+}
+
+fn without_secrets(mut w: Workflow, v: &Vault) -> Workflow {
+    let hide = |t: &mut String| *t = v.hide(t);
+    [&mut w.title, &mut w.when, &mut w.check].into_iter().chain(&mut w.examples).chain(&mut w.own).chain(&mut w.problems).for_each(hide);
+    w.inputs.iter_mut().for_each(|i| hide(&mut i.about));
+    w.form.iter_mut().flat_map(|f| &mut f.notes).for_each(|n| hide(&mut n.text));
+    for a in &mut w.asks {
+        [&mut a.question, &mut a.answer].into_iter().chain(&mut a.options).for_each(hide);
+        let secret = !a.answer.starts_with(vault::WORD) && vault::wants_secret(&a.question, &a.name, !a.options.is_empty()).is_some();
+        if !a.answer.is_empty() && (secret || vault::declares(&a.question)) {
+            a.set("");
+        }
+    }
+    for s in &mut w.steps {
+        hide(&mut s.note);
+        for (_, x) in &mut s.args.0 {
+            if let Scalar::Text(t) = x {
+                hide(t);
+            }
+        }
+    }
+    w
 }
 
 /// One line of the difference: what it is, how it was, how it is now. An empty text = it was not there.

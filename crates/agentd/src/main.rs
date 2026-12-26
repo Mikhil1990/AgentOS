@@ -398,11 +398,15 @@ impl Service {
     }
 
     /// The saved workflows as JSON (see `editor::Card`), also those whose file is not right.
-    fn workflows(&self) -> fdo::Result<String> {
-        let list = self.hub.workflows.list(&self.vocab, &claude::MAY);
-        let rec = lock(&self.hub.record);
-        let cards = list.into_iter().map(|w| editor::card(&rec, w)).collect::<Result<Vec<_>, _>>().map_err(oops)?;
-        serde_json::to_string(&cards).map_err(oops)
+    async fn workflows(&self) -> fdo::Result<String> {
+        let hub = self.hub.clone();
+        apart(move || {
+            let list = hub.workflows.list(&agent::vocab().map_err(oops)?, &claude::MAY);
+            // The record is free between two cards, so that a run that works does not wait for all of them.
+            let cards = list.into_iter().map(|w| editor::card(&lock(&hub.record), w)).collect::<Result<Vec<_>, _>>().map_err(oops)?;
+            serde_json::to_string(&cards).map_err(oops)
+        })
+        .await?
     }
 
     /// One workflow with all that the editor shows, as JSON (see `editor::Shown`).
@@ -442,11 +446,18 @@ impl Service {
     }
 
     /// The text of version `n` again, as a new version. Returns the same as `SaveWorkflow`.
-    async fn go_back(&self, name: &str, base: i64, n: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<(i64, Vec<workflows::Fault>)> {
+    async fn go_back(&self, name: String, base: i64, n: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<(i64, Vec<workflows::Fault>)> {
         only_window(&header, conn).await?;
-        let text = lock(&self.hub.record).version_text(name, n).map_err(oops)?.ok_or_else(|| oops("There is no such version."))?;
-        let then = workflows::parsed(&text).map_err(oops)?;
-        self.hub.workflows.edit(name, base, By::owner(&format!("Back to version {n}")), |w| editor::back(w, then, &self.vocab, &claude::MAY)).map_err(oops)
+        let hub = self.hub.clone();
+        apart(move || {
+            // A value may have become secret since that version.
+            hub.vault.refresh();
+            let text = lock(&hub.record).version_text(&name, n).map_err(oops)?.ok_or_else(|| oops("There is no such version."))?;
+            let then = workflows::parsed(&text).map_err(oops)?;
+            let vocab = agent::vocab().map_err(oops)?;
+            hub.workflows.edit(&name, base, By::owner(&format!("Back to version {n}")), |w| editor::back(w, then, &hub.vault, &vocab, &claude::MAY)).map_err(oops)
+        })
+        .await?
     }
 
     /// Starts exactly this workflow (D109): its inputs and answers by their names. An answer that is left out
@@ -478,7 +489,8 @@ impl Service {
     }
 
     /// The local model no longer uses this workflow. The file goes to the folder `old`.
-    fn forget_workflow(&self, name: &str) -> fdo::Result<bool> {
+    async fn forget_workflow(&self, name: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<bool> {
+        only_window(&header, conn).await?;
         self.hub.workflows.remove(name, clock::now()).map_err(oops)
     }
 
@@ -493,7 +505,8 @@ impl Service {
     }
 
     /// `new`, `checked` or `paused`; the local model does not get a paused one. False when there is none.
-    fn set_workflow(&self, name: &str, state: &str) -> fdo::Result<bool> {
+    async fn set_workflow(&self, name: &str, state: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<bool> {
+        only_window(&header, conn).await?;
         let s = workflows::State::from_word(state).ok_or_else(|| fdo::Error::InvalidArgs("state must be new, checked or paused".into()))?;
         self.hub.workflows.update(name, By::owner("The state was changed"), |w| w.state = s).map_err(oops)
     }
@@ -621,21 +634,29 @@ impl Service {
 
     /// The whole run that a request belongs to, as JSON (see `runs::Run`): all requests that went on from one
     /// another, each step with its page and who decided it, and where and why it got stuck.
-    fn run(&self, request: i64) -> fdo::Result<String> {
-        let r = lock(&self.hub.record).whole_run(request).map_err(oops)?.ok_or_else(|| oops("There is no such request."))?;
-        // Also one that is paused or was changed by hand.
-        let w = self.hub.workflows.all(&self.vocab, &claude::MAY).into_iter().find(|w| w.name == r.workflow);
-        let r = match &w {
-            Some(w) => r.with(w, w.form.as_ref().and_then(|f| self.sites.read(&f.site)).as_ref()),
-            None => r,
-        };
-        serde_json::to_string(&r).map_err(oops)
+    async fn run(&self, request: i64) -> fdo::Result<String> {
+        let (hub, sites) = (self.hub.clone(), self.sites.clone());
+        apart(move || {
+            let r = lock(&hub.record).whole_run(request).map_err(oops)?.ok_or_else(|| oops("There is no such request."))?;
+            // Also one that is paused or was changed by hand.
+            let w = hub.workflows.all(&agent::vocab().map_err(oops)?, &claude::MAY).into_iter().find(|w| w.name == r.workflow);
+            let r = match &w {
+                Some(w) => r.with(w, w.form.as_ref().and_then(|f| sites.read(&f.site)).as_ref()),
+                None => r,
+            };
+            serde_json::to_string(&r).map_err(oops)
+        })
+        .await?
     }
 
     /// The last 100 runs of a workflow and its versions, as JSON (see `runs::History`).
-    fn runs(&self, workflow: &str) -> fdo::Result<String> {
-        let h = lock(&self.hub.record).history_of(workflow, 100).map_err(oops)?;
-        serde_json::to_string(&h).map_err(oops)
+    async fn runs(&self, workflow: String) -> fdo::Result<String> {
+        let hub = self.hub.clone();
+        apart(move || {
+            let h = lock(&hub.record).history_of(&workflow, 100).map_err(oops)?;
+            serde_json::to_string(&h).map_err(oops)
+        })
+        .await?
     }
 
     /// What is switched on: `files`, `documents`, `web`, `email`, `calendar`.

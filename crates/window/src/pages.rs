@@ -1,14 +1,14 @@
-//! The pages beside a request: the first screen, workflows, changes, settings.
+//! The pages beside a request: changes and settings.
 
 use cosmic::iced::{Alignment, Length};
 use cosmic::prelude::*;
-use cosmic::theme::{self, Button};
+use cosmic::theme;
 use cosmic::widget::{self, button, radio, selectable_text, settings, text, text_input};
 
-use crate::{App, Message, TO_CLAUDE, service, time};
+use crate::{App, Message, service, time};
 
 /// One example for each area: what it is called, and a request.
-const EXAMPLES: [(&str, &str, &str); 6] = [
+pub const EXAMPLES: [(&str, &str, &str); 6] = [
     ("files", "Files", "Find the newest PDF in my Downloads"),
     ("documents", "Documents", "Find the newest document in Documents and sum it up in three lines"),
     ("web", "Web", "How high is the Matterhorn? Look it up on the web"),
@@ -18,22 +18,6 @@ const EXAMPLES: [(&str, &str, &str); 6] = [
 ];
 
 impl App {
-    /// "What should I do?", with an example for each area that is switched on.
-    pub fn view_new(&self) -> Element<'_, Message> {
-        let s = theme::spacing();
-        let mut c = widget::column::with_capacity(9).spacing(s.space_xs).push(text::title4("What should I do?"));
-        for (_, name, example) in EXAMPLES.iter().filter(|e| self.areas.iter().any(|a| a == e.0)) {
-            let words = widget::column::with_capacity(2).push(text::caption(*name)).push(text::body(*example));
-            let radius = theme::active().cosmic().radius_s();
-            c = c.push(button::custom(words).name(format!("{name}: {example}")).class(Button::ListItem(radius)).padding([s.space_xs, s.space_s]).width(Length::Fill).on_press(Message::Example(example)));
-        }
-        c = c.push(text::caption(match self.folders.1.as_slice() {
-            [] => "I ask you before every change, and before I use a new folder.".to_string(),
-            f => format!("I ask you before every change, and before I use a new folder. I can change files in {}.", f.join(", ")),
-        }));
-        c.push_maybe(self.claude.then(|| text::caption(format!("\"Ask Claude\" is for tasks that I cannot do yet. Claude does it once, and then I can repeat it. {TO_CLAUDE}")))).into()
-    }
-
     pub fn view_changes<'a>(&'a self, rows: &'a [service::Row]) -> Element<'a, Message> {
         let s = theme::spacing();
         let mut c = widget::column::with_capacity(rows.len() + 2).spacing(s.space_m).push(text::title4("Changes"));

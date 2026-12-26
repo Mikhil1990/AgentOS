@@ -114,6 +114,8 @@ pub struct Step {
     pub who: String,
     pub policy: String,
     pub thinking: String,
+    /// What this step asked the owner, with the answers.
+    pub asked: Vec<(String, String)>,
 }
 
 /// What the owner said or changed. `kind`: `answer`, `refused`, `not sent`, `field`.
@@ -170,9 +172,16 @@ const STEPS: &str = "select ifnull(c.id, 0), t.request_id, t.started_ms,
     case when c.policy in ('asked the user', 'asked by the service for the saved workflow') or c.user_answer = 'no' or c.policy like 'ask: yes%' or c.policy like 'ask: no to%' then 'owner'
       when c.policy like 'blocked%' or c.policy like 'not %' or c.policy like 'stopped%' or c.policy = 'ask: no question window' then 'app' else 'model' end,
     ifnull(c.policy, ''), ifnull(t.thinking, ''), ifnull(c.result_shown, ''),
-    ifnull((select sum(answered_ms - t_ms) from (select call_id, answered_ms, t_ms from questions union all select call_id, answered_ms, t_ms from changes union all select call_id, answered_ms, t_ms from releases) where call_id = c.id and answered_ms is not null), 0) / 1000.0
+    ifnull((select sum(answered_ms - t_ms) from (select call_id, answered_ms, t_ms from questions union all select call_id, answered_ms, t_ms from changes union all select call_id, answered_ms, t_ms from releases) where call_id = c.id and answered_ms is not null), 0) / 1000.0,
+    ifnull((select json_group_array(json_array(text, ifnull(answer, ''))) from (select text, answer from questions where call_id = c.id and answered_ms is not null order by id)), '[]')
   from turns t join run on run.id = t.request_id join requests r on r.id = t.request_id left join calls c on c.turn_id = t.id
   where (c.id is not null or t.n > 0) and (r.ended_ms is null or t.started_ms < r.ended_ms) order by t.id, c.id";
+
+/// The same without the long texts, which the list of runs does not show.
+fn short_steps() -> String {
+    let long = "case when length(ifnull(c.result_full, '')) > length(ifnull(c.result_shown, '')) then c.result_full else ifnull(c.result_shown, '') end";
+    STEPS.replace(long, "''").replace("ifnull(c.args_used, '')", "''").replace("ifnull(t.thinking, '')", "''")
+}
 
 const CORRECTIONS: &str = "select t_ms / 1000, 'answer', text, ifnull(answer, '') from questions join run on run.id = request_id where answered_ms is not null
   union all select t_ms / 1000, 'refused', target, 'no' from changes join run on run.id = request_id where state = 'denied'
@@ -215,7 +224,7 @@ impl Record {
             if seen.contains(&id) {
                 continue;
             }
-            let Some(r) = self.whole_run(id)? else { continue };
+            let Some(r) = self.read_run(id, true)? else { continue };
             seen.extend(r.requests.iter().copied());
             runs.push(Brief { request: r.requests.last().copied().unwrap_or(id), text: r.text, kind: r.kind, version: r.version, claude: r.claude, start: r.start, end: r.end, seconds: r.seconds, waited: r.waited, questions: r.questions, stuck: r.stuck });
         }
@@ -225,27 +234,27 @@ impl Record {
 
     /// The whole run that a request belongs to. `None` = there is no such request.
     pub fn whole_run(&self, request: i64) -> R<Option<Run>> {
+        self.read_run(request, false)
+    }
+
+    /// `brief`: only what one line of the run history needs.
+    fn read_run(&self, request: i64, brief: bool) -> R<Option<Run>> {
         let db = self.db();
         if db.query_row("select 1 from requests where id = ?1", [request], |_| Ok(())).optional().map_err(e)?.is_none() {
             return Ok(None);
         }
-        let mut q = db.prepare(&format!("{RUN} {STEPS}")).map_err(e)?;
+        let steps = if brief { short_steps() } else { STEPS.into() };
+        let mut q = db.prepare(&format!("{RUN} {steps}")).map_err(e)?;
         let rows = q.query_map([request], |r| {
             let page: Option<String> = r.get(4)?;
             let mark = page.as_deref().map_or(String::new(), crate::sites::mark);
-            let s = Step { call: r.get(0)?, request: r.get(1)?, start: r.get(2)?, seconds: r.get(3)?, waited: r.get(14)?, page: page.unwrap_or_default(), mark, step: r.get(5)?, action: r.get(6)?, args: r.get(7)?, result: r.get(8)?, error: r.get(9)?, who: r.get(10)?, policy: r.get(11)?, thinking: r.get(12)? };
+            let s = Step { call: r.get(0)?, request: r.get(1)?, start: r.get(2)?, seconds: r.get(3)?, waited: r.get(14)?, page: page.unwrap_or_default(), mark, step: r.get(5)?, action: r.get(6)?, args: r.get(7)?, result: r.get(8)?, error: r.get(9)?, who: r.get(10)?, policy: r.get(11)?, thinking: r.get(12)?, asked: serde_json::from_str(&r.get::<_, String>(15)?).unwrap_or_default() };
             Ok((s, r.get::<_, String>(13)?))
         });
         let (steps, shown): (Vec<Step>, Vec<String>) = rows.and_then(Iterator::collect::<Result<Vec<_>, _>>).map_err(e)?.into_iter().unzip();
-        let mut q = db.prepare(&format!("{RUN} {CORRECTIONS}")).map_err(e)?;
-        let corrections = q.query_map([request], |r| Ok(Correction { t: r.get(0)?, kind: r.get(1)?, what: r.get(2)?, said: r.get(3)? })).and_then(Iterator::collect).map_err(e)?;
         let n = |sql: &str| -> R<i64> { db.query_row(&format!("{RUN} select {sql}"), [request], |r| r.get(0)).map_err(e) };
-        let events = |kind: &str| n(&format!("count(*) from events join run on run.id = request_id where kind like '{kind}'"));
         // Everything that waited for the owner's answer; after "Allow all" that is no time at all.
         let waited = n("ifnull(sum(answered_ms - t_ms), 0) from (select answered_ms, t_ms from questions join run on run.id = request_id union all select answered_ms, t_ms from changes join run on run.id = request_id union all select answered_ms, t_ms from releases join run on run.id = request_id) where answered_ms is not null")?;
-        let allowed = n("count(*) from calls c join turns t on t.id = c.turn_id join run on run.id = t.request_id where c.user_answer = 'yes'")?;
-        let refused = n("count(*) from calls c join turns t on t.id = c.turn_id join run on run.id = t.request_id where c.user_answer = 'no'")?;
-        let released = |yes: u8| n(&format!("count(*) from releases join run on run.id = request_id where sent = {yes}"));
         let open = n("(select count(*) from questions join run on run.id = request_id where answered_ms is null) + (select count(*) from changes join run on run.id = request_id where state in ('asked', 'stopped', 'not answered'))")? > 0;
         let ids = db.prepare(&format!("{RUN} select id from run order by id")).and_then(|mut q| q.query_map([request], |r| r.get(0))?.collect::<Result<Vec<i64>, _>>()).map_err(e)?;
         let (first, last) = (ids[0], ids[ids.len() - 1]);
@@ -266,16 +275,24 @@ impl Record {
             .map_err(e)?;
         let used = db.query_row(&format!("{RUN} select workflow, ifnull(version, 0) from requests join run using (id) where workflow is not null order by id desc limit 1"), [request], |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(e)?;
         (run.workflow, run.version) = used.unwrap_or_default();
+        run.questions = n("count(*) from questions join run on run.id = request_id")?;
+        let kept = run.stuck.take().map(|s| s.why).unwrap_or_default();
+        run.stuck = stuck(&run.kind, &kept, open, &steps, &shown);
+        (run.requests, run.steps) = (ids, steps);
+        if brief {
+            return Ok(Some(run));
+        }
         if !run.workflow.is_empty() {
             // A request that went on from one with the same workflow is no run of its own.
             run.nth = db.query_row("select count(*) from requests r where workflow = ?1 and id <= ?2 and not exists (select 1 from requests o where o.id = r.goes_on and o.workflow = r.workflow)", params![run.workflow, last], |r| r.get(0)).map_err(e)?;
         }
-        run.questions = n("count(*) from questions join run on run.id = request_id")?;
-        run.approvals = (allowed + released(1)? + events("folder allowed%")? - events("not asked: all allowed")?).max(0);
-        run.refusals = refused + released(0)? + events("folder denied%")?;
-        let kept = run.stuck.take().map(|s| s.why).unwrap_or_default();
-        run.stuck = stuck(&run.kind, &kept, open, &steps, &shown);
-        (run.requests, run.steps, run.corrections) = (ids, steps, corrections);
+        let events = |kind: &str| n(&format!("count(*) from events join run on run.id = request_id where kind like '{kind}'"));
+        let released = |yes: u8| n(&format!("count(*) from releases join run on run.id = request_id where sent = {yes}"));
+        let said = |word: &str| n(&format!("count(*) from calls c join turns t on t.id = c.turn_id join run on run.id = t.request_id where c.user_answer = '{word}'"));
+        run.approvals = (said("yes")? + released(1)? + events("folder allowed%")? - events("not asked: all allowed")?).max(0);
+        run.refusals = said("no")? + released(0)? + events("folder denied%")?;
+        let mut q = db.prepare(&format!("{RUN} {CORRECTIONS}")).map_err(e)?;
+        run.corrections = q.query_map([request], |r| Ok(Correction { t: r.get(0)?, kind: r.get(1)?, what: r.get(2)?, said: r.get(3)? })).and_then(Iterator::collect).map_err(e)?;
         Ok(Some(run))
     }
 }

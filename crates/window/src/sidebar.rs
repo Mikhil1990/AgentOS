@@ -12,11 +12,12 @@ use crate::{App, Message, Page, short, time};
 /// Longer requests are cut before the text is laid out; the rest is cut to the width.
 const LINE: usize = 100;
 
-fn item<'a>(label: String, mark: Option<&'static str>, here: bool, to: Message) -> Element<'a, Message> {
+fn item<'a>(sign: Option<&'static str>, label: String, mark: Option<&'static str>, here: bool, to: Message) -> Element<'a, Message> {
     let s = theme::spacing();
-    let row = widget::row::with_capacity(2)
+    let row = widget::row::with_capacity(3)
         .spacing(s.space_xs)
         .align_y(Alignment::Center)
+        .push_maybe(sign.map(|m| icon::from_name(m).size(16).icon()))
         .push(text::body(short(&label, LINE)).ellipsize(Ellipsize::End(EllipsizeHeightLimit::Lines(1))).width(Length::Fill))
         .push_maybe(mark.map(|m| icon::from_name(m).size(16).icon()));
     button::custom(row).name(label).selected(here).class(Button::ListItem(theme::active().cosmic().radius_s())).padding([s.space_xxs, s.space_xs]).width(Length::Fill).on_press(to).into()
@@ -39,7 +40,7 @@ impl App {
                 list = list.push(head(if needs { format!("{title} ({n})") } else { title.to_string() }));
             }
             for (i, e) in live(needs) {
-                list = list.push(item(e.request.clone(), mark, open(i), Message::Show(i)));
+                list = list.push(item(None, e.request.clone(), mark, open(i), Message::Show(i)));
             }
         }
         let (mut day, here) = (String::new(), if let Page::Request(i) = self.page { self.entries[i].id } else { None });
@@ -50,14 +51,14 @@ impl App {
                 day = d;
             }
             let bad = ["error", crate::LOST].contains(&kind.as_str()).then_some("dialog-warning-symbolic");
-            list = list.push(item(request.clone(), bad, here == Some(*id), Message::Open(*id)));
+            list = list.push(item(None, request.clone(), bad, here == Some(*id), Message::Open(*id)));
         }
         if self.older {
             list = list.push(button::text("Show older").on_press(Message::Older));
         }
         let new = button::standard("New request").leading_icon(icon::from_name("list-add-symbolic").size(16)).width(Length::Fill).on_press(Message::New);
-        let pages = [("Workflows", Page::Workflows), ("Changes", Page::Changes), ("My data", Page::Data), ("Settings", Page::Settings)].into_iter();
-        let pages = pages.fold(widget::column::with_capacity(4).spacing(s.space_xxxs), |c, (name, p)| c.push(item(name.into(), None, self.page == p || p == Page::Workflows && [Page::Runs, Page::Edit, Page::Start].contains(&self.page), Message::Go(p))));
+        let pages = [("view-list-symbolic", "Workflows", Page::Workflows), ("document-open-recent-symbolic", "Changes", Page::Changes), ("channel-secure-symbolic", "My data", Page::Data), ("preferences-system-symbolic", "Settings", Page::Settings)].into_iter();
+        let pages = pages.fold(widget::column::with_capacity(4).spacing(s.space_xxxs), |c, (sign, name, p)| c.push(item(Some(sign), name.into(), None, self.page == p || p == Page::Workflows && [Page::Runs, Page::Edit, Page::Start].contains(&self.page), Message::Go(p))));
         let all = widget::column::with_capacity(4)
             .spacing(s.space_xs)
             .push(new)

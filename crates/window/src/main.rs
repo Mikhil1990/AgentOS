@@ -2,10 +2,12 @@
 //! them: its steps, a question, the answer. It only talks to agentos-agentd over D-Bus and never runs
 //! an action itself.
 
+mod art;
 mod data;
 mod edit;
 mod flows;
 mod history;
+mod home;
 mod pages;
 mod process;
 mod request;
@@ -32,6 +34,8 @@ const LOST: &str = "interrupted";
 const TO_CLAUDE: &str = "Your request, and the public web pages that Claude finds for it, go to Anthropic. Text from your files, your mail, your calendar and pages where you may be signed in goes there only after you said yes to it.";
 const ANSWER_TO_CLAUDE: &str = "Your answer goes to Anthropic.";
 const WIDTH: f32 = 760.0;
+/// The first screen has cards beside each other.
+const HOME: f32 = 900.0;
 /// Past requests that are read at a time.
 const PAST: u32 = 60;
 const LOOKS: [&str; 3] = ["system", "light", "dark"];
@@ -305,7 +309,7 @@ impl App {
         }
         let top = self.to_start();
         let read = match page {
-            Page::Workflows => Task::batch([self.call(|a| async move { a.workflows().await }, Message::Saved), self.call(|a| async move { a.sites().await }, Message::Sites)]),
+            Page::Workflows => Task::batch([self.read_flows(), self.call(|a| async move { a.sites().await }, Message::Sites)]),
             Page::Runs => self.read_runs(),
             Page::Edit | Page::Start => Task::none(),
             Page::Changes => self.read_changes(),
@@ -315,9 +319,14 @@ impl App {
             }
             Page::Request(i) => Task::batch([self.read_whole(i), self.read_run(i)]),
             // A yes in the question window may have added one.
-            Page::New | Page::Settings => self.call(|a| async move { a.folders().await }, Message::Folders),
+            Page::New => Task::batch([self.call(|a| async move { a.folders().await }, Message::Folders), self.read_flows()]),
+            Page::Settings => self.call(|a| async move { a.folders().await }, Message::Folders),
         };
         Task::batch([top, read])
+    }
+
+    fn read_flows(&self) -> Task<Message> {
+        self.call(|a| async move { a.workflows().await }, Message::Saved)
     }
 
     fn read_runs(&self) -> Task<Message> {
@@ -427,7 +436,7 @@ impl App {
                 };
                 // The service is back: which of those that it lost can go on?
                 let lost: Vec<_> = (0..self.entries.len()).filter(|i| self.entries[*i].end.as_ref().is_some_and(|e| e.0 == LOST)).map(|i| self.read_whole(i)).collect();
-                Task::batch([Task::batch(lost), load, self.apply_look(), show, self.read_past(), self.call(|a| async move { a.lost().await }, |r| Message::Lost(r.unwrap_or_default()))])
+                Task::batch([Task::batch(lost), load, self.apply_look(), show, self.read_past(), self.read_flows(), self.call(|a| async move { a.lost().await }, |r| Message::Lost(r.unwrap_or_default()))])
             }
             Update::Gone(why) => {
                 (self.state, self.state_text) = ("none".into(), why);
@@ -496,7 +505,7 @@ impl App {
                     Page::Changes => self.read_changes(),
                     Page::Runs => self.read_runs(),
                     // Its last run, and how many finished.
-                    Page::Workflows => self.call(|a| async move { a.workflows().await }, Message::Saved),
+                    Page::Workflows | Page::New => self.read_flows(),
                     _ => Task::none(),
                 }])
             }
@@ -519,8 +528,6 @@ impl App {
                 // A request that runs says it itself.
                 _ if self.unfinished() => return None,
                 "waiting" => row.push(line(format!("The model cannot start yet. {} Your request waits until then.", self.state_text))),
-                "loading" if self.page == Page::New => row.push(line("The model is loading. You can already send a request.".into())),
-                "off" if self.page == Page::New => row.push(line("The model starts with your request.".into())),
                 _ => return None,
             }
             .into(),
@@ -911,7 +918,7 @@ impl cosmic::Application for App {
                 self.entries[i].process = process;
                 return self.read_run(i);
             }
-            Message::Run(i, r) => match r.and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string())) {
+            Message::Run(i, r) => match r.and_then(|t| process::Run::read(&t)) {
                 Ok(run) => (self.entries[i].run, self.entries[i].run_problem) = (Some(run), String::new()),
                 Err(why) => self.entries[i].run_problem = why,
             },
@@ -988,9 +995,9 @@ impl cosmic::Application for App {
             Page::Data => self.view_data(),
             Page::Settings => self.view_settings(),
         };
-        let page = widget::scrollable(widget::container(widget::container(page).width(Length::Fill).max_width(WIDTH)).padding(s.space_m).center_x(Length::Fill)).id(self.list_id.clone()).height(Length::Fill);
+        let page = widget::scrollable(widget::container(widget::container(page).width(Length::Fill).max_width(if self.page == Page::New { HOME } else { WIDTH })).padding(s.space_m).center_x(Length::Fill)).id(self.list_id.clone()).height(Length::Fill);
         let hint = self.view_hint().map(|h| widget::container(h).padding([s.space_xs, s.space_m, 0, s.space_m]).center_x(Length::Fill));
-        let ask = matches!(self.page, Page::New | Page::Request(_)).then(|| widget::container(self.view_box()).padding(s.space_m).center_x(Length::Fill));
+        let ask = matches!(self.page, Page::Request(_)).then(|| widget::container(self.view_box()).padding(s.space_m).center_x(Length::Fill));
         let foot = match self.page {
             Page::Edit => self.view_edit_box(),
             Page::Start => self.view_start_box(),

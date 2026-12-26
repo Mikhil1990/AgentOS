@@ -119,6 +119,7 @@ pub struct Edit {
     actions: Vec<String>,
     /// Newest first; nothing until they are read. Then those that show their difference, and whether all are shown.
     versions: Vec<Version>,
+    versions_problem: String,
     open: HashSet<i64>,
     all: bool,
     /// What is wrong, by its place, as in `asks.0.question`.
@@ -193,7 +194,7 @@ impl Edit {
         let ask = |a: &ShownAsk| Ask { from: a.clone(), question: a.question.clone(), options: a.options.clone(), option: String::new(), always: !a.answer.is_empty(), answer: a.answer.clone() };
         let page = |p: &ShownPage| PagePart { from: p.clone(), text: (!p.text.is_empty()).then(|| Text::with_text(&p.text)) };
         let actions = from.actions.iter().map(|(a, _)| if action_word(a) == a { a.clone() } else { format!("{} ({a})", action_word(a)) }).collect();
-        Edit { steps: from.steps.clone(), actions, versions: vec![], open: HashSet::new(), all: false, faults: from.faults.clone(), saving: false, note: String::new(), title: from.title.clone(), when: Text::with_text(&from.when), examples: from.examples.clone(), example: String::new(), own: from.own.iter().map(|t| Text::with_text(t)).collect(), asks: from.asks.iter().map(ask).collect(), pages: from.pages.iter().map(page).collect(), from }
+        Edit { steps: from.steps.clone(), actions, versions: vec![], versions_problem: String::new(), open: HashSet::new(), all: false, faults: from.faults.clone(), saving: false, note: String::new(), title: from.title.clone(), when: Text::with_text(&from.when), examples: from.examples.clone(), example: String::new(), own: from.own.iter().map(|t| Text::with_text(t)).collect(), asks: from.asks.iter().map(ask).collect(), pages: from.pages.iter().map(page).collect(), from }
     }
 
     fn text(&mut self, f: Field) -> Option<&mut Text> {
@@ -321,8 +322,10 @@ impl App {
                 }
             }
             Say::Versions(r) => {
-                if let (Some(e), Ok(l)) = (self.edit.as_mut(), r.and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string()))) {
-                    e.versions = l;
+                let Some(e) = self.edit.as_mut() else { return Task::none() };
+                match r.and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string())) {
+                    Ok(l) => (e.versions, e.versions_problem) = (l, String::new()),
+                    Err(why) => e.versions_problem = why,
                 }
             }
             Say::Next => return cosmic::iced::widget::operation::focus_next(),
@@ -343,6 +346,21 @@ impl App {
 }
 
 impl Edit {
+    /// What the message is about is there.
+    fn has(&self, s: &Say) -> bool {
+        match s {
+            Say::DropExample(i) => *i < self.examples.len(),
+            Say::DropOwn(i) => *i < self.own.len(),
+            Say::AddPage(i) | Say::DropPage(i) => *i < self.pages.len(),
+            Say::Question(i, _) | Say::Option(i, _) | Say::AddOption(i) | Say::Always(i, _) | Say::Answer(i, _) | Say::DropAsk(i) => *i < self.asks.len(),
+            Say::DropOption(i, k) => self.asks.get(*i).is_some_and(|a| *k < a.options.len()),
+            Say::Action(i, _) | Say::AddArg(i, _) | Say::Note(i, _) | Say::DropStep(i) => *i < self.steps.len(),
+            Say::Arg(i, k, _) => self.steps.get(*i).is_some_and(|x| *k < x.args.len()),
+            Say::MoveStep(i, up) => *i < self.steps.len() && if *up { *i > 0 } else { i + 1 < self.steps.len() },
+            _ => true,
+        }
+    }
+
     fn on(&mut self, s: Say) {
         // The places of what is wrong would no longer be right.
         if matches!(s, Say::DropExample(_) | Say::DropOwn(_) | Say::DropAsk(_) | Say::DropStep(_) | Say::MoveStep(..) | Say::DropPage(_)) {
@@ -352,6 +370,8 @@ impl Edit {
             // What is typed now would be lost when the saved text comes back.
             Say::Differs(_) | Say::AllVersions => {}
             _ if self.saving => return,
+            // A click that came from the page before it was read again: its place may be gone.
+            _ if !self.has(&s) => return,
             _ => {}
         }
         match s {
@@ -516,13 +536,15 @@ impl App {
         let (state, name) = state_of(&f.state, f.finished);
         let about = format!("{}  ·  Version {}", if f.site.is_empty() { crate::flows::area(&f.area) } else { &f.site }, f.version);
         // The run takes the saved text.
-        let run = button::standard("Run").leading_icon(icon::from_name("media-playback-start-symbolic").size(16)).on_press_maybe((e.changed().is_empty() && f.faults.is_empty()).then(|| Message::Start(crate::start::Say::Open(f.name.clone()))));
+        let why_not = if !f.faults.is_empty() { "Something in this workflow is not right yet" } else if !e.changed().is_empty() { "Save or discard your changes first" } else { "" };
+        let run = button::standard("Run").leading_icon(icon::from_name("media-playback-start-symbolic").size(16)).on_press_maybe(why_not.is_empty().then(|| Message::Start(crate::start::Say::Open(f.name.clone()))));
+        let run: Element<'_, Message> = if why_not.is_empty() { run.into() } else { widget::tooltip(run, text::caption(why_not), widget::tooltip::Position::Bottom).into() };
         let runs = button::standard("Runs").on_press(Message::Runs(f.name.clone(), f.title.clone()));
         let title = widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(text::title4(&f.title)).push(word(about));
         let head = widget::row::with_capacity(4).spacing(s.space_s).align_y(Alignment::Center);
         let buttons = |r: widget::Row<'static, Message, cosmic::Theme>| r.push(badge(state, name)).push(runs).push(run);
         let head: Element<'_, Message> = if self.core.is_condensed() { widget::column::with_capacity(2).spacing(s.space_xs).push(title).push(buttons(head)).into() } else { widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(title).push(buttons(head)).into() };
-        let c = c.push(head).push(e.view_what(self.core.is_condensed())).push(e.view_own()).push_maybe((!e.pages.is_empty()).then(|| e.view_pages())).push(e.view_asks(self.core.is_condensed())).push_maybe((!e.from.actions.is_empty()).then(|| e.view_steps(self.core.is_condensed()))).push_maybe((!e.versions.is_empty()).then(|| e.view_versions()));
+        let c = c.push(head).push(e.view_what(self.core.is_condensed())).push(e.view_own()).push_maybe((!e.pages.is_empty()).then(|| e.view_pages())).push(e.view_asks(self.core.is_condensed())).push_maybe((!e.from.actions.is_empty()).then(|| e.view_steps(self.core.is_condensed()))).push_maybe((!e.versions.is_empty()).then(|| e.view_versions())).push_maybe((!e.versions_problem.is_empty()).then(|| wrong(format!("The versions cannot be read: {}", e.versions_problem))));
         c.into()
     }
 
@@ -705,14 +727,17 @@ fn line<'a>(name: String, field: impl Into<Element<'a, Message>>, narrow: bool) 
 fn difference(l: &[(String, String, String)]) -> Element<'_, Message> {
     let s = theme::spacing();
     let mut c = widget::column::with_capacity(l.len()).spacing(s.space_xs);
+    let mut before = "";
     for (what, old, new) in l {
         let line = |sign: &'static str, name: &'static str, t: &'_ str, state: State| {
             let style = Container::custom(move |t| container::Style { background: Some(Background::Color(Color { a: 0.13, ..state.colors(t.cosmic()).0 })), border: Border { radius: t.cosmic().radius_s().into(), ..Default::default() }, ..Default::default() });
             let row = widget::row::with_capacity(3).spacing(s.space_xs).push(text::monotext(sign)).push(text::caption(name).width(40.0)).push(widget::selectable_text(t.to_string()).size(13.0).width(Length::Fill));
             Element::from(container(row).padding([s.space_xxxs, s.space_xs]).width(Length::Fill).class(style))
         };
-        let b = widget::column::with_capacity(3).spacing(2).push(text::caption_heading(what)).push_maybe((!old.is_empty()).then(|| line("−", "old", old, State::Failed))).push_maybe((!new.is_empty()).then(|| line("+", "new", new, State::Done)));
+        let b = widget::column::with_capacity(3).spacing(2).push_maybe((what != before).then(|| text::caption_heading(what))).push_maybe((!old.is_empty()).then(|| line("−", "old", old, State::Failed))).push_maybe((!new.is_empty()).then(|| line("+", "new", new, State::Done)));
         c = c.push(b);
+        // The same thing several times has one heading.
+        before = what;
     }
     container(c).padding([0, 0, s.space_xxs, s.space_s]).into()
 }
@@ -759,6 +784,11 @@ mod tests {
         assert_eq!(e.steps[0], step("web.open", &[("query", "<thing>")]));
         e.faults = vec![("steps.0".into(), "x".into()), ("version".into(), "changed meanwhile".into())];
         assert_eq!(e.elsewhere(), "changed meanwhile");
+        // From the page as it was before: nothing happens, and nothing breaks.
+        for s in [Say::MoveStep(0, true), Say::MoveStep(2, false), Say::DropStep(9), Say::Arg(0, 9, "x".into()), Say::DropAsk(0), Say::DropOption(0, 0), Say::DropPage(3), Say::DropExample(1), Say::DropOwn(0)] {
+            e.on(s);
+        }
+        assert!(e.steps.len() == 3 && e.steps[0].action == "web.open");
         e.on(Say::MoveStep(0, false));
         assert!(e.steps[1].action == "web.open" && e.faults.is_empty() && e.changed() == ["steps"]);
     }

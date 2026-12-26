@@ -96,6 +96,13 @@ Both models keep routine daily work **100% local and private**, leaving the rest
 
 All names, websites, and values shown below are synthetic demo data.
 
+**Home — ask for something, run a workflow again, and see how the assistant is doing**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
+  <img src="docs/screenshots/home-light.png" alt="The first screen: a sky with the request box and the assistant as a face, the areas around it, three workflows to run again, and examples" width="820">
+</picture>
+
 **Process timeline — see every page and step of a run, and exactly where it got stuck**
 
 <picture>

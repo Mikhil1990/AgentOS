@@ -696,10 +696,22 @@ impl Store {
         if now != base {
             return Ok((now, vec![("version".into(), "It was changed meanwhile, by a run or in the file. Save again to put your text over it.".into())]));
         }
+        let area = w.area().to_string();
         let faults = change(&mut w);
         if !faults.is_empty() {
             return Ok((now, faults));
         }
+        // Other steps can make it one of another area, and each area has its folder.
+        let p = if w.area() == area {
+            p
+        } else {
+            let say = |e: std::io::Error| format!("the workflow was not changed: {e}");
+            let folder = self.0.join(w.area());
+            DirBuilder::new().recursive(true).mode(0o700).create(&folder).map_err(say)?;
+            let new = folder.join(p.file_name().unwrap_or_default());
+            fs::rename(&p, &new).map_err(say)?;
+            new
+        };
         self.put(&p, &w, &by)?;
         Ok((self.newest(name)?, vec![]))
     }

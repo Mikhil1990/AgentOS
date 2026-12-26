@@ -15,6 +15,8 @@ pub struct Start {
     /// Name, what it is, and the value.
     inputs: Vec<(String, String, String)>,
     answers: Vec<(ShownAsk, String)>,
+    /// The answer was typed, so it stands in the field also when it is the same as a choice.
+    typed: Vec<bool>,
     claude: bool,
     pub sending: bool,
     problem: String,
@@ -26,6 +28,7 @@ pub enum Say {
     Read(Result<String, String>),
     Input(usize, String),
     Answer(usize, String),
+    Pick(usize, String),
     /// Claude does it, or the model on this computer.
     Who(bool),
     Go,
@@ -43,7 +46,14 @@ impl Start {
     pub fn new(from: Shown) -> Start {
         let inputs = from.inputs.iter().map(|(n, about)| (n.clone(), about.clone(), String::new())).collect();
         let answers = from.asks.iter().map(|a| (a.clone(), a.answer.clone())).collect();
-        Start { inputs, answers, claude: false, sending: false, problem: String::new(), from }
+        let typed = from.asks.iter().map(|a| !a.options.contains(&a.answer)).collect();
+        Start { inputs, answers, typed, claude: false, sending: false, problem: String::new(), from }
+    }
+
+    fn answer(&mut self, i: usize, t: String, typed: bool) {
+        if let (Some(a), Some(x)) = (self.answers.get_mut(i), self.typed.get_mut(i)) {
+            (a.1, *x) = (t, typed);
+        }
     }
 
     fn ready(&self) -> bool {
@@ -91,8 +101,10 @@ impl App {
             s => {
                 let Some(f) = &mut self.start else { return Task::none() };
                 match s {
-                    Say::Input(i, t) => f.inputs[i].2 = t,
-                    Say::Answer(i, t) => f.answers[i].1 = t,
+                    // The form may have been read again since the click.
+                    Say::Input(i, t) => f.inputs.iter_mut().skip(i).take(1).for_each(|x| x.2.clone_from(&t)),
+                    Say::Answer(i, t) => f.answer(i, t, true),
+                    Say::Pick(i, t) => f.answer(i, t, false),
                     Say::Who(claude) => f.claude = claude,
                     Say::Go if f.ready() => {
                         (f.sending, f.problem) = (true, String::new());
@@ -174,10 +186,10 @@ impl Start {
             let pick = |o: &'_ String| {
                 let on = value.trim() == o;
                 let b = if on { button::standard(o.clone()).leading_icon(icon::from_name("object-select-symbolic").size(16)) } else { button::standard(o.clone()) };
-                Element::from(b.on_press(say(Say::Answer(i, o.clone()))))
+                Element::from(b.on_press(say(Say::Pick(i, o.clone()))))
             };
             let options: Vec<_> = a.options.iter().map(pick).collect();
-            let field = text_input(if a.options.is_empty() { "Your answer" } else { "Another answer" }, value).on_input(move |t| say(Say::Answer(i, t))).width(Length::Fill);
+            let field = text_input(if a.options.is_empty() { "Your answer" } else { "Another answer" }, if self.typed[i] { value.as_str() } else { "" }).on_input(move |t| say(Say::Answer(i, t))).width(Length::Fill);
             let note = match () {
                 _ if value.trim().is_empty() => Some("Left open: I ask you when it is needed."),
                 _ if !a.answer.is_empty() && value.trim() == a.answer => Some("Your saved answer. A change here is only for this run."),
@@ -216,6 +228,12 @@ mod tests {
         let s = |a: &str, b: &str| (a.to_string(), b.to_string());
         assert_eq!(f.values(), (vec![s("web_address", "https://a.example/")], vec![s("b", "Web site"), s("e", "")]));
         assert!(f.ready());
+        // A choice shows its mark and leaves the field empty; the same word typed stays in the field.
+        f.answer(0, "Yes".into(), false);
+        assert!(!f.typed[0] && f.answers[0].1 == "Yes");
+        f.answer(0, "Yes".into(), true);
+        f.answer(9, "x".into(), true);
+        assert!(f.typed[0]);
         f.sending = true;
         assert!(!f.ready(), "only once");
     }

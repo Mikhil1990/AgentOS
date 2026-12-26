@@ -42,6 +42,11 @@ fn a_run_of_claude_says_page_step_and_who_decided() {
     // Three windows were shown; "Allow all" did the rest.
     assert_eq!((r.approvals, r.refusals), (3, 0), "{}", w.policies());
     assert!(r.seconds > 0.0 && r.waited <= r.seconds + 1.0);
+    // Each question stands at the step that asked it.
+    assert_eq!(r.steps.iter().map(|s| s.asked.len()).sum::<usize>(), 5);
+    // The line in the history says the same as the whole run.
+    let b = guard(&w.hub.record).history_of(&r.workflow, 5).unwrap().runs.remove(0);
+    assert_eq!((b.request, b.version, b.seconds, b.waited, b.questions, b.stuck), (id, r.version, r.seconds, r.waited, r.questions, r.stuck.clone()));
     // Three pages, and the words of Claude: still one version.
     assert_eq!(w.versions(), "1 claude: Claude did this form and found the words for it");
     w.no_secret();

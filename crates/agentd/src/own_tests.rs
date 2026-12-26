@@ -204,13 +204,30 @@ fn a_change_is_a_new_version_and_the_old_text_comes_back() {
     assert_eq!((l[0]["changes"][0][0].as_str(), l[0]["changes"][0][1].as_str(), l[3]["first"].as_bool()), (Some("Title"), Some("Apply"), Some(true)), "{l}");
     assert!(l[2]["changes"].to_string().contains("Your instruction for page 2") && l[1]["by"] == "app" && l[1]["changes"].as_array().unwrap().len() == 1, "{l}");
     let then = workflows::parsed(&guard(&w.hub.record).version_text(&f.name, 1).unwrap().unwrap()).unwrap();
-    let r = w.hub.workflows.edit(&f.name, 4, By::owner("Back to version 1"), |x| editor::back(x, then, &vocab, &claude::MAY)).unwrap();
+    let r = w.hub.workflows.edit(&f.name, 4, By::owner("Back to version 1"), |x| editor::back(x, then, &v, &vocab, &claude::MAY)).unwrap();
     assert_eq!(r, (5, vec![]));
     let now = w.file_of(&f);
     assert_eq!((now.title, now.own.len(), now.asks.len(), now.form.map(|f| (f.pages.len(), f.notes.len()))), (f.title.clone(), 0, 0, Some((3, 0))));
     assert_eq!(w.one("select made_by || ': ' || what from versions order by n desc limit 1"), "owner: Back to version 1");
     assert_eq!(edit(5, &good.to_string()).0, 6);
     assert!(!w.file(&format!("data/workflows/web/{}.yaml", f.name)).contains(NO) && w.one("select group_concat(text) from versions").contains("vault:passport_number") && !w.one("select group_concat(text) from versions").contains(NO));
+}
+
+#[test]
+fn an_old_version_brings_no_secret_back() {
+    let h = crate::tests::home();
+    let v = crate::vault::tests::vault(&h.0, &[]).0;
+    let vocab = vocab().unwrap();
+    let mut now = form(&["One"]);
+    let mut then = now.clone();
+    then.own = vec![format!("My number is {NO}")];
+    then.examples = vec![format!("Apply with {NO}")];
+    let ask = |q: &str, a: &str| workflows::Ask { name: vault::slug(q), question: q.into(), options: vec![], keep: workflows::Keep::Always, answer: a.into(), asked: 0 };
+    then.asks = vec![ask("What is your passport number?", "A7654321"), ask("Do you agree to the terms?", "Yes"), ask("Which day?", "Friday")];
+    v.set("passport_number", true, NO).unwrap();
+    assert!(editor::back(&mut now, then, &v, &vocab, &claude::MAY).is_empty());
+    assert_eq!((now.own[0].as_str(), now.examples[0].as_str()), ("My number is vault:passport_number", "Apply with vault:passport_number"));
+    assert_eq!(now.asks.iter().map(|a| a.answer.as_str()).collect::<Vec<_>>(), ["", "", "Friday"]);
 }
 
 #[test]
@@ -227,6 +244,10 @@ fn the_steps_of_another_workflow_can_be_changed() {
     assert!(edit(r#"{"action":"web.find","args":[["query","<thing> height"],["limit",""]],"note":"a known site"},{"action":"reply","args":[],"note":""}"#).is_empty());
     let now = s.get("look-up").unwrap();
     assert!(now.block(&[]).contains("1. web.find query=\"<thing> height\" - a known site\n2. reply") && now.yours.is_empty());
+    // As one for files it stands in the folder for files, and only there.
+    let files = r#"{"action":"files.find","args":[["query","<thing>"]],"note":""},{"action":"reply","args":[],"note":""}"#;
+    assert!(edit(files).is_empty() && h.0.join("workflows/files/look-up.yaml").exists() && !h.0.join("workflows/web/look-up.yaml").exists());
+    assert!(edit(r#"{"action":"web.find","args":[["query","<thing> height"]],"note":"a known site"},{"action":"reply","args":[],"note":""}"#).is_empty() && h.0.join("workflows/web/look-up.yaml").exists());
     assert_eq!(editor::changes(&f, &now, None).iter().map(|c| c.0.as_str()).collect::<Vec<_>>(), ["Step"]);
     // One that does not pass is in the list, with the reason, and is not used.
     fs::write(h.0.join("workflows/web/broken.yaml"), "name: broken\n").unwrap();
