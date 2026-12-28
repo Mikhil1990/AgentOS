@@ -31,6 +31,7 @@ mod signer;
 mod mail;
 mod queue;
 mod record;
+mod rewrite;
 mod runs;
 mod search;
 mod shape;
@@ -55,7 +56,7 @@ mod pim_tests;
 mod tests;
 
 use std::os::unix::fs::DirBuilderExt;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -90,6 +91,11 @@ struct Service {
     folders: guard::Guard,
     /// Claude can be asked.
     claude: bool,
+    teacher: Option<claude::Claude>,
+    /// Stops Claude while it edits a workflow; nothing = it edits none.
+    editing: Mutex<Option<Arc<AtomicBool>>>,
+    /// How many proposals of Claude there were, and the last one while it waits for a yes.
+    proposal: Mutex<(i64, Option<rewrite::Proposal>)>,
     /// What is switched on.
     areas: Vec<String>,
     /// The actions that a saved workflow may use now.
@@ -175,6 +181,32 @@ fn only_ours() -> fdo::Error {
 /// The owner's texts and the start of a workflow come from the window, as an answer does.
 async fn only_window(header: &Header<'_>, conn: &Connection) -> fdo::Result<()> {
     if program(conn, &sender(header)?).await == WINDOW { Ok(()) } else { Err(only_ours()) }
+}
+
+/// One edit by Claude. What goes there and what comes back stands in the record.
+fn edit_it(hub: &Hub, sites: &sites::Store, c: &claude::Claude, name: &str, base: i64, request: &str, said: &[(String, String)], stop: &AtomicBool) -> Result<(rewrite::Reply, Option<workflows::Workflow>), String> {
+    hub.vault.refresh();
+    let w = hub.workflows.get(name).ok_or("This workflow is not there any more, or its file cannot be read.")?;
+    hub.workflows.seen(&w)?;
+    if hub.workflows.newest(name)? != base {
+        return Err("It was changed meanwhile, by a run or in the file. Open it again.".into());
+    }
+    let (site, vocab) = (w.form.as_ref().and_then(|f| sites.read(&f.site)), agent::vocab()?);
+    let system = rewrite::system(&vocab, &claude::MAY, w.form.is_some())?;
+    let ask = |prompt: &str| {
+        // No secret value of the vault goes there, and none comes into a workflow.
+        let prompt = hub.vault.hide(prompt);
+        lock(&hub.record).event(None, "claude edits", &format!("{name}\n{prompt}"))?;
+        let r = c.ask(&system, &prompt, agent::CLAUDE_STEP, stop).map(|t| hub.vault.hide(&t.content)).map_err(|e| match e {
+            tool::Broken::Cancelled => "Stopped.".to_string(),
+            tool::Broken::Late => "Claude took too long.".into(),
+            tool::Broken::TooMuch => "Claude wrote too much.".into(),
+            tool::Broken::Failed(e) => e,
+        });
+        lock(&hub.record).event(None, "claude edited", &format!("{name}\n{}", r.as_ref().unwrap_or_else(|e| e)))?;
+        r
+    };
+    rewrite::rewrite(&w, site.as_ref(), request, said, &vocab, &claude::MAY, ask)
 }
 
 impl Service {
@@ -576,6 +608,63 @@ impl Service {
             hub.workflows.edit(&name, base, By::owner("Changed in the window"), |w| editor::apply(w, e, &hub.vault, &vocab, &claude::MAY)).map_err(oops)
         })
         .await?
+    }
+
+    /// Claude changes a workflow as `request` says (see `rewrite.rs`), one at a time. The click is the yes to send the
+    /// saved text, the request and `said`: the questions of Claude about it until now, with the answers. Returns
+    /// `rewrite::Reply` as JSON. Nothing is saved.
+    #[allow(clippy::too_many_arguments)]
+    async fn edit_with_claude(&self, name: String, base: i64, request: String, said: Vec<(String, String)>, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<String> {
+        only_window(&header, conn).await?;
+        let c = self.teacher.clone().ok_or_else(|| fdo::Error::NotSupported("Claude is not set up in the settings.".into()))?;
+        let request = workflows::one_line(&request);
+        let said: Vec<_> = said.iter().map(|(q, a)| (workflows::one_line(q), workflows::one_line(a))).collect();
+        if [&request].into_iter().chain(said.iter().flat_map(|(q, a)| [q, a])).any(|t| t.is_empty() || t.chars().count() > workflows::MAX_TEXT) {
+            return Err(fdo::Error::InvalidArgs(format!("a request, a question and an answer have 1 to {} characters", workflows::MAX_TEXT)));
+        }
+        if said.len() > rewrite::MAX_QUESTIONS {
+            return Err(fdo::Error::InvalidArgs(format!("Claude asks at most {} questions", rewrite::MAX_QUESTIONS)));
+        }
+        let stop = Arc::new(AtomicBool::new(false));
+        {
+            let mut e = lock(&self.editing);
+            if e.is_some() {
+                return Err(oops("Claude still works on another edit. Try it again in a moment."));
+            }
+            *e = Some(stop.clone());
+        }
+        let (hub, sites) = (self.hub.clone(), self.sites.clone());
+        lock(&self.proposal).1 = None;
+        let (of, words) = (name.clone(), request.clone());
+        let r = apart(move || edit_it(&hub, &sites, &c, &name, base, &request, &said, &stop)).await;
+        *lock(&self.editing) = None;
+        let (mut reply, new) = r?.map_err(oops)?;
+        if let Some(new) = new {
+            let mut p = lock(&self.proposal);
+            p.0 += 1;
+            reply.proposal = p.0;
+            p.1 = Some(rewrite::Proposal { n: p.0, name: of, base, request: words, new });
+        }
+        serde_json::to_string(&reply).map_err(oops)
+    }
+
+    /// The owner says yes to exactly this proposal of `EditWithClaude`. Returns the number of the new version.
+    async fn accept_edit(&self, name: String, proposal: i64, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<i64> {
+        only_window(&header, conn).await?;
+        let p = lock(&self.proposal).1.take_if(|p| p.n == proposal && p.name == name).ok_or_else(|| oops("This proposal is not there any more. Ask Claude again."))?;
+        let hub = self.hub.clone();
+        apart(move || {
+            // A value may have become secret since then.
+            hub.vault.refresh();
+            rewrite::save(p, &hub.workflows, &hub.vault, &agent::vocab().map_err(oops)?, &claude::MAY).map_err(oops)
+        })
+        .await?
+    }
+
+    /// Stops Claude while it edits a workflow. False = it edits none.
+    async fn stop_edit(&self, #[zbus(header)] header: Header<'_>, #[zbus(connection)] conn: &Connection) -> fdo::Result<bool> {
+        only_window(&header, conn).await?;
+        Ok(lock(&self.editing).as_ref().map(|s| s.store(true, Ordering::Relaxed)).is_some())
     }
 
     /// The last versions of a workflow with their differences, as JSON (see `editor::Version`).
@@ -983,7 +1072,7 @@ fn run() -> Result<(), String> {
     let notes = Arc::new(sites::Store::new(data.join("workflows")));
     acts.sites = Some(notes.clone());
     let agent = Agent::new(cfg, acts, hub.clone())?;
-    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders, claude: agent.has_claude(), areas: agent.areas(), vocab: agent::vocab()?, sites: notes };
+    let service = Service { wake, hub: hub.clone(), setup, state: state.clone(), steps: steps.clone(), folders, claude: agent.claude().is_some(), teacher: agent.claude(), editing: Mutex::default(), proposal: Mutex::default(), areas: agent.areas(), vocab: agent::vocab()?, sites: notes };
     let conn = zbus::block_on(async { zbus::connection::Builder::session().allow_name_replacements(false).replace_existing_names(false).name("org.agentos.Agent1").serve_at(PATH, service).build().await }).map_err(|e| format!("D-Bus: {e}"))?;
 
     std::thread::spawn(move || {

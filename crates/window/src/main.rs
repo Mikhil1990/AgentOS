@@ -18,6 +18,7 @@ mod sidebar;
 mod start;
 mod thread;
 mod time;
+mod wish;
 
 use std::time::{Duration, Instant};
 

@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::flow::{self, between, stop};
 use crate::process::{State, badge, card, chip, faint, word};
+use crate::wish::Wish;
 use crate::{App, Message, Page, Task, art, short};
 
 /// As the service has them (`workflows::MAX_OWN`, `MAX_TEXT`, `MAX_OPTIONS`).
@@ -34,6 +35,11 @@ pub struct Shown {
     pub asks: Vec<ShownAsk>,
     pub steps: Vec<Step>,
     pub own: Vec<String>,
+    /// How to see that the answer is right, and what can go wrong. Only shown.
+    pub check: String,
+    pub problems: Vec<String>,
+    /// The parts that the owner wrote: `title`, `when`, `examples`, `asks`.
+    pub yours: Vec<String>,
     pub state: String,
     pub area: String,
     pub site: String,
@@ -88,7 +94,7 @@ pub struct ShownPage {
     pub sends: bool,
 }
 
-type Text = text_editor::Content<cosmic::Renderer>;
+pub type Text = text_editor::Content<cosmic::Renderer>;
 
 pub struct Ask {
     from: ShownAsk,
@@ -160,9 +166,11 @@ pub struct Edit {
     /// What is wrong, by its place, as in `asks.0.question`.
     faults: Vec<(String, String)>,
     /// It is on its way to the service: nothing may be typed now.
-    saving: bool,
+    pub saving: bool,
     /// What became of the last save.
     note: String,
+    /// "Let Claude edit this". It is no change of the workflow.
+    pub wish: Wish,
 }
 
 /// Which text of several lines.
@@ -174,6 +182,9 @@ pub enum Field {
     /// Of a step: its argument, and its note.
     Arg(usize, usize),
     Note(usize),
+    /// What Claude should change, and the answer to its question.
+    Wish,
+    WishAnswer,
 }
 
 #[derive(Clone, Debug)]
@@ -209,6 +220,17 @@ pub enum Say {
     /// Puts a text where the cursor is in this step.
     Put(usize, String),
     Show(Tab),
+    /// Opens or closes "Let Claude edit this".
+    Wish(bool),
+    AskClaude,
+    /// The answer of Claude about the workflow with this name.
+    Answered(String, Result<String, String>),
+    StopClaude,
+    /// The proposal of Claude is saved, or dropped.
+    Accept,
+    Accepted(Result<i64, String>),
+    /// Also the questions and answers go; the request stays.
+    Reject,
     DropStep(usize),
     /// Up is true.
     MoveStep(usize, bool),
@@ -223,11 +245,11 @@ pub enum Say {
     Back(i64),
 }
 
-fn say(s: Say) -> Message {
+pub fn say(s: Say) -> Message {
     Message::Edit(s)
 }
 
-fn plain(t: &Text) -> String {
+pub fn plain(t: &Text) -> String {
     t.text().split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -236,7 +258,7 @@ impl Edit {
         let ask = |a: &ShownAsk| Ask { from: a.clone(), question: a.question.clone(), options: a.options.clone(), option: String::new(), always: !a.answer.is_empty(), answer: a.answer.clone() };
         let page = |p: &ShownPage| PagePart { from: p.clone(), text: (!p.text.is_empty()).then(|| Text::with_text(&p.text)) };
         let actions = from.actions.iter().map(|(a, _)| flow::says(a, &[]).0).collect();
-        Edit { steps: from.steps.iter().map(Draft::new).collect(), tab: Tab::Steps, asks_open: false, last: None, actions, versions: vec![], versions_problem: String::new(), open: HashSet::new(), all: false, faults: from.faults.clone(), saving: false, note: String::new(), title: from.title.clone(), when: Text::with_text(&from.when), examples: from.examples.clone(), example: String::new(), own: from.own.iter().map(|t| Text::with_text(t)).collect(), asks: from.asks.iter().map(ask).collect(), pages: from.pages.iter().map(page).collect(), from }
+        Edit { steps: from.steps.iter().map(Draft::new).collect(), tab: Tab::Steps, asks_open: false, last: None, actions, versions: vec![], versions_problem: String::new(), open: HashSet::new(), all: false, faults: from.faults.clone(), saving: false, note: String::new(), wish: Wish::default(), title: from.title.clone(), when: Text::with_text(&from.when), examples: from.examples.clone(), example: String::new(), own: from.own.iter().map(|t| Text::with_text(t)).collect(), asks: from.asks.iter().map(ask).collect(), pages: from.pages.iter().map(page).collect(), from }
     }
 
     fn text(&mut self, f: Field) -> Option<&mut Text> {
@@ -246,11 +268,13 @@ impl Edit {
             Field::Page(i) => self.pages.get_mut(i)?.text.as_mut(),
             Field::Arg(i, k) => self.steps.get_mut(i)?.args.get_mut(k).map(|a| &mut a.1),
             Field::Note(i) => self.steps.get_mut(i).map(|s| &mut s.note),
+            Field::Wish => Some(&mut self.wish.text).filter(|_| !self.wish.waits),
+            Field::WishAnswer => Some(&mut self.wish.answer).filter(|_| !self.wish.waits),
         }
     }
 
     /// The parts that are not as they were read, in words.
-    fn changed(&self) -> Vec<&'static str> {
+    pub fn changed(&self) -> Vec<&'static str> {
         let own: Vec<String> = self.own.iter().map(plain).filter(|t| !t.is_empty()).collect();
         let asks = self.asks.len() != self.from.asks.len() || self.asks.iter().any(|a| a.question != a.from.question || a.options != a.from.options || a.kept() != a.from.answer);
         let pages = self.pages.iter().any(|p| p.text.as_ref().map(plain).unwrap_or_default() != p.from.text);
@@ -304,7 +328,7 @@ impl Edit {
 }
 
 /// Something is wrong here: icon and words.
-fn wrong<'a>(why: String) -> Element<'a, Message> {
+pub fn wrong<'a>(why: String) -> Element<'a, Message> {
     widget::row::with_capacity(2).spacing(theme::spacing().space_xxs).align_y(Alignment::Center).push(icon::from_name("dialog-warning-symbolic").size(14).icon()).push(text::caption(why)).into()
 }
 
@@ -323,8 +347,13 @@ impl App {
                 if self.edit.as_ref().is_some_and(|e| e.from.name == name && !e.changed().is_empty()) {
                     return self.go(Page::Edit);
                 }
-                (self.edit, self.edit_problem) = (None, String::new());
-                return Task::batch([self.go(Page::Edit), self.read_edit(name)]);
+                self.edit_problem = String::new();
+                // A request to Claude that is not sent yet stays too, but the workflow is read again.
+                let old = self.edit.take();
+                // Nobody would see the answer about another workflow.
+                let stop = if old.as_ref().is_some_and(|e| e.wish.waits && e.from.name != name) { self.stop_claude() } else { Task::none() };
+                self.edit = old.filter(|e| e.from.name == name && !e.wish.is_empty());
+                return Task::batch([stop, self.go(Page::Edit), self.read_edit(name)]);
             }
             Say::Read(r) => match r.and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string())) {
                 Ok(w) => {
@@ -334,6 +363,11 @@ impl App {
                     if let Some(old) = self.edit.take().filter(|e| e.from.name == new.from.name) {
                         (new.tab, new.asks_open) = (old.tab, old.asks_open);
                         (new.versions, new.note, new.open, new.all) = (old.versions, old.note, old.open, old.all);
+                        new.wish = old.wish;
+                        if old.from.version != new.from.version {
+                            // It was an answer about the old text.
+                            new.wish.reply = None;
+                        }
                     }
                     let name = new.from.name.clone();
                     self.edit = Some(new);
@@ -382,6 +416,37 @@ impl App {
                     Err(why) => e.versions_problem = why,
                 }
             }
+            Say::AskClaude => {
+                let Some(e) = self.edit.as_mut().filter(|e| e.changed().is_empty() && e.wish.ready()) else { return Task::none() };
+                let (text, said) = e.wish.send();
+                let (name, base) = (e.from.name.clone(), e.from.version);
+                let of = name.clone();
+                return self.call(move |a| async move { a.edit_with_claude(&name, base, &text, said).await }, |r| say(Say::Answered(of, r)));
+            }
+            Say::Answered(name, r) => {
+                if let Some(e) = self.edit.as_mut().filter(|e| e.from.name == name) {
+                    e.wish.answered(r);
+                }
+            }
+            Say::StopClaude => return self.stop_claude(),
+            Say::Accept => {
+                let Some(e) = self.edit.as_mut().filter(|e| !e.saving) else { return Task::none() };
+                let Some(n) = e.wish.proposal() else { return Task::none() };
+                (e.saving, e.wish.problem) = (true, String::new());
+                let name = e.from.name.clone();
+                return self.call(move |a| async move { a.accept_edit(&name, n).await }, |r| say(Say::Accepted(r)));
+            }
+            Say::Accepted(r) => {
+                let Some(e) = self.edit.as_mut() else { return Task::none() };
+                e.saving = false;
+                match r {
+                    // The page shows the new steps, and says that they are saved.
+                    Ok(n) => (e.wish, e.note, e.tab) = (Wish::default(), format!("Saved as version {n}"), Tab::Steps),
+                    Err(why) => (e.wish.reply, e.wish.problem) = (None, format!("Not saved: {why}")),
+                }
+                let name = e.from.name.clone();
+                return self.read_edit(name);
+            }
             Say::Next => return cosmic::iced::widget::operation::focus_next(),
             Say::Show(tab) => {
                 self.edit.iter_mut().for_each(|e| e.tab = tab);
@@ -398,6 +463,11 @@ impl App {
 }
 
 impl App {
+    fn stop_claude(&self) -> Task<Message> {
+        // What becomes of it comes as the answer.
+        self.call(|a| async move { a.stop_edit().await }, |_| say(Say::Next)).discard()
+    }
+
     fn read_edit(&self, name: String) -> Task<Message> {
         self.call(move |a| async move { a.workflow(&name).await }, |r| say(Say::Read(r)))
     }
@@ -419,7 +489,7 @@ impl Edit {
         }
     }
 
-    fn on(&mut self, s: Say) {
+    pub fn on(&mut self, s: Say) {
         // The places of what is wrong would no longer be right.
         if matches!(s, Say::DropExample(_) | Say::DropOwn(_) | Say::DropAsk(_) | Say::DropStep(_) | Say::AddStep(_) | Say::MoveStep(..) | Say::DropPage(_)) {
             self.faults.clear();
@@ -506,6 +576,7 @@ impl Edit {
                 let new = Edit::new(self.from.clone());
                 let old = std::mem::replace(self, new);
                 (self.tab, self.versions, self.open, self.all) = (old.tab, old.versions, old.open, old.all);
+                self.wish = old.wish;
             }
             Say::Differs(n) => {
                 if !self.open.remove(&n) {
@@ -513,7 +584,9 @@ impl Edit {
                 }
             }
             Say::AllVersions => self.all = true,
-            Say::Open(_) | Say::Read(_) | Say::Next | Say::Show(_) | Say::Save | Say::Saved(_) | Say::Versions(_) | Say::Back(_) => {}
+            Say::Wish(on) => self.wish.open = on,
+            Say::Reject => self.wish.restart(),
+            Say::Open(_) | Say::Read(_) | Say::Next | Say::Show(_) | Say::Save | Say::Saved(_) | Say::Versions(_) | Say::Back(_) | Say::AskClaude | Say::Answered(..) | Say::StopClaude | Say::Accept | Say::Accepted(_) => {}
         }
     }
 }
@@ -566,7 +639,7 @@ fn sentence<'a>(t: &'a str, name: String, drop: Say) -> Element<'a, Message> {
 }
 
 /// A text of several lines, and how much of it is used.
-fn area<'a>(f: Field, t: &'a Text, hint: &'static str) -> Element<'a, Message> {
+pub fn area<'a>(f: Field, t: &'a Text, hint: &'static str) -> Element<'a, Message> {
     lines(t, hint, move |a| say(Say::Text(f, a)), say(Say::Next))
 }
 
@@ -650,8 +723,24 @@ impl App {
         let runs = button::standard("Runs").on_press(Message::Runs(f.name.clone(), f.title.clone()));
         let share = self.workflows.iter().find(|w| w.name == f.name).and_then(|w| w.share(44.0));
         let sign = art::tile(if f.site.is_empty() { &f.area } else { "web" }, 48.0);
-        let buttons = widget::row::with_capacity(4).spacing(s.space_s).align_y(Alignment::Center).push(badge(state, name)).push_maybe(share).push(runs).push(run);
-        let head = if narrow { widget::column::with_capacity(2).spacing(s.space_xs).push(flow::top(sign, &f.title, about, None)).push(buttons).into() } else { flow::top(sign, &f.title, about, Some(buttons.into())) };
+        // Claude gets the saved text too. The click only opens the view, so nothing is sent by it.
+        let claude = self.claude.then(|| {
+            let clean = e.changed().is_empty();
+            let b = button::standard("Let Claude edit this").on_press_maybe((clean && !e.saving && !e.wish.open).then(|| say(Say::Wish(true))));
+            if clean { Element::from(b) } else { widget::tooltip(b, text::caption("Save or discard your changes first"), widget::tooltip::Position::Bottom).into() }
+        });
+        // With one more button there is no room for them beside the title.
+        let below = narrow || claude.is_some();
+        let buttons: Vec<Element<'_, Message>> = [Some(badge(state, name)), share, Some(runs.into()), Some(run), claude].into_iter().flatten().collect();
+        let head: Element<'_, Message> = if below {
+            let buttons = widget::flex_row(buttons).align_items(Alignment::Center).row_spacing(s.space_xs).column_spacing(s.space_s);
+            widget::column::with_capacity(2).spacing(s.space_xs).push(flow::top(sign, &f.title, about, None)).push(buttons).into()
+        } else {
+            flow::top(sign, &f.title, about, Some(widget::row::with_children(buttons).spacing(s.space_s).align_y(Alignment::Center).into()))
+        };
+        if e.wish.open {
+            return c.push(head).push(e.view_wish()).into();
+        }
         c.push(head).push(e.view_tabs()).push(match e.tab {
             Tab::Steps => e.view_way(narrow),
             Tab::When => e.view_what(),
@@ -664,6 +753,9 @@ impl App {
     pub fn view_edit_box(&self) -> Option<Element<'_, Message>> {
         let s = theme::spacing();
         let e = self.edit.as_ref()?;
+        if e.wish.open {
+            return Some(e.view_wish_box());
+        }
         let l = e.changed();
         let bad = !e.faults.is_empty() || e.note.starts_with("Not saved");
         let words = match () {
@@ -954,7 +1046,7 @@ fn head<'a>(title: String, end: Option<Element<'a, Message>>, open: bool) -> Ele
 }
 
 /// How a text was and how it is now. The signs say it too, not only the colour.
-fn difference(l: &[(String, String, String)]) -> Element<'_, Message> {
+pub fn difference(l: &[(String, String, String)]) -> Element<'_, Message> {
     let s = theme::spacing();
     let mut c = widget::column::with_capacity(l.len()).spacing(s.space_xs);
     let mut before = "";

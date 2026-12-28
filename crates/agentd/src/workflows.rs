@@ -200,7 +200,7 @@ impl Workflow {
     }
 
     /// Every text on one line, so that none can look like another part of the prompt.
-    fn flat(mut self) -> Workflow {
+    pub fn flat(mut self) -> Workflow {
         let one = |t: &mut String| *t = one_line(t);
         [&mut self.title, &mut self.when, &mut self.check, &mut self.learned].into_iter().for_each(one);
         self.examples.iter_mut().chain(&mut self.problems).for_each(one);
@@ -597,7 +597,7 @@ pub fn one_line(t: &str) -> String {
 }
 
 /// The names in `<...>`.
-fn holes(t: &str) -> Vec<&str> {
+pub fn holes(t: &str) -> Vec<&str> {
     t.split('<').skip(1).filter_map(|p| p.split_once('>').map(|(h, _)| h)).collect()
 }
 
@@ -613,6 +613,11 @@ pub struct By {
 impl By {
     pub fn owner(what: &str) -> By {
         By { who: "owner", what: what.into(), run: None }
+    }
+
+    /// Claude changed it because the owner asked, outside of a run.
+    pub fn claude(what: String) -> By {
+        By { who: "claude", what, run: None }
     }
 
     pub fn run(who: &'static str, run: i64, what: String) -> By {

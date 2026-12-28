@@ -20,6 +20,9 @@ pub struct Shown {
     asks: Vec<Ask>,
     steps: Vec<Step>,
     own: Vec<String>,
+    /// Not changed in the window, but Claude gets them when it edits the workflow.
+    check: String,
+    problems: Vec<String>,
     state: &'static str,
     area: String,
     /// Only of a web form: its site, whether it was done to its end, its pages.
@@ -88,6 +91,8 @@ pub fn show(w: &Workflow, version: i64, site: Option<&Site>, v: &Vault, vocab: &
         asks: w.asks.iter().map(ask).collect(),
         steps: w.steps.iter().map(|s| Step { action: s.action.clone(), args: s.args.0.iter().map(|(k, v)| (k.clone(), v.to_string())).collect(), note: s.note.clone() }).collect(),
         own: w.own.clone(),
+        check: w.check.clone(),
+        problems: w.problems.clone(),
         state: w.state.word(),
         area: w.area().into(),
         site: form.map(|f| f.site.clone()).unwrap_or_default(),
@@ -228,6 +233,14 @@ pub fn back(w: &mut Workflow, then: Workflow, v: &Vault, vocab: &Vocab, may: &[&
     w.faults(vocab, may)
 }
 
+/// The proposal of Claude that the owner accepted. It was made from the text that is there now. A mark of "good" was
+/// for the old text; what the owner wrote stays marked as theirs.
+pub fn accept(w: &mut Workflow, new: Workflow, v: &Vault, vocab: &Vocab, may: &[&str]) -> Vec<Fault> {
+    let state = if w.state == State::Checked { State::New } else { w.state };
+    *w = Workflow { name: w.name.clone(), learned: w.learned.clone(), state, ..without_secrets(new, v) };
+    w.faults(vocab, may)
+}
+
 fn without_secrets(mut w: Workflow, v: &Vault) -> Workflow {
     let hide = |t: &mut String| *t = v.hide(t);
     [&mut w.title, &mut w.when, &mut w.check].into_iter().chain(&mut w.examples).chain(&mut w.own).chain(&mut w.problems).for_each(hide);
@@ -252,7 +265,7 @@ fn without_secrets(mut w: Workflow, v: &Vault) -> Workflow {
 }
 
 /// One line of the difference: what it is, how it was, how it is now. An empty text = it was not there.
-type Changed = (String, String, String);
+pub type Changed = (String, String, String);
 
 pub fn changes(old: &Workflow, new: &Workflow, site: Option<&Site>) -> Vec<Changed> {
     let mut l: Vec<Changed> = Vec::new();
@@ -272,6 +285,8 @@ pub fn changes(old: &Workflow, new: &Workflow, site: Option<&Site>) -> Vec<Chang
     };
     list(&mut add, "Example", &old.examples, &new.examples);
     list(&mut add, "Your instruction", &old.own, &new.own);
+    let inputs = |w: &Workflow| w.inputs.iter().map(|i| format!("{}: {}", i.name.replace('_', " "), i.about)).collect::<Vec<_>>();
+    list(&mut add, "What a request must say", &inputs(old), &inputs(new));
     let notes = |w: &Workflow| w.form.as_ref().map_or(vec![], |f| f.notes.clone());
     let (a, b) = (notes(old), notes(new));
     let text = |l: &[PageText], m: &str| l.iter().find(|n| n.page == m).map(|n| n.text.clone()).unwrap_or_default();

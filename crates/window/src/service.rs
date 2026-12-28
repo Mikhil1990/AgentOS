@@ -40,6 +40,12 @@ pub trait Agent {
     /// The changed texts as JSON, and the version that was changed. Returns the newest version, and what is
     /// wrong, each with its place; then nothing was saved.
     fn save_workflow(&self, name: &str, base: i64, text: &str) -> zbus::Result<(i64, Vec<(String, String)>)>;
+    /// Claude changes a workflow as the words say, up from this version. Returns `wish::Reply` as JSON; nothing is saved.
+    /// `said`: its questions about this request until now, with the answers.
+    fn edit_with_claude(&self, name: &str, base: i64, request: &str, said: Vec<(String, String)>) -> zbus::Result<String>;
+    fn stop_edit(&self) -> zbus::Result<bool>;
+    /// Saves the proposal with this number. Returns the new version.
+    fn accept_edit(&self, name: &str, proposal: i64) -> zbus::Result<i64>;
     /// The versions with their differences, as JSON (see `edit::Version`).
     fn versions(&self, name: &str) -> zbus::Result<String>;
     fn go_back(&self, name: &str, base: i64, n: i64) -> zbus::Result<(i64, Vec<(String, String)>)>;
@@ -172,7 +178,13 @@ pub fn plain(e: zbus::Error) -> String {
         zbus::Error::MethodError(name, ..) if name.ends_with(".ServiceUnknown") => MISSING.into(),
         zbus::Error::FDO(e) if matches!(*e, zbus::fdo::Error::ServiceUnknown(_)) => MISSING.into(),
         zbus::Error::MethodError(name, text, _) => text.unwrap_or_else(|| name.to_string()),
-        e => e.to_string(),
+        e => {
+            let t = e.to_string();
+            match t.split_once(": ") {
+                Some((name, text)) if name.starts_with("org.freedesktop.DBus.Error.") => text.into(),
+                _ => t,
+            }
+        }
     }
 }
 
@@ -259,4 +271,16 @@ async fn follow(out: &mut Sender<Update>) -> zbus::Result<()> {
         let _ = out.send(update).await;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_error_is_shown_without_its_dbus_name() {
+        let e = |e: zbus::fdo::Error| plain(zbus::Error::FDO(Box::new(e)));
+        assert_eq!(e(zbus::fdo::Error::Failed("Stopped: by you.".into())), "Stopped: by you.");
+        assert_eq!(e(zbus::fdo::Error::ServiceUnknown("x".into())), MISSING);
+    }
 }

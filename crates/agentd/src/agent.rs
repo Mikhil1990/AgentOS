@@ -81,7 +81,7 @@ const FORM_REFUSED: &str = "The workflow of this form stays as it is, because yo
 /// The saved way ends on this page (D105).
 const PAST: &str = "The saved workflow ends here: nobody has done this page or what comes after it. Before anything else on it call ask: say which page this is and what you would do there, and let the user decide.";
 /// One step of Claude, and the writing of a workflow.
-const CLAUDE_STEP: Duration = Duration::from_secs(120);
+pub const CLAUDE_STEP: Duration = Duration::from_secs(120);
 /// In the record: the call was a question to the user.
 const ASKED: &str = "asked the user";
 const YOU_DECIDE: &str = "You decide. Take what fits best, and say in your answer what you took.";
@@ -367,8 +367,8 @@ impl Agent {
         Ok(Agent { cfg, vocab, offered, tools, actions, hub, cleaned: None, clock: Clock::new()?, llama, claude, lesson: None, aside: Vec::new(), last_actions: Vec::new(), last_used: Instant::now(), loaded: Instant::now(), looked: Instant::now(), state: "off", said: ("off", String::new()) })
     }
 
-    pub fn has_claude(&self) -> bool {
-        self.claude.is_some()
+    pub fn claude(&self) -> Option<Claude> {
+        self.claude.clone()
     }
 
     /// What is switched on, for the examples in the window.
