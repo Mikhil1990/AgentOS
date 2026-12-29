@@ -28,6 +28,8 @@ const MAX_LINES: usize = 8;
 /// In place of an answer that the owner left open in the form of a run.
 pub const LATER: &str = "The user did not say it yet. Ask when you need it.";
 pub const MAX_TEXT: usize = 400;
+/// The request of "Let Claude edit this" may be much longer, so that notes of earlier runs fit in it.
+pub const MAX_REQUEST: usize = 27_000;
 /// Where something is wrong, as the editor names its parts (`asks.0.question`), and why.
 pub type Fault = (String, String);
 /// Instructions of the owner for the whole workflow (D109).

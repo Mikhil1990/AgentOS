@@ -619,8 +619,9 @@ impl Service {
         let c = self.teacher.clone().ok_or_else(|| fdo::Error::NotSupported("Claude is not set up in the settings.".into()))?;
         let request = workflows::one_line(&request);
         let said: Vec<_> = said.iter().map(|(q, a)| (workflows::one_line(q), workflows::one_line(a))).collect();
-        if [&request].into_iter().chain(said.iter().flat_map(|(q, a)| [q, a])).any(|t| t.is_empty() || t.chars().count() > workflows::MAX_TEXT) {
-            return Err(fdo::Error::InvalidArgs(format!("a request, a question and an answer have 1 to {} characters", workflows::MAX_TEXT)));
+        let wrong = |t: &str, max: usize| t.is_empty() || t.chars().count() > max;
+        if wrong(&request, workflows::MAX_REQUEST) || said.iter().flat_map(|(q, a)| [q, a]).any(|t| wrong(t, workflows::MAX_TEXT)) {
+            return Err(fdo::Error::InvalidArgs(format!("a request has 1 to {} characters, a question and an answer 1 to {}", workflows::MAX_REQUEST, workflows::MAX_TEXT)));
         }
         if said.len() > rewrite::MAX_QUESTIONS {
             return Err(fdo::Error::InvalidArgs(format!("Claude asks at most {} questions", rewrite::MAX_QUESTIONS)));

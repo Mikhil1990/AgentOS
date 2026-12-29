@@ -9,7 +9,7 @@ use cosmic::widget::{self, button, container, text};
 use crate::Message;
 use serde::Deserialize;
 
-use crate::edit::{Edit, Field, MAX_TEXT, Say, Shown, Text, area, labelled, part, difference, plain, say, wrong};
+use crate::edit::{Edit, Field, MAX_REQUEST, MAX_TEXT, Say, Shown, Text, area, labelled, part, difference, plain, say, wrong};
 use crate::process::{chip, word};
 
 /// So many questions Claude may ask about one request, as in the service.
@@ -54,7 +54,7 @@ impl Wish {
     }
 
     pub fn ready(&self) -> bool {
-        !self.waits && (1..=MAX_TEXT).contains(&plain(self.typed()).chars().count())
+        !self.waits && (1..=self.max()).contains(&plain(self.typed()).chars().count())
     }
 
     /// The question that waits for an answer.
@@ -65,6 +65,11 @@ impl Wish {
     /// What the owner writes now: the answer, or the request.
     fn typed(&self) -> &Text {
         if self.question().is_some() { &self.answer } else { &self.text }
+    }
+
+    /// So long may it be: an answer is much shorter than a request.
+    fn max(&self) -> usize {
+        if self.question().is_some() { MAX_TEXT } else { MAX_REQUEST }
     }
 
     /// The answers belong to this request, so it stays as it is until the owner starts again.
@@ -233,8 +238,8 @@ impl Edit {
             _ if w.proposal().is_some() => text::body("Should I save what Claude proposes?").into(),
             0 if asks => text::body("Write your answer first.").into(),
             0 => text::body("Write first what should be different.").into(),
-            n if n > MAX_TEXT && asks => text::body("Your answer is too long.").into(),
-            n if n > MAX_TEXT => text::body("Your request is too long.").into(),
+            n if n > w.max() && asks => text::body("Your answer is too long.").into(),
+            n if n > w.max() => text::body("Your request is too long.").into(),
             _ if w.fixed() => word("The click sends your request, your answers and the texts shown above to Anthropic."),
             _ => word("The click sends your request and the texts shown above to Anthropic."),
         };
@@ -333,7 +338,7 @@ mod tests {
     #[test]
     fn an_answer_counts_only_while_it_is_waited_for() {
         let mut w = Wish { text: Text::with_text("x"), ..Wish::default() };
-        assert!(w.ready() && !Wish::default().ready() && !Wish { text: Text::with_text(&"x".repeat(MAX_TEXT + 1)), ..Wish::default() }.ready());
+        assert!(w.ready() && !Wish::default().ready() && !Wish { text: Text::with_text(&"x".repeat(MAX_REQUEST + 1)), ..Wish::default() }.ready());
         w.answered(Ok("{}".into()));
         assert_eq!(w.reply, None);
         w.waits = true;

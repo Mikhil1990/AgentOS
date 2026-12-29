@@ -107,7 +107,7 @@ impl App {
         let head = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(widget::column::with_capacity(3).spacing(s.space_xxxs).width(Length::Fill).push(text::title4(title)).push(word(waits)).push_maybe(why.map(|t| widget::selectable_text(short(&t, 400)).size(14.0)))).push_maybe(e.id.map(|id| button::text("Stop").on_press(Message::Stop(id))));
 
         let typed = fits(&e.tell);
-        let field = edit::lines(&e.tell, "Such as: write the start date as day/month/year", move |a| Message::Tell(i, a), Message::Next);
+        let field = edit::lines(&e.tell, "Such as: write the start date as day/month/year", edit::MAX_TEXT, move |a| Message::Tell(i, a), Message::Next);
         let go = button::suggested("Tell it what to do").on_press_maybe(typed.then_some(Message::Fix(i, How::Told)));
         let foot = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(container(word("It does not replace a yes: it still asks before it sends anything.")).width(Length::Fill)).push(go);
         let tell = widget::column::with_capacity(3).spacing(s.space_xs).push(edit::labelled("What should it do differently?", field)).push(foot);
@@ -127,7 +127,7 @@ impl App {
             return None;
         }
         let s = theme::spacing();
-        let field = edit::lines(&e.tell, "Such as: write the start date as day/month/year", move |a| Message::Tell(i, a), Message::Next);
+        let field = edit::lines(&e.tell, "Such as: write the start date as day/month/year", edit::MAX_TEXT, move |a| Message::Tell(i, a), Message::Next);
         let ok = e.tell.text().trim().is_empty() || fits(&e.tell);
         let about = if e.claude { "You can leave it empty. Your text goes to Anthropic with the request. It does not replace a yes." } else { "You can leave it empty. It does not replace a yes: it still asks before it sends anything." };
         let foot = widget::row::with_capacity(2).spacing(s.space_s).align_y(Alignment::Center).push(container(word(about)).width(Length::Fill)).push(button::suggested("Continue").on_press_maybe(ok.then_some(Message::Continue(i))));
@@ -144,7 +144,7 @@ impl App {
         let say = move |m| Message::Rem(i, m);
         let name = if k.from.title.is_empty() { &k.from.name } else { &k.from.title };
         let head = widget::column::with_capacity(2).spacing(s.space_xxxs).push(text::title4("Remember this for next time?")).push(word("You helped this run. You can change the text before it is saved."));
-        let field = edit::lines(&k.text, "What should it do on the next run?", move |a| say(Rem::Text(a)), Message::Next);
+        let field = edit::lines(&k.text, "What should it do on the next run?", edit::MAX_TEXT, move |a| say(Rem::Text(a)), Message::Next);
         let mut place = widget::column::with_capacity(8).spacing(s.space_xxs);
         if let Some(p) = &k.page {
             place = place.push(edit::choice(format!("Only for the page \"{}\"", p.heading), k.here, say(Rem::Here(true))));

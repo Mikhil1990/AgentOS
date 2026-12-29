@@ -14,9 +14,10 @@ use crate::process::{State, badge, card, chip, faint, word};
 use crate::wish::Wish;
 use crate::{App, Message, Page, Task, art, short};
 
-/// As the service has them (`workflows::MAX_OWN`, `MAX_TEXT`, `MAX_OPTIONS`).
+/// As the service has them (`workflows::MAX_OWN`, `MAX_TEXT`, `MAX_REQUEST`, `MAX_OPTIONS`).
 pub const MAX_OWN: usize = 5;
 pub const MAX_TEXT: usize = 400;
+pub const MAX_REQUEST: usize = 27_000;
 const MAX_OPTIONS: usize = 4;
 const MAX_EXAMPLES: usize = 8;
 const MAX_STEPS: usize = 8;
@@ -640,11 +641,12 @@ fn sentence<'a>(t: &'a str, name: String, drop: Say) -> Element<'a, Message> {
 
 /// A text of several lines, and how much of it is used.
 pub fn area<'a>(f: Field, t: &'a Text, hint: &'static str) -> Element<'a, Message> {
-    lines(t, hint, move |a| say(Say::Text(f, a)), say(Say::Next))
+    let max = if matches!(f, Field::Wish) { MAX_REQUEST } else { MAX_TEXT };
+    lines(t, hint, max, move |a| say(Say::Text(f, a)), say(Say::Next))
 }
 
 /// The same for any page. `next`: the Tab key goes to the next field.
-pub fn lines<'a>(t: &'a Text, hint: &'static str, act: impl Fn(text_editor::Action) -> Message + 'a, next: Message) -> Element<'a, Message> {
+pub fn lines<'a>(t: &'a Text, hint: &'static str, max: usize, act: impl Fn(text_editor::Action) -> Message + 'a, next: Message) -> Element<'a, Message> {
     let s = theme::spacing();
     let n = plain(t).chars().count();
     let keys = move |k: text_editor::KeyPress| {
@@ -652,7 +654,7 @@ pub fn lines<'a>(t: &'a Text, hint: &'static str, act: impl Fn(text_editor::Acti
         if k.key == Key::Named(Named::Tab) { Some(text_editor::Binding::Custom(next.clone())) } else { text_editor::Binding::from_key_press(k) }
     };
     let field = text_editor::text_editor(t).placeholder(hint).on_action(act).key_binding(keys).padding([s.space_xxs, s.space_xxs]).size(14.0).height(Length::Shrink).min_height(20.0).style(paper);
-    let used = (n > MAX_TEXT * 3 / 4).then(|| word(if n > MAX_TEXT { format!("{n} of {MAX_TEXT} characters: too long") } else { format!("{n} of {MAX_TEXT} characters") }));
+    let used = (n > max * 3 / 4).then(|| word(if n > max { format!("{n} of {max} characters: too long") } else { format!("{n} of {max} characters") }));
     widget::column::with_capacity(2).spacing(2).width(Length::Fill).push(field).push_maybe(used).into()
 }
 
