@@ -8,7 +8,9 @@ BIN=$HOME/.local/bin
 UNIT=$HOME/.config/systemd/user/agentos-agentd.service
 BUS=$HOME/.local/share/dbus-1/services/org.agentos.Agent1.service
 MENU=$HOME/.local/share/applications/org.agentos.Window.desktop
-ICON=$HOME/.local/share/icons/hicolor/scalable/apps/org.agentos.Window.svg
+ICON=$HOME/.local/share/icons/hicolor/512x512/apps/org.agentos.Window.png
+# The icon of earlier installs; GNOME would prefer it to the PNG.
+OLD_ICON=$HOME/.local/share/icons/hicolor/scalable/apps/org.agentos.Window.svg
 KEYS=org.gnome.settings-daemon.plugins.media-keys
 SLOT=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/agentos/
 SHORTCUT=${AGENTOS_SHORTCUT:-<Super>j}
@@ -17,7 +19,7 @@ slots() { gsettings get $KEYS custom-keybindings | sed "s/^@as //"; }
 
 if [ "$1" = --remove ]; then
   systemctl --user stop agentos-agentd 2>/dev/null || true
-  rm -f "$UNIT" "$BUS" "$MENU" "$ICON" "$BIN/agentos" "$BIN/agentos-agentd" "$BIN/agentos-question" ~/.local/share/agentos/{agent-browser,himalaya,calendula,google-token}
+  rm -f "$UNIT" "$BUS" "$MENU" "$ICON" "$OLD_ICON" "$BIN/agentos" "$BIN/agentos-agentd" "$BIN/agentos-question" ~/.local/share/agentos/{agent-browser,himalaya,calendula,google-token}
   gsettings set $KEYS custom-keybindings "$(slots | sed "s#, '$SLOT'##; s#'$SLOT', ##; s#'$SLOT'##")"
   gsettings reset-recursively $KEYS.custom-keybinding:$SLOT
   systemctl --user daemon-reload
@@ -62,7 +64,8 @@ Name=org.agentos.Agent1
 Exec=/bin/false
 SystemdService=agentos-agentd.service
 EOF
-install -Dm644 crates/window/data/org.agentos.Window.svg "$ICON"
+install -Dm644 crates/window/data/org.agentos.Window.png "$ICON"
+rm -f "$OLD_ICON"
 cat > "$MENU" <<EOF
 [Desktop Entry]
 Type=Application
