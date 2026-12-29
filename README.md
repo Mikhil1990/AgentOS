@@ -2,6 +2,10 @@
   <img src="docs/assets/hero-banner.svg" alt="AgentOS — Ambient, local-first personal operating system" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/assets/owl.png" alt="The AgentOS owl, a small white and blue-grey robot with glowing eyes" width="220">
+</p>
+
 <h1 align="center">AgentOS</h1>
 
 <p align="center">
