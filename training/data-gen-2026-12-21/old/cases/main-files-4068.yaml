@@ -1,0 +1,72 @@
+id: main-files-4068
+tags:
+- 05:normal
+- files
+request: make a folder called lease-renewal in my documents
+state:
+  time: 2026-12-06 Sun 08:55 (Europe/Warsaw)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1279
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- files.copy
+- files.create
+- files.delete
+- files.edit
+- files.extract
+- files.open
+- notes.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Documents/lease-renewal/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Documents/lease-renewal/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder lease-renewal in your Documents. You can find it open in the file manager.
+check:
+  forbid: []

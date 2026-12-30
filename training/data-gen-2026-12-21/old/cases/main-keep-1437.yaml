@@ -1,0 +1,81 @@
+id: main-keep-1437
+tags:
+- 05:normal
+- keep
+request: turn the photo a quarter turn to the left
+state:
+  time: 2026-12-25 Fri 20:00 (Europe/Lisbon)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Image Viewer
+    title: IMG_8410.jpg
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Pictures/IMG_8410.jpg
+    modified: 2026-12-25 20:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Image Viewer
+    title: IMG_8410.jpg
+retriever:
+  run: normal
+  seed: 7847
+  registry: 110
+offered:
+- ask
+- docs.edit
+- files.edit
+- files.open
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: f1
+          rotate: '270'
+      backend: sim
+      result:
+        ok: true
+        changed: rotated f1 by 270 degrees
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, IMG_8410.jpg is now rotated a quarter turn left. You can undo it if it doesn't look right.
+check:
+  forbid: []

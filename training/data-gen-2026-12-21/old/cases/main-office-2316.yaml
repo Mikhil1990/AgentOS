@@ -1,0 +1,79 @@
+id: main-office-2316
+tags:
+- 05:normal
+- docs
+request: in my packing list change Berlin to Hamburg
+state:
+  time: 2026-12-06 Sun 20:40 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Writer
+    title: packing-list.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-12-06 20:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: packing-list.odt
+retriever:
+  run: normal
+  seed: 7803
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- files.find
+- files.open
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced Berlin with Hamburg in your packing list. The change can be undone if needed.
+check:
+  forbid: []

@@ -1,0 +1,69 @@
+id: main-exact-1545
+tags:
+- 05:normal
+- settings
+request: kill all the radios please, wifi and bluetooth everything wireless off
+state:
+  time: 2026-11-11 Wed 21:00 (Australia/Sydney)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 6578
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.set
+- files.find
+- files.open
+- media.set
+- notes.set
+- power.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: airplane_mode
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set airplane_mode to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I turned on airplane mode, which switches off both Wi-Fi and Bluetooth at once. You can undo it if you want the radios back on.
+check:
+  forbid: []

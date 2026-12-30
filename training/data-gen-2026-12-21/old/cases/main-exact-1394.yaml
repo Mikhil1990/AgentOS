@@ -1,0 +1,78 @@
+id: main-exact-1394
+tags:
+- 05:normal
+- notes
+request: make a note, title it Bike lock, and the note text should say 4471#
+state:
+  time: 2027-01-16 Sat 15:20 (Asia/Tokyo)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6771
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- notifications.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Bike lock
+          text: 4471#
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Bike lock"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note titled Bike lock with the text 4471#.
+check:
+  forbid: []

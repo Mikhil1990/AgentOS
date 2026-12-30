@@ -1,0 +1,84 @@
+id: main-files-0532
+tags:
+- 05:normal
+- files
+request: in meeting-minutes.txt on my desktop, change the port from 8080 to 8081
+state:
+  time: 2027-01-16 Sat 22:31 (Asia/Kolkata)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/meeting-minutes.txt
+    modified: 2027-01-06 11:53
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 3741
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- email.find
+- files.edit
+- files.find
+- files.move
+- files.open
+- files.read
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/meeting-minutes.txt
+  modified: 2027-01-06 11:53
+  content: 'name = "meeting-minutes"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the port in meeting-minutes.txt is now 8081. The change replaced one match and can be undone if needed.
+check:
+  forbid: []

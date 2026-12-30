@@ -1,0 +1,94 @@
+id: main-services-2858
+tags:
+- 05:normal
+- power
+request: suspend the pc please
+state:
+  time: 2027-02-15 Mon 13:05 (America/Bogota)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2069
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.set
+- docs.set
+- email.find
+- files.find
+- notes.set
+- power.set
+- reply
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: suspend
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: suspend started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll suspend the computer now. It's a power action, so I'm waiting for your OK before it happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the computer is suspending now.
+check:
+  forbid: []

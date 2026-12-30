@@ -1,0 +1,108 @@
+id: main-recovery-0517
+tags:
+- 05:normal
+- recovery
+request: move the vlc window over to my main workspace
+state:
+  time: 2026-12-31 Thu 11:12 (Australia/Sydney)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 2932
+  registry: 110
+  right:
+  - email.create
+  - notes.find
+  - reminders.close
+  - reminders.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.send
+- notes.find
+- processes.close
+- reminders.close
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args: &id001
+          window: rain-sounds.mp3
+          workspace: '1'
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: find the window by app or title first
+    - call:
+        action: windows.find
+        args: &id002
+          app: VLC
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: w2
+          app: VLC
+          title: rain-sounds.mp3
+          workspace: '2'
+          flags: ''
+    - call:
+        action: windows.move
+        args: &id003
+          window: w2
+          workspace: '1'
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: moved VLC window to workspace 1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Moved the VLC window playing rain-sounds.mp3 to workspace 1. You can undo this if you want it back on workspace 2.
+check:
+  forbid: []

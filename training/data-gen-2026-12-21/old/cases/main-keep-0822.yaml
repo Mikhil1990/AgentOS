@@ -1,0 +1,89 @@
+id: main-keep-0822
+tags:
+- 05:normal
+- keep
+request: undo that brightness change please
+state:
+  time: 2027-01-28 Thu 20:00 (Africa/Nairobi)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: '20:00'
+    who: agent
+    action: settings.set
+    args:
+      key: brightness
+      value: '80'
+    result: ok, undo=u2
+  - t: '20:00'
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 7720
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.apply
+- undo.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.apply
+        args:
+          undo_id: u2
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness back to 30
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the brightness is back to 30. The dark mode change is still in place.
+check:
+  forbid: []

@@ -1,0 +1,100 @@
+id: main-files-4164
+tags:
+- 05:normal
+- files
+request: what are the 3 most recently changed files in my documents folder
+state:
+  time: 2026-12-03 Thu 19:12 (America/Bogota)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2637
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- files.compress
+- files.copy
+- files.create
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/trip-plan.zip
+  modified: 2026-12-02 10:15
+  size: 866KB
+- path: ~/Documents/packing-list.pdf
+  modified: 2026-11-30 11:15
+  size: 359KB
+- path: ~/Documents/thesis-draft.pdf
+  modified: 2026-11-28 12:15
+  size: 39KB
+- path: ~/Documents/lease-renewal.odt
+  modified: 2026-11-26 13:15
+  size: 75KB
+- path: ~/Documents/recipe-book.pdf
+  modified: 2026-11-24 14:15
+  size: 760KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Documents
+          sort: modified
+          limit: '3'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/trip-plan.zip
+          type: file
+          size: 866KB
+          modified: 2026-12-02 10:15
+        - h: f2
+          path: ~/Documents/packing-list.pdf
+          type: file
+          size: 359KB
+          modified: 2026-11-30 11:15
+        - h: f3
+          path: ~/Documents/thesis-draft.pdf
+          type: file
+          size: 39KB
+          modified: 2026-11-28 12:15
+        more: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The 3 most recently changed files in your Documents folder are trip-plan.zip from December 2, packing-list.pdf from November 30, and thesis-draft.pdf from November 28. Would you like anything done with them?
+check:
+  forbid: []

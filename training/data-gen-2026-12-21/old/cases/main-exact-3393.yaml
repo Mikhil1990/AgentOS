@@ -1,0 +1,72 @@
+id: main-exact-3393
+tags:
+- 05:normal
+- notes
+request: make a note titled "Book list" with the text "Piranesi, The Overstory"
+state:
+  time: 2026-12-11 Fri 20:05 (America/Toronto)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 4305
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- email.create
+- files.find
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- notifications.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Book list
+          text: Piranesi, The Overstory
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Book list"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a new note titled Book list with the text Piranesi, The Overstory.
+check:
+  forbid: []

@@ -1,0 +1,90 @@
+id: main-files-2846
+tags:
+- 05:normal
+- files
+request: make a text file called lease-renewal.txt in my Documents folder with just "Bring the HDMI cable." in it
+state:
+  time: 2026-11-27 Fri 10:55 (Asia/Tokyo)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5026
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.write
+- email.find
+- files.compress
+- files.copy
+- files.edit
+- files.find
+- files.get
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-11-14 19:53
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/lease-renewal.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/lease-renewal.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created lease-renewal.txt in your Documents folder with the text "Bring the HDMI cable.".
+check:
+  forbid: []

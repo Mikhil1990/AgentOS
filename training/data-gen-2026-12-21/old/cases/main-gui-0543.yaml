@@ -1,0 +1,113 @@
+id: main-gui-0543
+tags:
+- 05:normal
+- gui
+request: click the Normalize button in Audacity
+state:
+  time: 2026-12-08 Tue 14:20 (Asia/Kolkata)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 9186
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- gui.click
+- gui.key
+- gui.type
+- media.get
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.get
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e3
+          role: menu item
+          label: Normalize
+          window: w1
+        - h: e1
+          role: button
+          label: Help
+          window: w1
+        - h: e2
+          role: button
+          label: Cancel
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Normalize option in your Audacity window for podcast-ep3.aup3. I will click it now, but I need your OK first.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Normalize was clicked in Audacity.
+check:
+  forbid: []

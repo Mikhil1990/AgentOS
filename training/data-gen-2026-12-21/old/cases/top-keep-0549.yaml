@@ -1,0 +1,78 @@
+id: top-keep-0549
+tags:
+- 05:normal
+- keep
+request: I'm looking at this weather page and want to save it. Can you take a screenshot of my whole screen?
+state:
+  time: 2026-12-28 Mon 10:40 (America/Toronto)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 7872
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- files.create
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2026-12-28-1040.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. A screenshot of the whole screen is saved at ~/Pictures/Screenshots/Screenshot-2026-12-28-1040.png.
+check:
+  forbid: []

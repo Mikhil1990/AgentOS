@@ -1,0 +1,65 @@
+id: main-office-2781
+tags:
+- 05:normal
+- docs
+request: make a new document for my packing list for today, put today's date as the title line
+state:
+  time: 2027-02-09 Tue 13:12 (America/Toronto)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 400
+  registry: 110
+offered:
+- ask
+- calendar.create
+- docs.create
+- docs.edit
+- docs.export
+- docs.write
+- files.open
+- reply
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/packing-list-2027-02-09.odt
+          text: Packing List - 2027-02-09
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/packing-list-2027-02-09.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created a new document at ~/Documents/packing-list-2027-02-09.odt with the title line "Packing List - 2027-02-09".
+check:
+  forbid: []

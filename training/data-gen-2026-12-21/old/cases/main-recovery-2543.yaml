@@ -1,0 +1,82 @@
+id: main-recovery-2543
+tags:
+- 05:normal
+- recovery
+request: remind me to submit the expense report tomorrow at 9 in the morning
+state:
+  time: 2026-12-01 Tue 21:12 (America/Chicago)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8573
+  registry: 110
+  right:
+  - bookmarks.create
+  - calendar.find
+  - media.set
+  - notes.set
+  - windows.move
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.find
+- media.set
+- notes.get
+- notes.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Submit the expense report
+          due: tomorrow 9am
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: use a full date like 2026-12-02 09:00
+    - call:
+        action: reminders.create
+        args: &id002
+          text: Submit the expense report
+          due: 2026-12-02 09:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to submit the expense report for tomorrow, December 2, at 9:00 in the morning.
+check:
+  forbid: []

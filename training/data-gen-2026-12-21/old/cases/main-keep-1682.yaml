@@ -1,0 +1,76 @@
+id: main-keep-1682
+tags:
+- 05:normal
+- keep
+request: flip this photo upside down
+state:
+  time: 2027-02-09 Tue 10:40 (Asia/Kolkata)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Image Viewer
+    title: IMG_5221.jpg
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Pictures/IMG_5221.jpg
+    modified: 2027-02-09 10:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Image Viewer
+    title: IMG_5221.jpg
+retriever:
+  run: normal
+  seed: 9532
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.edit
+- files.edit
+- files.find
+- files.open
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: f1
+          rotate: '180'
+      backend: sim
+      result:
+        ok: true
+        changed: rotated f1 by 180 degrees
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, IMG_5221.jpg is now rotated 180 degrees so it's upside down. You can undo it if it wasn't what you wanted.
+check:
+  forbid: []

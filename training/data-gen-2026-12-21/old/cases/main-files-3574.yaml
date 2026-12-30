@@ -1,0 +1,83 @@
+id: main-files-3574
+tags:
+- 05:normal
+- files
+request: zip my thesis-draft folder
+state:
+  time: 2026-12-23 Wed 11:47 (Europe/Warsaw)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft/
+    modified: 2026-12-23 13:11
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3065
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.edit
+- files.find
+- files.get
+- files.open
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/thesis-draft/
+  modified: 2026-12-04 15:58
+  type: folder
+- path: ~/Documents/thesis-draft/notes.txt
+  modified: 2026-12-06 10:06
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/thesis-draft.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/thesis-draft.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The thesis-draft folder in your Documents is packed into thesis-draft.zip, right next to the folder.
+check:
+  forbid: []

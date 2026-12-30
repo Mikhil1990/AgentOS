@@ -1,0 +1,76 @@
+id: main-plain-name-0053
+tags:
+- 05:normal
+- devices
+request: connect my marshall speaker
+state:
+  time: 2027-01-11 Mon 15:31 (Europe/Lisbon)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9256
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.find
+- devices.open
+- files.open
+- reply
+- services.open
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Marshall Emberton II
+          kind: bluetooth
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Marshall Emberton II
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Marshall speaker is connected. The Emberton II is ready to use for sound.
+check:
+  forbid: []

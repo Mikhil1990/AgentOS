@@ -1,0 +1,84 @@
+id: top-judgment-0438
+tags:
+- 05:normal
+- judgment
+request: what's playing before my 1pm call?
+state:
+  time: 2027-02-02 Tue 12:20 (America/Chicago)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1390
+  registry: 110
+  right:
+  - apps.find
+  - calendar.delete
+  - calendar.find
+  - email.get
+  - media.get
+  - settings.set
+offered:
+- apps.find
+- ask
+- calendar.delete
+- calendar.find
+- email.get
+- media.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e3
+          title: Project sync
+          start: 2027-02-02 Tue 13:00
+          end: 2027-02-02 Tue 13:30
+          attendees: maya@corp.com
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m2
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 00:41:12
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3, about 41 minutes in. It will still be playing before your Project sync at 1pm — want me to stop it or mute it then?
+check:
+  forbid: []

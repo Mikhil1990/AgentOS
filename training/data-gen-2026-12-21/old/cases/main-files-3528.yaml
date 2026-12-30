@@ -1,0 +1,76 @@
+id: main-files-3528
+tags:
+- 05:normal
+- files
+request: move my lease-renewal.pdf into the backup folder please
+state:
+  time: 2026-12-12 Sat 09:31 (America/Chicago)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.pdf
+    modified: 2026-12-06 12:46
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1918
+  registry: 110
+offered:
+- ask
+- files.compress
+- files.find
+- files.move
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/lease-renewal.pdf
+  modified: 2026-12-06 12:46
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-11-29 18:07
+  type: folder
+- path: ~/Backup/lease-renewal.pdf
+  modified: 2026-12-02 16:24
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Backup/lease-renewal.pdf already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I can't move it as is, because ~/Backup/lease-renewal.pdf already exists there. Do you want me to replace the one in Backup with this version, or keep both by giving the new one a different name?
+check:
+  forbid: []

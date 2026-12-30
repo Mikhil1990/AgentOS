@@ -1,0 +1,79 @@
+id: main-exact-2159
+tags:
+- 05:normal
+- settings
+request: kill all the radios for me
+state:
+  time: 2026-12-19 Sat 17:55 (America/Bogota)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 2359
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.open
+- media.set
+- notes.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: airplane_mode
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set airplane_mode to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, everything wireless is off now. Wi-Fi and Bluetooth are both disabled.
+check:
+  forbid: []

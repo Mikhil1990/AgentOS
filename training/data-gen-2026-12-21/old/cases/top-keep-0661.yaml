@@ -1,0 +1,80 @@
+id: top-keep-0661
+tags:
+- 05:normal
+- keep
+request: i'd love to know what this song is called
+state:
+  time: 2026-12-30 Wed 07:05 (Australia/Sydney)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Spotify
+    title: Holocene - Bon Iver
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Holocene - Bon Iver
+retriever:
+  run: normal
+  seed: 6922
+  registry: 110
+offered:
+- approval.get
+- ask
+- devices.get
+- media.get
+- media.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Holocene
+          artist: Bon Iver
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's Holocene by Bon Iver, playing in Spotify.
+check:
+  forbid: []

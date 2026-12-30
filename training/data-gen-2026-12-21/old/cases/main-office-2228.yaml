@@ -1,0 +1,76 @@
+id: main-office-2228
+tags:
+- 05:normal
+- docs
+request: In my recipe book, change every Berlin to Hamburg please
+state:
+  time: 2027-01-08 Fri 20:12 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Writer
+    title: recipe-book.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2027-01-08 20:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: recipe-book.odt
+retriever:
+  run: normal
+  seed: 4925
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.write
+- files.edit
+- files.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the one occurrence of Berlin with Hamburg in recipe-book.odt. You can undo the change if needed.
+check:
+  forbid: []

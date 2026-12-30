@@ -1,0 +1,85 @@
+id: main-services-3861
+tags:
+- 05:normal
+- calendar
+request: cancel the Lunch with Lucas event please
+state:
+  time: 2026-12-05 Sat 11:12 (Europe/Warsaw)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1882
+  registry: 110
+offered:
+- approval.find
+- ask
+- bookmarks.find
+- calendar.create
+- calendar.delete
+- calendar.find
+- disks.find
+- email.find
+- files.delete
+- printers.find
+- processes.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Lunch
+          since: '2026-12-05'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Lunch with Lucas
+          start: 2026-12-08 10:00
+          end: 2026-12-08 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I deleted the Lunch with Lucas event that was scheduled for December 8th from 10:00 to 11:00. You can undo this if it was a mistake.
+check:
+  forbid: []

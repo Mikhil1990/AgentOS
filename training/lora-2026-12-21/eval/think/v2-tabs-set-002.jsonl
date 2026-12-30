@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "reasoning_content": "The user wants to go back in Firefox. I'll send a back command to the active tab.", "tool_calls": [{"type": "function", "function": {"name": "tabs.set", "arguments": "{\"state\":\"back\",\"tab\":\"t1\"}"}, "id": "6jQmj5JZVWnPKXGPxcOuBmdX16gZ6NXY"}]}

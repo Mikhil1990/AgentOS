@@ -1,0 +1,74 @@
+id: top-services-0506
+tags:
+- 05:normal
+- logs
+request: Could you take a look at why nginx was having problems today?
+state:
+  time: 2026-11-23 Mon 19:00 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2240
+  registry: 110
+offered:
+- apps.open
+- ask
+- context.find
+- disks.find
+- email.find
+- files.find
+- logs.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- undo.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: nginx
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: '19:00'
+          level: error
+          service: nginx
+          message: 'bind() to 0.0.0.0:80 failed (98: Address in use)'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I checked the error log for nginx. At 19:00 today it failed to bind to 0.0.0.0:80 because the address is already in use, so another process is likely listening on port 80. That would explain the problems it had.
+check:
+  forbid: []

@@ -1,0 +1,68 @@
+id: top-keep-0374
+tags:
+- 05:normal
+- notifications
+request: Could you show a notification titled Laundry, please? I want a reminder to start a load this morning.
+state:
+  time: 2026-11-23 Mon 08:55 (Asia/Kolkata)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4990
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- docs.create
+- files.open
+- notes.create
+- notifications.create
+- notifications.find
+- print.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.create
+        args:
+          title: Laundry
+          text: Time to stand up
+      backend: sim
+      result:
+        ok: true
+        changed: showed a notification
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, a notification titled Laundry is showing on your screen now.
+check:
+  forbid: []

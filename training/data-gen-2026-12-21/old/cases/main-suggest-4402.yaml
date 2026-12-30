@@ -1,0 +1,87 @@
+id: main-suggest-4402
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger, everything is too small for me
+state:
+  time: 2026-12-12 Sat 09:47 (America/Chicago)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2026-12-12 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 7760
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.find
+  - tabs.set
+offered:
+- ask
+- calendar.find
+- docs.set
+- email.create
+- email.find
+- reply
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- trash.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text bigger
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for that. You can change it yourself in GNOME Settings under Accessibility, turn on Large Text.
+check:
+  forbid: []

@@ -1,0 +1,69 @@
+id: main-suggest-4255
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the screen text bigger for me
+state:
+  time: 2026-12-17 Thu 17:20 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 7787
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - email.create
+  - tabs.find
+  - web.open
+offered:
+- apps.open
+- ask
+- docs.set
+- email.create
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this query
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for changing the display text size. You can do it yourself in Settings under Accessibility, Large Text.
+check:
+  forbid: []

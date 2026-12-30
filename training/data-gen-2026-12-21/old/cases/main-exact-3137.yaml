@@ -1,0 +1,73 @@
+id: main-exact-3137
+tags:
+- 05:normal
+- settings
+request: set screen brightness to 75
+state:
+  time: 2027-01-07 Thu 22:20 (Europe/Lisbon)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8590
+  registry: 110
+offered:
+- ask
+- email.find
+- notes.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '75'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 75
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now at 75.
+check:
+  forbid: []

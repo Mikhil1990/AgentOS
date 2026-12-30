@@ -1,0 +1,91 @@
+id: top-services-0720
+tags:
+- 05:normal
+- power
+request: please reboot the cumputer
+state:
+  time: 2027-02-15 Mon 16:12 (Asia/Tokyo)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4076
+  registry: 110
+offered:
+- ask
+- docs.set
+- media.set
+- power.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: reboot
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: reboot started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll restart the computer now. Any unsaved work, like your letter or the expenses sheet, could be lost. I'm waiting for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The reboot has started. The computer will restart now.
+check:
+  forbid: []

@@ -1,0 +1,92 @@
+id: main-services-3891
+tags:
+- 05:normal
+- power
+request: lock my computer please
+state:
+  time: 2026-12-30 Wed 11:31 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1144
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- docs.set
+- email.find
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: lock
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: lock started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll lock the screen now so nobody can use the computer while you're away. Waiting for your OK before it happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the computer is locked.
+check:
+  forbid: []

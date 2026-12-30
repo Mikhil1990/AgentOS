@@ -1,0 +1,106 @@
+id: main-judgment-1922
+tags:
+- 05:normal
+- judgment
+request: what time is it and what am I listening to right now?
+state:
+  time: 2026-12-16 Wed 09:55 (Europe/Warsaw)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-12-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 6976
+  registry: 110
+  right:
+  - media.get
+  - notes.find
+  - settings.get
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- files.find
+- media.get
+- notes.find
+- reminders.create
+- reply
+- settings.get
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: time
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: time
+          value: 2026-12-16 Wed 09:55 (Europe/Warsaw)
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: '12:34'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It is 09:55, Wednesday December 16, Europe/Warsaw time. You are playing rain-sounds.mp3 in VLC, about 12 and a half minutes in.
+check:
+  forbid: []

@@ -1,0 +1,105 @@
+id: main-gui-2720
+tags:
+- 05:normal
+- gui
+request: press the export button in darktable for me
+state:
+  time: 2026-11-30 Mon 17:55 (America/Chicago)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Darktable
+    title: IMG_2031.raw
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Darktable
+    title: IMG_2031.raw
+retriever:
+  run: normal
+  seed: 6584
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- clipboard.get
+- email.get
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- media.get
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Cancel
+          window: w1
+        - h: e3
+          role: button
+          label: Export
+          window: w1
+        - h: e2
+          role: button
+          label: Help
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Export button in the Darktable window and I'm ready to click it to start exporting IMG_2031. This waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Export button has been clicked and your export is running.
+check:
+  forbid: []

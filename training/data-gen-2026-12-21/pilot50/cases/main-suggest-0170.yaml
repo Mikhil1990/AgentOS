@@ -1,0 +1,84 @@
+id: main-suggest-0170
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger overall
+state:
+  time: 2026-11-17 Tue 17:40 (Europe/Berlin)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 8700
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - email.create
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.set
+- email.create
+- reply
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this request
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for that. You're already in the Display settings window, where you can raise the text size under Accessibility or Display scaling.
+check:
+  forbid: []

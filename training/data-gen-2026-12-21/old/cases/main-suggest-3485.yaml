@@ -1,0 +1,81 @@
+id: main-suggest-3485
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger overall
+state:
+  time: 2026-11-24 Tue 18:00 (Europe/Berlin)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2026-11-24 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 5999
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.set
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- disks.open
+- docs.export
+- docs.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text larger accessibility font size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this query
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for changing the system font or text scaling. You can do it yourself in Settings under Accessibility, where Large Text can be turned on.
+check:
+  forbid: []

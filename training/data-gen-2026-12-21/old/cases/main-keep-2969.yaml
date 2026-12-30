@@ -1,0 +1,80 @@
+id: main-keep-2969
+tags:
+- 05:normal
+- 03:pending
+- approval
+request: yes go ahead and delete that old isos folder
+state:
+  time: 2026-11-06 Fri 10:12 (Europe/Warsaw)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: files.delete
+    detail: ~/Downloads/old-isos/
+    asked: '10:12'
+  last_actions:
+  - t: '10:12'
+    who: agent
+    action: files.delete
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 5153
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.create
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Just to be clear, I can't start it from here myself. When you confirm in the approval prompt that pops up from the system, the delete of ~/Downloads/old-isos/ will go through. Nothing has been removed yet.
+check:
+  forbid: []

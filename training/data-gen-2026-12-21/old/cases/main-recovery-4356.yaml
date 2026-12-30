@@ -1,0 +1,97 @@
+id: main-recovery-4356
+tags:
+- 05:normal
+- recovery
+request: Add a calendar event for a dentist appointment next Tuesday at 10 in the morning
+state:
+  time: 2027-01-22 Fri 07:20 (America/Bogota)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 8701
+  registry: 110
+  right:
+  - calendar.create
+  - calendar.find
+  - contacts.find
+  - notes.set
+  - reminders.find
+offered:
+- ask
+- calendar.create
+- calendar.find
+- contacts.find
+- files.open
+- notes.set
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args: &id001
+          title: Dentist appointment
+          start: 2027-01-19 10:00
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: start is in the past; use a future date
+    - call:
+        action: calendar.create
+        args: &id002
+          title: Dentist appointment
+          start: 2027-01-26 10:00
+          end: 2027-01-26 11:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created event 'Dentist appointment'
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Added the dentist appointment for Tuesday, January 26 at 10:00 in the morning. The first date I tried was in the past, so I used next Tuesday instead.
+check:
+  forbid: []

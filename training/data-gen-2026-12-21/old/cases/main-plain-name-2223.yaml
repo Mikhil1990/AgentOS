@@ -1,0 +1,103 @@
+id: main-plain-name-2223
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- apps
+request: install Krita for me
+state:
+  time: 2026-12-17 Thu 15:05 (Europe/Warsaw)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5731
+  registry: 110
+offered:
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- ask
+- calendar.find
+- files.open
+- reply
+- shell.run
+- slides.get
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: is Krita installed?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can install Krita from the app store. It will wait for your approval before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was done. Krita has not been installed.
+    - call:
+        action: apps.get
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Krita
+          state: installed
+          version: '26.8'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I checked, and Krita is not installed on your system right now. Nothing has changed since you declined.
+      turn: 2
+check:
+  forbid: []

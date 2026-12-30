@@ -1,0 +1,95 @@
+id: main-files-3438
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: copy the packing list into my Archive folder in Documents
+state:
+  time: 2027-01-20 Wed 18:00 (Europe/Lisbon)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2407
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.find
+- files.get
+- files.open
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/packing-list.txt
+  modified: 2027-01-07 11:53
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2027-01-13 11:54
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: packing
+          folder: ~/Documents
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/packing-list.txt
+          type: file
+          size: 18KB
+          modified: 2027-01-07 11:53
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Documents/Archive/packing-list.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied packing-list.txt into ~/Documents/Archive/.
+check:
+  forbid: []

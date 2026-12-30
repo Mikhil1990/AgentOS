@@ -1,0 +1,73 @@
+id: top-judgment-1078
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: remind me to water the plants tomorrow
+state:
+  time: 2026-11-14 Sat 22:12 (Europe/Lisbon)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8247
+  registry: 110
+  right:
+  - media.get
+  - reminders.find
+  - windows.close
+offered:
+- apps.find
+- apps.open
+- ask
+- files.find
+- files.open
+- logs.find
+- media.get
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: water the plants
+          due: 2026-11-15 09:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. You have a reminder to water the plants tomorrow morning at 9:00.
+check:
+  forbid: []

@@ -1,0 +1,76 @@
+id: top-keep-0039
+tags:
+- 05:normal
+- keep
+request: I'm just finishing my garden notes in Writer. Can you save a copy of garden-notes.odt as a DOCX?
+state:
+  time: 2026-12-12 Sat 08:40 (Europe/Warsaw)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Writer
+    title: garden-notes.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-12-12 08:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: garden-notes.odt
+retriever:
+  run: normal
+  seed: 683
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: docx
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/garden-notes.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, garden-notes.odt was exported as a DOCX copy at ~/Documents/garden-notes.docx. Your original file is untouched.
+check:
+  forbid: []

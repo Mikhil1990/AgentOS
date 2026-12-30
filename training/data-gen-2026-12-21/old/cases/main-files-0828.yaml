@@ -1,0 +1,106 @@
+id: main-files-0828
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: change the port in my budget-2027.toml in Documents from 3000 to 5000
+state:
+  time: 2026-11-15 Sun 07:05 (America/Toronto)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5850
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- files.create
+- files.delete
+- files.edit
+- files.find
+- files.get
+- files.open
+- files.read
+- logs.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/budget-2027.toml
+  modified: 2026-10-31 08:16
+  content: 'name = "budget-2027"
+
+    port = 3000
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: budget
+          folder: ~/Documents
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/budget-2027.toml
+          type: file
+          size: 46B
+          modified: 2026-10-31 08:16
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 3000
+          replace: port = 5000
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. In ~/Documents/budget-2027.toml the port was changed from 3000 to 5000, and you can undo it if needed.
+check:
+  forbid: []

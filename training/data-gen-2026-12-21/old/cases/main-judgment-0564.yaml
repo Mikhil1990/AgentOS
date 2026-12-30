@@ -1,0 +1,68 @@
+id: main-judgment-0564
+tags:
+- 05:normal
+- judgment
+request: what song is playing right now?
+state:
+  time: 2027-02-14 Sun 07:47 (America/Toronto)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 1282
+  registry: 110
+  right:
+  - calendar.delete
+  - media.get
+  - notes.find
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- media.get
+- notes.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m2
+          title: Nightcall
+          artist: Kavinsky
+          app: Rhythmbox
+          state: playing
+          position: 1:24 / 4:18
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're listening to Nightcall by Kavinsky in Rhythmbox, about a minute and a half in.
+check:
+  forbid: []

@@ -1,0 +1,97 @@
+id: main-office-2476
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my packing list
+state:
+  time: 2027-01-19 Tue 09:55 (Europe/Warsaw)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Calc
+    title: packing-list.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.ods
+    modified: 2027-01-19 09:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: packing-list.ods
+retriever:
+  run: normal
+  seed: 4962
+  registry: 110
+offered:
+- approval.get
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.get
+- files.open
+- power.set
+- reply
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 141
+        - row: 3
+          A: Gym 2
+          B: 367
+        - row: 4
+          A: Books 3
+          B: 376
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 884
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum under the last row, so the total cost of 884 now shows in cell B5 of your packing list.
+check:
+  forbid: []

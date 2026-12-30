@@ -1,0 +1,81 @@
+id: main-files-3925
+tags:
+- 05:normal
+- files
+request: zip up my q1-report folder
+state:
+  time: 2026-11-09 Mon 07:00 (America/Bogota)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report/
+    modified: 2026-11-01 13:49
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9312
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.create
+- files.find
+- files.move
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/q1-report/
+  modified: 2026-11-08 17:42
+  type: folder
+- path: ~/Documents/q1-report/notes.txt
+  modified: 2026-10-27 16:35
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/q1-report.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/q1-report.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. Your q1-report folder is packed into q1-report.zip in Documents.
+check:
+  forbid: []

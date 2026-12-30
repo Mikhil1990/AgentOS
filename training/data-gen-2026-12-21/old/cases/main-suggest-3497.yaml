@@ -1,0 +1,79 @@
+id: main-suggest-3497
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger, everything is too small to read
+state:
+  time: 2026-12-15 Tue 22:55 (Asia/Kolkata)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2026-12-15 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 5285
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - tabs.find
+  - web.open
+offered:
+- ask
+- email.create
+- files.open
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to change the screen text size. You can do it yourself in Settings under Accessibility, then Large Text.
+check:
+  forbid: []

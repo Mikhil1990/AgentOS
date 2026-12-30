@@ -1,0 +1,96 @@
+id: top-services-1173
+tags:
+- 05:normal
+- disks
+request: Could you open my SD card for me, please? I need to copy some photos off it.
+state:
+  time: 2027-02-09 Tue 20:00 (Europe/Berlin)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6767
+  registry: 110
+offered:
+- ask
+- contacts.find
+- devices.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.open
+- logs.find
+- network.open
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.open
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Lexar SD 128GB at /run/media/ines/LEXAR
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your SD card is mounted. The Lexar SD 128GB is now available at /run/media/ines/LEXAR, so you can access the files.
+check:
+  forbid: []

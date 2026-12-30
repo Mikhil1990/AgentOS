@@ -1,0 +1,3 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "apps.install", "arguments": "{\"app\":\"GIMP\"}"}, "id": "F2M9T6dddkbiNeY085dGdaN3FIeAgeHW"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I'd like to install GIMP from the app store. It's waiting for your approval \u2014 say the word and I'll go ahead.\"}"}, "id": "BRPAOYPPqaUYVd3EtfSi9MTUR05xs9gd"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"GIMP 3.0.4 is installed. You can open it from the app menu whenever you're ready.\"}"}, "id": "fu8F1erJ4N29mMcm1NWnmtsJNOxB75Bp"}]}

@@ -1,0 +1,87 @@
+id: main-suggest-1006
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text on my screen bigger
+state:
+  time: 2027-02-09 Tue 07:40 (Australia/Sydney)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2027-02-09 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 8512
+  registry: 110
+  right:
+  - apps.open
+  - tabs.set
+  - web.open
+offered:
+- apps.install
+- apps.open
+- ask
+- email.find
+- files.find
+- media.set
+- reply
+- shell.run
+- suggest
+- tabs.focus
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: text size display
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that changes display text size. The Settings Display window is already open on workspace 2, so I can bring it to the front and you can adjust the scaling there yourself.
+check:
+  forbid: []

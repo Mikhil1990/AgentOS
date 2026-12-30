@@ -1,0 +1,73 @@
+id: top-keep-1042
+tags:
+- 05:normal
+- keep
+request: i'm listening to this right now but can't remember the name, what song is playing?
+state:
+  time: 2027-02-04 Thu 22:12 (America/Toronto)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Spotify
+    title: 'Re: Stacks - Bon Iver'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: 'Re: Stacks - Bon Iver'
+retriever:
+  run: normal
+  seed: 1541
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.get
+- email.find
+- email.get
+- files.find
+- files.get
+- media.get
+- media.set
+- reply
+- screen.get
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: 'Re: Stacks'
+          artist: Bon Iver
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You''re listening to Re: Stacks by Bon Iver in Spotify, it''s playing and about a minute and a half in.'
+check:
+  forbid: []

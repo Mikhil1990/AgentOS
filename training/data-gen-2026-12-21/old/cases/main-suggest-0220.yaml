@@ -1,0 +1,87 @@
+id: main-suggest-0220
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Marta from here?
+state:
+  time: 2027-01-08 Fri 09:55 (America/Bogota)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 7111
+  registry: 110
+  right:
+  - apps.open
+  - settings.find
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- approval.find
+- apps.close
+- apps.get
+- apps.install
+- apps.open
+- ask
+- calendar.find
+- files.open
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+- undo.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages. You could open a messaging app yourself, or I can search the web for one to install.
+check:
+  forbid: []

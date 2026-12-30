@@ -1,0 +1,77 @@
+id: main-gui-0122
+tags:
+- 05:normal
+- gui
+request: press f11 in gimp
+state:
+  time: 2027-01-03 Sun 14:40 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 375
+  registry: 110
+offered:
+- ask
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: f11
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can send the F11 key press to GIMP, which would toggle fullscreen mode. It's waiting for your approval before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, I didn't press anything. F11 was not sent to GIMP.
+check:
+  forbid: []

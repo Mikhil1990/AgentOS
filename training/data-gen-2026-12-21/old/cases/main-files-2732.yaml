@@ -1,0 +1,67 @@
+id: main-files-2732
+tags:
+- 05:normal
+- files
+request: make a text file called cv-2026.txt in my Documents that says Bring the HDMI cable.
+state:
+  time: 2027-02-18 Thu 22:20 (Australia/Sydney)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2187
+  registry: 110
+offered:
+- ask
+- docs.write
+- files.find
+- files.open
+- files.read
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2027-02-07 15:24
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/cv-2026.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/cv-2026.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created cv-2026.txt in your Documents folder with the text "Bring the HDMI cable."
+check:
+  forbid: []

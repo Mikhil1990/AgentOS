@@ -1,0 +1,91 @@
+id: main-files-2582
+tags:
+- 05:normal
+- files
+request: what's on the list in my thesis draft file?
+state:
+  time: 2026-11-21 Sat 17:12 (Asia/Kolkata)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.txt
+    modified: 2026-11-05 15:35
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8275
+  registry: 110
+offered:
+- ask
+- files.copy
+- files.delete
+- files.find
+- files.open
+- files.read
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/thesis-draft.txt
+  modified: 2026-11-05 15:35
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2026-11-24 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2026-11-24 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The file has a shopping list for Saturday with eggs, oat milk and coffee beans, plus a dentist appointment on November 24 at 10:30.
+check:
+  forbid: []

@@ -1,0 +1,88 @@
+id: main-services-0072
+tags:
+- 05:normal
+- power
+request: put the computer to sleep please
+state:
+  time: 2026-12-23 Wed 09:40 (Africa/Nairobi)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9258
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.set
+- files.find
+- media.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: suspend
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: suspend started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can suspend the computer now. Anything unsaved in your open documents won't be at risk since the session will resume as it is, but I'll wait for your OK before doing it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the computer is suspending now.
+check:
+  forbid: []

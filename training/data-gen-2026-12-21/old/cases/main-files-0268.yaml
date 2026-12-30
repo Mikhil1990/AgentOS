@@ -1,0 +1,74 @@
+id: main-files-0268
+tags:
+- 05:normal
+- files
+request: move my recipe book file to the old folder on my desktop
+state:
+  time: 2026-11-02 Mon 18:00 (Asia/Kolkata)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/recipe-book.odt
+    modified: 2026-10-27 12:23
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 6749
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.compress
+- files.edit
+- files.move
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/recipe-book.odt
+  modified: 2026-10-27 12:23
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-10-14 12:18
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Desktop/old/recipe-book.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I moved recipe-book.odt from your Downloads folder into ~/Desktop/old/. You can undo it if that wasn't right.
+check:
+  forbid: []

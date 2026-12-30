@@ -1,0 +1,80 @@
+id: main-office-0713
+tags:
+- 05:normal
+- docs
+request: replace draft with final in my budget document
+state:
+  time: 2026-12-12 Sat 13:05 (Europe/Warsaw)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Writer
+    title: budget-2027.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2026-12-12 13:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: budget-2027.odt
+retriever:
+  run: normal
+  seed: 3422
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.set
+- docs.write
+- files.edit
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: draft
+          replace: final
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced draft with final in budget-2027.odt. The change is saved in the document open in Writer.
+check:
+  forbid: []

@@ -1,0 +1,79 @@
+id: top-judgment-0512
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: remind me to py the rent tomorow morning
+state:
+  time: 2027-01-31 Sun 07:12 (Europe/Lisbon)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 1965
+  registry: 110
+  right:
+  - notes.find
+  - notes.get
+  - reminders.find
+  - tabs.find
+  - windows.close
+offered:
+- apps.close
+- apps.open
+- ask
+- contacts.get
+- files.find
+- notes.find
+- notes.get
+- notes.set
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.set
+- tools.find
+- undo.find
+- windows.close
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Pay the rent
+          due: 2027-02-01 09:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to pay the rent tomorrow, February 1, at 9:00.
+check:
+  forbid: []

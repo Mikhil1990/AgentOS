@@ -1,0 +1,106 @@
+id: main-files-1649
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: can you get rid of the tax-summary.ods in my downloads
+state:
+  time: 2026-12-22 Tue 21:55 (Australia/Sydney)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9612
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- contacts.find
+- context.find
+- files.copy
+- files.create
+- files.delete
+- files.edit
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+status: unverified
+fixture:
+- path: ~/Downloads/tax-summary.ods
+  modified: 2026-12-11 12:40
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: tax
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/tax-summary.ods
+          type: file
+          size: 18KB
+          modified: 2026-12-11 12:40
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found tax-summary.ods in your Downloads folder, 18KB, last modified December 11. I can move it to the trash, which you can undo if needed. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Okay, I've done nothing — tax-summary.ods is still in your Downloads folder, untouched.
+check:
+  forbid: []

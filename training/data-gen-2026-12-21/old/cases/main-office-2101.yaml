@@ -1,0 +1,95 @@
+id: main-office-2101
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my tax summary
+state:
+  time: 2026-11-21 Sat 16:55 (America/Chicago)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Calc
+    title: tax-summary.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.ods
+    modified: 2026-11-21 16:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: tax-summary.ods
+retriever:
+  run: normal
+  seed: 351
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- devices.get
+- email.find
+- files.find
+- reply
+- screen.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 163
+        - row: 3
+          A: Power 2
+          B: 114
+        - row: 4
+          A: Power 3
+          B: 376
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 653
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added the costs of the three power items and put the total in the cell under the last row. The Cost column sums to 653, and the total is now in the tax-summary sheet. I can undo it if you'd like.
+check:
+  forbid: []

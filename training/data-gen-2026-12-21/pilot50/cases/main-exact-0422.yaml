@@ -1,0 +1,65 @@
+id: main-exact-0422
+tags:
+- 05:normal
+- settings
+request: set the screen brightness to 40 please
+state:
+  time: 2026-12-18 Fri 22:55 (America/Bogota)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 8036
+  registry: 110
+offered:
+- apps.open
+- ask
+- media.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '40'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 40
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now set to 40.
+check:
+  forbid: []

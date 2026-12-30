@@ -1,0 +1,105 @@
+id: main-files-1022
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: zip the client-brief folder in my Downloads
+state:
+  time: 2027-02-01 Mon 13:55 (America/Bogota)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 2050
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.compress
+- files.copy
+- files.create
+- files.extract
+- files.find
+- files.open
+- files.read
+- network.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/client-brief/
+  modified: 2027-01-28 19:16
+  type: folder
+- path: ~/Downloads/client-brief/notes.txt
+  modified: 2027-01-22 19:34
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: client
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/client-brief/
+          type: folder
+          size: 6B
+          modified: 2027-01-28 19:16
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/client-brief.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/client-brief.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the client-brief folder from your Downloads is now packed into ~/Downloads/client-brief.zip.
+check:
+  forbid: []

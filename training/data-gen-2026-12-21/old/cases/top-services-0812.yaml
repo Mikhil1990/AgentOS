@@ -1,0 +1,82 @@
+id: top-services-0812
+tags:
+- 05:normal
+- print
+request: Could you print 2 copies of my trip-plan.pdf? I need them for the trip tomorrow.
+state:
+  time: 2026-11-24 Tue 10:00 (Europe/Lisbon)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.pdf
+    modified: 2026-11-24 10:00
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 747
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- email.create
+- email.find
+- notes.create
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: print.create
+        args:
+          file: f1
+          copies: '2'
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: print.create
+        approval: p1
+        ok: true
+        changed: sent f1 to HP-OfficeJet, 2 copies
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send trip-plan.pdf from your Documents folder to the printer, 2 copies. It's waiting for your OK before anything prints.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. Trip-plan.pdf was printed on the HP-OfficeJet, 2 copies.
+check:
+  forbid: []

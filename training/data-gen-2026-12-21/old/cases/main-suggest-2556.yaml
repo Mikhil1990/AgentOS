@@ -1,0 +1,73 @@
+id: main-suggest-2556
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Ajay that I'll be late today
+state:
+  time: 2026-12-02 Wed 09:47 (Asia/Kolkata)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2026-12-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4881
+  registry: 110
+  right:
+  - email.create
+  - tabs.set
+  - web.open
+offered:
+- ask
+- calendar.find
+- email.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send text messages. I could draft an email to Ajay instead, if you'd like.
+check:
+  forbid: []

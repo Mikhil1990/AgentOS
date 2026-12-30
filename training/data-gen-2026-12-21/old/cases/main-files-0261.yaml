@@ -1,0 +1,76 @@
+id: main-files-0261
+tags:
+- 05:normal
+- files
+request: unpack trip-plan.zip from my Downloads please
+state:
+  time: 2026-11-02 Mon 15:40 (America/Chicago)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/trip-plan.zip
+    modified: 2026-10-19 16:49
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7061
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.create
+- files.extract
+- files.find
+- files.get
+- files.open
+- files.read
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/trip-plan.zip
+  modified: 2026-10-19 16:49
+  type: archive
+  members:
+  - trip-plan/part-1.txt
+  - trip-plan/part-2.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 2 files to ~/Downloads/trip-plan/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I unpacked trip-plan.zip into a new folder at ~/Downloads/trip-plan. It contains 2 files. Want me to open the folder?
+check:
+  forbid: []

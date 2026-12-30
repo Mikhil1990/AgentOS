@@ -1,0 +1,90 @@
+id: top-keep-0282
+tags:
+- 05:normal
+- keep
+request: hey quick thing before i head out tonight, what are you waiting for right now?
+state:
+  time: 2026-11-09 Mon 19:47 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: services.open
+    detail: docker
+    asked: '19:47'
+  last_actions:
+  - t: '19:47'
+    who: agent
+    action: services.open
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 423
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- notes.find
+- processes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.find
+        args:
+          status: pending
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: services.open
+          detail: docker
+          asked: '19:47'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have one pending approval from 19:47. I asked for permission to start the docker service, and I'm waiting for your OK before doing anything.
+check:
+  forbid: []

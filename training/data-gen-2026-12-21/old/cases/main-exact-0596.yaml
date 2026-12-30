@@ -1,0 +1,75 @@
+id: main-exact-0596
+tags:
+- 05:normal
+- settings
+request: turn off night light please
+state:
+  time: 2027-02-06 Sat 20:12 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 569
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.set
+- email.find
+- files.find
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: night_light
+          value: 'off'
+      backend: sim
+      result:
+        ok: true
+        changed: set night_light to off
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Night light is now off, so the screen should look its normal color again.
+check:
+  forbid: []

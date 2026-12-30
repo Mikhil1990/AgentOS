@@ -1,0 +1,76 @@
+id: main-gui-1866
+tags:
+- 05:normal
+- gui
+request: undo that last stroke in gimp with ctrl+z
+state:
+  time: 2026-12-21 Mon 15:05 (Europe/Lisbon)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 9312
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can press ctrl+z in GIMP to undo your last stroke in photo-edit.xcf. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nothing was done, I didn't press ctrl+z. Let me know if you want to undo it yourself another way.
+check:
+  forbid: []

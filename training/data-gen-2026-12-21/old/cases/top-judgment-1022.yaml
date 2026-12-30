@@ -1,0 +1,59 @@
+id: top-judgment-1022
+tags:
+- 05:normal
+- judgment
+request: I'm about to watch a movie on the couch — should I turn on dark mode or night light?
+state:
+  time: 2026-12-23 Wed 16:20 (Australia/Sydney)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 5995
+  registry: 110
+  right:
+  - calendar.delete
+  - media.get
+  - notes.find
+  - settings.set
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- media.get
+- notes.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Which setting do you want me to enable for movie time?
+        options: dark mode|night light
+check:
+  forbid: []

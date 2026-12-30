@@ -1,0 +1,74 @@
+id: main-web-0648
+tags:
+- 05:normal
+- web
+request: pull up the Rust book page on lifetimes for me
+state:
+  time: 2027-02-15 Mon 12:40 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 6665
+  registry: 110
+  right:
+  - tabs.find
+  - tabs.focus
+  - web.get
+offered:
+- ask
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tools.find
+- web.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.get
+        args: &id001
+          url: https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        text: Lifetime Syntax - The Rust Book. Every reference in Rust has a lifetime... Validating References with Lifetimes. Lifetimes are how the borrow checker reasons about how long references remain valid. Annotations use the syntax 'a, 'b...
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I fetched the Rust book chapter on lifetime syntax. It covers how lifetimes annotate how long references stay valid, using syntax like 'a. The page is also open in Firefox if you want to read it in full.
+check:
+  forbid: []

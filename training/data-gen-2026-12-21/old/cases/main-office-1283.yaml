@@ -1,0 +1,78 @@
+id: main-office-1283
+tags:
+- 05:normal
+- docs
+request: make the Summary line in meeting-minutes.odt a heading
+state:
+  time: 2027-02-13 Sat 09:47 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Writer
+    title: meeting-minutes.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2027-02-13 09:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: meeting-minutes.odt
+retriever:
+  run: normal
+  seed: 8420
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.set
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Summary
+          style: heading1
+      backend: sim
+      result:
+        ok: true
+        changed: set heading1 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The text Summary in meeting-minutes.odt is now styled as a heading. You can undo it if it doesn't look right.
+check:
+  forbid: []

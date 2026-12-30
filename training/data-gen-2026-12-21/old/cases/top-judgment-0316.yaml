@@ -1,0 +1,87 @@
+id: top-judgment-0316
+tags:
+- 05:normal
+- judgment
+request: what's my brightness and night light set to right now
+state:
+  time: 2027-01-19 Tue 16:47 (Asia/Kolkata)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-01-19 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 23
+  registry: 110
+  right:
+  - apps.find
+  - settings.find
+  - settings.set
+  - tabs.find
+offered:
+- apps.find
+- ask
+- calendar.find
+- files.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: brightness
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: brightness
+          value: 72%
+    - call:
+        action: settings.find
+        args: &id002
+          query: night_light
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: s2
+          key: night_light
+          value: 'off'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Brightness is at 72% and night light is off.
+check:
+  forbid: []

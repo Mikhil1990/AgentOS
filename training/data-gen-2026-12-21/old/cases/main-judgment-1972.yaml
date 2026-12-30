@@ -1,0 +1,95 @@
+id: main-judgment-1972
+tags:
+- 05:normal
+- judgment
+request: what's playing right now?
+state:
+  time: 2026-11-16 Mon 19:55 (Africa/Nairobi)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-11-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 81
+  registry: 110
+  right:
+  - apps.find
+  - devices.find
+  - notes.find
+  - notes.get
+offered:
+- approval.get
+- apps.find
+- apps.install
+- ask
+- calendar.find
+- devices.find
+- files.open
+- media.get
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 00:12:34
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3, about 12 minutes in.
+check:
+  forbid: []

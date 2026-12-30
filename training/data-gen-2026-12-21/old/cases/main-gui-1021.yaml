@@ -1,0 +1,101 @@
+id: main-gui-1021
+tags:
+- 05:normal
+- gui
+request: don't save a copy of the logo, i changed my mind
+state:
+  time: 2027-02-15 Mon 21:31 (Asia/Kolkata)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Inkscape
+    title: logo.svg
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: logo.svg
+retriever:
+  run: normal
+  seed: 7981
+  registry: 110
+offered:
+- ask
+- calendar.find
+- gui.click
+- media.get
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Zoom In
+          window: w1
+        - h: e3
+          role: button
+          label: Save Copy
+          window: w1
+        - h: e2
+          role: button
+          label: Help
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Save Copy button in the Inkscape window and was about to press it. It's waiting for your OK before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was clicked. I left the Save Copy button alone in Inkscape.
+check:
+  forbid: []

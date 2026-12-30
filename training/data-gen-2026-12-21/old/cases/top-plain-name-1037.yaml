@@ -1,0 +1,86 @@
+id: top-plain-name-1037
+tags:
+- 05:normal
+- 03:no_match
+- apps
+request: open firefix please
+state:
+  time: 2026-12-27 Sun 18:20 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6998
+  registry: 110
+offered:
+- apps.find
+- apps.install
+- apps.open
+- ask
+- email.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args:
+          app: Firefox
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for app. Try apps.find with fewer words, or ask the user.
+    - call:
+        action: apps.find
+        args:
+          query: Firefox
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Firefox
+          state: installed
+          version: '24.9'
+    - call:
+        action: apps.open
+        args:
+          app: a1
+      backend: sim
+      result:
+        ok: true
+        changed: opened Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Firefox is open now. It was already installed, version 24.9, so it just needed a moment to start.
+check:
+  forbid: []

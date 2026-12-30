@@ -1,0 +1,89 @@
+id: top-plain-name-0796
+tags:
+- 05:normal
+- devices
+request: I'm done listening to music for tonight, can you disconnect my Marshall speaker?
+state:
+  time: 2027-02-13 Sat 20:20 (Asia/Kolkata)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 777
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Marshall Emberton II
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Marshall Emberton II
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your Marshall speaker is disconnected.
+check:
+  forbid: []

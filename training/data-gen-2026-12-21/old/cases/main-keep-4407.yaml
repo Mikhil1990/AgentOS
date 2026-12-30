@@ -1,0 +1,82 @@
+id: main-keep-4407
+tags:
+- 05:normal
+- windows
+request: which workspace is vlc on?
+state:
+  time: 2026-12-10 Thu 07:12 (Europe/Lisbon)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 5616
+  registry: 110
+offered:
+- apps.open
+- ask
+- context.get
+- files.find
+- files.open
+- reply
+- sheets.get
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.get
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args:
+          window: w4
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w4
+          app: VLC
+          title: rain-sounds.mp3
+          workspace: 2
+          flags: none
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is on workspace 2, playing rain-sounds.mp3.
+check:
+  forbid: []

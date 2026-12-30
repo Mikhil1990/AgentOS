@@ -1,0 +1,83 @@
+id: main-keep-0491
+tags:
+- 05:normal
+- windows
+request: which windows do i have open right now?
+state:
+  time: 2027-02-19 Fri 10:05 (Europe/Berlin)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 8321
+  registry: 110
+offered:
+- ask
+- email.find
+- processes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.find
+- windows.focus
+- windows.get
+- windows.move
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w1
+          app: Files
+          title: Home
+          workspace: 2
+        - h: w2
+          app: Calc
+          title: expenses.ods
+          workspace: 1
+        - h: w3
+          app: Writer
+          title: letter.odt
+          workspace: 1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have three windows open. Files showing Home on workspace 2, which is the active one, plus Calc with expenses.ods and Writer with letter.odt, both on workspace 1.
+check:
+  forbid: []

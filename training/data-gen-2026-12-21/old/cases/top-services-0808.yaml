@@ -1,0 +1,81 @@
+id: top-services-0808
+tags:
+- 05:normal
+- services
+request: My files aren't syncing between my laptop and desktop anymore. Can you check if syncthing is actually running?
+state:
+  time: 2027-01-13 Wed 21:00 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 878
+  registry: 110
+offered:
+- approval.get
+- apps.open
+- ask
+- calendar.find
+- files.get
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- web.open
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.get
+        args:
+          service: syncthing
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: syncthing.service
+          state: stopped
+          enabled: 'no'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Syncthing is not running right now. The service is stopped and it is also not enabled, so it won't start on its own at boot. Would you like me to start it and enable it so this doesn't happen again?
+check:
+  forbid: []

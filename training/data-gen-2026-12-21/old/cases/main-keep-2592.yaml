@@ -1,0 +1,83 @@
+id: main-keep-2592
+tags:
+- 05:normal
+- context
+request: open the weather page i was looking at yesterday
+state:
+  time: 2027-01-12 Tue 20:31 (Africa/Nairobi)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 750
+  registry: 110
+offered:
+- ask
+- context.find
+- context.get
+- email.find
+- reminders.create
+- reply
+- services.open
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.download
+- web.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: context.find
+        args:
+          query: Weather
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: c1
+          kind: page
+          title: Weather Lisbon
+          when: yesterday 21:10
+          ref: https://weather.example.com/lisbon
+    - call:
+        action: web.open
+        args:
+          url: https://weather.example.com/lisbon
+      backend: sim
+      result:
+        ok: true
+        changed: opened the page in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Found it — the Weather Lisbon page you visited yesterday at 21:10. I've opened it in Firefox.
+check:
+  forbid: []

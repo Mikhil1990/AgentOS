@@ -1,0 +1,86 @@
+id: main-suggest-1594
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text bigger on my screen
+state:
+  time: 2027-01-28 Thu 19:55 (Australia/Sydney)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-01-28 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 8787
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.find
+  - settings.set
+  - tabs.find
+offered:
+- apps.open
+- ask
+- docs.create
+- docs.set
+- docs.write
+- logs.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't change the text size myself, but you're already in Settings, Display — the text scaling option there does exactly this.
+check:
+  forbid: []

@@ -1,0 +1,82 @@
+id: top-services-1043
+tags:
+- 05:normal
+- disks
+request: Could you safely eject my backup drive? I need to unplug it and head out.
+state:
+  time: 2026-11-02 Mon 22:47 (Asia/Tokyo)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1639
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- reminders.close
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: WD Passport 2TB
+          size: 2TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted WD Passport 2TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your backup drive (WD Passport 2TB) has been unmounted and it's safe to remove it now.
+check:
+  forbid: []

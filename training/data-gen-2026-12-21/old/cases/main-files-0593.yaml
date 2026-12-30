@@ -1,0 +1,83 @@
+id: main-files-0593
+tags:
+- 05:normal
+- files
+request: zip up my recipe-book folder on the desktop
+state:
+  time: 2026-11-08 Sun 14:31 (America/Bogota)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/recipe-book/
+    modified: 2026-11-01 08:16
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 7896
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/recipe-book/
+  modified: 2026-11-03 17:06
+  type: folder
+- path: ~/Desktop/recipe-book/notes.txt
+  modified: 2026-10-24 08:27
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/recipe-book.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/recipe-book.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the recipe-book folder into recipe-book.zip on your Desktop.
+check:
+  forbid: []

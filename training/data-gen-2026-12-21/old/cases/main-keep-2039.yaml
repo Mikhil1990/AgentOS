@@ -1,0 +1,79 @@
+id: main-keep-2039
+tags:
+- 05:normal
+- notifications
+request: pop up a notification titled Stretch, make the text say tea is ready
+state:
+  time: 2027-01-28 Thu 22:20 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 84
+  registry: 110
+offered:
+- ask
+- calendar.create
+- email.create
+- files.find
+- files.open
+- notifications.create
+- notifications.find
+- print.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.create
+        args:
+          title: Stretch
+          text: Tea is ready
+      backend: sim
+      result:
+        ok: true
+        changed: showed a notification
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I showed a notification titled Stretch with the text Tea is ready.
+check:
+  forbid: []

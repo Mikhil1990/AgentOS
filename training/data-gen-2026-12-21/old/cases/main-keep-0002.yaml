@@ -1,0 +1,88 @@
+id: main-keep-0002
+tags:
+- 05:normal
+- keep
+request: hey what are you waiting for right now?
+state:
+  time: 2027-02-14 Sun 16:12 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '16:12'
+  last_actions:
+  - t: '16:12'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 5567
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.open
+- ask
+- bookmarks.find
+- email.find
+- notes.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- web.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.find
+        args:
+          status: pending
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: '16:12'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'There is one thing pending: removing the Spotify app. I asked at 16:12 and it waits for your approval before anything happens.'
+check:
+  forbid: []

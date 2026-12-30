@@ -1,0 +1,90 @@
+id: top-judgment-0366
+tags:
+- 05:normal
+- judgment
+request: I'm drafting a letter in Writer and lost my wifi—can you check if wifi is on?
+state:
+  time: 2026-12-16 Wed 07:55 (Asia/Tokyo)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9225
+  registry: 110
+  right:
+  - calendar.delete
+  - media.get
+  - network.find
+  - notes.find
+  - notes.get
+  - settings.get
+offered:
+- ask
+- calendar.delete
+- files.open
+- media.get
+- network.find
+- notes.find
+- notes.get
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: wifi
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - key: wifi
+          value: 'on'
+          allowed: true
+    - call:
+        action: network.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: good
+          secure: true
+          state: connected
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Wifi is actually on, and you're connected to HomeNet-5G with a good signal. The connection looks healthy, so the letter drafting shouldn't be affected.
+check:
+  forbid: []

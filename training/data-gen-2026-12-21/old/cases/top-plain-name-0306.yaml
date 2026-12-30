@@ -1,0 +1,77 @@
+id: top-plain-name-0306
+tags:
+- 05:normal
+- disks
+request: I'm heading out soon, can you eject my backup drive before I go?
+state:
+  time: 2026-12-20 Sun 12:40 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 801
+  registry: 110
+offered:
+- approval.find
+- ask
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: WD Passport 2TB
+          size: 2TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted WD Passport 2TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I safely ejected the WD Passport 2TB. It's unmounted and safe to remove now.
+check:
+  forbid: []

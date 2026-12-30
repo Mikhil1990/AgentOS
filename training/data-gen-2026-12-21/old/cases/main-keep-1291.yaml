@@ -1,0 +1,84 @@
+id: main-keep-1291
+tags:
+- 05:normal
+- keep
+request: what does the train times tab say?
+state:
+  time: 2026-11-14 Sat 13:00 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 3515
+  registry: 110
+offered:
+- ask
+- reminders.create
+- reply
+- screen.get
+- services.find
+- services.get
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: 'Next trains to Porto: 14:05 (platform 3), 15:35 (platform 1). The 16:50 is cancelled today.'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The next trains to Porto are at 14:05 from platform 3 and 15:35 from platform 1. The 16:50 train is cancelled today.
+check:
+  forbid: []

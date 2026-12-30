@@ -1,0 +1,82 @@
+id: top-judgment-0114
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you turn on night light, please? My eyes are getting tired from the screen.
+state:
+  time: 2026-12-06 Sun 10:31 (Australia/Sydney)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2026-12-06 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 9301
+  registry: 110
+  right:
+  - apps.find
+  - notes.find
+  - reminders.find
+  - settings.set
+  - windows.close
+offered:
+- apps.find
+- apps.open
+- apps.remove
+- ask
+- devices.close
+- notes.find
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: night_light
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: night light turned on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Night light is now on, so the screen colors should be warmer and easier on your eyes. You can undo this if you want the usual colors back.
+check:
+  forbid: []

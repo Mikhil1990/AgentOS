@@ -1,0 +1,83 @@
+id: top-plain-name-0203
+tags:
+- 05:normal
+- disks
+request: could you close my USB stick? it's the SanDisk Ultra 64GB
+state:
+  time: 2027-01-04 Mon 19:55 (Europe/Warsaw)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8709
+  registry: 110
+offered:
+- ask
+- disks.close
+- disks.find
+- disks.open
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted SanDisk Ultra 64GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your USB stick (SanDisk Ultra 64GB) was unmounted and it is safe to remove it now.
+check:
+  forbid: []

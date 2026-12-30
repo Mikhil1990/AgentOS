@@ -1,0 +1,73 @@
+id: main-files-2986
+tags:
+- 05:normal
+- files
+request: make a new folder in Documents called invoice-0412
+state:
+  time: 2027-02-08 Mon 12:05 (Europe/Berlin)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9236
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.compress
+- files.create
+- files.delete
+- files.find
+- files.move
+- files.write
+- notes.create
+- notifications.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Documents/invoice-0412/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Documents/invoice-0412/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder invoice-0412 in your Documents folder.
+check:
+  forbid: []

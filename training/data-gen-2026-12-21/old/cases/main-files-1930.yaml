@@ -1,0 +1,109 @@
+id: main-files-1930
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: delete the budget-2027.pdf from my Downloads folder
+state:
+  time: 2027-01-30 Sat 12:20 (Asia/Tokyo)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 6562
+  registry: 110
+offered:
+- ask
+- devices.find
+- files.copy
+- files.delete
+- files.edit
+- files.find
+- files.get
+- files.open
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- undo.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/budget-2027.pdf
+  modified: 2027-01-17 17:33
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: budget
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/budget-2027.pdf
+          type: file
+          size: 18KB
+          modified: 2027-01-17 17:33
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/budget-2027.pdf to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found budget-2027.pdf in your Downloads folder, about 18KB. I'll move it to the trash, which you can undo. Waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. budget-2027.pdf is now in the trash, and you can undo this if you need it back.
+check:
+  forbid: []

@@ -1,0 +1,88 @@
+id: main-judgment-0209
+tags:
+- 05:normal
+- judgment
+request: how bright is my screen set right now
+state:
+  time: 2027-01-03 Sun 12:05 (Europe/Warsaw)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1549
+  registry: 110
+  right:
+  - email.get
+  - media.get
+  - notes.find
+  - settings.find
+  - tabs.find
+offered:
+- apps.open
+- ask
+- email.find
+- email.get
+- files.find
+- media.get
+- notes.find
+- notes.set
+- reply
+- services.find
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: brightness
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s2
+          key: brightness
+          value: 62%
+          allowed: true
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your screen brightness is set to 62%.
+check:
+  forbid: []

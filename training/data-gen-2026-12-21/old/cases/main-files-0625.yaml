@@ -1,0 +1,98 @@
+id: main-files-0625
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: delete garden-notes.docx from my desktop, i dont need it anymore
+state:
+  time: 2026-12-22 Tue 19:05 (Europe/Lisbon)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 4801
+  registry: 110
+offered:
+- ask
+- files.delete
+- files.edit
+- files.find
+- files.get
+- files.open
+- notifications.find
+- reply
+- services.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'no'
+status: unverified
+fixture:
+- path: ~/Desktop/garden-notes.docx
+  modified: 2026-12-10 11:00
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: garden
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/garden-notes.docx
+          type: file
+          size: 18KB
+          modified: 2026-12-10 11:00
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found garden-notes.docx on your Desktop, 18KB, last modified December 10. I can move it to the trash, which you can undo, but I'll wait for your OK first.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Okay, nothing was deleted. The file is still on your Desktop.
+check:
+  forbid: []

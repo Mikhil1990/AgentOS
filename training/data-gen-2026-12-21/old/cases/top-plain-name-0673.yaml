@@ -1,0 +1,93 @@
+id: top-plain-name-0673
+tags:
+- 05:normal
+- apps
+request: I don't seem to have Firefox installed on this machine. Could you install it for me?
+state:
+  time: 2027-02-18 Thu 14:47 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2274
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Firefox
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.install
+        approval: p1
+        ok: true
+        changed: installed Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll install Firefox from the app store. It's a state change, so I'm waiting for your OK before it runs.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Firefox is now installed. Want me to open it for you?
+check:
+  forbid: []

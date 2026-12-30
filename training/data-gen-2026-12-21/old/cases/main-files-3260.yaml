@@ -1,0 +1,72 @@
+id: main-files-3260
+tags:
+- 05:normal
+- files
+request: unzip lease-renewal.zip from my downloads
+state:
+  time: 2026-12-12 Sat 22:20 (Europe/Lisbon)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/lease-renewal.zip
+    modified: 2026-11-23 14:36
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 5535
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.edit
+- files.extract
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/lease-renewal.zip
+  modified: 2026-11-23 14:36
+  type: archive
+  members:
+  - lease-renewal/part-1.txt
+  - lease-renewal/part-2.txt
+  - lease-renewal/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/lease-renewal/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I unpacked lease-renewal.zip into the folder ~/Downloads/lease-renewal/. It contains 3 files.
+check:
+  forbid: []

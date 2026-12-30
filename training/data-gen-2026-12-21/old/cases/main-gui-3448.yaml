@@ -1,0 +1,85 @@
+id: main-gui-3448
+tags:
+- 05:normal
+- gui
+request: undo my last edit in audacity
+state:
+  time: 2026-11-14 Sat 11:31 (Africa/Nairobi)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 6969
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+z to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send ctrl+z to Audacity so your last edit in podcast-ep3.aup3 is undone. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, ctrl+z was sent to Audacity and your last edit should be undone.
+check:
+  forbid: []

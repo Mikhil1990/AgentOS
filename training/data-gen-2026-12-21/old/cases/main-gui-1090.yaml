@@ -1,0 +1,98 @@
+id: main-gui-1090
+tags:
+- 05:normal
+- gui
+request: type poster-final in the export file name field
+state:
+  time: 2027-02-10 Wed 14:31 (Europe/Warsaw)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: GIMP
+    title: Export Image
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: Export Image
+retriever:
+  run: normal
+  seed: 5524
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.find
+- gui.click
+- gui.key
+- gui.type
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- web.get
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: File name
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: poster-final
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can type poster-final into the File name field of the GIMP export dialog. I'll wait for your OK before doing it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, poster-final is now in the File name field of the export dialog.
+check:
+  forbid: []

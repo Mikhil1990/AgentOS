@@ -1,0 +1,95 @@
+id: main-files-2538
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: unpack garden-notes.zip in my downloads folder
+state:
+  time: 2026-12-28 Mon 22:12 (Europe/Berlin)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8242
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/garden-notes.zip
+  modified: 2026-12-14 13:34
+  type: archive
+  members:
+  - garden-notes/part-1.txt
+  - garden-notes/part-2.txt
+  - garden-notes/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: garden
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/garden-notes.zip
+          type: file
+          size: 698B
+          modified: 2026-12-14 13:34
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/garden-notes/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I extracted the archive. The 3 files from garden-notes.zip are now in the folder ~/Downloads/garden-notes.
+check:
+  forbid: []

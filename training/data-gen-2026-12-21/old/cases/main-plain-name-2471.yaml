@@ -1,0 +1,102 @@
+id: main-plain-name-2471
+tags:
+- 05:normal
+- services
+request: please stop the ssh server
+state:
+  time: 2027-01-31 Sun 21:40 (Europe/Lisbon)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9959
+  registry: 110
+offered:
+- ask
+- email.find
+- files.open
+- logs.find
+- processes.close
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: server
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: sshd.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.close
+        approval: p1
+        ok: true
+        changed: stopped sshd.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the ssh server running as sshd.service. Stopping it will disconnect any active SSH sessions. I'll go ahead and stop it once you give the OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the ssh server (sshd.service) has been stopped. You can undo this if you want it back.
+check:
+  forbid: []

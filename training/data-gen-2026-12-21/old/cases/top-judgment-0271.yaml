@@ -1,0 +1,79 @@
+id: top-judgment-0271
+tags:
+- 05:normal
+- judgment
+request: Something feels too loud on my laptop. Can you turn the volume down to 30% or just mute it completely?
+state:
+  time: 2027-01-04 Mon 12:40 (Asia/Kolkata)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 4767
+  registry: 110
+  right:
+  - apps.find
+  - settings.get
+  - settings.set
+offered:
+- apps.find
+- apps.get
+- ask
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: volume
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - key: volume
+          value: '75'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I can do either. Which would you prefer?
+        options: set volume to 30%|mute completely
+check:
+  forbid: []

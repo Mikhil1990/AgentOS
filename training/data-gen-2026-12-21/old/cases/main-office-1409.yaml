@@ -1,0 +1,98 @@
+id: main-office-1409
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my workshop agenda sheet
+state:
+  time: 2027-02-17 Wed 19:40 (Asia/Tokyo)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Calc
+    title: workshop-agenda.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.ods
+    modified: 2027-02-17 19:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: workshop-agenda.ods
+retriever:
+  run: normal
+  seed: 6279
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- devices.get
+- email.find
+- power.set
+- reminders.create
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Travel 1
+          B: 368
+        - row: 3
+          A: Travel 2
+          B: 232
+        - row: 4
+          A: Rent 3
+          B: 254
+        - row: 5
+          A: Gym 4
+          B: 102
+        - row: 6
+          A: Gym 5
+          B: 227
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B7
+          value: =SUM(B2:B6)
+      backend: sim
+      result:
+        ok: true
+        changed: set B7 in f1; it shows 1183
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B7, right under the last row, and it shows a total of 1183 for the Cost column. The change can be undone if you want.
+check:
+  forbid: []

@@ -1,0 +1,73 @@
+id: main-judgment-3206
+tags:
+- 05:normal
+- judgment
+request: open my inbox
+state:
+  time: 2026-12-09 Wed 21:20 (Australia/Sydney)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 349
+  registry: 110
+  right:
+  - email.find
+  - notes.find
+  - settings.get
+  - tabs.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- notes.create
+- notes.find
+- reminders.create
+- reply
+- services.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Which inbox do you mean — the Thunderbird mail app or the Firefox tab with webmail?
+        options: Thunderbird|Firefox tab
+check:
+  forbid: []

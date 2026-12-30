@@ -1,0 +1,85 @@
+id: top-judgment-0408
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you move my Thunderbird inbox to workspace 3? I'd like my mail and terminal on the same workspace.
+state:
+  time: 2026-11-14 Sat 09:05 (Africa/Nairobi)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-14 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 7950
+  registry: 110
+  right:
+  - calendar.find
+  - email.get
+  - reminders.find
+  - windows.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.get
+- files.find
+- processes.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args: &id001
+          window: w1
+          workspace: '2'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: moved Thunderbird Inbox to workspace 2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I moved the Thunderbird inbox to workspace 2 next to your terminal. You can undo this if you want it back on workspace 3.
+check:
+  forbid: []

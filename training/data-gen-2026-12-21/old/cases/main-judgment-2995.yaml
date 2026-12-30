@@ -1,0 +1,103 @@
+id: main-judgment-2995
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: disconnect my bluetooth headphones
+state:
+  time: 2026-12-08 Tue 19:12 (Europe/Berlin)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-12-08 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 8822
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - windows.find
+offered:
+- apps.open
+- ask
+- calendar.delete
+- calendar.find
+- contacts.find
+- devices.close
+- devices.find
+- disks.find
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args: &id001
+          kind: bluetooth
+          query: headphones
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Sony WH-1000XM5
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args: &id002
+          device: d1
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: disconnected Sony WH-1000XM5
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Sony WH-1000XM5 headphones are disconnected. I can reconnect them if you want.
+check:
+  forbid: []

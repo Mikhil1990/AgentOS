@@ -1,0 +1,78 @@
+id: main-web-3153
+tags:
+- 05:normal
+- web
+request: open the firefox release notes page for me
+state:
+  time: 2027-01-18 Mon 09:55 (Asia/Tokyo)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2027-01-18 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4853
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.get
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- clipboard.get
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://www.mozilla.org/en-US/firefox/releases/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab t2 in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened the Firefox release notes in a new tab on workspace 3.
+check:
+  forbid: []

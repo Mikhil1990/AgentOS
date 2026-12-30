@@ -1,0 +1,85 @@
+id: main-keep-0550
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in client-brief.ods?
+state:
+  time: 2027-01-10 Sun 22:12 (Europe/Lisbon)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Calc
+    title: client-brief.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.ods
+    modified: 2027-01-10 22:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: client-brief.ods
+retriever:
+  run: normal
+  seed: 1196
+  registry: 110
+offered:
+- apps.get
+- ask
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Ana
+          B: 32
+        - row: 3
+          A: Sam
+          B: 6
+        - row: 4
+          A: Chen
+          B: 16
+        - row: 5
+          A: Jonas
+          B: 24
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Ana has the most hours logged in client-brief.ods, with 32 hours. Next come Jonas with 24 and Chen with 16.
+check:
+  forbid: []

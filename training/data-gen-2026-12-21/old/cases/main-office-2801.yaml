@@ -1,0 +1,91 @@
+id: main-office-2801
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in tax-summary and put the total under the last row
+state:
+  time: 2027-02-18 Thu 19:31 (Asia/Tokyo)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Calc
+    title: tax-summary.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.ods
+    modified: 2027-02-18 19:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: tax-summary.ods
+retriever:
+  run: normal
+  seed: 1608
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- power.set
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Phone 1
+          B: 105
+        - row: 3
+          A: Rent 2
+          B: 327
+        - row: 4
+          A: Travel 3
+          B: 128
+        - row: 5
+          A: Gym 4
+          B: 206
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 766
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a sum formula in cell B6, right under the last row, and it shows 766 as the total of the Cost column. The change can be undone if needed.
+check:
+  forbid: []

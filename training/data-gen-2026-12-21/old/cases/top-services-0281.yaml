@@ -1,0 +1,77 @@
+id: top-services-0281
+tags:
+- 05:normal
+- system
+request: i'd like to know which fedora version and kernel i'm running
+state:
+  time: 2027-01-23 Sat 21:47 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2117
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- contacts.get
+- files.find
+- files.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+status: unverified
+fixture: []
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: system.get
+        args:
+          what: os
+      backend: real
+      result:
+        ok: true
+        data:
+        - name: Fedora Linux
+          version: '45'
+          kernel: 7.0.0-44-generic
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You are running Fedora Linux 45 with kernel 7.0.0-44-generic.
+check:
+  forbid: []

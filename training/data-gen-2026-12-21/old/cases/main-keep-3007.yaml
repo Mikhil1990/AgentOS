@@ -1,0 +1,93 @@
+id: main-keep-3007
+tags:
+- 05:normal
+- keep
+request: what exactly would that waiting request do
+state:
+  time: 2026-12-31 Thu 20:31 (Asia/Kolkata)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '20:31'
+  last_actions:
+  - t: '20:31'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 4419
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.get
+- ask
+- contacts.get
+- devices.get
+- email.get
+- files.get
+- files.open
+- media.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: '20:31'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The waiting request would uninstall Spotify from your system. It removes the app itself, so any settings it kept would go with it. Nothing happens until you give the OK.
+check:
+  forbid: []

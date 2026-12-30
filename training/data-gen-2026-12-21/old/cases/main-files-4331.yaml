@@ -1,0 +1,77 @@
+id: main-files-4331
+tags:
+- 05:normal
+- files
+request: unzip my trip plan from downloads please
+state:
+  time: 2027-01-16 Sat 08:12 (America/Toronto)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/trip-plan.zip
+    modified: 2027-01-10 10:59
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8248
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.edit
+- files.extract
+- files.move
+- files.open
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/trip-plan.zip
+  modified: 2027-01-10 10:59
+  type: archive
+  members:
+  - trip-plan/part-1.txt
+  - trip-plan/part-2.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 2 files to ~/Downloads/trip-plan/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the archive unpacked. The two files from trip-plan.zip are now in the folder ~/Downloads/trip-plan/.
+check:
+  forbid: []

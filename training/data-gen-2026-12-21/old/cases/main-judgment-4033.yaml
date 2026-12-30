@@ -1,0 +1,89 @@
+id: main-judgment-4033
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: turn on dark mode and remind me to check the oven in 10 minutes
+state:
+  time: 2027-01-22 Fri 19:47 (Europe/Lisbon)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 2568
+  registry: 110
+  right:
+  - apps.find
+  - email.find
+  - media.get
+  - settings.set
+  - windows.find
+offered:
+- apps.find
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.get
+- files.find
+- files.open
+- media.get
+- notifications.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: dark_mode
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: set dark_mode to on
+        undo: u1
+    - call:
+        action: reminders.create
+        args: &id002
+          text: check the oven
+          due: 2027-01-22 19:57
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Dark mode is on. I also set a reminder to check the oven at 19:57.
+check:
+  forbid: []

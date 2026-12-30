@@ -1,0 +1,88 @@
+id: top-services-0658
+tags:
+- 05:normal
+- logs
+request: why did docker fail today
+state:
+  time: 2027-02-16 Tue 15:12 (Europe/Berlin)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1831
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- devices.find
+- disks.find
+- email.find
+- files.find
+- files.open
+- logs.find
+- notes.find
+- printers.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: docker
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: '15:12'
+          level: error
+          service: docker
+          message: printer HP-4155 not responding
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The docker error log from today shows one entry at 15:12: "printer HP-4155 not responding". So docker logged an error because it could not reach the printer HP-4155. That is all the log says for today.'
+check:
+  forbid: []

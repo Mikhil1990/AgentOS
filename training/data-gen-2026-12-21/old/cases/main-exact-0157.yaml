@@ -1,0 +1,62 @@
+id: main-exact-0157
+tags:
+- 05:normal
+- settings
+request: set the screen brightness to 40
+state:
+  time: 2027-01-08 Fri 07:55 (Asia/Kolkata)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 7892
+  registry: 110
+offered:
+- ask
+- files.find
+- notes.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '40'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 40
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now set to 40.
+check:
+  forbid: []

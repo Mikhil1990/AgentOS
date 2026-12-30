@@ -1,0 +1,92 @@
+id: main-services-3201
+tags:
+- 05:normal
+- apps
+request: install GIMP for me please
+state:
+  time: 2026-12-28 Mon 21:31 (America/Chicago)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4593
+  registry: 110
+offered:
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- email.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.install
+        approval: p1
+        ok: true
+        changed: installed GIMP
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll install GIMP from the app store. This will download and set it up on your system, and it waits for your OK before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: GIMP is installed now. Want me to open it for you?
+check:
+  forbid: []

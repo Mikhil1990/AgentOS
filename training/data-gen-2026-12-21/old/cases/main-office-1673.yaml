@@ -1,0 +1,77 @@
+id: main-office-1673
+tags:
+- 05:normal
+- slides
+request: add a slide that just says thank you at the end of my packing list presentation
+state:
+  time: 2026-12-14 Mon 14:47 (Europe/Warsaw)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Impress
+    title: packing-list.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odp
+    modified: 2026-12-14 14:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: packing-list.odp
+retriever:
+  run: normal
+  seed: 2853
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- files.open
+- notes.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Thank you
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled "Thank you" as the last slide of packing-list.odp.
+check:
+  forbid: []

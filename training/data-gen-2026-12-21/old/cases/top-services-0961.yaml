@@ -1,0 +1,89 @@
+id: top-services-0961
+tags:
+- 05:normal
+- devices
+request: close the keyboard
+state:
+  time: 2027-02-04 Thu 13:05 (Asia/Kolkata)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5488
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- contacts.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.open
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: keyboard
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech MX Keys
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Logitech MX Keys
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your keyboard, the Logitech MX Keys, is now disconnected.
+check:
+  forbid: []

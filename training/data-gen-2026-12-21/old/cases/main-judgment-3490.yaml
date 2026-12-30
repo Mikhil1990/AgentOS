@@ -1,0 +1,80 @@
+id: main-judgment-3490
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: open the calculator for me
+state:
+  time: 2026-12-19 Sat 20:40 (America/Bogota)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1526
+  registry: 110
+  right:
+  - devices.find
+  - email.get
+  - tabs.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- devices.find
+- devices.get
+- email.find
+- email.get
+- email.send
+- files.find
+- notifications.find
+- reply
+- services.get
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args: &id001
+          app: Calculator
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: started Calculator
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Calculator is open on workspace 3. I can close it again if you want.
+check:
+  forbid: []

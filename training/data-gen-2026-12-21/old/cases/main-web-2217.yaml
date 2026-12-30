@@ -1,0 +1,94 @@
+id: main-web-2217
+tags:
+- 05:normal
+- web
+request: look up how to use vlookup in libreoffice calc
+state:
+  time: 2026-12-14 Mon 19:31 (Europe/Lisbon)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 8529
+  registry: 110
+  right:
+  - tabs.find
+  - web.find
+  - web.get
+  - web.open
+offered:
+- ask
+- clipboard.get
+- devices.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.get
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.find
+        args: &id001
+          query: libreoffice calc vlookup documentation
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: x1
+          title: VLOOKUP - LibreOffice Help
+          url: https://help.libreoffice.org/Calc/VLOOKUP
+          snippet: Looks for a value in the first column of a range and returns a value in the same row from another column.
+        - h: x2
+          title: Examples of VLOOKUP usage in Calc
+          url: https://wiki.documentfoundation.org/Calc/VLOOKUP_Examples
+          snippet: Step-by-step examples with sample tables showing exact and sorted match modes.
+    - call:
+        action: web.open
+        args: &id002
+          url: https://help.libreoffice.org/Calc/VLOOKUP
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: opened VLOOKUP help page in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Found the official LibreOffice Help page for VLOOKUP and opened it in Firefox. It explains how the function looks up a value in the first column of a range and returns a matching value from another column.
+check:
+  forbid: []

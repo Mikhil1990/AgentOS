@@ -1,0 +1,82 @@
+id: top-keep-0596
+tags:
+- 05:normal
+- keep
+request: I'd like the photo I have open to be upside down, can you do that?
+state:
+  time: 2027-02-01 Mon 09:40 (Europe/Berlin)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Image Viewer
+    title: IMG_6206.jpg
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Pictures/IMG_6206.jpg
+    modified: 2027-02-01 09:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Image Viewer
+    title: IMG_6206.jpg
+retriever:
+  run: normal
+  seed: 5089
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.edit
+- files.edit
+- files.find
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: f1
+          rotate: '180'
+      backend: sim
+      result:
+        ok: true
+        changed: rotated f1 by 180 degrees
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I rotated IMG_6206.jpg by 180 degrees, so it is now upside down. If that was not what you wanted, I can undo it.
+check:
+  forbid: []

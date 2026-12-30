@@ -1,0 +1,82 @@
+id: main-office-2206
+tags:
+- 05:normal
+- slides
+request: add a slide called Open questions at the end of my thesis draft
+state:
+  time: 2026-11-29 Sun 15:31 (Europe/Berlin)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Impress
+    title: thesis-draft.odp
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odp
+    modified: 2026-11-29 15:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: thesis-draft.odp
+retriever:
+  run: normal
+  seed: 9616
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- email.create
+- email.find
+- notifications.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Open questions
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled Open questions at the end of thesis-draft.odp. You can undo it if you want.
+check:
+  forbid: []

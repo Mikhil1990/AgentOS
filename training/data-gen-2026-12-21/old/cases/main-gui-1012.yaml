@@ -1,0 +1,79 @@
+id: main-gui-1012
+tags:
+- 05:normal
+- gui
+request: save my podcast project in audacity with ctrl+s
+state:
+  time: 2027-02-08 Mon 19:31 (Asia/Tokyo)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 1521
+  registry: 110
+offered:
+- ask
+- email.find
+- files.open
+- gui.click
+- gui.key
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+s
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+s to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll press ctrl+s in the Audacity window with your podcast-ep3 project so it gets saved. Waiting for your OK before I send it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I sent ctrl+s to Audacity and your podcast-ep3 project should be saved now.
+check:
+  forbid: []

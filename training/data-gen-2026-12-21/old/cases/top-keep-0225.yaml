@@ -1,0 +1,84 @@
+id: top-keep-0225
+tags:
+- 05:normal
+- keep
+request: Could you switch to the Rust book - Ownership tab?
+state:
+  time: 2026-11-30 Mon 10:47 (Europe/Berlin)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 9276
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- logs.find
+- network.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- undo.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Rust book Ownership tab is now in focus.
+check:
+  forbid: []

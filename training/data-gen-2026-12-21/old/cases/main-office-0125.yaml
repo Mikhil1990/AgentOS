@@ -1,0 +1,66 @@
+id: main-office-0125
+tags:
+- 05:normal
+- docs
+request: make a new document for today's client brief, with the title line starting with today's date
+state:
+  time: 2026-11-12 Thu 08:40 (Africa/Nairobi)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7346
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- email.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/client-brief-2026-11-12.odt
+          text: Client Brief - 2026-11-12
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/client-brief-2026-11-12.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created ~/Documents/client-brief-2026-11-12.odt with the title line "Client Brief - 2026-11-12".
+check:
+  forbid: []

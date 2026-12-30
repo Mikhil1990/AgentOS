@@ -1,0 +1,76 @@
+id: main-office-2972
+tags:
+- 05:normal
+- docs
+request: make the word Note in my trip plan italic
+state:
+  time: 2027-01-11 Mon 22:12 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Writer
+    title: trip-plan.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2027-01-11 22:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: trip-plan.odt
+retriever:
+  run: normal
+  seed: 3137
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.find
+- files.open
+- media.set
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Note
+          style: italic
+      backend: sim
+      result:
+        ok: true
+        changed: set italic on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Note in trip-plan.odt is now italic.
+check:
+  forbid: []

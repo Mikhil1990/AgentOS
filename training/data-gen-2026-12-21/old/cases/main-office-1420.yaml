@@ -1,0 +1,70 @@
+id: main-office-1420
+tags:
+- 05:normal
+- docs
+request: in my garden notes, change draft to final
+state:
+  time: 2026-12-12 Sat 08:40 (Europe/Warsaw)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Writer
+    title: garden-notes.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-12-12 08:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: garden-notes.odt
+retriever:
+  run: normal
+  seed: 4492
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.write
+- email.find
+- files.edit
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: draft
+          replace: final
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced draft with final in garden-notes.odt. That was one change, and you can undo it if needed.
+check:
+  forbid: []

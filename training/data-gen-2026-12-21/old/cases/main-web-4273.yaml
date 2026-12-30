@@ -1,0 +1,97 @@
+id: main-web-4273
+tags:
+- 05:normal
+- web
+request: open the python argparse docs in firefox
+state:
+  time: 2027-01-20 Wed 07:05 (Europe/Lisbon)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w5
+    app: Firefox
+    title: Train times
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-01-20 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 5033
+  registry: 110
+  right:
+  - tabs.find
+  - tabs.focus
+  - web.download
+  - web.find
+offered:
+- apps.open
+- ask
+- email.find
+- network.find
+- printers.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.python.org/3/library/argparse.html
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened argparse docs in a new tab
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Python argparse documentation in Firefox for you.
+check:
+  forbid: []

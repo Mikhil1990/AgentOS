@@ -1,0 +1,73 @@
+id: main-web-0624
+tags:
+- 05:normal
+- web
+request: open the Fedora docs page for me
+state:
+  time: 2026-11-02 Mon 19:31 (Asia/Kolkata)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-11-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 5423
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened https://docs.fedoraproject.org/ in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora documentation site in Firefox.
+check:
+  forbid: []

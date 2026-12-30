@@ -8,7 +8,7 @@ command -v uv >/dev/null || pip install -q uv
 [ -x venv/bin/python ] || uv venv venv --python 3.12
 uv pip install --python venv/bin/python unsloth==2026.12.13 "gguf>=0.17.0" hf_transfer
 # Inkling needs 5.24.0; unsloth metadata caps it at 5.18.0, so upgrade in a second step.
-uv pip install --python venv/bin/python "transformers==5.24.0"
+uv pip install --python venv/bin/python "transformers==5.24.0" protobuf sentencepiece mistral_common  # last three: LoRA GGUF export
 venv/bin/python -c "import torch,transformers,peft,unsloth;print(torch.__version__,transformers.__version__,peft.__version__)"
 F=$W/gguf/Inkling-2-Mini-UD-Q4_K_M.gguf
 if [ ! -f $F ]; then

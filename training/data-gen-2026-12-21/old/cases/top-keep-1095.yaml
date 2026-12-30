@@ -1,0 +1,91 @@
+id: top-keep-1095
+tags:
+- 05:normal
+- keep
+request: I'm working on my budget presentation right now — can you tell me how many slides budget-2027.odp has and what they're called?
+state:
+  time: 2026-11-17 Tue 10:00 (America/Toronto)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Impress
+    title: budget-2027.odp
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odp
+    modified: 2026-11-17 10:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: budget-2027.odp
+retriever:
+  run: normal
+  seed: 9942
+  registry: 110
+offered:
+- ask
+- devices.get
+- files.get
+- files.open
+- reminders.create
+- reply
+- services.get
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Numbers
+        - slide: 2
+          title: Thanks
+        - slide: 3
+          title: Timeline
+        - slide: 4
+          title: Questions
+        - slide: 5
+          title: Risks
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'budget-2027.odp has 5 slides: Numbers, Thanks, Timeline, Questions, and Risks.'
+check:
+  forbid: []

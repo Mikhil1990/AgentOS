@@ -1,0 +1,75 @@
+id: top-services-0989
+tags:
+- 05:normal
+- calendar
+request: hey, cancel my dentist appointment before I forget, it's coming up this week
+state:
+  time: 2026-11-09 Mon 12:40 (Africa/Nairobi)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6621
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.delete
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Dentist
+          since: '2026-11-09'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Dentist
+          start: 2026-11-13 10:00
+          end: 2026-11-13 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I deleted the Dentist event on Friday, November 13 from 10:00 to 11:00. You can undo it if that was wrong.
+check:
+  forbid: []

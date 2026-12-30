@@ -1,0 +1,87 @@
+id: top-keep-1107
+tags:
+- 05:normal
+- context
+request: open the hackker page i had yesturday
+state:
+  time: 2027-02-09 Tue 09:20 (Europe/Warsaw)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7687
+  registry: 110
+offered:
+- ask
+- context.find
+- context.get
+- devices.find
+- devices.open
+- email.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: context.find
+        args:
+          query: Hacker
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: c1
+          kind: page
+          title: Hacker News
+          when: yesterday 21:10
+          ref: https://news.ycombinator.com/
+    - call:
+        action: web.open
+        args:
+          url: https://news.ycombinator.com/
+      backend: sim
+      result:
+        ok: true
+        changed: opened the page in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Hacker News page you visited yesterday evening and opened it in Firefox for you.
+check:
+  forbid: []

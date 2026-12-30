@@ -1,0 +1,86 @@
+id: main-judgment-3552
+tags:
+- 05:normal
+- judgment
+request: what music is playing right now?
+state:
+  time: 2027-01-17 Sun 17:05 (Africa/Nairobi)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2027-01-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 1533
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - devices.find
+  - media.get
+  - tabs.find
+offered:
+- apps.open
+- ask
+- calendar.delete
+- calendar.find
+- contacts.find
+- devices.find
+- files.find
+- media.get
+- processes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data: []
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nothing is playing right now. No music or video is active on your machine.
+check:
+  forbid: []

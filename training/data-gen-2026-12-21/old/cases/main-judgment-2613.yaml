@@ -1,0 +1,91 @@
+id: main-judgment-2613
+tags:
+- 05:normal
+- judgment
+request: what am i listening to right now
+state:
+  time: 2027-01-02 Sat 22:20 (America/Toronto)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 8247
+  registry: 110
+  right:
+  - media.get
+  - settings.get
+  - settings.set
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- files.find
+- files.open
+- media.get
+- network.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.find
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 0:12:47
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3, about 12 minutes in. It's on workspace 3.
+check:
+  forbid: []

@@ -1,0 +1,77 @@
+id: main-exact-2286
+tags:
+- 05:normal
+- calendar
+request: put car service in my calendar this friday at 9 in the morning
+state:
+  time: 2026-12-08 Tue 10:20 (Europe/Berlin)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1068
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- notes.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Car service
+          start: 2026-12-11 09:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Car service" on 2026-12-11 09:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a Car service event to your calendar on Friday, December 11 at 09:00.
+check:
+  forbid: []

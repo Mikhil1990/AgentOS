@@ -1,0 +1,79 @@
+id: main-services-2812
+tags:
+- 05:normal
+- reminders
+request: just did it, mark pay rent as done please
+state:
+  time: 2026-12-11 Fri 13:12 (Africa/Nairobi)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 112
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- devices.find
+- files.find
+- files.open
+- notes.find
+- printers.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: pay rent
+          due: 2026-12-11 18:00
+          state: open
+    - call:
+        action: reminders.close
+        args:
+          reminder: l1
+      backend: sim
+      result:
+        ok: true
+        changed: marked l1 done
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the reminder pay rent is marked as done. You can undo it if that was a mistake.
+check:
+  forbid: []

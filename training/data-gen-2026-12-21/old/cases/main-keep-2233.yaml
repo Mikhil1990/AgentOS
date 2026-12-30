@@ -1,0 +1,84 @@
+id: main-keep-2233
+tags:
+- 05:normal
+- windows
+request: maximize my budget spreadsheet window
+state:
+  time: 2026-11-13 Fri 16:55 (Australia/Sydney)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w4
+    app: Calc
+    title: budget.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 2395
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.find
+- files.open
+- notes.set
+- power.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.close
+- windows.find
+- windows.focus
+- windows.get
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.set
+        args:
+          window: w4
+          state: maximized
+      backend: sim
+      result:
+        ok: true
+        changed: set w4 to maximized
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Calc window with budget.ods is now maximized.
+check:
+  forbid: []

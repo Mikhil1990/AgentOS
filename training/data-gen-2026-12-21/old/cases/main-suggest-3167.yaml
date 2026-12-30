@@ -1,0 +1,90 @@
+id: main-suggest-3167
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you bring back the browser tab I just closed
+state:
+  time: 2027-01-02 Sat 18:12 (Europe/Berlin)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3787
+  registry: 110
+  right:
+  - docs.set
+  - settings.set
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.set
+- docs.write
+- email.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.download
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab browser history
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: There is no tool here that can reopen a closed tab. You can do it yourself by pressing Ctrl+Shift+T in the browser, or I can open a web page for you if you tell me the address.
+check:
+  forbid: []

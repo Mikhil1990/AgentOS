@@ -1,0 +1,102 @@
+id: main-files-2379
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: delete the budget-2027.txt file in my Downloads
+state:
+  time: 2027-01-11 Mon 09:40 (Asia/Kolkata)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 7861
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- email.find
+- files.delete
+- files.find
+- files.open
+- files.write
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/budget-2027.txt
+  modified: 2026-12-28 15:33
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: budget
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/budget-2027.txt
+          type: file
+          size: 18KB
+          modified: 2026-12-28 15:33
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/budget-2027.txt to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found budget-2027.txt in your Downloads folder, the one last modified on December 28. I can move it to the trash, which is reversible, and I'll wait for your OK before doing it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, budget-2027.txt is now in the trash. You can undo this if you want it back.
+check:
+  forbid: []

@@ -1,0 +1,79 @@
+id: main-files-0403
+tags:
+- 05:normal
+- files
+request: change the port in packing-list.toml on my desktop to 5433
+state:
+  time: 2026-11-12 Thu 14:00 (Europe/Berlin)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/packing-list.toml
+    modified: 2026-10-28 15:50
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 332
+  registry: 110
+offered:
+- ask
+- docs.edit
+- email.find
+- files.create
+- files.delete
+- files.edit
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/packing-list.toml
+  modified: 2026-10-28 15:50
+  content: 'name = "packing-list"
+
+    port = 5432
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 5432
+          replace: port = 5433
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I changed the port in packing-list.toml on your Desktop from 5432 to 5433. You can undo it if needed.
+check:
+  forbid: []

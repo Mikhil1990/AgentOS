@@ -1,0 +1,76 @@
+id: main-exact-4482
+tags:
+- 05:normal
+- settings
+request: turn off night light
+state:
+  time: 2027-02-13 Sat 21:00 (Europe/Warsaw)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 2707
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- email.find
+- files.find
+- media.set
+- power.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: night_light
+          value: 'off'
+      backend: sim
+      result:
+        ok: true
+        changed: set night_light to off
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Night light is now off, so your screen colors are back to normal. You can undo this if you want it back on.
+check:
+  forbid: []

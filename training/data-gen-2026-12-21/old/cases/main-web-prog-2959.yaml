@@ -1,0 +1,89 @@
+id: main-web-prog-2959
+tags:
+- 05:normal
+- web_prog
+request: close the weather lisbon tab in firefox
+state:
+  time: 2026-12-02 Wed 18:20 (Europe/Warsaw)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 2965
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- email.find
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Weather Lisbon tab is closed. Firefox is still open on the Rust book page.
+check:
+  forbid: []

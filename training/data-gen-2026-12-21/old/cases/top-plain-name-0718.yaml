@@ -1,0 +1,84 @@
+id: top-plain-name-0718
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: connect the marshall speaker before my call tonight please
+state:
+  time: 2027-01-20 Wed 12:20 (Asia/Kolkata)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 316
+  registry: 110
+offered:
+- ask
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Marshall Emberton II
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Marshall Pro
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two devices matching that name: the Marshall Emberton II and the Marshall Pro. Which one would you like me to connect?'
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-web-prog-3588
+tags:
+- 05:normal
+- web_prog
+request: pin the hacker news tab for me
+state:
+  time: 2027-01-21 Thu 22:47 (America/Bogota)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 9849
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Hacker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Hacker News
+          url: https://news.ycombinator.com/
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: pin
+      backend: sim
+      result:
+        ok: true
+        changed: pinned b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Hacker News tab is now pinned in Firefox.
+check:
+  forbid: []

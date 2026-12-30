@@ -1,0 +1,80 @@
+id: top-judgment-0805
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: mute the sound real quick
+state:
+  time: 2027-01-22 Fri 13:20 (Australia/Sydney)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1234
+  registry: 110
+  right:
+  - apps.find
+  - email.find
+  - reminders.find
+  - tabs.find
+offered:
+- apps.find
+- apps.open
+- apps.remove
+- ask
+- disks.find
+- email.create
+- email.find
+- files.open
+- network.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: mute
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: sound muted
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Sound is muted now. Say the word and I'll turn it back on.
+check:
+  forbid: []

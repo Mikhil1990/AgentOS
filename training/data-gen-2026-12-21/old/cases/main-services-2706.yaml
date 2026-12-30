@@ -1,0 +1,86 @@
+id: main-services-2706
+tags:
+- 05:normal
+- apps
+request: please uninstall GIMP from my machine
+state:
+  time: 2026-12-18 Fri 20:40 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1361
+  registry: 110
+offered:
+- apps.close
+- apps.install
+- apps.remove
+- ask
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed GIMP
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll uninstall GIMP, which removes the app and its windows from your system. This waits for your approval before I proceed.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done — GIMP has been removed from your system. If you change your mind, it can be reinstalled.
+check:
+  forbid: []

@@ -1,0 +1,93 @@
+id: main-files-3112
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: zip up the client-brief folder in my Downloads
+state:
+  time: 2026-12-28 Mon 12:31 (Australia/Sydney)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 3231
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- contacts.find
+- email.find
+- files.compress
+- files.extract
+- files.find
+- files.get
+- files.move
+- files.open
+- files.read
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/client-brief/
+  modified: 2026-12-26 18:10
+  type: folder
+- path: ~/Downloads/client-brief/notes.txt
+  modified: 2026-12-14 08:44
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: client
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/client-brief/
+          type: folder
+          size: 6B
+          modified: 2026-12-26 18:10
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/client-brief.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/client-brief.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the client-brief folder into ~/Downloads/client-brief.zip. You can undo this if you change your mind.
+check:
+  forbid: []

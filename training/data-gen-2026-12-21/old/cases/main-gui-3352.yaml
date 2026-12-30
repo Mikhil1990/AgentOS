@@ -1,0 +1,100 @@
+id: main-gui-3352
+tags:
+- 05:normal
+- gui
+request: type holiday-banner into the name field of the export dialog in gimp
+state:
+  time: 2026-11-24 Tue 10:40 (America/Chicago)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: GIMP
+    title: Export Image
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: Export Image
+retriever:
+  run: normal
+  seed: 2530
+  registry: 110
+offered:
+- apps.get
+- ask
+- calendar.find
+- context.get
+- email.find
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- web.get
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Name
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: holiday-banner
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll type holiday-banner into the Name field of the GIMP export dialog. This change is waiting for your approval before it happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, holiday-banner is now in the Name field of the export dialog.
+check:
+  forbid: []

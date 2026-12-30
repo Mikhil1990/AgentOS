@@ -1,0 +1,69 @@
+id: main-exact-0965
+tags:
+- 05:normal
+- settings
+request: set my screen brightness to 30
+state:
+  time: 2026-11-27 Fri 18:55 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 6468
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- files.open
+- notes.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '30'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 30
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your screen brightness is now at 30.
+check:
+  forbid: []

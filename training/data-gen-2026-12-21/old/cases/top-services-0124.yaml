@@ -1,0 +1,83 @@
+id: top-services-0124
+tags:
+- 05:normal
+- calendar
+request: pls cancle my piano lesson event
+state:
+  time: 2026-12-27 Sun 11:05 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1050
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- contacts.find
+- email.find
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Piano
+          since: '2026-12-27'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Piano lesson
+          start: 2026-12-31 10:00
+          end: 2026-12-31 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your Piano lesson on December 31 at 10:00 has been cancelled. You can undo it if you changed your mind.
+check:
+  forbid: []

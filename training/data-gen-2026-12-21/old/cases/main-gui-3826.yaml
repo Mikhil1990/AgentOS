@@ -1,0 +1,74 @@
+id: main-gui-3826
+tags:
+- 05:normal
+- gui
+request: press f11 in inkscape for me
+state:
+  time: 2027-02-04 Thu 15:40 (Africa/Nairobi)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Inkscape
+    title: logo.svg
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: logo.svg
+retriever:
+  run: normal
+  seed: 6963
+  registry: 110
+offered:
+- ask
+- files.find
+- files.open
+- gui.click
+- gui.key
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: f11
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll press the F11 key in Inkscape. This will wait for your approval before it happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nothing was done — I didn't press F11 since you said no. Let me know if you'd like something else.
+check:
+  forbid: []

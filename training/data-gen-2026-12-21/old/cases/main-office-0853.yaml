@@ -1,0 +1,101 @@
+id: main-office-0853
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my q1 report
+state:
+  time: 2026-12-28 Mon 11:55 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Calc
+    title: q1-report.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.ods
+    modified: 2026-12-28 11:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: q1-report.ods
+retriever:
+  run: normal
+  seed: 549
+  registry: 110
+offered:
+- approval.get
+- apps.open
+- ask
+- contacts.get
+- docs.set
+- email.find
+- email.get
+- files.find
+- files.open
+- media.set
+- power.set
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 306
+        - row: 3
+          A: Books 2
+          B: 344
+        - row: 4
+          A: Gym 3
+          B: 353
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 1003
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum formula in cell B5, under the last row, and it shows a total of 1003 for the Cost column.
+check:
+  forbid: []

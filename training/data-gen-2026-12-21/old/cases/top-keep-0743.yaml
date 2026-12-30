@@ -1,0 +1,72 @@
+id: top-keep-0743
+tags:
+- 05:normal
+- notifications
+request: show a pop up notification saying laundry
+state:
+  time: 2026-11-03 Tue 14:31 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6774
+  registry: 110
+offered:
+- ask
+- email.create
+- email.find
+- files.create
+- notes.create
+- notifications.create
+- notifications.find
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.create
+        args:
+          title: Laundry
+          text: Time to stand up
+      backend: sim
+      result:
+        ok: true
+        changed: showed a notification
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I showed a notification titled Laundry that says Time to stand up.
+check:
+  forbid: []

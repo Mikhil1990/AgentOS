@@ -1,0 +1,100 @@
+id: top-plain-name-0022
+tags:
+- 05:normal
+- services
+request: I'd like to be able to print, so it would help if you could get the printing service running.
+state:
+  time: 2027-02-03 Wed 16:47 (America/Toronto)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6785
+  registry: 110
+offered:
+- ask
+- context.find
+- devices.open
+- email.find
+- notifications.find
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: service
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: cups.service
+          state: stopped
+          enabled: 'yes'
+    - call:
+        action: services.open
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started cups.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the printing service, cups.service, which is currently stopped. I'd like to start it so printing works again. It waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, cups.service is now running, so your printing service is back up.
+check:
+  forbid: []

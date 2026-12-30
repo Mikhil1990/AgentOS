@@ -1,0 +1,83 @@
+id: main-services-3966
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: please start my printing service
+state:
+  time: 2027-02-01 Mon 08:47 (Europe/Berlin)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1101
+  registry: 110
+offered:
+- ask
+- disks.open
+- files.open
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: printing
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: cups.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: cups-user.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matches for the printing service: cups.service and cups-user.service. Which one should I start?'
+check:
+  forbid: []

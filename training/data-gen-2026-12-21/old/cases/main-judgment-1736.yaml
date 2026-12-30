@@ -1,0 +1,74 @@
+id: main-judgment-1736
+tags:
+- 05:normal
+- judgment
+request: make it quieter in here
+state:
+  time: 2026-12-03 Thu 08:47 (Asia/Kolkata)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2026-12-03 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 5130
+  registry: 110
+  right:
+  - calendar.find
+  - notes.get
+  - reminders.find
+offered:
+- ask
+- calendar.find
+- notes.get
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Should I lower the system volume or pause the rain sounds in VLC?
+        options: lower system volume|pause VLC
+check:
+  forbid: []

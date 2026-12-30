@@ -1,0 +1,75 @@
+id: main-suggest-3594
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you bring back the tab I closed earlier
+state:
+  time: 2026-11-10 Tue 22:20 (Asia/Tokyo)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-11-10 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8447
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- disks.find
+- docs.set
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't reopen closed tabs. You can reopen it in the browser with Ctrl+Shift+T, or I can list your open tabs if you want.
+check:
+  forbid: []

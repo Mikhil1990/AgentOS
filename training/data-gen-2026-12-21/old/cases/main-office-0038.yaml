@@ -1,0 +1,101 @@
+id: main-office-0038
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my packing list and put the total under the last row
+state:
+  time: 2027-01-29 Fri 20:12 (Europe/Lisbon)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Calc
+    title: packing-list.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.ods
+    modified: 2027-01-29 20:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: packing-list.ods
+retriever:
+  run: normal
+  seed: 473
+  registry: 110
+offered:
+- ask
+- devices.get
+- email.get
+- files.find
+- reminders.create
+- reply
+- services.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Travel 1
+          B: 276
+        - row: 3
+          A: Gym 2
+          B: 229
+        - row: 4
+          A: Travel 3
+          B: 308
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 813
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added up the Cost column and put the total in the cell under the last row. It comes to 813.
+check:
+  forbid: []

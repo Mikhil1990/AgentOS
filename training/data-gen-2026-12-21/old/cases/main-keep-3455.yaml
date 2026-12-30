@@ -1,0 +1,68 @@
+id: main-keep-3455
+tags:
+- 05:normal
+- keep
+request: draft an email to marek@northwind.example saying the report is attached in the shared folder, just a draft don't send it
+state:
+  time: 2027-02-08 Mon 18:40 (America/Toronto)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 2602
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.get
+- notes.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.create
+        args:
+          to: marek@northwind.example
+          subject: Running late
+          body: The report is attached in the shared folder.
+      backend: sim
+      result:
+        ok: true
+        changed: created draft m1 to marek@northwind.example
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I've saved a draft to Marek with the message that the report is attached in the shared folder. Nothing was sent.
+check:
+  forbid: []

@@ -1,0 +1,86 @@
+id: main-recovery-2041
+tags:
+- 05:normal
+- recovery
+request: pause the music for a bit
+state:
+  time: 2027-01-07 Thu 12:12 (Europe/Berlin)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2027-01-07 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9574
+  registry: 110
+  right:
+  - bookmarks.create
+  - media.set
+  - notes.find
+  - reminders.find
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- email.find
+- media.get
+- media.set
+- notes.find
+- notes.get
+- power.set
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args: &id001
+          state: pause
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: unavailable
+        hint: no player is running; check what plays with media.get
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data: []
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nothing is playing right now, so there is no music to pause. Open a player and start a track, then I can pause it for you.
+check:
+  forbid: []

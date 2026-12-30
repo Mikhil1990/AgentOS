@@ -1,0 +1,79 @@
+id: top-keep-0763
+tags:
+- 05:normal
+- keep
+request: who logged the most hourse in meeting-minutes.ods
+state:
+  time: 2026-11-13 Fri 13:05 (Asia/Kolkata)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Calc
+    title: meeting-minutes.ods
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2026-11-13 13:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: meeting-minutes.ods
+retriever:
+  run: normal
+  seed: 5813
+  registry: 110
+offered:
+- ask
+- contacts.get
+- devices.get
+- files.find
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Priyanka
+          B: 36
+        - row: 3
+          A: Sam
+          B: 19
+        - row: 4
+          A: Fatima
+          B: 5
+        - row: 5
+          A: Olga
+          B: 40
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Olga logged the most hours in meeting-minutes.ods, with 40 hours. Priyanka follows with 36, Sam with 19, and Fatima with 5.
+check:
+  forbid: []

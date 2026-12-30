@@ -1,0 +1,76 @@
+id: main-judgment-1674
+tags:
+- 05:normal
+- judgment
+request: add a reminder for tomorrow
+state:
+  time: 2027-01-02 Sat 22:12 (America/Chicago)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 677
+  registry: 110
+  right:
+  - calendar.delete
+  - notes.find
+  - notes.get
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.get
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: A reminder for what? I can add a reminder, or a calendar event for tomorrow.
+        options: reminder|calendar event
+check:
+  forbid: []

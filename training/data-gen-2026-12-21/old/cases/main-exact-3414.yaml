@@ -1,0 +1,75 @@
+id: main-exact-3414
+tags:
+- 05:normal
+- settings
+request: turn the volume down to 25
+state:
+  time: 2026-11-17 Tue 10:31 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 9705
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.set
+- files.find
+- notes.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: volume
+          value: '25'
+      backend: sim
+      result:
+        ok: true
+        changed: set volume to 25
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is now set to 25.
+check:
+  forbid: []

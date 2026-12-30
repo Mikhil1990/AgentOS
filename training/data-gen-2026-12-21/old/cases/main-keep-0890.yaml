@@ -1,0 +1,82 @@
+id: main-keep-0890
+tags:
+- 05:normal
+- trash
+request: i deleted my budget-2027.pdf by accident, can you get it back?
+state:
+  time: 2026-11-23 Mon 20:12 (America/Chicago)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9995
+  registry: 110
+offered:
+- ask
+- contacts.find
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- trash.restore
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query: budget
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/budget-2027.pdf
+          deleted: yesterday 18:20
+          size: 220KB
+    - call:
+        action: trash.restore
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: restored f1 to ~/Documents/budget-2027.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Good news, it was still in the trash. I've restored budget-2027.pdf to your Documents folder, so it's back where it was before. If you want it removed again, just say so and I can undo the restore.
+check:
+  forbid: []

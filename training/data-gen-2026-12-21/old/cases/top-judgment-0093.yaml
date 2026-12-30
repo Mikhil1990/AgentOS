@@ -1,0 +1,89 @@
+id: top-judgment-0093
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: The rain sounds video finished and VLC is just sitting there. Please close the VLC window for me.
+state:
+  time: 2027-01-18 Mon 19:20 (America/Toronto)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7911
+  registry: 110
+  right:
+  - calendar.delete
+  - email.find
+  - reminders.find
+  - tabs.find
+  - windows.close
+offered:
+- ask
+- calendar.delete
+- devices.find
+- email.find
+- email.get
+- files.find
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+- windows.close
+- windows.focus
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.close
+        args: &id001
+          window: w4
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: closed window w4 (VLC)
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Closed the VLC window that was playing rain-sounds.mp3. You can undo this if you want it back.
+check:
+  forbid: []

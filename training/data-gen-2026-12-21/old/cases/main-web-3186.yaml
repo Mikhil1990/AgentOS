@@ -1,0 +1,88 @@
+id: main-web-3186
+tags:
+- 05:normal
+- web
+request: look up the Fedora docs on SELinux for me
+state:
+  time: 2026-11-28 Sat 11:31 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2026-11-28 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 8778
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.download
+  - web.find
+  - web.get
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- calendar.find
+- email.find
+- notifications.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened SELinux quick docs in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in your browser.
+check:
+  forbid: []

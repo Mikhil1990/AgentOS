@@ -1,0 +1,94 @@
+id: main-plain-name-2357
+tags:
+- 05:normal
+- disks
+request: eject my SD card please
+state:
+  time: 2026-11-13 Fri 18:05 (Europe/Warsaw)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1850
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- disks.close
+- disks.find
+- disks.open
+- files.open
+- processes.close
+- reminders.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- web.open
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Lexar SD 128GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your SD card (Lexar SD 128GB) is unmounted and safe to remove now.
+check:
+  forbid: []

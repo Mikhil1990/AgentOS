@@ -10,5 +10,6 @@ name = "agentos-eval"
 path = "src/main.rs"
 
 [dependencies]
+agentos-core = { path = "../core" }
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = "3"

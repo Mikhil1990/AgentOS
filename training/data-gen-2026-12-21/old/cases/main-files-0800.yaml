@@ -1,0 +1,95 @@
+id: main-files-0800
+tags:
+- 05:normal
+- files
+request: in my cv file on the desktop change the port from 8080 to 8081
+state:
+  time: 2026-12-23 Wed 12:40 (Australia/Sydney)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/cv-2026.md
+    modified: 2026-12-14 18:30
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 5202
+  registry: 110
+offered:
+- ask
+- docs.edit
+- email.find
+- files.copy
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- files.move
+- files.open
+- files.read
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/cv-2026.md
+  modified: 2026-12-14 18:30
+  content: 'name = "cv-2026"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. In cv-2026.md on your Desktop, port = 8080 is now port = 8081. You can undo the change if needed.
+check:
+  forbid: []

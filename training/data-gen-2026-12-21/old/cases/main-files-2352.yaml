@@ -1,0 +1,79 @@
+id: main-files-2352
+tags:
+- 05:normal
+- files
+request: zip up my garden-notes folder please
+state:
+  time: 2026-12-02 Wed 20:20 (Europe/Lisbon)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes/
+    modified: 2026-11-14 18:38
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5661
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.compress
+- files.extract
+- files.find
+- files.open
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/garden-notes/
+  modified: 2026-12-02 12:41
+  type: folder
+- path: ~/Documents/garden-notes/notes.txt
+  modified: 2026-11-13 19:11
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/garden-notes.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/garden-notes.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the garden-notes folder into a zip file at ~/Documents/garden-notes.zip.
+check:
+  forbid: []

@@ -1,0 +1,71 @@
+id: main-exact-2942
+tags:
+- 05:normal
+- settings
+request: set screen brightness to 60
+state:
+  time: 2027-02-08 Mon 16:12 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 6805
+  registry: 110
+offered:
+- ask
+- docs.set
+- email.find
+- files.find
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '60'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 60
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now set to 60.
+check:
+  forbid: []

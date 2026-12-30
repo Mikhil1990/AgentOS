@@ -1,0 +1,83 @@
+id: main-web-prog-2898
+tags:
+- 05:normal
+- web_prog
+request: what does the hacker news tab say?
+state:
+  time: 2027-01-21 Thu 15:40 (Asia/Kolkata)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 7982
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.get
+- files.open
+- notes.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Hacker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Hacker News
+          url: https://news.ycombinator.com/
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Hacker News. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I found the Hacker News tab in Firefox. The page text is sparse: it has five sections, and the first one is called Basics. There are no story headlines in the text I could read, so that''s all the concrete content it shows right now.'
+check:
+  forbid: []

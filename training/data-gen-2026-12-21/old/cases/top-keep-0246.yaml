@@ -1,0 +1,87 @@
+id: top-keep-0246
+tags:
+- 05:normal
+- keep
+request: pin the Rust book Ownership tab for me before my call
+state:
+  time: 2026-12-29 Tue 16:55 (Asia/Kolkata)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 7157
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- clipboard.set
+- files.find
+- files.open
+- logs.find
+- notes.find
+- reply
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: pin
+      backend: sim
+      result:
+        ok: true
+        changed: pinned b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I pinned the Rust book - Ownership tab in Firefox, so it will stay put while you browse.
+check:
+  forbid: []

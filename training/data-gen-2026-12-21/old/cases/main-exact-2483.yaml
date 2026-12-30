@@ -1,0 +1,73 @@
+id: main-exact-2483
+tags:
+- 05:normal
+- calendar
+request: can you put dentist in my calendar monday at 6pm
+state:
+  time: 2027-01-15 Fri 15:40 (Africa/Nairobi)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 9173
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- files.find
+- print.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2027-01-18 18:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2027-01-18 18:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've added an event called Dentist to your calendar for Monday at 18:00.
+check:
+  forbid: []

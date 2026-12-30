@@ -1,0 +1,75 @@
+id: main-keep-3383
+tags:
+- 05:normal
+- keep
+request: play my music
+state:
+  time: 2027-02-04 Thu 20:05 (Asia/Tokyo)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Spotify
+    title: Spotify Premium
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Spotify Premium
+retriever:
+  run: normal
+  seed: 5830
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- docs.set
+- email.find
+- media.get
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args:
+          state: play
+      backend: sim
+      result:
+        ok: true
+        changed: media play
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your music is playing now in Spotify.
+check:
+  forbid: []

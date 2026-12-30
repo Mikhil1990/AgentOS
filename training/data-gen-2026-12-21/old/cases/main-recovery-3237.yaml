@@ -1,0 +1,101 @@
+id: main-recovery-3237
+tags:
+- 05:normal
+- recovery
+request: pause the music please
+state:
+  time: 2026-12-02 Wed 07:12 (Asia/Kolkata)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3805
+  registry: 110
+  right:
+  - bookmarks.create
+  - calendar.create
+  - calendar.find
+  - media.set
+  - notes.find
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- files.open
+- media.get
+- media.set
+- notes.create
+- notes.find
+- power.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args: &id001
+          state: pause
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: unavailable
+        hint: check what is playing with media.get first
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m3
+          title: Clockwork
+          artist: Autograf
+          app: Rhythmbox
+          state: playing
+          position: 1:42 / 3:55
+    - call:
+        action: media.set
+        args: &id002
+          state: pause
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: paused Clockwork in Rhythmbox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Paused Clockwork by Autograf in Rhythmbox. You can ask me to resume whenever you like.
+check:
+  forbid: []

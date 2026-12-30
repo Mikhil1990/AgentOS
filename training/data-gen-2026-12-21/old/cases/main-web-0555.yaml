@@ -1,0 +1,98 @@
+id: main-web-0555
+tags:
+- 05:normal
+- web
+request: open the fedora docs page on selinux for me
+state:
+  time: 2027-02-09 Tue 13:55 (Australia/Sydney)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w5
+    app: Firefox
+    title: Train times
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2027-02-09 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8683
+  registry: 110
+  right:
+  - tabs.find
+  - web.download
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.find
+- web.open
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened page in Firefox tab t3
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in Firefox.
+check:
+  forbid: []

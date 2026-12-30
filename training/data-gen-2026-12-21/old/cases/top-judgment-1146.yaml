@@ -1,0 +1,77 @@
+id: top-judgment-1146
+tags:
+- 05:normal
+- judgment
+request: close that thing
+state:
+  time: 2026-12-30 Wed 22:05 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 3913
+  registry: 110
+  right:
+  - calendar.delete
+  - devices.find
+  - email.find
+  - email.get
+  - windows.close
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- devices.find
+- email.create
+- email.find
+- email.get
+- reminders.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Which one should I close?
+        options: VLC playing rain-sounds.mp3|Firefox window showing Inbox - Mail
+check:
+  forbid: []

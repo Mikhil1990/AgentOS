@@ -1,0 +1,91 @@
+id: main-web-prog-1230
+tags:
+- 05:normal
+- web_prog
+request: what does the rust book ownership tab say?
+state:
+  time: 2027-02-03 Wed 18:20 (Africa/Nairobi)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 8356
+  registry: 110
+offered:
+- apps.find
+- ask
+- devices.find
+- email.find
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Rust book - Ownership. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The tab shows the Rust book chapter on Ownership. The page covers the topic in five sections, and the first one is called Basics. That is all the text I could pull from the page so far; want me to take a closer look at any part of it?
+check:
+  forbid: []

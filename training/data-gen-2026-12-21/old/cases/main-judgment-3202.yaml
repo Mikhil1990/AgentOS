@@ -1,0 +1,68 @@
+id: main-judgment-3202
+tags:
+- 05:normal
+- judgment
+request: clean up some windows for me
+state:
+  time: 2027-02-17 Wed 13:47 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 605
+  registry: 110
+  right:
+  - email.find
+  - email.get
+  - windows.close
+offered:
+- ask
+- calendar.find
+- email.find
+- email.get
+- email.send
+- files.open
+- reply
+- services.close
+- shell.run
+- suggest
+- tools.find
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Which window do you want to close: Terminal, Settings, or Files?'
+        options: Terminal|Settings|Files
+check:
+  forbid: []

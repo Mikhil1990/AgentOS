@@ -1,0 +1,98 @@
+id: main-files-1191
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: zip up my budget-2027 folder from Documents please
+state:
+  time: 2026-12-24 Thu 12:40 (Europe/Warsaw)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5998
+  registry: 110
+offered:
+- ask
+- email.find
+- files.compress
+- files.extract
+- files.find
+- files.read
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/budget-2027/
+  modified: 2026-12-07 17:17
+  type: folder
+- path: ~/Documents/budget-2027/notes.txt
+  modified: 2026-12-07 09:54
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: budget
+          folder: ~/Documents
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/budget-2027/
+          type: folder
+          size: 6B
+          modified: 2026-12-07 17:17
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/budget-2027.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/budget-2027.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the budget-2027 folder is packed into ~/Documents/budget-2027.zip. If you want it removed, just say so.
+check:
+  forbid: []

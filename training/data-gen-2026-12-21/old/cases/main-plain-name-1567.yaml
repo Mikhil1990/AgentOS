@@ -1,0 +1,100 @@
+id: main-plain-name-1567
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- apps
+request: please install Spotify for me
+state:
+  time: 2026-12-02 Wed 18:00 (Asia/Tokyo)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9441
+  registry: 110
+offered:
+- apps.close
+- apps.get
+- apps.install
+- apps.open
+- ask
+- calendar.find
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- web.get
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: is Spotify actually installed right now?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Spotify
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can install Spotify from the app store for you. This will download and set it up on your system. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Okay, I cancelled the request and nothing was installed.
+    - call:
+        action: apps.get
+        args:
+          app: Spotify
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Spotify
+          state: installed
+          version: '6.4'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Spotify is already installed on your system, version 6.4. It was not changed by the earlier cancelled request.
+      turn: 2
+check:
+  forbid: []

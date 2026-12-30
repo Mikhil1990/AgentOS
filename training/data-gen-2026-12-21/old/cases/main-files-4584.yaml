@@ -1,0 +1,91 @@
+id: main-files-4584
+tags:
+- 05:normal
+- files
+request: please delete budget-2027.pdf from my downloads folder
+state:
+  time: 2026-12-16 Wed 07:00 (Europe/Berlin)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/budget-2027.pdf
+    modified: 2026-12-07 14:35
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 4444
+  registry: 110
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- email.find
+- files.compress
+- files.delete
+- files.find
+- files.move
+- files.open
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/budget-2027.pdf
+  modified: 2026-12-07 14:35
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/budget-2027.pdf to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll move budget-2027.pdf from your Downloads folder to the trash. You can undo this later if you change your mind. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, budget-2027.pdf is now in the trash. You can undo this if you need the file back.
+check:
+  forbid: []

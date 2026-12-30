@@ -1,0 +1,78 @@
+id: main-office-2611
+tags:
+- 05:normal
+- docs
+request: make the word Note in my tax summary italic
+state:
+  time: 2027-01-06 Wed 13:12 (Africa/Nairobi)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Writer
+    title: tax-summary.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2027-01-06 13:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: tax-summary.odt
+retriever:
+  run: normal
+  seed: 2866
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.find
+- files.open
+- media.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Note
+          style: italic
+      backend: sim
+      result:
+        ok: true
+        changed: set italic on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Note in tax-summary.odt is now italic. You can undo it if it doesn't look right.
+check:
+  forbid: []

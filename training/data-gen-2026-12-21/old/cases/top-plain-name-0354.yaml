@@ -1,0 +1,77 @@
+id: top-plain-name-0354
+tags:
+- 05:normal
+- disks
+request: I'm done copying photos to my USB stick, please close it so I can pull it out.
+state:
+  time: 2026-12-03 Thu 11:05 (America/Chicago)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5732
+  registry: 110
+offered:
+- ask
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.find
+- reply
+- services.close
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted SanDisk Ultra 64GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your USB stick (SanDisk Ultra 64GB) is unmounted and it's safe to remove it now.
+check:
+  forbid: []

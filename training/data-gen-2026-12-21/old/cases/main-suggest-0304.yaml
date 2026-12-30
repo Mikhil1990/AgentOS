@@ -1,0 +1,85 @@
+id: main-suggest-0304
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger, it's hard to read
+state:
+  time: 2026-12-31 Thu 14:55 (Australia/Sydney)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1860
+  registry: 110
+  right:
+  - settings.set
+  - tabs.find
+  - tabs.set
+  - web.open
+offered:
+- approval.find
+- ask
+- files.find
+- files.open
+- logs.find
+- processes.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.set
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size font scaling
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that changes text size or display scaling. You can do it yourself in the Settings window that's already open on workspace 1, under Display, by turning up the scaling. I can bring that window to the front if you like.
+check:
+  forbid: []

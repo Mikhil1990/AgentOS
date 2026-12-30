@@ -1,0 +1,89 @@
+id: main-services-3368
+tags:
+- 05:normal
+- calendar
+request: please cancel the team sync meeting
+state:
+  time: 2027-01-22 Fri 15:55 (Asia/Tokyo)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4702
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.find
+- logs.find
+- network.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Team
+          since: '2027-01-22'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Team sync
+          start: 2027-01-23 10:00
+          end: 2027-01-23 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I deleted the Team sync event that was scheduled for tomorrow, January 23, from 10:00 to 11:00. You can undo it if you change your mind.
+check:
+  forbid: []

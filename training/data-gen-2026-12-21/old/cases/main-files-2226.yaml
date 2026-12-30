@@ -1,0 +1,83 @@
+id: main-files-2226
+tags:
+- 05:normal
+- files
+request: move budget-2027.pdf from Downloads to the old folder on my Desktop
+state:
+  time: 2026-11-28 Sat 10:47 (Asia/Kolkata)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/budget-2027.pdf
+    modified: 2026-11-18 18:23
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9956
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- files.move
+- files.open
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/budget-2027.pdf
+  modified: 2026-11-18 18:23
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-11-13 15:00
+  type: folder
+- path: ~/Desktop/old/budget-2027.pdf
+  modified: 2026-11-27 19:10
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Desktop/old/budget-2027.pdf already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There's already a file called budget-2027.pdf in the old folder on your Desktop. I can replace it with the one from Downloads, or keep both by saving this one under a new name like budget-2027 (1).pdf. Which would you like?
+check:
+  forbid: []

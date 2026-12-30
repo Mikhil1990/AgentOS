@@ -1,0 +1,75 @@
+id: main-suggest-1777
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: text my friend Sam that I'll be late
+state:
+  time: 2027-02-09 Tue 15:31 (Africa/Nairobi)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-02-09 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 6948
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - email.create
+  - settings.set
+  - web.open
+offered:
+- apps.open
+- ask
+- docs.set
+- email.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send text messages. I can draft an email to Sam instead, if you have his email address.
+check:
+  forbid: []

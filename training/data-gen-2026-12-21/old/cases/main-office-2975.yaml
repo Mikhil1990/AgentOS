@@ -1,0 +1,80 @@
+id: main-office-2975
+tags:
+- 05:normal
+- slides
+request: add a Thank you slide at the end of my lease-renewal presentation
+state:
+  time: 2027-01-15 Fri 11:12 (Australia/Sydney)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Impress
+    title: lease-renewal.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odp
+    modified: 2027-01-15 11:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: lease-renewal.odp
+retriever:
+  run: normal
+  seed: 1954
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- files.find
+- notes.create
+- notifications.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Thank you
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Thank you to lease-renewal.odp. It is now slide 4 at the end of the presentation.
+check:
+  forbid: []

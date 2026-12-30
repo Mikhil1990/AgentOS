@@ -1,0 +1,84 @@
+id: main-plain-name-2958
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: can you start postgres for me
+state:
+  time: 2026-11-19 Thu 07:05 (Europe/Lisbon)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4678
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.open
+- network.open
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.open
+        args:
+          service: postgres
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: s1, s2. Pick one handle, or ask the user.'
+        data:
+        - h: s1
+          name: postgresql.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: postgresql-user.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two services matching postgres: postgresql.service and postgresql-user.service. Which one would you like me to start?'
+check:
+  forbid: []

@@ -1,0 +1,90 @@
+id: main-suggest-2751
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger
+state:
+  time: 2027-01-29 Fri 15:12 (America/Chicago)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2027-01-29 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1234
+  registry: 110
+  right:
+  - email.create
+  - tabs.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- docs.set
+- email.create
+- email.get
+- email.send
+- files.open
+- print.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text bigger
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to change screen text size. You can do it yourself in the Display panel of Settings, which is already open on workspace 2.
+check:
+  forbid: []

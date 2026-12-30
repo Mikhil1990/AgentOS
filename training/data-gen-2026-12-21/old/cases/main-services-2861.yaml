@@ -1,0 +1,81 @@
+id: main-services-2861
+tags:
+- 05:normal
+- apps
+request: what version of GIMP do i have installed?
+state:
+  time: 2027-01-22 Fri 16:20 (Asia/Kolkata)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6200
+  registry: 110
+offered:
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- ask
+- email.find
+- reply
+- settings.set
+- sheets.get
+- shell.run
+- slides.get
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.get
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: GIMP
+          state: installed
+          version: '45.1'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have GIMP version 45.1 installed.
+check:
+  forbid: []

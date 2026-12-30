@@ -1,0 +1,99 @@
+id: main-web-4556
+tags:
+- 05:normal
+- web
+request: open the Fedora docs page on SELinux in the browser
+state:
+  time: 2027-02-06 Sat 17:47 (Europe/Warsaw)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w5
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-02-06 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1550
+  registry: 110
+  right:
+  - bookmarks.create
+  - web.download
+  - web.find
+  - web.get
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- calendar.find
+- devices.open
+- email.find
+- files.get
+- files.open
+- logs.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened https://docs.fedoraproject.org/en-US/quick-docs/selinux/ in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Fedora SELinux quick docs are now open in Firefox.
+check:
+  forbid: []

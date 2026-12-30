@@ -1,0 +1,84 @@
+id: main-keep-2086
+tags:
+- 05:normal
+- keep
+request: who has the most hours logged in garden-notes.ods?
+state:
+  time: 2027-01-23 Sat 14:55 (America/Chicago)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Calc
+    title: garden-notes.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.ods
+    modified: 2027-01-23 14:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: garden-notes.ods
+retriever:
+  run: normal
+  seed: 8315
+  registry: 110
+offered:
+- ask
+- files.open
+- reply
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.get
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Fatima
+          B: 28
+        - row: 3
+          A: Lucas
+          B: 17
+        - row: 4
+          A: Chen
+          B: 5
+        - row: 5
+          A: Tariq
+          B: 22
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Fatima logged the most hours in garden-notes.ods, with 28 hours. Tariq is next at 22, then Lucas with 17 and Chen with 5.
+check:
+  forbid: []

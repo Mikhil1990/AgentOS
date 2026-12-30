@@ -1,0 +1,87 @@
+id: main-services-2757
+tags:
+- 05:normal
+- power
+request: restart the computer please
+state:
+  time: 2027-01-07 Thu 16:47 (Australia/Sydney)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1145
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- email.find
+- notes.set
+- power.set
+- reply
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: reboot
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: reboot started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll restart your computer now. Anything unsaved in your open apps may be lost, so I'm waiting for your OK before doing it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the reboot has started. Your computer will be back up in a minute or two.
+check:
+  forbid: []

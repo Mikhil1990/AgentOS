@@ -1,0 +1,78 @@
+id: main-keep-0159
+tags:
+- 05:normal
+- trash
+request: i accidentally deleted lease-renewal.pdf, can you get it back?
+state:
+  time: 2026-11-12 Thu 12:31 (Europe/Warsaw)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3167
+  registry: 110
+offered:
+- apps.find
+- ask
+- contacts.find
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- trash.restore
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query: lease
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/lease-renewal.pdf
+          deleted: yesterday 18:20
+          size: 220KB
+    - call:
+        action: trash.restore
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: restored f1 to ~/Documents/lease-renewal.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Good news, it was still in the trash. I restored it to your Documents folder, so lease-renewal.pdf is back where it was. It was deleted yesterday at 18:20, and I can undo the restore if that's not what you wanted.
+check:
+  forbid: []

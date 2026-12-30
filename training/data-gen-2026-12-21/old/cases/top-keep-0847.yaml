@@ -1,0 +1,86 @@
+id: top-keep-0847
+tags:
+- 05:normal
+- keep
+request: I need the lease-renewal.odt as a Word copy before tonight, can you do that?
+state:
+  time: 2027-01-15 Fri 13:55 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-01-15 13:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 5179
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: docx
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/lease-renewal.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I saved a DOCX copy of your lease-renewal.odt in ~/Documents as lease-renewal.docx. The original is untouched and still open in Writer.
+check:
+  forbid: []

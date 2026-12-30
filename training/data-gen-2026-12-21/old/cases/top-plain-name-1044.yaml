@@ -1,0 +1,88 @@
+id: top-plain-name-1044
+tags:
+- 05:normal
+- 03:ambiguous
+- apps
+request: I'm cleaning up my system right now. There are two apps here called GIMP and GIMP Nightly, and I only want to keep one. Can you remove GIMP for me?
+state:
+  time: 2027-01-07 Thu 18:00 (America/Toronto)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4105
+  registry: 110
+offered:
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: a1, a2. Pick one handle, or ask the user.'
+        data:
+        - h: a1
+          name: GIMP
+          state: available
+          version: '6.9'
+        - h: a2
+          name: GIMP Nightly
+          state: available
+          version: '1.0'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matching apps: GIMP version 6.9 and GIMP Nightly version 1.0. Which one would you like me to remove?'
+check:
+  forbid: []

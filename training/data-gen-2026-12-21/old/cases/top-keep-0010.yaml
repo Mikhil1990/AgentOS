@@ -1,0 +1,77 @@
+id: top-keep-0010
+tags:
+- 05:normal
+- keep
+request: need tax-summary as pdf, quick
+state:
+  time: 2027-02-12 Fri 07:40 (Asia/Tokyo)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Writer
+    title: tax-summary.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2027-02-12 07:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: tax-summary.odt
+retriever:
+  run: normal
+  seed: 9706
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/tax-summary.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, tax-summary.odt is now also saved as tax-summary.pdf in your Documents folder.
+check:
+  forbid: []

@@ -1,0 +1,70 @@
+id: main-office-1397
+tags:
+- 05:normal
+- docs
+request: in my client brief, replace 2025 with 2026 please
+state:
+  time: 2026-11-29 Sun 22:12 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: client-brief.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-11-29 22:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: client-brief.odt
+retriever:
+  run: normal
+  seed: 3172
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.edit
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced 2025 with 2026 in client-brief.odt. The change is saved and you can undo it if needed.
+check:
+  forbid: []

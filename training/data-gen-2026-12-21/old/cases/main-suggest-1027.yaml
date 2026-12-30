@@ -1,0 +1,87 @@
+id: main-suggest-1027
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you send a text message to Priya from my phone
+state:
+  time: 2027-02-16 Tue 07:55 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2027-02-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 3043
+  registry: 110
+  right:
+  - docs.set
+  - tabs.find
+  - tabs.set
+  - web.open
+offered:
+- ask
+- disks.open
+- docs.create
+- docs.export
+- docs.set
+- email.find
+- files.find
+- reminders.create
+- reply
+- services.find
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.set
+- tools.find
+- web.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages, there's no tool for that here. I could add a reminder to text Priya, or search the web for her contact page instead.
+check:
+  forbid: []

@@ -1,0 +1,81 @@
+id: top-keep-0672
+tags:
+- 05:normal
+- windows
+request: Could you move my VLC window to workspace 1? I'd like it next to my spreadsheet there.
+state:
+  time: 2027-01-04 Mon 16:31 (America/Chicago)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 5350
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.move
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.close
+- windows.find
+- windows.focus
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args:
+          window: w4
+          workspace: '1'
+      backend: sim
+      result:
+        ok: true
+        changed: moved w4 to workspace 1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, VLC with rain-sounds.mp3 is now on workspace 1, next to expenses.ods.
+check:
+  forbid: []

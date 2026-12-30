@@ -1,0 +1,72 @@
+id: main-office-3719
+tags:
+- 05:normal
+- docs
+request: can you change Berlin to Hamburg in my garden notes file
+state:
+  time: 2026-12-23 Wed 19:00 (Europe/Lisbon)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Writer
+    title: garden-notes.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-12-23 19:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: garden-notes.odt
+retriever:
+  run: normal
+  seed: 2472
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced Berlin with Hamburg in your garden notes document. The change is saved and can be undone if needed.
+check:
+  forbid: []

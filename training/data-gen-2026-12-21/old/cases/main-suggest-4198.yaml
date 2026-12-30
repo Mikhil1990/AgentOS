@@ -1,0 +1,82 @@
+id: main-suggest-4198
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text on my screen bigger, my eyes are struggling
+state:
+  time: 2026-12-18 Fri 13:05 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 6432
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.set
+  - tabs.set
+offered:
+- ask
+- clipboard.set
+- docs.export
+- docs.set
+- email.create
+- email.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tabs.set
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: text size screen zoom accessibility
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to change the text size. You can open Settings and go to Accessibility to enable Large Text, or I can increase the display brightness or switch to dark mode if that helps.
+check:
+  forbid: []

@@ -1,0 +1,81 @@
+id: top-plain-name-0117
+tags:
+- 05:normal
+- 03:ambiguous
+- network
+request: I'm trying to get online and want to connect to my home network. I can see HomeNet-5G and HomeNet-5G-EXT, which one should I pick?
+state:
+  time: 2026-12-01 Tue 21:55 (Africa/Nairobi)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2967
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.open
+- files.find
+- network.find
+- network.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: network
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: 83%
+          secure: 'yes'
+          state: available
+        - h: n2
+          name: HomeNet-5G-EXT
+          signal: 82%
+          secure: 'yes'
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matches for your home network: HomeNet-5G and HomeNet-5G-EXT. Which one would you like me to connect to?'
+check:
+  forbid: []

@@ -1,0 +1,87 @@
+id: main-suggest-0858
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger
+state:
+  time: 2026-12-10 Thu 08:55 (America/Chicago)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 8365
+  registry: 110
+  right:
+  - docs.set
+  - settings.set
+  - tabs.find
+  - tabs.set
+offered:
+- ask
+- calendar.find
+- docs.set
+- docs.write
+- email.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.set
+- tools.find
+- web.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can change the screen text size. You can do it yourself in the Display panel of Settings, which is already open on workspace 3.
+check:
+  forbid: []

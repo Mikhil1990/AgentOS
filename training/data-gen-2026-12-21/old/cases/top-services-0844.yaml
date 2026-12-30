@@ -1,0 +1,84 @@
+id: top-services-0844
+tags:
+- 05:normal
+- disks
+request: Could you please close my photo drive? I need to unplug it for a bit.
+state:
+  time: 2026-11-18 Wed 08:55 (America/Bogota)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1704
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.find
+- disks.close
+- disks.find
+- disks.open
+- notifications.find
+- printers.find
+- reply
+- services.close
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Samsung T7 1TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your photo drive, the Samsung T7 1TB, has been unmounted and is now safe to remove.
+check:
+  forbid: []

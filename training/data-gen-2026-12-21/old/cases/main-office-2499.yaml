@@ -1,0 +1,76 @@
+id: main-office-2499
+tags:
+- 05:normal
+- slides
+request: add a slide called open questions at the end of my trip plan
+state:
+  time: 2027-02-03 Wed 08:55 (Europe/Lisbon)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Impress
+    title: trip-plan.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odp
+    modified: 2027-02-03 08:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: trip-plan.odp
+retriever:
+  run: normal
+  seed: 6075
+  registry: 110
+offered:
+- ask
+- notifications.create
+- print.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Open questions
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled "Open questions" as the last slide of trip-plan.odp.
+check:
+  forbid: []

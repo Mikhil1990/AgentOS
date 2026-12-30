@@ -1,0 +1,66 @@
+id: main-office-1721
+tags:
+- 05:normal
+- docs
+request: make the word Note in my workshop agenda italic
+state:
+  time: 2026-11-21 Sat 21:00 (Asia/Kolkata)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Writer
+    title: workshop-agenda.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-11-21 21:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: workshop-agenda.odt
+retriever:
+  run: normal
+  seed: 43
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Note
+          style: italic
+      backend: sim
+      result:
+        ok: true
+        changed: set italic on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Note in workshop-agenda.odt is now italic.
+check:
+  forbid: []

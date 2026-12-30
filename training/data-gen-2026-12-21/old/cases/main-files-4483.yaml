@@ -1,0 +1,101 @@
+id: main-files-4483
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: move the lease renewal doc from my desktop into the Backup folder
+state:
+  time: 2027-01-02 Sat 16:47 (Australia/Sydney)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 7869
+  registry: 110
+offered:
+- ask
+- email.find
+- files.compress
+- files.copy
+- files.create
+- files.delete
+- files.find
+- files.move
+- files.open
+- logs.find
+- processes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/lease-renewal.docx
+  modified: 2026-12-19 19:31
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-12-17 13:33
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: lease
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/lease-renewal.docx
+          type: file
+          size: 18KB
+          modified: 2026-12-19 19:31
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Backup/lease-renewal.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, lease-renewal.docx is now in your Backup folder. It was the copy last changed on 19 December, and you can undo the move if you want it back on the Desktop.
+check:
+  forbid: []

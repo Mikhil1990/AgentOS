@@ -1,0 +1,84 @@
+id: main-suggest-2978
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend from here?
+state:
+  time: 2027-01-11 Mon 11:55 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2027-01-11 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 5645
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - settings.set
+  - web.open
+offered:
+- ask
+- email.create
+- files.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send SMS text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool for sending SMS or text messages. I can draft an email instead if that works for you.
+check:
+  forbid: []

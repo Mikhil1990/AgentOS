@@ -1,0 +1,79 @@
+id: main-files-3175
+tags:
+- 05:normal
+- files
+request: zip the tax-summary folder in my Documents, please
+state:
+  time: 2027-01-28 Thu 07:20 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary/
+    modified: 2027-01-24 10:33
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5043
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.compress
+- files.create
+- files.extract
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/tax-summary/
+  modified: 2027-01-21 13:35
+  type: folder
+- path: ~/Documents/tax-summary/notes.txt
+  modified: 2027-01-09 15:17
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/tax-summary.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/tax-summary.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the tax-summary folder into ~/Documents/tax-summary.zip.
+check:
+  forbid: []

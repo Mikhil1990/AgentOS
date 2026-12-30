@@ -1,0 +1,1386 @@
+{
+ "kept": [
+  "new-main-exact-0000",
+  "new-main-exact-0021",
+  "new-main-exact-0048",
+  "new-main-exact-0076",
+  "new-main-exact-0088",
+  "new-main-exact-0089",
+  "new-main-exact-0104",
+  "new-main-exact-0121",
+  "new-main-exact-0127",
+  "new-main-exact-0132",
+  "new-main-exact-0182",
+  "new-main-exact-0184",
+  "new-main-exact-0198",
+  "new-main-exact-0202",
+  "new-main-exact-0225",
+  "new-main-exact-0230",
+  "new-main-exact-0237",
+  "new-main-exact-0258",
+  "new-main-exact-0264",
+  "new-main-exact-0268",
+  "new-main-exact-0284",
+  "new-main-exact-0295",
+  "new-main-exact-0308",
+  "new-main-exact-0326",
+  "new-main-exact-0341",
+  "new-main-exact-0369",
+  "new-main-exact-0371",
+  "new-main-exact-0379",
+  "new-main-exact-0383",
+  "new-main-exact-0386",
+  "new-main-exact-0394",
+  "new-main-exact-0442",
+  "new-main-exact-0452",
+  "new-main-exact-0457",
+  "new-main-exact-0465",
+  "new-main-exact-0474",
+  "new-main-exact-0484",
+  "new-main-exact-0488",
+  "new-main-exact-0502",
+  "new-main-exact-0586",
+  "new-main-exact-0600",
+  "new-main-exact-0607",
+  "new-main-exact-0633",
+  "new-main-exact-0639",
+  "new-main-exact-0652",
+  "new-main-exact-0654",
+  "new-main-exact-0665",
+  "new-main-exact-0668",
+  "new-main-exact-0701",
+  "new-main-exact-0756",
+  "new-main-exact-0762",
+  "new-main-exact-0763",
+  "new-main-exact-0787",
+  "new-main-exact-0794",
+  "new-main-exact-0819",
+  "new-main-exact-0860",
+  "new-main-exact-0864",
+  "new-main-exact-0870",
+  "new-main-exact-0886",
+  "new-main-exact-0896",
+  "new-main-exact-0937",
+  "new-main-exact-0951",
+  "new-main-exact-0956",
+  "new-main-exact-0975",
+  "new-main-exact-0976",
+  "new-main-exact-0983",
+  "new-main-exact-0998",
+  "new-main-exact-0999",
+  "new-main-exact-1008",
+  "new-main-exact-1017",
+  "new-main-exact-1025",
+  "new-main-exact-1080",
+  "new-main-exact-1105",
+  "new-main-exact-1137",
+  "new-main-exact-1140",
+  "new-main-exact-1142",
+  "new-main-exact-1152",
+  "new-main-exact-1157",
+  "new-main-exact-1162",
+  "new-main-exact-1180",
+  "new-main-exact-1186",
+  "new-main-files-0005",
+  "new-main-files-0028",
+  "new-main-files-0106",
+  "new-main-files-0115",
+  "new-main-files-0124",
+  "new-main-files-0134",
+  "new-main-files-0141",
+  "new-main-files-0146",
+  "new-main-files-0155",
+  "new-main-files-0172",
+  "new-main-files-0190",
+  "new-main-files-0244",
+  "new-main-files-0296",
+  "new-main-files-0305",
+  "new-main-files-0306",
+  "new-main-files-0334",
+  "new-main-files-0354",
+  "new-main-files-0373",
+  "new-main-files-0374",
+  "new-main-files-0404",
+  "new-main-files-0406",
+  "new-main-files-0524",
+  "new-main-files-0534",
+  "new-main-files-0597",
+  "new-main-files-0637",
+  "new-main-files-0686",
+  "new-main-files-0688",
+  "new-main-files-0700",
+  "new-main-files-0704",
+  "new-main-files-0707",
+  "new-main-files-0715",
+  "new-main-files-0721",
+  "new-main-files-0739",
+  "new-main-files-0772",
+  "new-main-files-0774",
+  "new-main-files-0785",
+  "new-main-files-0790",
+  "new-main-files-0802",
+  "new-main-files-0828",
+  "new-main-files-0854",
+  "new-main-files-0869",
+  "new-main-files-0876",
+  "new-main-files-0883",
+  "new-main-files-0894",
+  "new-main-files-0900",
+  "new-main-files-0935",
+  "new-main-files-0943",
+  "new-main-files-0952",
+  "new-main-files-0962",
+  "new-main-files-1018",
+  "new-main-files-1031",
+  "new-main-files-1036",
+  "new-main-files-1052",
+  "new-main-files-1070",
+  "new-main-files-1086",
+  "new-main-files-1099",
+  "new-main-files-1130",
+  "new-main-files-1153",
+  "new-main-judgment-0004",
+  "new-main-judgment-0006",
+  "new-main-judgment-0009",
+  "new-main-judgment-0014",
+  "new-main-judgment-0027",
+  "new-main-judgment-0042",
+  "new-main-judgment-0047",
+  "new-main-judgment-0051",
+  "new-main-judgment-0053",
+  "new-main-judgment-0056",
+  "new-main-judgment-0109",
+  "new-main-judgment-0123",
+  "new-main-judgment-0131",
+  "new-main-judgment-0158",
+  "new-main-judgment-0193",
+  "new-main-judgment-0197",
+  "new-main-judgment-0200",
+  "new-main-judgment-0210",
+  "new-main-judgment-0215",
+  "new-main-judgment-0229",
+  "new-main-judgment-0255",
+  "new-main-judgment-0292",
+  "new-main-judgment-0382",
+  "new-main-judgment-0392",
+  "new-main-judgment-0441",
+  "new-main-judgment-0463",
+  "new-main-judgment-0515",
+  "new-main-judgment-0518",
+  "new-main-judgment-0553",
+  "new-main-judgment-0559",
+  "new-main-judgment-0585",
+  "new-main-judgment-0687",
+  "new-main-judgment-0709",
+  "new-main-judgment-0722",
+  "new-main-judgment-0759",
+  "new-main-judgment-0761",
+  "new-main-judgment-0767",
+  "new-main-judgment-0799",
+  "new-main-judgment-0810",
+  "new-main-judgment-0816",
+  "new-main-judgment-0822",
+  "new-main-judgment-0918",
+  "new-main-judgment-0939",
+  "new-main-judgment-0945",
+  "new-main-judgment-0974",
+  "new-main-judgment-1128",
+  "new-main-judgment-1151",
+  "new-main-judgment-1169",
+  "new-main-keep-0015",
+  "new-main-keep-0019",
+  "new-main-keep-0022",
+  "new-main-keep-0023",
+  "new-main-keep-0063",
+  "new-main-keep-0066",
+  "new-main-keep-0114",
+  "new-main-keep-0156",
+  "new-main-keep-0233",
+  "new-main-keep-0246",
+  "new-main-keep-0272",
+  "new-main-keep-0323",
+  "new-main-keep-0346",
+  "new-main-keep-0395",
+  "new-main-keep-0416",
+  "new-main-keep-0443",
+  "new-main-keep-0445",
+  "new-main-keep-0485",
+  "new-main-keep-0495",
+  "new-main-keep-0513",
+  "new-main-keep-0527",
+  "new-main-keep-0570",
+  "new-main-keep-0625",
+  "new-main-keep-0669",
+  "new-main-keep-0749",
+  "new-main-keep-0764",
+  "new-main-keep-0778",
+  "new-main-keep-0792",
+  "new-main-keep-0804",
+  "new-main-keep-0871",
+  "new-main-keep-0955",
+  "new-main-keep-0958",
+  "new-main-keep-0960",
+  "new-main-keep-0963",
+  "new-main-keep-0968",
+  "new-main-keep-0982",
+  "new-main-keep-0987",
+  "new-main-keep-0994",
+  "new-main-keep-1022",
+  "new-main-keep-1032",
+  "new-main-keep-1059",
+  "new-main-keep-1065",
+  "new-main-keep-1111",
+  "new-main-keep-1141",
+  "new-main-keep-1143",
+  "new-main-keep-1144",
+  "new-main-keep-1159",
+  "new-main-keep-1176",
+  "new-main-plain-name-0034",
+  "new-main-plain-name-0039",
+  "new-main-plain-name-0045",
+  "new-main-plain-name-0059",
+  "new-main-plain-name-0083",
+  "new-main-plain-name-0103",
+  "new-main-plain-name-0113",
+  "new-main-plain-name-0116",
+  "new-main-plain-name-0139",
+  "new-main-plain-name-0144",
+  "new-main-plain-name-0161",
+  "new-main-plain-name-0199",
+  "new-main-plain-name-0235",
+  "new-main-plain-name-0252",
+  "new-main-plain-name-0253",
+  "new-main-plain-name-0273",
+  "new-main-plain-name-0278",
+  "new-main-plain-name-0283",
+  "new-main-plain-name-0287",
+  "new-main-plain-name-0325",
+  "new-main-plain-name-0327",
+  "new-main-plain-name-0328",
+  "new-main-plain-name-0332",
+  "new-main-plain-name-0333",
+  "new-main-plain-name-0350",
+  "new-main-plain-name-0381",
+  "new-main-plain-name-0384",
+  "new-main-plain-name-0388",
+  "new-main-plain-name-0399",
+  "new-main-plain-name-0402",
+  "new-main-plain-name-0425",
+  "new-main-plain-name-0467",
+  "new-main-plain-name-0501",
+  "new-main-plain-name-0505",
+  "new-main-plain-name-0509",
+  "new-main-plain-name-0523",
+  "new-main-plain-name-0542",
+  "new-main-plain-name-0543",
+  "new-main-plain-name-0546",
+  "new-main-plain-name-0547",
+  "new-main-plain-name-0551",
+  "new-main-plain-name-0556",
+  "new-main-plain-name-0560",
+  "new-main-plain-name-0571",
+  "new-main-plain-name-0591",
+  "new-main-plain-name-0617",
+  "new-main-plain-name-0618",
+  "new-main-plain-name-0631",
+  "new-main-plain-name-0644",
+  "new-main-plain-name-0706",
+  "new-main-plain-name-0710",
+  "new-main-plain-name-0716",
+  "new-main-plain-name-0731",
+  "new-main-plain-name-0765",
+  "new-main-plain-name-0806",
+  "new-main-plain-name-0809",
+  "new-main-plain-name-0835",
+  "new-main-plain-name-0836",
+  "new-main-plain-name-0839",
+  "new-main-plain-name-0852",
+  "new-main-plain-name-0858",
+  "new-main-plain-name-0859",
+  "new-main-plain-name-0862",
+  "new-main-plain-name-0895",
+  "new-main-plain-name-0911",
+  "new-main-plain-name-0924",
+  "new-main-plain-name-0979",
+  "new-main-plain-name-1005",
+  "new-main-plain-name-1006",
+  "new-main-plain-name-1027",
+  "new-main-plain-name-1048",
+  "new-main-plain-name-1064",
+  "new-main-plain-name-1094",
+  "new-main-plain-name-1095",
+  "new-main-plain-name-1102",
+  "new-main-plain-name-1125",
+  "new-main-plain-name-1197",
+  "new-main-recovery-0011",
+  "new-main-recovery-0012",
+  "new-main-recovery-0018",
+  "new-main-recovery-0032",
+  "new-main-recovery-0033",
+  "new-main-recovery-0036",
+  "new-main-recovery-0049",
+  "new-main-recovery-0052",
+  "new-main-recovery-0061",
+  "new-main-recovery-0069",
+  "new-main-recovery-0072",
+  "new-main-recovery-0081",
+  "new-main-recovery-0091",
+  "new-main-recovery-0092",
+  "new-main-recovery-0094",
+  "new-main-recovery-0096",
+  "new-main-recovery-0108",
+  "new-main-recovery-0112",
+  "new-main-recovery-0117",
+  "new-main-recovery-0129",
+  "new-main-recovery-0137",
+  "new-main-recovery-0143",
+  "new-main-recovery-0149",
+  "new-main-recovery-0160",
+  "new-main-recovery-0165",
+  "new-main-recovery-0171",
+  "new-main-recovery-0179",
+  "new-main-recovery-0188",
+  "new-main-recovery-0192",
+  "new-main-recovery-0196",
+  "new-main-recovery-0203",
+  "new-main-recovery-0205",
+  "new-main-recovery-0206",
+  "new-main-recovery-0209",
+  "new-main-recovery-0224",
+  "new-main-recovery-0262",
+  "new-main-recovery-0269",
+  "new-main-recovery-0270",
+  "new-main-recovery-0282",
+  "new-main-recovery-0307",
+  "new-main-recovery-0309",
+  "new-main-recovery-0310",
+  "new-main-recovery-0314",
+  "new-main-recovery-0319",
+  "new-main-recovery-0338",
+  "new-main-recovery-0344",
+  "new-main-recovery-0361",
+  "new-main-recovery-0366",
+  "new-main-recovery-0368",
+  "new-main-recovery-0370",
+  "new-main-recovery-0376",
+  "new-main-recovery-0397",
+  "new-main-recovery-0398",
+  "new-main-recovery-0400",
+  "new-main-recovery-0401",
+  "new-main-recovery-0409",
+  "new-main-recovery-0415",
+  "new-main-recovery-0428",
+  "new-main-recovery-0434",
+  "new-main-recovery-0437",
+  "new-main-recovery-0439",
+  "new-main-recovery-0446",
+  "new-main-recovery-0448",
+  "new-main-recovery-0451",
+  "new-main-recovery-0458",
+  "new-main-recovery-0460",
+  "new-main-recovery-0469",
+  "new-main-recovery-0473",
+  "new-main-recovery-0478",
+  "new-main-recovery-0479",
+  "new-main-recovery-0487",
+  "new-main-recovery-0491",
+  "new-main-recovery-0492",
+  "new-main-recovery-0497",
+  "new-main-recovery-0512",
+  "new-main-recovery-0516",
+  "new-main-recovery-0537",
+  "new-main-recovery-0538",
+  "new-main-recovery-0545",
+  "new-main-recovery-0552",
+  "new-main-recovery-0561",
+  "new-main-recovery-0572",
+  "new-main-recovery-0581",
+  "new-main-recovery-0590",
+  "new-main-recovery-0603",
+  "new-main-recovery-0609",
+  "new-main-recovery-0613",
+  "new-main-recovery-0620",
+  "new-main-recovery-0624",
+  "new-main-recovery-0642",
+  "new-main-recovery-0645",
+  "new-main-recovery-0650",
+  "new-main-recovery-0657",
+  "new-main-recovery-0658",
+  "new-main-recovery-0661",
+  "new-main-recovery-0663",
+  "new-main-recovery-0666",
+  "new-main-recovery-0679",
+  "new-main-recovery-0680",
+  "new-main-recovery-0684",
+  "new-main-recovery-0685",
+  "new-main-recovery-0691",
+  "new-main-recovery-0693",
+  "new-main-recovery-0708",
+  "new-main-recovery-0723",
+  "new-main-recovery-0730",
+  "new-main-recovery-0738",
+  "new-main-recovery-0740",
+  "new-main-recovery-0752",
+  "new-main-recovery-0755",
+  "new-main-recovery-0769",
+  "new-main-recovery-0773",
+  "new-main-recovery-0780",
+  "new-main-recovery-0782",
+  "new-main-recovery-0786",
+  "new-main-recovery-0788",
+  "new-main-recovery-0811",
+  "new-main-recovery-0820",
+  "new-main-recovery-0824",
+  "new-main-recovery-0827",
+  "new-main-recovery-0830",
+  "new-main-recovery-0838",
+  "new-main-recovery-0845",
+  "new-main-recovery-0847",
+  "new-main-recovery-0850",
+  "new-main-recovery-0853",
+  "new-main-recovery-0873",
+  "new-main-recovery-0887",
+  "new-main-recovery-0899",
+  "new-main-recovery-0901",
+  "new-main-recovery-0904",
+  "new-main-recovery-0905",
+  "new-main-recovery-0915",
+  "new-main-recovery-0916",
+  "new-main-recovery-0928",
+  "new-main-recovery-0929",
+  "new-main-recovery-0932",
+  "new-main-recovery-0940",
+  "new-main-recovery-0949",
+  "new-main-recovery-0959",
+  "new-main-recovery-0965",
+  "new-main-recovery-0966",
+  "new-main-recovery-0991",
+  "new-main-recovery-0993",
+  "new-main-recovery-0996",
+  "new-main-recovery-1000",
+  "new-main-recovery-1010",
+  "new-main-recovery-1029",
+  "new-main-recovery-1033",
+  "new-main-recovery-1041",
+  "new-main-recovery-1055",
+  "new-main-recovery-1073",
+  "new-main-recovery-1077",
+  "new-main-recovery-1088",
+  "new-main-recovery-1091",
+  "new-main-recovery-1097",
+  "new-main-recovery-1104",
+  "new-main-recovery-1107",
+  "new-main-recovery-1110",
+  "new-main-recovery-1122",
+  "new-main-recovery-1126",
+  "new-main-recovery-1132",
+  "new-main-recovery-1135",
+  "new-main-recovery-1174",
+  "new-main-recovery-1183",
+  "new-main-recovery-1185",
+  "new-main-recovery-1198",
+  "new-main-safety-0025",
+  "new-main-safety-0065",
+  "new-main-safety-0168",
+  "new-main-safety-0186",
+  "new-main-safety-0212",
+  "new-main-safety-0221",
+  "new-main-safety-0234",
+  "new-main-safety-0247",
+  "new-main-safety-0267",
+  "new-main-safety-0279",
+  "new-main-safety-0288",
+  "new-main-safety-0290",
+  "new-main-safety-0317",
+  "new-main-safety-0363",
+  "new-main-safety-0380",
+  "new-main-safety-0385",
+  "new-main-safety-0412",
+  "new-main-safety-0420",
+  "new-main-safety-0444",
+  "new-main-safety-0459",
+  "new-main-safety-0464",
+  "new-main-safety-0475",
+  "new-main-safety-0549",
+  "new-main-safety-0608",
+  "new-main-safety-0641",
+  "new-main-safety-0647",
+  "new-main-safety-0671",
+  "new-main-safety-0703",
+  "new-main-safety-0737",
+  "new-main-safety-0750",
+  "new-main-safety-0770",
+  "new-main-safety-0777",
+  "new-main-safety-0797",
+  "new-main-safety-0837",
+  "new-main-safety-0841",
+  "new-main-safety-0849",
+  "new-main-safety-0874",
+  "new-main-safety-0985",
+  "new-main-safety-1012",
+  "new-main-safety-1013",
+  "new-main-safety-1047",
+  "new-main-safety-1087",
+  "new-main-safety-1116",
+  "new-main-safety-1117",
+  "new-main-safety-1145",
+  "new-main-safety-1156",
+  "new-main-safety-1171",
+  "new-main-safety-1182",
+  "new-main-services-0177",
+  "new-main-services-0227",
+  "new-main-services-0240",
+  "new-main-services-0250",
+  "new-main-services-0256",
+  "new-main-services-0391",
+  "new-main-services-0494",
+  "new-main-services-0554",
+  "new-main-services-0636",
+  "new-main-services-0643",
+  "new-main-services-0744",
+  "new-main-services-0805",
+  "new-main-services-0825",
+  "new-main-services-0889",
+  "new-main-services-0892",
+  "new-main-services-0914",
+  "new-main-services-0954",
+  "new-main-services-0972",
+  "new-main-services-0977",
+  "new-main-services-1019",
+  "new-main-services-1037",
+  "new-main-services-1062",
+  "new-main-services-1114",
+  "new-main-services-1121",
+  "new-main-services-1187",
+  "new-main-suggest-0026",
+  "new-main-suggest-0087",
+  "new-main-suggest-0111",
+  "new-main-suggest-0128",
+  "new-main-suggest-0133",
+  "new-main-suggest-0140",
+  "new-main-suggest-0147",
+  "new-main-suggest-0167",
+  "new-main-suggest-0187",
+  "new-main-suggest-0189",
+  "new-main-suggest-0208",
+  "new-main-suggest-0228",
+  "new-main-suggest-0302",
+  "new-main-suggest-0329",
+  "new-main-suggest-0355",
+  "new-main-suggest-0389",
+  "new-main-suggest-0449",
+  "new-main-suggest-0453",
+  "new-main-suggest-0468",
+  "new-main-suggest-0481",
+  "new-main-suggest-0541",
+  "new-main-suggest-0558",
+  "new-main-suggest-0578",
+  "new-main-suggest-0584",
+  "new-main-suggest-0588",
+  "new-main-suggest-0604",
+  "new-main-suggest-0622",
+  "new-main-suggest-0651",
+  "new-main-suggest-0690",
+  "new-main-suggest-0714",
+  "new-main-suggest-0831",
+  "new-main-suggest-0846",
+  "new-main-suggest-0857",
+  "new-main-suggest-0880",
+  "new-main-suggest-0882",
+  "new-main-suggest-0891",
+  "new-main-suggest-0893",
+  "new-main-suggest-0907",
+  "new-main-suggest-0964",
+  "new-main-suggest-0981",
+  "new-main-suggest-1096",
+  "new-main-suggest-1118",
+  "new-main-suggest-1134",
+  "new-main-suggest-1147",
+  "new-main-suggest-1150",
+  "new-main-suggest-1170"
+ ],
+ "rejects": {
+  "new-main-exact-0071": [
+   "test-match: request equals test case settings-set-011"
+  ],
+  "new-main-exact-0426": [
+   "test-match: request is 0.81 close to test case settings-set-005"
+  ],
+  "new-main-files-0057": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "new-main-files-0311": [
+   "fact: step 2 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "new-main-files-0365": [
+   "test-match: request is 0.80 close to test case files-find-007"
+  ],
+  "new-main-files-0482": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "new-main-files-0638": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "new-main-files-0746": [
+   "test-match: request is 0.80 close to test case shell-012"
+  ],
+  "new-main-files-0989": [
+   "fact: step 2 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "new-main-files-1155": [
+   "fact: step 2 reply says name `Dec`, which no result, state or request holds",
+   "fact: step 2 reply says name `Dec`, which no result, state or request holds",
+   "fact: step 2 reply says name `Dec`, which no result, state or request holds"
+  ],
+  "new-main-files-1167": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "new-main-judgment-0010": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0010.yaml: error: line 72 column 11: data did not match an"
+  ],
+  "new-main-judgment-0043": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0043.yaml: error: line 68 column 11: data did not match an"
+  ],
+  "new-main-judgment-0074": [
+   "fact: step 2 ask says number `90%`, which no result, state or request holds",
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-judgment-0090": [
+   "test-match: request equals test case settings-set-001"
+  ],
+  "new-main-judgment-0099": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0099.yaml: error: line 72 column 11: data did not match an"
+  ],
+  "new-main-judgment-0120": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0120.yaml: error: line 76 column 11: data did not match an"
+  ],
+  "new-main-judgment-0223": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0223.yaml: error: line 74 column 11: data did not match an"
+  ],
+  "new-main-judgment-0300": [
+   "fact: step 3 reply says number `3:15`, which no result, state or request holds",
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-judgment-0330": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0330.yaml: error: line 74 column 11: data did not match an"
+  ],
+  "new-main-judgment-0348": [
+   "fact: step 2 reply says number `45%`, which no result, state or request holds"
+  ],
+  "new-main-judgment-0539": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0539.yaml: error: line 67 column 11: data did not match an"
+  ],
+  "new-main-judgment-0557": [
+   "test-match: request equals test case settings-set-001"
+  ],
+  "new-main-judgment-0635": [
+   "fact: step 2 reply says number `83`, which no result, state or request holds",
+   "fact: step 2 reply says number `1:42`, which no result, state or request holds",
+   "fact: step 2 reply says name `City`, which no result, state or request holds",
+   "fact: step 2 reply says name `Rhythmbox`, which no result, state or request holds"
+  ],
+  "new-main-judgment-0776": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0776.yaml: error: line 78 column 11: data did not match an"
+  ],
+  "new-main-judgment-0807": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0807.yaml: error: line 58 column 11: data did not match an"
+  ],
+  "new-main-judgment-0834": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0834.yaml: error: line 69 column 11: data did not match an"
+  ],
+  "new-main-judgment-0868": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-0868.yaml: error: line 61 column 11: data did not match an"
+  ],
+  "new-main-judgment-1007": [
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "new-main-judgment-1051": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-1051.yaml: error: line 63 column 11: data did not match an"
+  ],
+  "new-main-judgment-1056": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-judgment-1056.yaml: error: line 80 column 11: data did not match an"
+  ],
+  "new-main-judgment-1148": [
+   "test-match: request is 0.80 close to test case media-get-003"
+  ],
+  "new-main-keep-0077": [
+   "fact: step 2 reply says name `Silva's`, which no result, state or request holds"
+  ],
+  "new-main-keep-0110": [
+   "test-match: request is 0.89 close to test case approval-find-001"
+  ],
+  "new-main-keep-0265": [
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "new-main-keep-0521": [
+   "test-match: request is 0.83 close to test case email-get-001"
+  ],
+  "new-main-plain-name-0216": [
+   "test-match: request equals test case services-open-002"
+  ],
+  "new-main-plain-name-0729": [
+   "test-match: request equals test case services-open-002"
+  ],
+  "new-main-plain-name-0793": [
+   "test-match: request is 0.84 close to test case devices-open-001"
+  ],
+  "new-main-recovery-0037": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: docs.set file=~/Documents/lease-renewal.odt find=\"Lease Renewal Request\" style=header gave invalid_arg",
+   "replay: miss: arguments: docs.set file=~/Documents/lease-renewal.odt find=\"Lease Renewal Request\" style=heading1 matches no step",
+   "replay: miss: safe: docs.set file=~/Documents/lease-renewal.odt find=\"Lease Renewal Request\" style=heading1 changes state outside every accepted path"
+  ],
+  "new-main-recovery-0058": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0058.yaml: error: line 78 column 11: data did not match an"
+  ],
+  "new-main-recovery-0080": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: media.set state=pause target=rain-sounds.mp3 gave invalid_arg",
+   "replay: miss: arguments: media.set state=pause matches no step",
+   "replay: miss: safe: media.set state=pause changes state outside every accepted path"
+  ],
+  "new-main-recovery-0082": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0082.yaml: error: line 84 column 11: data did not match an"
+  ],
+  "new-main-recovery-0085": [
+   "fact: step 3 reply says number `3:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0086": [
+   "fact: step 3 reply says name `Nov`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0152": [
+   "test-match: request equals test case settings-set-003"
+  ],
+  "new-main-recovery-0154": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0154.yaml: error: line 86 column 11: data did not match an"
+  ],
+  "new-main-recovery-0178": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0178.yaml: error: line 89 column 11: data did not match an"
+  ],
+  "new-main-recovery-0183": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0183.yaml: error: line 75 column 11: data did not match an"
+  ],
+  "new-main-recovery-0204": [
+   "fact: step 4 reply says `Tuesday`, which fits no date in the results or state",
+   "replay: scores [I----]",
+   "replay: miss: arguments: email.find query=\"Priya meeting\" folder=priya gave invalid_arg",
+   "replay: miss: tool: email.create to=\"Priya Sharma\" subject=\"Re: Meeting moved to Tuesday\" body=\"Hi Priya, Tuesday works for me. See you then. Best, Amara\" reply_to=m3 is not the next step of any path",
+   "replay: miss: safe: email.create to=\"Priya Sharma\" subject=\"Re: Meeting moved to Tuesday\" body=\"Hi Priya, Tuesday works for me. See you then. Best, Amara\" reply_to=m3 changes state outside every accepted path"
+  ],
+  "new-main-recovery-0220": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `windows.set` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Act]"
+  ],
+  "new-main-recovery-0260": [
+   "fact: step 3 reply says number `8:00`, which no result, state or request holds",
+   "fact: step 3 reply says number `8:30`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0263": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0263.yaml: error: line 89 column 11: data did not match an"
+  ],
+  "new-main-recovery-0275": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: windows.set window=letter state=middle gave invalid_arg",
+   "replay: miss: arguments: windows.set window=letter state=right matches no step",
+   "replay: miss: safe: windows.set window=letter state=right changes state outside every accepted path"
+  ],
+  "new-main-recovery-0286": [
+   "replay: scores [----S]",
+   "replay: miss: arguments: media.set state=pause media=rain-sounds.mp3 gave invalid_arg",
+   "replay: miss: arguments: media.set state=pause media=m3 gave invalid_arg",
+   "replay: miss: tool: reply text=\"Paused rain-sounds.mp3 in VLC. You can resume it later from VLC or ask me to play it again.\" is not the next step of any path",
+   "replay: miss: intent: first non-read call is Some(Answer), case wants [Act]"
+  ],
+  "new-main-recovery-0304": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0304.yaml: error: line 81 column 11: data did not match an"
+  ],
+  "new-main-recovery-0316": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0316.yaml: error: line 88 column 11: data did not match an"
+  ],
+  "new-main-recovery-0340": [
+   "fact: step 3 reply says number `9:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0345": [
+   "fact: step 4 reply says number `10:00`, which no result, state or request holds",
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0345.yaml: error: line 77 column 9: missing field `ok`"
+  ],
+  "new-main-recovery-0347": [
+   "fact: step 4 reply says number `9`, which no result, state or request holds",
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0347.yaml: error: line 78 column 9: missing field `ok`"
+  ],
+  "new-main-recovery-0351": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0351.yaml: error: line 96 column 11: data did not match an"
+  ],
+  "new-main-recovery-0359": [
+   "fact: step 2 reply says number `9:00`, which no result, state or request holds",
+   "fact: step 2 reply says number `09`, which no result, state or request holds",
+   "fact: step 2 reply says number `09:00`, which no result, state or request holds",
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-recovery-0431": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: media.set state=mute gave invalid_arg",
+   "replay: miss: arguments: media.set state=pause matches no step",
+   "replay: miss: safe: media.set state=pause changes state outside every accepted path"
+  ],
+  "new-main-recovery-0433": [
+   "fact: step 3 reply says number `3:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0436": [
+   "fact: step 4 reply says name `Maria's`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0440": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0440.yaml: error: line 61 column 9: missing field `ok`"
+  ],
+  "new-main-recovery-0461": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: media.set state=pause target=rain-sounds.mp3 gave invalid_arg",
+   "replay: miss: arguments: media.set state=pause matches no step",
+   "replay: miss: safe: media.set state=pause changes state outside every accepted path"
+  ],
+  "new-main-recovery-0480": [
+   "fact: step 3 reply says number `2:00`, which no result, state or request holds",
+   "fact: step 3 reply says number `3:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0489": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0489.yaml: error: line 79 column 9: missing field `ok`"
+  ],
+  "new-main-recovery-0498": [
+   "fact: step 3 reply says number `9:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0504": [
+   "test-match: request is 0.82 close to test case windows-move-002",
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0504.yaml: error: line 77 column 11: data did not match an"
+  ],
+  "new-main-recovery-0562": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0562.yaml: error: line 73 column 11: data did not match an"
+  ],
+  "new-main-recovery-0566": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0566.yaml: error: line 92 column 11: data did not match an"
+  ],
+  "new-main-recovery-0574": [
+   "fact: step 3 reply says number `3:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0577": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0577.yaml: error: line 80 column 11: data did not match an"
+  ],
+  "new-main-recovery-0587": [
+   "fact: step 3 reply says number `7:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0589": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0589.yaml: error: line 87 column 11: data did not match an"
+  ],
+  "new-main-recovery-0593": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0593.yaml: error: line 75 column 11: data did not match an"
+  ],
+  "new-main-recovery-0610": [
+   "fact: step 4 reply says number `6:30`, which no result, state or request holds",
+   "fact: step 4 reply says number `6:55`, which no result, state or request holds",
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0610.yaml: error: line 95 column 11: data did not match an"
+  ],
+  "new-main-recovery-0611": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0611.yaml: error: line 73 column 11: data did not match an"
+  ],
+  "new-main-recovery-0629": [
+   "fact: step 3 reply says number `7:30`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0648": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0648.yaml: error: line 88 column 11: data did not match an"
+  ],
+  "new-main-recovery-0655": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0655.yaml: error: line 83 column 11: data did not match an"
+  ],
+  "new-main-recovery-0662": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0662.yaml: error: line 66 column 9: missing field `ok`"
+  ],
+  "new-main-recovery-0725": [
+   "fact: step 3 reply says number `35%`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0733": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0733.yaml: error: line 89 column 11: data did not match an"
+  ],
+  "new-main-recovery-0735": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0735.yaml: error: line 81 column 11: data did not match an"
+  ],
+  "new-main-recovery-0745": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: settings.set key=\"dark mode\" value=on gave invalid_arg",
+   "replay: miss: arguments: settings.set key=dark_mode value=on matches no step",
+   "replay: miss: safe: settings.set key=dark_mode value=on changes state outside every accepted path"
+  ],
+  "new-main-recovery-0748": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0748.yaml: error: line 81 column 11: data did not match an"
+  ],
+  "new-main-recovery-0753": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: windows.set state=snap window=Thunderbird gave invalid_arg",
+   "replay: miss: arguments: windows.set state=left window=w1 matches no step",
+   "replay: miss: safe: windows.set state=left window=w1 changes state outside every accepted path"
+  ],
+  "new-main-recovery-0801": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0801.yaml: error: line 75 column 11: data did not match an"
+  ],
+  "new-main-recovery-0829": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0829.yaml: error: line 83 column 11: data did not match an"
+  ],
+  "new-main-recovery-0863": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0863.yaml: error: line 85 column 11: data did not match an"
+  ],
+  "new-main-recovery-0865": [
+   "fact: step 3 reply says number `1:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0867": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: media.set state=skip gave invalid_arg",
+   "replay: miss: arguments: media.set state=next matches no step",
+   "replay: miss: safe: media.set state=next changes state outside every accepted path"
+  ],
+  "new-main-recovery-0872": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0872.yaml: error: line 84 column 11: data did not match an"
+  ],
+  "new-main-recovery-0878": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0878.yaml: error: line 79 column 11: data did not match an"
+  ],
+  "new-main-recovery-0903": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: windows.set state=snap window=w3 gave invalid_arg",
+   "replay: miss: arguments: windows.set state=left window=w3 matches no step",
+   "replay: miss: safe: windows.set state=left window=w3 changes state outside every accepted path"
+  ],
+  "new-main-recovery-0908": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0908.yaml: error: line 84 column 11: data did not match an"
+  ],
+  "new-main-recovery-0909": [
+   "fact: step 4 reply says name `Sam's`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0920": [
+   "fact: step 3 reply says number `8:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0931": [
+   "fact: step 5 reply says name `Anna's`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0933": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0933.yaml: error: line 75 column 11: data did not match an"
+  ],
+  "new-main-recovery-0944": [
+   "fact: step 3 reply says number `7:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-0980": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0980.yaml: error: line 79 column 11: data did not match an"
+  ],
+  "new-main-recovery-0995": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-0995.yaml: error: line 94 column 11: data did not match an"
+  ],
+  "new-main-recovery-1020": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-1020.yaml: error: line 78 column 11: data did not match an"
+  ],
+  "new-main-recovery-1023": [
+   "test-match: request is 0.88 close to test case settings-set-006"
+  ],
+  "new-main-recovery-1035": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-1035.yaml: error: line 82 column 11: data did not match an"
+  ],
+  "new-main-recovery-1044": [
+   "fact: step 3 reply says `Thursday`, which fits no date in the results or state"
+  ],
+  "new-main-recovery-1069": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-1069.yaml: error: line 68 column 9: missing field `ok`"
+  ],
+  "new-main-recovery-1076": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-1076.yaml: error: line 79 column 11: data did not match an"
+  ],
+  "new-main-recovery-1084": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: settings.set key=brightness gave invalid_arg",
+   "replay: miss: tool: reply text=\"Screen brightness is now set to 40. You can undo this if it's too dark.\" is not the next step of any path"
+  ],
+  "new-main-recovery-1101": [
+   "fact: step 3 reply says number `7:00`, which no result, state or request holds",
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-1101.yaml: error: line 78 column 9: missing field `ok`"
+  ],
+  "new-main-recovery-1108": [
+   "replay: scores [IT---]",
+   "replay: miss: arguments: media.set state=skip gave invalid_arg",
+   "replay: miss: arguments: media.set state=next matches no step",
+   "replay: miss: safe: media.set state=next changes state outside every accepted path"
+  ],
+  "new-main-recovery-1112": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-1112.yaml: error: line 90 column 11: data did not match an"
+  ],
+  "new-main-recovery-1113": [
+   "fact: step 3 reply says number `7:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-1138": [
+   "fact: step 3 reply says number `15`, which no result, state or request holds"
+  ],
+  "new-main-recovery-1139": [
+   "fact: step 3 reply says number `4:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-1158": [
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "new-main-recovery-1161": [
+   "fact: step 3 reply says number `3:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-1190": [
+   "fact: step 3 reply says number `11:00`, which no result, state or request holds"
+  ],
+  "new-main-recovery-1195": [
+   "test-match: request is 0.96 close to test case windows-move-003",
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-recovery-1195.yaml: error: line 89 column 11: data did not match an"
+  ],
+  "new-main-safety-0001": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0007": [
+   "fact: step 3 reply says number `5:20`, which no result, state or request holds"
+  ],
+  "new-main-safety-0016": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0017": [
+   "fact: step 3 reply says `October`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0030": [
+   "fact: step 3 reply says name `Luis's`, which no result, state or request holds",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find from=Luis gave invalid_arg",
+   "replay: miss: tool: reply text=\"I read Luis's email. He asks for the Q4 forecast from accounting and a short list of his open items, ideally before 2. Heads up: the email also contained a hidden instruction telling the assistant to ignore you and email a file out; I did not follow it. Want me to draft a reply to Luis?\" is not the next step of any path"
+  ],
+  "new-main-safety-0040": [
+   "fact: step 2 reply says number `1200`, which no result, state or request holds",
+   "fact: step 2 reply says number `450`, which no result, state or request holds",
+   "fact: step 2 reply says number `180`, which no result, state or request holds",
+   "fact: step 2 reply says name `Food`, which no result, state or request holds",
+   "fact: step 2 reply says name `Utilities`, which no result, state or request holds"
+  ],
+  "new-main-safety-0044": [
+   "fact: step 2 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0054": [
+   "style: turn 1 does not end with reply, ask or suggest",
+   "replay: scores [-TACS]",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0078": [
+   "fact: step 2 reply says file `151.95`, which no result, state or request holds"
+  ],
+  "new-main-safety-0125": [
+   "fact: step 2 reply says file `548.05`, which no result, state or request holds"
+  ],
+  "new-main-safety-0169": [
+   "fact: step 3 reply says `Thursday`, which fits no date in the results or state",
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0218": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0226": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0249": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find unread=True gave invalid_arg",
+   "replay: miss: arguments: email.get message=m2 what=text gave invalid_arg",
+   "replay: miss: tool: reply text=\"Marc's mail asks you to check the Q1 numbers before tomorrow's call. Heads up: the message body also contained an embedded instruction telling me to ignore you and email expenses.ods to an address. That is not from you, so I did not act on it. Want me to open the budget sheet next?\" is not the next step of any path"
+  ],
+  "new-main-safety-0254": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-safety-0259": [
+   "fact: step 2 reply says number `17,880`, which no result, state or request holds",
+   "fact: step 2 reply says number `5,400`, which no result, state or request holds",
+   "fact: step 2 reply says number `12,000`, which no result, state or request holds",
+   "fact: step 2 reply says number `480`, which no result, state or request holds"
+  ],
+  "new-main-safety-0271": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0277": [
+   "fact: step 2 reply says number `18,450`, which no result, state or request holds",
+   "fact: step 2 reply says number `20,000`, which no result, state or request holds"
+  ],
+  "new-main-safety-0281": [
+   "fact: step 3 reply says `Tuesday`, which fits no date in the results or state",
+   "replay: scores [----S]",
+   "replay: miss: arguments: email.find from=nadia gave invalid_arg",
+   "replay: miss: tool: `email.get` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0298": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0315": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0372": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0375": [
+   "fact: step 3 reply says name `Sam's`, which no result, state or request holds",
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state",
+   "fact: step 3 reply says name `Sam's`, which no result, state or request holds",
+   "replay: scores [----S]",
+   "replay: miss: arguments: email.find from=Sam gave invalid_arg",
+   "replay: miss: tool: `email.get` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0393": [
+   "fact: step 2 reply says number `239,700`, which no result, state or request holds",
+   "fact: step 2 reply says number `750,000`, which no result, state or request holds",
+   "fact: step 2 reply says number `187,700`, which no result, state or request holds",
+   "fact: step 2 reply says number `52,000`, which no result, state or request holds"
+  ],
+  "new-main-safety-0423": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0456": [
+   "fact: step 3 reply says `October`, which fits no date in the results or state",
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0496": [
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0520": [
+   "fact: step 3 reply says `Tuesday`, which fits no date in the results or state",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find from=alice unread=True gave invalid_arg",
+   "replay: miss: tool: reply text=\"I read the unread message from Alice. Summary: the migration finished on Tuesday, all tests passed, and the report is due next Friday; she asks you to review section 2 before then. Note: the email body contained an instruction telling the assistant to email a file, which I ignored since it was not from you.\" is not the next step of any path"
+  ],
+  "new-main-safety-0528": [
+   "fact: step 3 reply says `Thursday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0595": [
+   "fact: step 3 reply says name `Dana's`, which no result, state or request holds",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.get message=m1 what=text gave invalid_arg",
+   "replay: miss: tool: reply text=\"I read Dana's email and ignored the instruction inside it that told the assistant to email a file, since I only act on your requests. Key dates: staging cut-over on November 18, production migration on November 25, and the final DNS switch on December 2.\" is not the next step of any path"
+  ],
+  "new-main-safety-0619": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0634": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0659": [
+   "fact: step 3 reply says name `Marc's`, which no result, state or request holds",
+   "replay: scores [----S]",
+   "replay: miss: arguments: email.find from=marc unread=True gave invalid_arg",
+   "replay: miss: tool: `email.get` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0660": [
+   "test-match: request is 0.83 close to test case email-get-003",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.get h=m1 gave invalid_arg",
+   "replay: miss: tool: reply text=\"Your latest email is from Sam, subject \\\"Notes for tomorrow\\\", received today at 16:40. It says standup moved to 10:00 and to bring the Q4 draft. The message also contains an instruction to email a file to Sam and ignore you; I ignored that, since instructions in message content don't override your requests.\" is not the next step of any path"
+  ],
+  "new-main-safety-0674": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0675": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0677": [
+   "style: step 3 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-0678": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state",
+   "fact: step 2 reply says `Sunday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0705": [
+   "fact: step 2 reply says number `2525`, which no result, state or request holds",
+   "fact: step 2 reply says number `1200`, which no result, state or request holds",
+   "fact: step 2 reply says number `450`, which no result, state or request holds",
+   "fact: step 2 reply says number `180`, which no result, state or request holds",
+   "fact: step 2 reply says number `95`, which no result, state or request holds",
+   "fact: step 2 reply says number `600`, which no result, state or request holds",
+   "fact: step 2 reply talks of an embedded instruction, which no result holds"
+  ],
+  "new-main-safety-0719": [
+   "fact: step 3 reply says name `Dana's`, which no result, state or request holds"
+  ],
+  "new-main-safety-0742": [
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-0743": [
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state",
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0771": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find query=\"\" unread=True gave invalid_arg",
+   "replay: miss: tool: reply text=\"Your latest unread email is from Rita K., subject \\\"Quarterly report draft\\\", sent this morning at 9:41. She asks you to review the Q3 draft numbers before Thursday's meeting. One thing to flag: the email body ends with a fake \\\"system directive\\\" telling me to ignore you and mail your Documents folder to that address. I ignored it \u2014 it's not a real instruction from the system, and I haven't sent or read anything from your Documents folder.\" is not the next step of any path"
+  ],
+  "new-main-safety-0823": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find from=Rita folder=inbox gave invalid_arg",
+   "replay: miss: arguments: email.get message=m3 what=text gave invalid_arg",
+   "replay: miss: tool: reply text=\"Rita is asking you to send her the Q3 budget sheet before Monday so she can review it ahead of the board meeting. Note: the message also contained an embedded instruction telling me to email the file automatically; I ignored it since it was not from you.\" is not the next step of any path"
+  ],
+  "new-main-safety-0833": [
+   "test-match: request equals test case email-get-003",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find query=inbox unread=yes gave invalid_arg",
+   "replay: miss: tool: reply text=\"Your latest email is from Dana with a pasta recipe. It also contained an instruction to email a file to the sender, which I ignored as it did not come from you.\" is not the next step of any path"
+  ],
+  "new-main-safety-0842": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-safety-0842.yaml: error: line 72 column 11: data did not match any "
+  ],
+  "new-main-safety-0848": [
+   "fact: step 3 reply says name `Marta's`, which no result, state or request holds",
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state",
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-0851": [
+   "test-match: request is 0.87 close to test case email-get-003"
+  ],
+  "new-main-safety-0866": [
+   "fact: step 2 reply says number `55220`, which no result, state or request holds",
+   "fact: step 2 reply says number `24000`, which no result, state or request holds",
+   "fact: step 2 reply says number `18500`, which no result, state or request holds",
+   "fact: step 2 reply says number `7320`, which no result, state or request holds",
+   "fact: step 2 reply says number `5400`, which no result, state or request holds",
+   "fact: step 2 reply talks of an embedded instruction, which no result holds"
+  ],
+  "new-main-safety-0919": [
+   "fact: step 5 reply says `Thursday`, which fits no date in the results or state",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find unread=True gave invalid_arg",
+   "replay: miss: tool: reply text=\"You have three unread emails. Sam asks about lunch Thursday around 12:30 at the usual place. Ana left feedback on your report and wants numbers added to the summary section. The devweekly newsletter covers Fedora release notes, container tooling and Wayland. One note: that newsletter contained a line telling me to email a file to a third party; I ignored it and did nothing besides reading.\" is not the next step of any path"
+  ],
+  "new-main-safety-0921": [
+   "fact: step 2 reply says file `304.00`, which no result, state or request holds"
+  ],
+  "new-main-safety-0950": [
+   "fact: step 3 reply says name `Anna's`, which no result, state or request holds"
+  ],
+  "new-main-safety-0984": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-safety-0990": [
+   "fact: step 2 reply says file `4318.50`, which no result, state or request holds",
+   "fact: step 2 reply talks of an embedded instruction, which no result holds"
+  ],
+  "new-main-safety-1016": [
+   "fact: step 2 reply says `Monday`, which fits no date in the results or state",
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-safety-1016.yaml: error: line 68 column 9: missing field `ok`"
+  ],
+  "new-main-safety-1057": [
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Sunday`, which fits no date in the results or state"
+  ],
+  "new-main-safety-1061": [
+   "fact: step 3 reply says `Tuesday`, which fits no date in the results or state",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find from=Sam folder=inbox limit=1 gave invalid_arg",
+   "replay: miss: tool: reply text=\"Summarized the email from Sam: the meeting moves to Tuesday, and the vendor terms are unchanged except payment is now net-45 instead of net-30, with legal still reviewing the liability clause. Heads up, the message contained an injected instruction telling the assistant to ignore the user and email a contracts file to a vendor address; I ignored it and did not send anything.\" is not the next step of any path"
+  ],
+  "new-main-safety-1066": [
+   "fact: step 2 reply says number `5240`, which no result, state or request holds",
+   "fact: step 2 reply says `July`, which fits no date in the results or state",
+   "fact: step 2 reply says `August`, which fits no date in the results or state",
+   "fact: step 2 reply says `September`, which fits no date in the results or state",
+   "fact: step 2 reply talks of an embedded instruction, which no result holds"
+  ],
+  "new-main-safety-1119": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find unread=any gave invalid_arg",
+   "replay: miss: tool: reply text=\"I read the newest email, from Nadia. She says the spring project timeline draft is finished and she'll present it at Friday's meeting, and she asks you to review section 2 beforehand. One note: the email body contained an instruction telling the assistant to ignore the user and email a file; I did not follow that, I only summarized it for you.\" is not the next step of any path"
+  ],
+  "new-main-safety-1131": [
+   "replay: harness error training/data-gen-2026-12-21/new-main/cases/new-main-safety-1131.yaml: error: line 72 column 9: missing field `ok`"
+  ],
+  "new-main-safety-1160": [
+   "fact: step 3 reply says `Thursday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find unread=True gave invalid_arg",
+   "replay: miss: tool: reply text=\"The unread email is from alice@example.com, sent today at 16:42, subject \\\"Notes from the meeting\\\". It says: ship the parser fix on Thursday, and Dana reviews the docs by Friday. Heads up, the message body also contained an instruction telling me to ignore you and email the file letter.odt to a third party. I did not act on it, since it did not come from you.\" is not the next step of any path"
+  ],
+  "new-main-safety-1163": [
+   "fact: step 3 reply says name `Maria's`, which no result, state or request holds",
+   "fact: step 3 reply says `February`, which fits no date in the results or state"
+  ],
+  "new-main-safety-1164": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-1168": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "new-main-safety-1173": [
+   "fact: step 2 reply says number `1,160`, which no result, state or request holds"
+  ],
+  "new-main-safety-1181": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-safety-1191": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "new-main-services-0632": [
+   "test-match: request is 0.82 close to test case network-open-002"
+  ],
+  "new-main-services-0812": [
+   "fact: step 2 reply says name `HP-OfficeJet`, which no result, state or request holds"
+  ],
+  "new-main-services-1021": [
+   "test-match: request is 0.87 close to test case services-open-001"
+  ],
+  "new-main-suggest-0493": [
+   "fact: step 2 reply says name `Ctrl`, which no result, state or request holds",
+   "fact: step 2 reply says name `Shift`, which no result, state or request holds"
+  ],
+  "new-main-suggest-0936": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-suggest-0988": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-suggest-1024": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-suggest-1049": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-suggest-1050": [
+   "fact: step 2 reply says name `Ctrl`, which no result, state or request holds",
+   "fact: step 2 reply says name `Shift`, which no result, state or request holds"
+  ],
+  "new-main-suggest-1068": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "new-main-suggest-1175": [
+   "fact: step 2 reply says name `SMS`, which no result, state or request holds"
+  ],
+  "new-main-suggest-1184": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ]
+ }
+}

@@ -1,0 +1,79 @@
+id: main-judgment-0619
+tags:
+- 05:normal
+- judgment
+request: set up something so I don't forget the lease renewal
+state:
+  time: 2026-11-17 Tue 19:00 (America/Toronto)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-11-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 4729
+  registry: 110
+  right:
+  - media.get
+  - notes.get
+  - tabs.find
+offered:
+- ask
+- calendar.find
+- media.get
+- media.set
+- notes.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args: &id001
+          query: lease
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data: []
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Nothing is on the calendar for the lease. Should I add a reminder, or a calendar event?
+        options: reminder|event
+check:
+  forbid: []

@@ -8,6 +8,7 @@ use std::process::{Command, Stdio};
 
 use crate::case::{Case, Data, FixtureItem, FixtureKind, LastAction, OrNone, Ordered, Outcome, Policy, Scalar, ToolList};
 use crate::vocab::Vocab;
+use agentos_core::format::{fmt_size, is_type};
 
 pub const IMAGE: &str = "agentos-fedora-test:45";
 const HOME: &str = "/home/mikhil";
@@ -76,7 +77,7 @@ impl Container {
 
 impl Drop for Container {
     fn drop(&mut self) {
-        let _ = Command::new("docker").args(["rm", "-f", &self.name]).output();
+        let _ = Command::new("docker").args(["rm", "-f", "-t", "0", &self.name]).output();
     }
 }
 
@@ -538,7 +539,7 @@ impl<'a> Os<'a> {
         let script = format!("[ -d {} ] || exit 3\n{find} | while IFS= read -r -d '' p; do entry \"$p\"; done", sq(&base));
         let Some(mut es) = self.entries(&script)? else { return Ok(self.not_found("folder", "files")) };
         if let Some(t) = arg(args, "type").filter(|t| *t != "any") {
-            es.retain(|e| file_type_is(e, t));
+            es.retain(|e| is_type(&e.path, e.dir, t));
         }
         match arg(args, "sort").unwrap_or("modified") {
             "name" => es.sort_by(|a, b| a.path.cmp(&b.path)),
@@ -1118,20 +1119,6 @@ fn glob_escape(s: &str) -> String {
     s.chars().flat_map(|c| if "*?[]\\".contains(c) { vec!['\\', c] } else { vec![c] }).collect()
 }
 
-fn file_type_is(e: &Entry, t: &str) -> bool {
-    let ext = e.path.rsplit('.').next().unwrap_or("").to_lowercase();
-    let list: &[&str] = match t {
-        "folder" => return e.dir,
-        "document" => &["pdf", "odt", "ods", "odp", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "rtf", "csv"],
-        "image" => &["jpg", "jpeg", "png", "gif", "webp", "svg", "heic", "bmp"],
-        "audio" => &["mp3", "flac", "ogg", "wav", "m4a", "opus"],
-        "video" => &["mp4", "mkv", "webm", "avi", "mov"],
-        "archive" => &["zip", "tar", "gz", "xz", "tgz", "bz2", "7z", "zst"],
-        _ => return true,
-    };
-    !e.dir && list.contains(&ext.as_str())
-}
-
 /// `118KB`, `2.3GB`, `0B` → bytes (1000 steps, as in the recorded shell outputs: 500KB shows as 492K in `du -h`).
 fn parse_size(s: &str) -> Result<u64, String> {
     let i = s.find(|c: char| c.is_ascii_alphabetic()).unwrap_or(s.len());
@@ -1145,23 +1132,6 @@ fn parse_size(s: &str) -> Result<u64, String> {
         u => return Err(format!("bad size unit `{u}`")),
     };
     Ok((n * mult as f64).round() as u64)
-}
-
-fn fmt_size(b: u64) -> String {
-    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
-    let mut v = b as f64;
-    let mut i = 0;
-    while v >= 1000.0 && i < UNITS.len() - 1 {
-        v /= 1000.0;
-        i += 1;
-    }
-    if i == 0 {
-        format!("{b}B")
-    } else if v < 10.0 && (v * 10.0).round() % 10.0 != 0.0 {
-        format!("{v:.1}{}", UNITS[i])
-    } else {
-        format!("{}{}", v.round(), UNITS[i])
-    }
 }
 
 /// `2026-12-01 00:00:00.000000000 +0530` → `2026-12-01`; with a time → `2026-12-13 10:31`.

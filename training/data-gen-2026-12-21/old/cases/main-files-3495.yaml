@@ -1,0 +1,87 @@
+id: main-files-3495
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: unpack meeting-minutes.zip in my downloads folder
+state:
+  time: 2026-11-18 Wed 16:47 (Europe/Warsaw)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 2235
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- email.find
+- files.extract
+- files.find
+- files.move
+- files.open
+- network.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/meeting-minutes.zip
+  modified: 2026-11-14 09:16
+  type: archive
+  members:
+  - meeting-minutes/part-1.txt
+  - meeting-minutes/part-2.txt
+  - meeting-minutes/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: meeting
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/meeting-minutes.zip
+          type: file
+          size: 722B
+          modified: 2026-11-14 09:16
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/meeting-minutes/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I unpacked meeting-minutes.zip and the 3 files are now in ~/Downloads/meeting-minutes/.
+check:
+  forbid: []

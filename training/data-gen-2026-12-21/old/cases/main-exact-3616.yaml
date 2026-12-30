@@ -1,0 +1,81 @@
+id: main-exact-3616
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 12:30 to call Kenji
+state:
+  time: 2027-01-04 Mon 11:47 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9562
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- files.find
+- notifications.create
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Kenji
+          due: 2027-01-05 12:30
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow at 12:30 to call Kenji.
+check:
+  forbid: []

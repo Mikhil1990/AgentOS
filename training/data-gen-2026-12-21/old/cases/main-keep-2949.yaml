@@ -1,0 +1,73 @@
+id: main-keep-2949
+tags:
+- 05:normal
+- keep
+request: save my thesis draft as a pdf too please
+state:
+  time: 2027-01-28 Thu 14:47 (Europe/Warsaw)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Writer
+    title: thesis-draft.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2027-01-28 14:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: thesis-draft.odt
+retriever:
+  run: normal
+  seed: 8216
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/thesis-draft.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I saved a PDF copy of your thesis draft as thesis-draft.pdf in your Documents folder. The original document is untouched.
+check:
+  forbid: []

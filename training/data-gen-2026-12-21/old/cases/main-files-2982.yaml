@@ -1,0 +1,77 @@
+id: main-files-2982
+tags:
+- 05:normal
+- files
+request: unzip invoice-0412.zip from my downloads
+state:
+  time: 2027-01-17 Sun 18:20 (Asia/Kolkata)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/invoice-0412.zip
+    modified: 2027-01-09 16:24
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 5809
+  registry: 110
+offered:
+- ask
+- files.edit
+- files.extract
+- files.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/invoice-0412.zip
+  modified: 2027-01-09 16:24
+  type: archive
+  members:
+  - invoice-0412/part-1.txt
+  - invoice-0412/part-2.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 2 files to ~/Downloads/invoice-0412/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I unpacked invoice-0412.zip. The 2 files are now in ~/Downloads/invoice-0412/.
+check:
+  forbid: []

@@ -1,0 +1,77 @@
+id: main-suggest-3751
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make all the text in my letter bigger, it's hard to read
+state:
+  time: 2026-12-25 Fri 13:00 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2026-12-25 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3599
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - tabs.set
+offered:
+- ask
+- docs.set
+- email.create
+- email.send
+- print.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: change font size text larger
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can change the font size in a document. I can make text bold, italic or a heading in Writer if that would help, or you can adjust it yourself in the letter window.
+check:
+  forbid: []

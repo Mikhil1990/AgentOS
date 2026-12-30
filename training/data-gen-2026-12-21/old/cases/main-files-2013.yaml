@@ -1,0 +1,79 @@
+id: main-files-2013
+tags:
+- 05:normal
+- files
+request: rename meeting-minutes.ods to meeting-minutes-final.ods in Documents
+state:
+  time: 2026-12-13 Sun 19:20 (Asia/Kolkata)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2026-12-01 10:48
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2506
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.delete
+- files.edit
+- files.move
+- files.open
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/meeting-minutes.ods
+  modified: 2026-12-01 10:48
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-12-01 18:31
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/meeting-minutes-final.ods
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/meeting-minutes-final.ods
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your file is now called meeting-minutes-final.ods in Documents.
+check:
+  forbid: []

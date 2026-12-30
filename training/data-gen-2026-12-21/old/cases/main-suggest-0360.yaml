@@ -1,0 +1,73 @@
+id: main-suggest-0360
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Ana from here?
+state:
+  time: 2027-01-27 Wed 22:55 (Europe/Lisbon)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1957
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - tabs.find
+  - tabs.set
+offered:
+- ask
+- email.create
+- email.get
+- files.find
+- files.open
+- power.set
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool for sending texts or messages, so I can't text Ana from here. I could draft an email to her instead if you'd like.
+check:
+  forbid: []

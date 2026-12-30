@@ -1,0 +1,81 @@
+id: main-web-prog-0704
+tags:
+- 05:normal
+- web_prog
+request: take me to the hacker news tab
+state:
+  time: 2027-01-12 Tue 18:20 (Asia/Tokyo)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 9693
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- files.open
+- notes.find
+- printers.find
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Hacker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Hacker News
+          url: https://news.ycombinator.com/
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Hacker News tab in Firefox is now in front.
+check:
+  forbid: []

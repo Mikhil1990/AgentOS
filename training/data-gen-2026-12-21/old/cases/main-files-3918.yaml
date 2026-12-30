@@ -1,0 +1,78 @@
+id: main-files-3918
+tags:
+- 05:normal
+- files
+request: copy the q1-report.txt from my desktop into the Backup folder
+state:
+  time: 2027-02-10 Wed 12:05 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/q1-report.txt
+    modified: 2027-02-04 12:43
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 7752
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.copy
+- files.edit
+- files.open
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/q1-report.txt
+  modified: 2027-02-04 12:43
+  size: 18KB
+- path: ~/Backup/
+  modified: 2027-01-23 12:16
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Backup/q1-report.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied q1-report.txt from your Desktop into ~/Backup/.
+check:
+  forbid: []

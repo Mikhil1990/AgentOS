@@ -1,0 +1,73 @@
+id: top-judgment-0660
+tags:
+- 05:normal
+- judgment
+request: Could you turn it down a bit? I'm about to hop on a call.
+state:
+  time: 2027-01-18 Mon 15:20 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 1309
+  registry: 110
+  right:
+  - calendar.delete
+  - email.find
+  - reminders.find
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- email.find
+- email.send
+- files.find
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Sure — do you want the volume lowered or the brightness dimmed?
+        options: volume|brightness
+check:
+  forbid: []

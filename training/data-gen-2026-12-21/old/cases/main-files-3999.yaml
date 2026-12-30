@@ -1,0 +1,102 @@
+id: main-files-3999
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: move my packing list from Downloads into the old folder on my Desktop
+state:
+  time: 2026-12-16 Wed 14:31 (Australia/Sydney)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9008
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- files.compress
+- files.copy
+- files.delete
+- files.edit
+- files.find
+- files.move
+- notes.find
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/packing-list.odt
+  modified: 2026-12-08 16:48
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-11-30 11:54
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: packing
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/packing-list.odt
+          type: file
+          size: 18KB
+          modified: 2026-12-08 16:48
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Desktop/old/packing-list.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I moved packing-list.odt from your Downloads folder to ~/Desktop/old/. You can undo this if it wasn't what you wanted.
+check:
+  forbid: []

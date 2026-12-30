@@ -1,0 +1,101 @@
+id: main-office-2058
+tags:
+- 05:normal
+- sheets
+request: add the cost total at the bottom of my q1 report
+state:
+  time: 2027-01-25 Mon 17:00 (Africa/Nairobi)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Calc
+    title: q1-report.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.ods
+    modified: 2027-01-25 17:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: q1-report.ods
+retriever:
+  run: normal
+  seed: 4344
+  registry: 110
+offered:
+- apps.get
+- ask
+- calendar.find
+- contacts.get
+- context.get
+- files.open
+- notes.set
+- reply
+- services.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 212
+        - row: 3
+          A: Travel 2
+          B: 298
+        - row: 4
+          A: Gym 3
+          B: 98
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 608
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a SUM formula in cell B5 of q1-report.ods, under the last row, and it shows a total of 608 for the Cost column.
+check:
+  forbid: []

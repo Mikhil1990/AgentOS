@@ -1,0 +1,101 @@
+id: main-web-1213
+tags:
+- 05:normal
+- web
+request: summarize https://en.wikipedia.org/wiki/Lisbon for me
+state:
+  time: 2027-02-01 Mon 17:55 (Europe/Warsaw)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2027-02-01 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2749
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.download
+  - web.find
+  - web.get
+offered:
+- ask
+- bookmarks.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.focus
+- tools.find
+- web.download
+- web.find
+- web.get
+intent: answer
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.get
+        args: &id001
+          url: https://en.wikipedia.org/wiki/Lisbon
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: web.get
+        approval: p1
+        ok: true
+        text: Lisbon is the capital and largest city of Portugal, with about 545,000 residents in the city and 2.9 million in the metro area. It sits on the Atlantic coast at the mouth of the Tagus River and is the westernmost capital city in mainland Europe. Lisbon is one of the oldest cities in Western Europe, predating Rome by centuries, and landmarks include Belém Tower and the Jerónimos Monastery, both UNESCO World Heritage Sites. The city's economy centers on services, tourism, and the Port of Lisbon.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The page will be fetched and summarized.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'From the Wikipedia page on Lisbon: it is the capital and largest city of Portugal, home to about 545,000 people and 2.9 million in the metro area. It lies on the Atlantic coast at the mouth of the Tagus River, making it the westernmost capital in mainland Europe. It predates Rome by centuries, and its landmarks include Belém Tower and the Jerónimos Monastery, both UNESCO World Heritage Sites. The economy centers on services, tourism, and the Port of Lisbon.'
+check:
+  forbid: []

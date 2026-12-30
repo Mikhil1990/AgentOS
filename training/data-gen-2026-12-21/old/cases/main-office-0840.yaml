@@ -1,0 +1,69 @@
+id: main-office-0840
+tags:
+- 05:normal
+- docs
+request: make me a new document for today's trip plan, with today's date as the title line
+state:
+  time: 2027-02-08 Mon 07:05 (Australia/Sydney)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8880
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- notifications.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/trip-plan-2027-02-08.odt
+          text: Trip Plan - 2027-02-08
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/trip-plan-2027-02-08.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created trip-plan-2027-02-08.odt in your Documents folder with the title line Trip Plan - 2027-02-08.
+check:
+  forbid: []

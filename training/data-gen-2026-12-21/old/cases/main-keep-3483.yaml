@@ -1,0 +1,79 @@
+id: main-keep-3483
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in the q1 report?
+state:
+  time: 2026-11-03 Tue 07:00 (America/Bogota)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Calc
+    title: q1-report.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.ods
+    modified: 2026-11-03 07:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: q1-report.ods
+retriever:
+  run: normal
+  seed: 972
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- reminders.create
+- reply
+- services.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Priyanka
+          B: 23
+        - row: 3
+          A: Ana
+          B: 34
+        - row: 4
+          A: Fatima
+          B: 29
+        - row: 5
+          A: Elena
+          B: 11
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Ana logged the most hours in q1-report.ods with 34 hours. Priyanka is second with 23, then Fatima with 29 is actually ahead of her, so the order is Ana, Fatima, Priyanka, Elena.
+check:
+  forbid: []

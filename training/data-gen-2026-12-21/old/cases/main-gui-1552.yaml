@@ -1,0 +1,101 @@
+id: main-gui-1552
+tags:
+- 05:normal
+- gui
+request: type Episode 4 intro into the name field in the audacity dialog
+state:
+  time: 2026-11-04 Wed 16:55 (Asia/Kolkata)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Audacity
+    title: Label Track
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: Label Track
+retriever:
+  run: normal
+  seed: 7218
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.get
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- media.get
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+- windows.get
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Name
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: Episode 4 intro
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll type Episode 4 intro into the Name field of the Audacity dialog. It needs your OK before I do anything, so let me know if that's fine.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Episode 4 intro is now in the Name field. You can press OK whenever you're ready.
+check:
+  forbid: []

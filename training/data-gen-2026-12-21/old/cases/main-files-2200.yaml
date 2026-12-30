@@ -1,0 +1,90 @@
+id: main-files-2200
+tags:
+- 05:normal
+- files
+request: zip up my tax-summary folder on the desktop please
+state:
+  time: 2026-12-10 Thu 18:47 (Asia/Kolkata)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/tax-summary/
+    modified: 2026-11-22 13:42
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 7517
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.compress
+- files.copy
+- files.create
+- files.find
+- files.open
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/tax-summary/
+  modified: 2026-12-02 16:08
+  type: folder
+- path: ~/Desktop/tax-summary/notes.txt
+  modified: 2026-11-23 08:45
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/tax-summary.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/tax-summary.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the tax-summary folder on your Desktop is packed into tax-summary.zip in the same place.
+check:
+  forbid: []

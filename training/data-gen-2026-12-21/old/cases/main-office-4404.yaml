@@ -1,0 +1,100 @@
+id: main-office-4404
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my meeting-minutes sheet
+state:
+  time: 2027-01-10 Sun 20:47 (Europe/Warsaw)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Calc
+    title: meeting-minutes.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2027-01-10 20:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: meeting-minutes.ods
+retriever:
+  run: normal
+  seed: 4853
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.get
+- files.get
+- notes.get
+- notes.set
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Food 1
+          B: 155
+        - row: 3
+          A: Gym 2
+          B: 101
+        - row: 4
+          A: Travel 3
+          B: 293
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 549
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula under the last row, so B5 now shows 549. The file is saved with undo available if you want to revert it.
+check:
+  forbid: []

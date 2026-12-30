@@ -1,0 +1,86 @@
+id: main-keep-0827
+tags:
+- 05:normal
+- keep
+request: hey what are you waiting for right now?
+state:
+  time: 2027-01-05 Tue 15:31 (Europe/Warsaw)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: services.open
+    detail: docker
+    asked: '15:31'
+  last_actions:
+  - t: '15:31'
+    who: agent
+    action: services.open
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 1319
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- ask
+- context.find
+- devices.find
+- files.find
+- reply
+- services.find
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- trash.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.find
+        args:
+          status: pending
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: services.open
+          detail: docker
+          asked: '15:31'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'There''s one pending request from 15:31: opening the docker service. I didn''t want to start it without your OK, so that''s what I''m waiting for.'
+check:
+  forbid: []

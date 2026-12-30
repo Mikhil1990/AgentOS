@@ -1,0 +1,87 @@
+id: top-plain-name-1174
+tags:
+- 05:normal
+- disks
+request: My photo drive won't let me unplug it without a warning. Can you safely close the photo drive for me?
+state:
+  time: 2026-12-04 Fri 14:40 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5349
+  registry: 110
+offered:
+- apps.close
+- ask
+- devices.close
+- disks.close
+- disks.find
+- disks.open
+- reminders.close
+- reminders.create
+- reply
+- services.close
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Samsung T7 1TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the photo drive (Samsung T7 1TB) is unmounted and it's safe to remove it now.
+check:
+  forbid: []

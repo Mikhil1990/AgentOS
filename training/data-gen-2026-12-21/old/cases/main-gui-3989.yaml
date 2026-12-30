@@ -1,0 +1,78 @@
+id: main-gui-3989
+tags:
+- 05:normal
+- gui
+request: press ctrl+shift+e in gimp
+state:
+  time: 2026-11-15 Sun 18:31 (America/Chicago)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 9628
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+shift+e
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+shift+e to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'm going to send the key combination ctrl+shift+e to the GIMP window, which should trigger that shortcut there. I'll wait for your OK before doing it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, ctrl+shift+e was sent to GIMP. The shortcut should have taken effect in your photo-edit.xcf window.
+check:
+  forbid: []

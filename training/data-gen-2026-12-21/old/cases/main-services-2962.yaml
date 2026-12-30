@@ -1,0 +1,92 @@
+id: main-services-2962
+tags:
+- 05:normal
+- disks
+request: safely eject my photo drive
+state:
+  time: 2026-12-25 Fri 15:55 (America/Toronto)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3874
+  registry: 110
+offered:
+- apps.close
+- ask
+- devices.close
+- disks.close
+- disks.find
+- disks.open
+- processes.close
+- reminders.close
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Samsung T7 1TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the photo drive is unmounted and it's safe to remove it now.
+check:
+  forbid: []

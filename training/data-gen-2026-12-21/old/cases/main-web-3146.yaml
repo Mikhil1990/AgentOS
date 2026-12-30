@@ -1,0 +1,88 @@
+id: main-web-3146
+tags:
+- 05:normal
+- web
+request: open the async book for me
+state:
+  time: 2027-01-10 Sun 07:31 (Europe/Warsaw)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1204
+  registry: 110
+  right:
+  - tabs.find
+  - tabs.focus
+  - web.download
+  - web.find
+  - web.open
+offered:
+- ask
+- calendar.find
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.download
+- web.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://rust-lang.github.io/async-book/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened page in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Async Book is open in Firefox, next to your Rust book tab.
+check:
+  forbid: []

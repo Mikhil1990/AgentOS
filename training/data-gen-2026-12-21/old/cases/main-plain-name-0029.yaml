@@ -1,0 +1,90 @@
+id: main-plain-name-0029
+tags:
+- 05:normal
+- apps
+request: can you install Krita for me
+state:
+  time: 2026-11-22 Sun 19:47 (America/Toronto)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4443
+  registry: 110
+offered:
+- apps.install
+- apps.open
+- ask
+- email.find
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.install
+        approval: p1
+        ok: true
+        changed: installed Krita
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll install Krita from the app store for you. It's waiting for your OK before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Krita is now installed. You can open it whenever you like.
+check:
+  forbid: []

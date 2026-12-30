@@ -1,0 +1,73 @@
+id: main-office-0629
+tags:
+- 05:normal
+- docs
+request: please replace Berlin with Hamburg in my lease renewal document
+state:
+  time: 2026-12-03 Thu 22:55 (Asia/Kolkata)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-12-03 22:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 6774
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced Berlin with Hamburg in your lease-renewal.odt. The document was open, so you can check it right away.
+check:
+  forbid: []

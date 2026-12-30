@@ -1,0 +1,71 @@
+id: top-judgment-0018
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: I'd like it if notifications were silenced for the evening.
+state:
+  time: 2027-02-11 Thu 22:00 (Europe/Berlin)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1951
+  registry: 110
+  right:
+  - calendar.find
+  - notes.find
+  - notes.get
+  - settings.set
+  - windows.find
+offered:
+- ask
+- calendar.find
+- email.find
+- notes.find
+- notes.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: do_not_disturb
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: do not disturb turned on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Do not disturb is now on, so notifications are silenced for the evening. I can turn it back off whenever you like.
+check:
+  forbid: []

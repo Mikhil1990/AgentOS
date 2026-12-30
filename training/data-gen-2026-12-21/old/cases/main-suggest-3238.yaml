@@ -1,0 +1,78 @@
+id: main-suggest-3238
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Mike to say I'll be late
+state:
+  time: 2027-01-05 Tue 10:00 (Africa/Nairobi)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-01-05 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 6748
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - tabs.find
+offered:
+- apps.close
+- apps.get
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- email.create
+- email.find
+- notifications.find
+- print.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tabs.close
+- tabs.find
+- tools.find
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this query
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: There is no tool here that can send SMS or text messages. I can draft an email to Mike instead, if you tell me his address and what to say.
+check:
+  forbid: []

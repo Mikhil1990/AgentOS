@@ -1,0 +1,80 @@
+id: main-web-prog-1978
+tags:
+- 05:normal
+- web_prog
+request: switch to my train times tab
+state:
+  time: 2027-01-15 Fri 12:47 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 5292
+  registry: 110
+offered:
+- ask
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- trash.find
+- undo.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Train times tab is now in front. It was already open in your Firefox window.
+check:
+  forbid: []

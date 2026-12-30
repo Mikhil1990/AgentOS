@@ -1,0 +1,92 @@
+id: main-files-0148
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: move packing-list.ods from my Desktop into the Backup folder
+state:
+  time: 2027-01-06 Wed 17:31 (America/Bogota)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 2437
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- context.find
+- email.find
+- files.compress
+- files.copy
+- files.delete
+- files.edit
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/packing-list.ods
+  modified: 2026-12-31 11:35
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-12-27 12:17
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: packing
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/packing-list.ods
+          type: file
+          size: 18KB
+          modified: 2026-12-31 11:35
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Backup/packing-list.ods
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I moved packing-list.ods from your Desktop to ~/Backup. You can undo it if that wasn't right.
+check:
+  forbid: []

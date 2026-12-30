@@ -1,0 +1,67 @@
+id: main-exact-3740
+tags:
+- 05:normal
+- calendar
+request: add dentist to my calendar this sunday at 9 in the morning
+state:
+  time: 2027-01-28 Thu 17:00 (Asia/Tokyo)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 2921
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- email.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2027-01-31 09:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2027-01-31 09:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added Dentist to your calendar for Sunday, January 31 at 9:00. You can undo it if that's not right.
+check:
+  forbid: []

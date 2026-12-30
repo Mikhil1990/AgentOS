@@ -1,0 +1,89 @@
+id: main-suggest-2051
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: how do I make the text on my screen bigger
+state:
+  time: 2026-12-26 Sat 16:31 (Europe/Warsaw)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-12-26 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1785
+  registry: 110
+  right:
+  - settings.find
+  - settings.set
+  - tabs.find
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.find
+- files.open
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+- web.download
+- web.find
+- web.open
+- windows.set
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text larger
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: No tool here changes the screen text size. You already have the Settings window open on the Display page, where you can adjust the screen resolution or scaling to make everything look bigger.
+check:
+  forbid: []

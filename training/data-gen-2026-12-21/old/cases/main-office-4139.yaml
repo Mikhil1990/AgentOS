@@ -1,0 +1,82 @@
+id: main-office-4139
+tags:
+- 05:normal
+- docs
+request: replace 2025 with 2026 in my meeting minutes doc
+state:
+  time: 2026-11-25 Wed 15:31 (America/Bogota)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Writer
+    title: meeting-minutes.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2026-11-25 15:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: meeting-minutes.odt
+retriever:
+  run: normal
+  seed: 6463
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.edit
+- files.find
+- files.open
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I changed 2025 to 2026 in your meeting-minutes.odt. It was already open in Writer, so you can check it there.
+check:
+  forbid: []

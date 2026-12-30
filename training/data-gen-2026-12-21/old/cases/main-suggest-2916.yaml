@@ -1,0 +1,73 @@
+id: main-suggest-2916
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text bigger on my screen, my eyes are struggling
+state:
+  time: 2026-11-04 Wed 07:05 (Australia/Sydney)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2026-11-04 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6020
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - settings.set
+  - tabs.find
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size accessibility
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this, try the Display settings manually
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that changes text size. You already have Settings open on Display — the Text Size slider there will make everything bigger.
+check:
+  forbid: []

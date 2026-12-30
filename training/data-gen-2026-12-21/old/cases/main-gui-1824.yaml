@@ -1,0 +1,87 @@
+id: main-gui-1824
+tags:
+- 05:normal
+- gui
+request: press ctrl+z in audacity
+state:
+  time: 2026-12-07 Mon 07:20 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 6096
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+z to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can send the key combination ctrl+z to the Audacity window with your podcast project, which will undo your last edit there. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I pressed ctrl+z in Audacity, so the last edit in podcast-ep3.aup3 has been undone.
+check:
+  forbid: []

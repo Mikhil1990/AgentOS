@@ -1,0 +1,84 @@
+id: main-files-0067
+tags:
+- 05:normal
+- files
+request: how big is packing-list.pdf?
+state:
+  time: 2027-02-17 Wed 11:40 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.pdf
+    modified: 2027-02-06 09:22
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7672
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- files.compress
+- files.find
+- files.get
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/packing-list.pdf
+  modified: 2027-02-06 09:22
+  size: 23MB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.get
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/packing-list.pdf
+          type: file
+          size: 23MB
+          modified: 2027-02-06 09:22
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your packing-list.pdf in Documents is 23 MB. It was last modified on February 6, 2027 at 09:22.
+check:
+  forbid: []

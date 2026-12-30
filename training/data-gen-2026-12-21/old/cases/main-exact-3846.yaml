@@ -1,0 +1,70 @@
+id: main-exact-3846
+tags:
+- 05:normal
+- notes
+request: make a note titled Bike lock and in the note put Piranesi, The Overstory
+state:
+  time: 2027-02-14 Sun 07:12 (Africa/Nairobi)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 1924
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- email.create
+- files.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Bike lock
+          text: Piranesi, The Overstory
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Bike lock"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note titled Bike lock with the text Piranesi, The Overstory.
+check:
+  forbid: []

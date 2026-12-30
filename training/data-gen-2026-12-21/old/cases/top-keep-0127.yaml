@@ -1,0 +1,79 @@
+id: top-keep-0127
+tags:
+- 05:normal
+- keep
+request: I'd like the Rust book - Ownership tab to be pinned
+state:
+  time: 2026-11-05 Thu 18:20 (America/Bogota)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 1017
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- logs.find
+- network.find
+- reply
+- services.find
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: pin
+      backend: sim
+      result:
+        ok: true
+        changed: pinned b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Rust book - Ownership tab is now pinned in Firefox.
+check:
+  forbid: []

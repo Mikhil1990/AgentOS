@@ -1,0 +1,75 @@
+id: main-office-1982
+tags:
+- 05:normal
+- docs
+request: make the word Summary in my lease renewal document a heading
+state:
+  time: 2026-11-03 Tue 08:31 (Asia/Tokyo)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Writer
+    title: lease-renewal.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2026-11-03 08:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: lease-renewal.odt
+retriever:
+  run: normal
+  seed: 4224
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.set
+- docs.write
+- files.open
+- media.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Summary
+          style: heading1
+      backend: sim
+      result:
+        ok: true
+        changed: set heading1 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Summary in lease-renewal.odt is now styled as heading 1. You can undo it if it doesn't look right.
+check:
+  forbid: []

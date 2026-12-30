@@ -1,0 +1,78 @@
+id: main-files-4284
+tags:
+- 05:normal
+- files
+request: copy the workshop agenda from my desktop into the backup folder
+state:
+  time: 2026-11-14 Sat 14:20 (Australia/Sydney)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/workshop-agenda.txt
+    modified: 2026-10-27 18:09
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 733
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.compress
+- files.copy
+- files.create
+- files.extract
+- files.find
+- files.open
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/workshop-agenda.txt
+  modified: 2026-10-27 18:09
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-11-14 11:55
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Backup/workshop-agenda.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, workshop-agenda.txt is now copied into ~/Backup/.
+check:
+  forbid: []

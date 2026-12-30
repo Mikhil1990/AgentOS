@@ -1,0 +1,99 @@
+id: main-office-3905
+tags:
+- 05:normal
+- sheets
+request: add the total of the cost column under the last row in my tax-summary sheet
+state:
+  time: 2026-11-03 Tue 21:31 (America/Chicago)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Calc
+    title: tax-summary.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.ods
+    modified: 2026-11-03 21:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: tax-summary.ods
+retriever:
+  run: normal
+  seed: 6458
+  registry: 110
+offered:
+- ask
+- context.get
+- email.find
+- media.get
+- reminders.create
+- reply
+- screen.get
+- services.get
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Phone 1
+          B: 247
+        - row: 3
+          A: Books 2
+          B: 217
+        - row: 4
+          A: Rent 3
+          B: 245
+        - row: 5
+          A: Power 4
+          B: 357
+        - row: 6
+          A: Rent 5
+          B: 338
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B7
+          value: =SUM(B2:B6)
+      backend: sim
+      result:
+        ok: true
+        changed: set B7 in f1; it shows 1404
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B7, right under the last row, and it shows 1404. Let me know if you want it moved or formatted.
+check:
+  forbid: []

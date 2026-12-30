@@ -1,0 +1,99 @@
+id: main-files-1218
+tags:
+- 05:normal
+- files
+request: delete garden-notes.ods from my Documents
+state:
+  time: 2026-12-24 Thu 10:40 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.ods
+    modified: 2026-12-21 10:42
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5068
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.delete
+- calendar.find
+- files.copy
+- files.create
+- files.delete
+- files.edit
+- files.find
+- files.move
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Documents/garden-notes.ods
+  modified: 2026-12-21 10:42
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Documents/garden-notes.ods to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can move garden-notes.ods in your Documents folder to the trash. It stays recoverable from there in case you change your mind. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, garden-notes.ods is now in the trash. Let me know if you want it restored.
+check:
+  forbid: []

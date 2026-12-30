@@ -1,0 +1,88 @@
+id: main-files-0520
+tags:
+- 05:normal
+- files
+request: make a text file called q1-report.txt in Documents with the line Bring the HDMI cable.
+state:
+  time: 2026-11-10 Tue 22:47 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9870
+  registry: 110
+offered:
+- ask
+- docs.write
+- email.find
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- files.open
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-11-04 12:49
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/q1-report.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/q1-report.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created q1-report.txt in your Documents folder with the text "Bring the HDMI cable."
+check:
+  forbid: []

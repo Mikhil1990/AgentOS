@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I'll look at your Pictures folder and show you the photos.\"}"}, "id": "jNgrdCFX9SiuSV9qsUaYMWgO2jMG3xiP"}]}

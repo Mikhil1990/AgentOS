@@ -1,0 +1,74 @@
+id: main-files-2040
+tags:
+- 05:normal
+- files
+request: make me a new folder called packing-list in Documents
+state:
+  time: 2026-11-10 Tue 11:00 (Europe/Berlin)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2675
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- files.copy
+- files.create
+- files.edit
+- files.extract
+- files.get
+- files.open
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Documents/packing-list/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Documents/packing-list/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder packing-list in your Documents folder.
+check:
+  forbid: []

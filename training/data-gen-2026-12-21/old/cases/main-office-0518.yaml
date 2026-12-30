@@ -1,0 +1,64 @@
+id: main-office-0518
+tags:
+- 05:normal
+- docs
+request: make me a new document for my packing list with today's date in the title
+state:
+  time: 2026-12-01 Tue 22:40 (Australia/Sydney)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4393
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- docs.create
+- docs.edit
+- docs.set
+- email.find
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/packing-list-2026-12-01.odt
+          text: Packing List - 2026-12-01
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/packing-list-2026-12-01.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a new document at ~/Documents/packing-list-2026-12-01.odt. It starts with the title line "Packing List - 2026-12-01" with today's date.
+check:
+  forbid: []

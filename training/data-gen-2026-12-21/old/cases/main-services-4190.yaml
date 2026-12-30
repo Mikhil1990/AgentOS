@@ -1,0 +1,101 @@
+id: main-services-4190
+tags:
+- 05:normal
+- services
+request: can you start the ssh server for me
+state:
+  time: 2027-02-17 Wed 07:20 (Australia/Sydney)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 747
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.open
+- email.find
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: ssh
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: sshd.service
+          state: stopped
+          enabled: 'yes'
+    - call:
+        action: services.open
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.open
+        approval: p1
+        ok: true
+        changed: started sshd.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll start the ssh server service so it runs in the background. This needs your OK before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The ssh server is now running. Let me know if you want to check its status.
+check:
+  forbid: []

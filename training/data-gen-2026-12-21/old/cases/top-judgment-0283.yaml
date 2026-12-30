@@ -1,0 +1,92 @@
+id: top-judgment-0283
+tags:
+- 05:normal
+- judgment
+request: whats playing rigth now in vlc?
+state:
+  time: 2027-01-19 Tue 19:55 (America/Bogota)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2027-01-19 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 6383
+  registry: 110
+  right:
+  - media.get
+  - notes.find
+  - notes.get
+  - windows.close
+offered:
+- ask
+- context.find
+- files.find
+- media.get
+- media.set
+- notes.find
+- notes.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: '12:34'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3, about 12 minutes and 34 seconds in.
+check:
+  forbid: []

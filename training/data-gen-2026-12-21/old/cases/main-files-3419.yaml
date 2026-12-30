@@ -1,0 +1,99 @@
+id: main-files-3419
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: in q1-report.txt in Documents, change the port from 5432 to 5433 please
+state:
+  time: 2026-12-28 Mon 19:47 (Europe/Lisbon)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3333
+  registry: 110
+offered:
+- ask
+- devices.find
+- files.compress
+- files.edit
+- files.find
+- files.move
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/q1-report.txt
+  modified: 2026-12-09 12:18
+  content: 'name = "q1-report"
+
+    port = 5432
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: q1
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/q1-report.txt
+          type: file
+          size: 44B
+          modified: 2026-12-09 12:18
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 5432
+          replace: port = 5433
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the port in your q1-report.txt is now 5433 instead of 5432. You can undo the change if needed.
+check:
+  forbid: []

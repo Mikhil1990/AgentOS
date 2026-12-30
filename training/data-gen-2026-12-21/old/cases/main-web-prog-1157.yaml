@@ -1,0 +1,75 @@
+id: main-web-prog-1157
+tags:
+- 05:normal
+- web_prog
+request: close the python pathlib docs tab
+state:
+  time: 2027-02-07 Sun 20:40 (America/Toronto)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 970
+  registry: 110
+offered:
+- ask
+- contacts.find
+- email.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- undo.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I closed the Python docs tab about pathlib. The Rust book tab is still open in Firefox.
+check:
+  forbid: []

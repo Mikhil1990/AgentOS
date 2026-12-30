@@ -1,0 +1,97 @@
+id: main-keep-2588
+tags:
+- 05:normal
+- keep
+request: reload the Rust book ownership page
+state:
+  time: 2026-12-11 Fri 13:00 (Africa/Nairobi)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 1085
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.find
+- disks.find
+- files.find
+- reply
+- services.find
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- trash.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: reload
+      backend: sim
+      result:
+        ok: true
+        changed: reloaded b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I've reloaded the Rust book Ownership tab in Firefox. The page should now be up to date.
+check:
+  forbid: []

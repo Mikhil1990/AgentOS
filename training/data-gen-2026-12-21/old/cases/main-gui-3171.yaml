@@ -1,0 +1,94 @@
+id: main-gui-3171
+tags:
+- 05:normal
+- gui
+request: press ctrl+s in gimp to save my work
+state:
+  time: 2026-12-18 Fri 09:31 (Asia/Tokyo)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 4704
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.find
+- email.find
+- files.compress
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+s
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+s to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can send ctrl+s to the GIMP window with photo-edit.xcf open, which will save your work. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, ctrl+s was sent to GIMP and photo-edit.xcf is saved.
+check:
+  forbid: []

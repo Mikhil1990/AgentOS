@@ -1,0 +1,85 @@
+id: top-services-1103
+tags:
+- 05:normal
+- power
+request: Could you restart the computer? I've installed some updates and they need a reboot to finish.
+state:
+  time: 2027-01-14 Thu 15:12 (Europe/Lisbon)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7563
+  registry: 110
+offered:
+- ask
+- docs.set
+- email.find
+- files.find
+- files.open
+- media.set
+- notes.set
+- power.set
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: reboot
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: reboot started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can restart the computer now so the updates can finish installing. I'll wait for your OK before doing it, since everything will close, including your open Writer document.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The reboot has started. Your letter in Writer will be waiting for you after the computer comes back up.
+check:
+  forbid: []

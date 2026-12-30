@@ -1,0 +1,72 @@
+id: top-keep-0777
+tags:
+- 05:normal
+- 03:pending
+- approval
+request: can you delete the old isos in my downloads folder?
+state:
+  time: 2026-11-16 Mon 08:55 (Europe/Berlin)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: files.delete
+    detail: ~/Downloads/old-isos/
+    asked: 08:55
+  last_actions:
+  - t: 08:55
+    who: agent
+    action: files.delete
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 7101
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You want to delete the folder ~/Downloads/old-isos/ with everything inside it. I've asked for confirmation and it's waiting for your OK.
+check:
+  forbid: []

@@ -1,0 +1,91 @@
+id: main-web-prog-0631
+tags:
+- 05:normal
+- web_prog
+request: close the Rust book - Ownership tab
+state:
+  time: 2027-02-16 Tue 09:47 (America/Bogota)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 1049
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.find
+- files.open
+- network.find
+- reply
+- services.close
+- services.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- undo.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I closed the Rust book - Ownership tab in Firefox.
+check:
+  forbid: []

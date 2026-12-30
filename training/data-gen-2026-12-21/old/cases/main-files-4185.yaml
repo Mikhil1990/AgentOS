@@ -1,0 +1,75 @@
+id: main-files-4185
+tags:
+- 05:normal
+- files
+request: unpack meeting-minutes.zip in my Downloads folder
+state:
+  time: 2026-12-16 Wed 17:12 (Europe/Lisbon)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/meeting-minutes.zip
+    modified: 2026-12-14 08:56
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 9642
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.edit
+- files.extract
+- files.find
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/meeting-minutes.zip
+  modified: 2026-12-14 08:56
+  type: archive
+  members:
+  - meeting-minutes/part-1.txt
+  - meeting-minutes/part-2.txt
+  - meeting-minutes/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/meeting-minutes/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the archive is unpacked. The 3 files are now in ~/Downloads/meeting-minutes/.
+check:
+  forbid: []

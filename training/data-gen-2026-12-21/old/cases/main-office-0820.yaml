@@ -1,0 +1,78 @@
+id: main-office-0820
+tags:
+- 05:normal
+- slides
+request: add a slide titled Timeline at the end of my q1 report
+state:
+  time: 2026-12-27 Sun 15:12 (Asia/Tokyo)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Impress
+    title: q1-report.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odp
+    modified: 2026-12-27 15:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: q1-report.odp
+retriever:
+  run: normal
+  seed: 5041
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- docs.create
+- email.create
+- files.find
+- files.open
+- notes.create
+- print.create
+- reminders.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Timeline
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Timeline at the end of q1-report.odp. It now has 4 slides.
+check:
+  forbid: []

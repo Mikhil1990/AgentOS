@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "apps.close", "arguments": "{\"app\":\"Firefox\"}"}, "id": "WQrB2TBz9vSC5Vo1q4n6fl5bbFYQqMnd"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"Firefox has been force quit and its window closed.\"}"}, "id": "TzDj74kcIbJJZMbPPXxqvjulHAZqZyPM"}]}

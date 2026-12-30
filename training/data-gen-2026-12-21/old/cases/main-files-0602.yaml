@@ -1,0 +1,85 @@
+id: main-files-0602
+tags:
+- 05:normal
+- files
+request: delete trip-plan.odt from my documents please
+state:
+  time: 2026-12-23 Wed 12:20 (America/Bogota)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2026-12-18 09:11
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1580
+  registry: 110
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- files.copy
+- files.delete
+- files.find
+- files.read
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Documents/trip-plan.odt
+  modified: 2026-12-18 09:11
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Documents/trip-plan.odt to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can move trip-plan.odt from your Documents folder to the trash. It stays in the trash and can be restored if you change your mind. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. trip-plan.odt is now in the trash. You can undo this or restore it from the trash if you need it back.
+check:
+  forbid: []

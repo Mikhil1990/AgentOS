@@ -1,0 +1,74 @@
+id: top-keep-0448
+tags:
+- 05:normal
+- keep
+request: screenshot of my full screen
+state:
+  time: 2027-02-05 Fri 22:12 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 5255
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- email.create
+- email.find
+- files.find
+- notes.create
+- notifications.create
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2027-02-05-2212.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I saved a screenshot of the whole screen as ~/Pictures/Screenshots/Screenshot-2027-02-05-2212.png.
+check:
+  forbid: []

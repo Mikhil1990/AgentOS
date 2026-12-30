@@ -1,0 +1,77 @@
+id: main-web-3709
+tags:
+- 05:normal
+- web
+request: look up the GNOME Human Interface Guidelines for me
+state:
+  time: 2027-02-07 Sun 08:40 (Europe/Berlin)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2027-02-07 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2835
+  registry: 110
+  right:
+  - tabs.find
+  - web.download
+  - web.find
+  - web.open
+offered:
+- ask
+- calendar.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+- web.download
+- web.find
+- web.open
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://developer.gnome.org/hig/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened GNOME Human Interface Guidelines in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened the GNOME Human Interface Guidelines in Firefox for you.
+check:
+  forbid: []

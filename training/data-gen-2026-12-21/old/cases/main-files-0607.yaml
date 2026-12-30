@@ -1,0 +1,98 @@
+id: main-files-0607
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: unzip cv-2026.zip in my downloads folder please
+state:
+  time: 2027-01-15 Fri 20:05 (Europe/Lisbon)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3076
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.create
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- files.open
+- notes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/cv-2026.zip
+  modified: 2027-01-09 09:28
+  type: archive
+  members:
+  - cv-2026/part-1.txt
+  - cv-2026/part-2.txt
+  - cv-2026/part-3.txt
+  - cv-2026/part-4.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: cv
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/cv-2026.zip
+          type: file
+          size: 822B
+          modified: 2027-01-09 09:28
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 4 files to ~/Downloads/cv-2026/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I unpacked cv-2026.zip from your Downloads folder, and the 4 files are now in ~/Downloads/cv-2026/.
+check:
+  forbid: []

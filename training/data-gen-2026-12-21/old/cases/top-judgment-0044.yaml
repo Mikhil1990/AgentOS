@@ -1,0 +1,93 @@
+id: top-judgment-0044
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you turn on do not disturb for me?
+state:
+  time: 2026-12-16 Wed 21:00 (Asia/Kolkata)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2026-12-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 5540
+  registry: 110
+  right:
+  - devices.find
+  - media.get
+  - notes.get
+  - settings.get
+offered:
+- apps.open
+- ask
+- devices.find
+- media.get
+- media.set
+- notes.create
+- notes.get
+- notes.set
+- reply
+- services.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: do_not_disturb
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: do not disturb is on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Do not disturb is now on. You can ask me to turn it off anytime.
+check:
+  forbid: []

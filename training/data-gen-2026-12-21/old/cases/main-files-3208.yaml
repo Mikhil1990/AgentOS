@@ -1,0 +1,101 @@
+id: main-files-3208
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: change the port in invoice-0412.toml in Downloads from 8080 to 8081
+state:
+  time: 2026-12-15 Tue 11:55 (America/Chicago)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 2505
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.create
+- files.edit
+- files.find
+- files.get
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/invoice-0412.toml
+  modified: 2026-12-05 10:19
+  content: 'name = "invoice-0412"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: invoice
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/invoice-0412.toml
+          type: file
+          size: 47B
+          modified: 2026-12-05 10:19
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I replaced port = 8080 with port = 8081 in ~/Downloads/invoice-0412.toml, so the port is now 8081.
+check:
+  forbid: []

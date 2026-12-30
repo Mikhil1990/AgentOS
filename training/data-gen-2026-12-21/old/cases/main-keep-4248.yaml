@@ -1,0 +1,76 @@
+id: main-keep-4248
+tags:
+- 05:normal
+- keep
+request: close the train times tab
+state:
+  time: 2027-02-12 Fri 20:12 (America/Bogota)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 123
+  registry: 110
+offered:
+- ask
+- email.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I closed the Train times tab in Firefox. The Weather Lisbon window is still open.
+check:
+  forbid: []

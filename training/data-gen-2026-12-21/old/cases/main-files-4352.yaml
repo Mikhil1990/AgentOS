@@ -1,0 +1,87 @@
+id: main-files-4352
+tags:
+- 05:normal
+- files
+request: zip my packing-list folder from Documents please
+state:
+  time: 2026-12-12 Sat 18:55 (Europe/Warsaw)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list/
+    modified: 2026-11-24 09:40
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 1399
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.create
+- files.extract
+- files.find
+- files.get
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/packing-list/
+  modified: 2026-12-08 12:54
+  type: folder
+- path: ~/Documents/packing-list/notes.txt
+  modified: 2026-11-26 19:39
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Documents/packing-list.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Documents/packing-list.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the packing-list folder into ~/Documents/packing-list.zip.
+check:
+  forbid: []

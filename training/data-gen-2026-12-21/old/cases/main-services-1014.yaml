@@ -1,0 +1,82 @@
+id: main-services-1014
+tags:
+- 05:normal
+- calendar
+request: cancel the lunch with jonas event
+state:
+  time: 2027-01-01 Fri 08:00 (Asia/Kolkata)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 726
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- printers.find
+- reply
+- services.find
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Lunch
+          since: '2027-01-01'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Lunch with Jonas
+          start: 2027-01-03 10:00
+          end: 2027-01-03 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Lunch with Jonas event on Sunday, January 3rd from 10:00 to 11:00 and deleted it from your calendar. You can undo it if that was a mistake.
+check:
+  forbid: []

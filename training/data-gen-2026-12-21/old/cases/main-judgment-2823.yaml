@@ -1,0 +1,67 @@
+id: main-judgment-2823
+tags:
+- 05:normal
+- judgment
+request: what do I have open right now?
+state:
+  time: 2026-11-09 Mon 11:05 (America/Chicago)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-11-09 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3125
+  registry: 110
+  right:
+  - devices.find
+  - notes.find
+  - settings.set
+  - tabs.find
+offered:
+- ask
+- devices.find
+- notes.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data: []
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: No browser tabs are open. The only window is Files showing your Home folder on workspace 3.
+check:
+  forbid: []

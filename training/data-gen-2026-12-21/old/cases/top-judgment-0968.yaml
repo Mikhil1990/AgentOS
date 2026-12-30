@@ -1,0 +1,94 @@
+id: top-judgment-0968
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: I'm listening to rain sounds while working, but VLC ended up on another workspace. Move that window to my current workspace and focus it.
+state:
+  time: 2027-01-19 Tue 08:55 (America/Bogota)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 7878
+  registry: 110
+  right:
+  - apps.find
+  - devices.find
+  - notes.get
+  - tabs.find
+offered:
+- apps.find
+- apps.install
+- apps.open
+- ask
+- calendar.find
+- context.get
+- devices.find
+- notes.find
+- notes.get
+- reminders.create
+- reply
+- services.find
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tools.find
+- windows.focus
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args: &id001
+          window: w2
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+    - call:
+        action: windows.focus
+        args: &id002
+          window: w2
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: focused rain-sounds.mp3 on workspace 3
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Brought the VLC window with rain-sounds.mp3 to this workspace and gave it focus. You can undo this if you want it back on workspace 2.
+check:
+  forbid: []

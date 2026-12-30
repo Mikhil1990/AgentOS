@@ -1,0 +1,95 @@
+id: top-plain-name-0464
+tags:
+- 05:normal
+- 03:no_match
+- apps
+request: My email app won't start when I click its icon, and I really need to check my messages. Can you open Thunderbird for me?
+state:
+  time: 2026-11-04 Wed 22:12 (America/Bogota)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8150
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- devices.find
+- email.find
+- files.open
+- network.find
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for app. Try apps.find with fewer words, or ask the user.
+    - call:
+        action: apps.find
+        args:
+          query: Thunderbird
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Thunderbird
+          state: installed
+          version: '23.3'
+    - call:
+        action: apps.open
+        args:
+          app: a1
+      backend: sim
+      result:
+        ok: true
+        changed: opened Thunderbird
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Thunderbird is now open. It was already installed, version 23.3, so I started it and brought it to the front.
+check:
+  forbid: []

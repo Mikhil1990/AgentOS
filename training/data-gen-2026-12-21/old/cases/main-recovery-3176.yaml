@@ -1,0 +1,100 @@
+id: main-recovery-3176
+tags:
+- 05:normal
+- recovery
+request: remind me to call the plumber tomorrow morning at 10
+state:
+  time: 2027-02-07 Sun 21:12 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-02-07 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 9996
+  registry: 110
+  right:
+  - bookmarks.create
+  - calendar.find
+  - email.create
+  - media.set
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- email.create
+- email.find
+- email.send
+- files.open
+- media.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- undo.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Call the plumber
+          due: tomorrow 10 in the morning
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: use due as YYYY-MM-DD HH:MM
+    - call:
+        action: reminders.create
+        args: &id002
+          text: Call the plumber
+          due: 2027-02-08 10:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a reminder to call the plumber for tomorrow, February 8, at 10:00.
+check:
+  forbid: []

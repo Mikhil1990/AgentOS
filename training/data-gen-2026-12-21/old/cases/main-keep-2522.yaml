@@ -1,0 +1,80 @@
+id: main-keep-2522
+tags:
+- 05:normal
+- keep
+request: save my packing list as a pdf too
+state:
+  time: 2027-01-08 Fri 11:05 (Europe/Warsaw)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Writer
+    title: packing-list.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-01-08 11:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: packing-list.odt
+retriever:
+  run: normal
+  seed: 5592
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/packing-list.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I saved a PDF copy next to the original, at ~/Documents/packing-list.pdf. The Writer document itself is unchanged.
+check:
+  forbid: []

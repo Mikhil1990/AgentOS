@@ -1,0 +1,69 @@
+id: main-office-2105
+tags:
+- 05:normal
+- slides
+request: add a slide called Timeline at the end of my invoice presentation
+state:
+  time: 2027-01-22 Fri 11:12 (Asia/Kolkata)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Impress
+    title: invoice-0412.odp
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odp
+    modified: 2027-01-22 11:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: invoice-0412.odp
+retriever:
+  run: normal
+  seed: 4081
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- notifications.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Timeline
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Timeline at the end of invoice-0412.odp. You can undo it if you want.
+check:
+  forbid: []

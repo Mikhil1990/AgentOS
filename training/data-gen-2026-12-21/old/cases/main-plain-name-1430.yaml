@@ -1,0 +1,107 @@
+id: main-plain-name-1430
+tags:
+- 05:normal
+- services
+request: please stop the ssh server
+state:
+  time: 2026-12-18 Fri 13:12 (Australia/Sydney)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 5063
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- calendar.find
+- devices.close
+- disks.close
+- email.find
+- processes.close
+- reminders.close
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.find
+        args:
+          query: ssh
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: sshd.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.close
+        approval: p1
+        ok: true
+        changed: stopped sshd.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can stop the ssh server service, which will disconnect anyone currently connected over SSH. I'll wait for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The ssh server has been stopped. You can undo this if you want it running again.
+check:
+  forbid: []

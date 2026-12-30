@@ -1,0 +1,83 @@
+id: top-keep-0602
+tags:
+- 05:normal
+- keep
+request: You asked me earlier to approve deleting something and it's still waiting. What exactly would that pending request delete if I say yes?
+state:
+  time: 2027-02-15 Mon 21:47 (Europe/Lisbon)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: files.delete
+    detail: ~/Downloads/old-isos/
+    asked: '21:47'
+  last_actions:
+  - t: '21:47'
+    who: agent
+    action: files.delete
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 2679
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- context.get
+- email.find
+- email.get
+- files.find
+- reply
+- settings.set
+- sheets.get
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: files.delete
+          detail: ~/Downloads/old-isos/
+          asked: '21:47'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The waiting request would delete the folder old-isos in your Downloads, including everything inside it. It has been waiting for your OK since 21:47 tonight.
+check:
+  forbid: []

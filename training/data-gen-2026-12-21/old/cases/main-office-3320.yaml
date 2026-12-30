@@ -1,0 +1,71 @@
+id: main-office-3320
+tags:
+- 05:normal
+- docs
+request: in my client brief, swap Berlin for Hamburg please
+state:
+  time: 2026-12-20 Sun 13:47 (America/Toronto)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Writer
+    title: client-brief.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-12-20 13:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: client-brief.odt
+retriever:
+  run: normal
+  seed: 336
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.set
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced Berlin with Hamburg in client-brief.odt. The undo is available if you want to revert it.
+check:
+  forbid: []

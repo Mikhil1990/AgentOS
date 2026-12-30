@@ -1,0 +1,88 @@
+id: main-judgment-1298
+tags:
+- 05:normal
+- judgment
+request: lower the volume a bit
+state:
+  time: 2026-11-08 Sun 22:40 (Europe/Warsaw)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8967
+  registry: 110
+  right:
+  - calendar.find
+  - email.find
+  - settings.get
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- email.create
+- email.find
+- reminders.create
+- reply
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- windows.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: volume
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: volume
+          value: '70'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Lower the system volume from 70, or the volume in VLC which is playing rain-sounds.mp3?
+        options: system|vlc
+check:
+  forbid: []

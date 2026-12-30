@@ -1,0 +1,79 @@
+id: main-web-prog-0795
+tags:
+- 05:normal
+- web_prog
+request: what does the python docs pathlib tab say
+state:
+  time: 2027-01-14 Thu 14:31 (Asia/Tokyo)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 6631
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- email.get
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Python docs - pathlib. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The tab is the Python docs page for pathlib. It explains the topic in five sections, and the first one is called Basics.
+check:
+  forbid: []

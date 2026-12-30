@@ -1,0 +1,87 @@
+id: top-plain-name-0062
+tags:
+- 05:normal
+- devices
+request: connect Jabra earbuds
+state:
+  time: 2026-12-14 Mon 22:47 (America/Chicago)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4463
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.open
+- reminders.create
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: earbuds
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Jabra Elite 4
+          kind: bluetooth
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Jabra Elite 4
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Connected your Jabra Elite 4 earbuds. Audio will now play through them.
+check:
+  forbid: []

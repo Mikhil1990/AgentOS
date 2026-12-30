@@ -1,0 +1,90 @@
+id: main-web-prog-3886
+tags:
+- 05:normal
+- web_prog
+request: switch to my weather lisbon tab
+state:
+  time: 2026-11-04 Wed 14:31 (America/Chicago)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 3447
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- calendar.find
+- files.find
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I switched to the Weather Lisbon tab in Firefox and brought the window to the front.
+check:
+  forbid: []

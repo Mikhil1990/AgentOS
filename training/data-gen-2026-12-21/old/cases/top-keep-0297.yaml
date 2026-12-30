@@ -1,0 +1,76 @@
+id: top-keep-0297
+tags:
+- 05:normal
+- keep
+request: I feel like I haven't heard back from Sam in ages, and I'm starting to wonder if something's up. Can you check whether Sam has written to me this week?
+state:
+  time: 2026-11-04 Wed 09:20 (Europe/Warsaw)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 8132
+  registry: 110
+offered:
+- ask
+- devices.find
+- email.create
+- email.find
+- email.get
+- email.send
+- files.find
+- processes.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args:
+          query: Sam
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: sam@northwind.example
+          subject: Contract draft
+          date: '2026-11-04'
+          unread: 'yes'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, Sam wrote this week. There's one unread message from sam@northwind.example with the subject Contract draft, received today, November 4th.
+check:
+  forbid: []

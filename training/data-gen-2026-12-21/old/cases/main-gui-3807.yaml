@@ -1,0 +1,97 @@
+id: main-gui-3807
+tags:
+- 05:normal
+- gui
+request: type Episode 4 intro into the title field in inkscape
+state:
+  time: 2026-11-02 Mon 22:47 (Australia/Sydney)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Inkscape
+    title: Document Properties
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: Document Properties
+retriever:
+  run: normal
+  seed: 1932
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- contacts.get
+- email.find
+- gui.click
+- gui.key
+- gui.type
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Title
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: Episode 4 intro
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can type "Episode 4 intro" into the Title field of the Document Properties dialog. This will wait for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, "Episode 4 intro" is now in the Title field.
+check:
+  forbid: []

@@ -1,0 +1,80 @@
+id: top-keep-0674
+tags:
+- 05:normal
+- notifications
+request: i'm listening to rain sounds and checking my mail right now, but can you tell me what notifications i missed today?
+state:
+  time: 2027-02-06 Sat 08:40 (Asia/Tokyo)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 302
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- contacts.find
+- disks.find
+- files.find
+- files.open
+- network.find
+- notifications.create
+- notifications.find
+- processes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.find
+        args:
+          since: today
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: o1
+          app: Calendar
+          title: Call with Olga in 15 minutes
+          when: 08:40
+        - h: o2
+          app: Software
+          title: 3 updates ready
+          when: 08:40
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You got two notifications today, both at 08:40. The Calendar app reminded you about a call with Olga in 15 minutes, and the Software app said 3 updates are ready.
+check:
+  forbid: []

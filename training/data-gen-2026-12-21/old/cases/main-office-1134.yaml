@@ -1,0 +1,95 @@
+id: main-office-1134
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my tax summary and put the total under the last row
+state:
+  time: 2027-01-15 Fri 18:47 (Europe/Berlin)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Calc
+    title: tax-summary.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.ods
+    modified: 2027-01-15 18:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: tax-summary.ods
+retriever:
+  run: normal
+  seed: 3605
+  registry: 110
+offered:
+- approval.get
+- ask
+- calendar.find
+- clipboard.get
+- email.find
+- files.find
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Gym 1
+          B: 213
+        - row: 3
+          A: Phone 2
+          B: 188
+        - row: 4
+          A: Rent 3
+          B: 87
+        - row: 5
+          A: Power 4
+          B: 37
+        - row: 6
+          A: Power 5
+          B: 213
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B7
+          value: =SUM(B2:B6)
+      backend: sim
+      result:
+        ok: true
+        changed: set B7 in f1; it shows 738
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added up the Cost column and put the total in B7, right under the last row. The sum comes to 738 and is now saved in the spreadsheet.
+check:
+  forbid: []

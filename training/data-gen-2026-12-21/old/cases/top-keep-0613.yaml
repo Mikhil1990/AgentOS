@@ -1,0 +1,78 @@
+id: top-keep-0613
+tags:
+- 05:normal
+- keep
+request: i'd like the train times tab to refresh
+state:
+  time: 2027-01-01 Fri 18:12 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 8184
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- reply
+- services.find
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: reload
+      backend: sim
+      result:
+        ok: true
+        changed: reloaded b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Train times tab has been reloaded.
+check:
+  forbid: []

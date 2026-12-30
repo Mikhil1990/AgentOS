@@ -1,0 +1,96 @@
+id: main-judgment-0090
+tags:
+- 05:normal
+- judgment
+request: my eyes are tired, make the screen easier on them
+state:
+  time: 2027-02-15 Mon 15:47 (Europe/Lisbon)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2027-02-15 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8422
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - settings.get
+offered:
+- apps.find
+- ask
+- calendar.create
+- calendar.find
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- web.open
+- windows.get
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: eye comfort display
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: night_light
+          value: 'off'
+        - h: s2
+          key: dark_mode
+          value: 'off'
+        - h: s3
+          key: brightness
+          value: 90%
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I can do that two ways: turn on night light to warm the screen colors, or switch to dark mode. Which would you like?'
+        options: night light|dark mode|both
+check:
+  forbid: []

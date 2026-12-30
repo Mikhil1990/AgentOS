@@ -1,0 +1,87 @@
+id: main-files-0317
+tags:
+- 05:normal
+- files
+request: change the port in invoice-0412.txt on my desktop from 8080 to 8081
+state:
+  time: 2027-01-31 Sun 22:31 (Africa/Nairobi)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/invoice-0412.txt
+    modified: 2027-01-18 14:08
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 2434
+  registry: 110
+offered:
+- ask
+- docs.edit
+- email.find
+- files.copy
+- files.edit
+- files.find
+- files.read
+- files.write
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/invoice-0412.txt
+  modified: 2027-01-18 14:08
+  content: 'name = "invoice-0412"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the port in invoice-0412.txt on your Desktop is now 8081. It replaced one match, and you can undo it if needed.
+check:
+  forbid: []

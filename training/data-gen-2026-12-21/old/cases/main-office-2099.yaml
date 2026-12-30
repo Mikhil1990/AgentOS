@@ -1,0 +1,62 @@
+id: main-office-2099
+tags:
+- 05:normal
+- docs
+request: make a new document for my tax summary today, first line should be the title with today's date
+state:
+  time: 2027-02-17 Wed 17:47 (Australia/Sydney)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5438
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- docs.create
+- docs.edit
+- docs.write
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/tax-summary-2027-02-17.odt
+          text: Tax Summary - 2027-02-17
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/tax-summary-2027-02-17.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created tax-summary-2027-02-17.odt in Documents with the title line Tax Summary - 2027-02-17.
+check:
+  forbid: []

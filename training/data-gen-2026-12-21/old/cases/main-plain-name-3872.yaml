@@ -1,0 +1,75 @@
+id: main-plain-name-3872
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: please close my photo drive
+state:
+  time: 2026-11-21 Sat 21:55 (Asia/Tokyo)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7904
+  registry: 110
+offered:
+- ask
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: available
+        - h: d2
+          name: Samsung 32GB
+          size: 1TB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two drives match "photo drive": the Samsung T7 1TB and the Samsung 32GB. Which one should I close?'
+check:
+  forbid: []

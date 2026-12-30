@@ -1,0 +1,93 @@
+id: main-plain-name-0325
+tags:
+- 05:normal
+- disks
+request: please eject my photo drive, i'm done copying
+state:
+  time: 2026-12-10 Thu 20:31 (America/Bogota)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 553
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- bookmarks.find
+- disks.close
+- disks.find
+- disks.open
+- files.open
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tools.find
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Samsung T7 1TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Samsung T7 1TB is unmounted and safe to remove now. You can unplug the photo drive whenever you like.
+check:
+  forbid: []

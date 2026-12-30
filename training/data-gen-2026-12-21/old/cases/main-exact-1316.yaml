@@ -1,0 +1,63 @@
+id: main-exact-1316
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 7pm to take out the recycling
+state:
+  time: 2027-02-04 Thu 22:12 (America/Bogota)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8516
+  registry: 110
+offered:
+- ask
+- email.find
+- files.open
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: take out recycling
+          due: 2027-02-05 19:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've set a reminder to take out the recycling for tomorrow, February 5th, at 19:00.
+check:
+  forbid: []

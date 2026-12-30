@@ -1,0 +1,79 @@
+id: top-keep-0143
+tags:
+- 05:normal
+- windows
+request: before I start on it tonight, can you move Terminal to workspace 4?
+state:
+  time: 2026-11-11 Wed 21:00 (Australia/Sydney)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 5427
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.find
+- files.move
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.get
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args:
+          window: w4
+          workspace: '4'
+      backend: sim
+      result:
+        ok: true
+        changed: moved w4 to workspace 4
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Terminal window is now on workspace 4. You can undo this if it wasn't what you wanted.
+check:
+  forbid: []

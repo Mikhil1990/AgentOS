@@ -1,0 +1,97 @@
+id: main-files-2647
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: copy the workshop agenda pdf from Downloads into my Documents archive folder
+state:
+  time: 2027-02-08 Mon 19:31 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 2691
+  registry: 110
+offered:
+- ask
+- files.compress
+- files.copy
+- files.create
+- files.find
+- files.move
+- files.open
+- logs.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/workshop-agenda.pdf
+  modified: 2027-02-03 12:07
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2027-02-07 10:23
+  type: folder
+- path: ~/Documents/Archive/workshop-agenda.pdf
+  modified: 2027-01-31 19:49
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: workshop
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/workshop-agenda.pdf
+          type: file
+          size: 18KB
+          modified: 2027-02-03 12:07
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Documents/Archive/workshop-agenda.pdf already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I found workshop-agenda.pdf in Downloads and tried to copy it to the Archive folder in Documents, but a file with that name is already there. Do you want me to replace it, or keep both by copying it under a new name?
+check:
+  forbid: []

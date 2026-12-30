@@ -1,0 +1,87 @@
+id: main-plain-name-3028
+tags:
+- 05:normal
+- disks
+request: can you open my photo drive
+state:
+  time: 2027-01-05 Tue 12:47 (Asia/Tokyo)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 204
+  registry: 110
+offered:
+- approval.find
+- ask
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.find
+- logs.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Samsung T7 1TB at /run/media/mateo/SAMSUNG
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your photo drive is mounted. It showed up as a Samsung T7 1TB and is now available at /run/media/mateo/SAMSUNG, so you can browse its files.
+check:
+  forbid: []

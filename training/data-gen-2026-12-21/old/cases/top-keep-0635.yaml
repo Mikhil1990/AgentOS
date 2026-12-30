@@ -1,0 +1,77 @@
+id: top-keep-0635
+tags:
+- 05:normal
+- keep
+request: Could you tell me how many slides my garden-notes presentation has and what each one is titled? I want to check the order before a meeting.
+state:
+  time: 2026-11-17 Tue 07:20 (Asia/Tokyo)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Impress
+    title: garden-notes.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odp
+    modified: 2026-11-17 07:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: garden-notes.odp
+retriever:
+  run: normal
+  seed: 28
+  registry: 110
+offered:
+- ask
+- media.get
+- notes.get
+- reply
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Timeline
+        - slide: 2
+          title: Thanks
+        - slide: 3
+          title: Welcome
+        - slide: 4
+          title: Agenda
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: garden-notes.odp has 4 slides. Their titles are Welcome, Agenda, Timeline, and Thanks.
+check:
+  forbid: []

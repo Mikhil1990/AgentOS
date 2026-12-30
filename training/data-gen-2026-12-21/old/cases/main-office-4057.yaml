@@ -1,0 +1,67 @@
+id: main-office-4057
+tags:
+- 05:normal
+- slides
+request: add a slide called Timeline at the end of my cv presentation
+state:
+  time: 2027-01-06 Wed 08:47 (Europe/Lisbon)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Impress
+    title: cv-2026.odp
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odp
+    modified: 2027-01-06 08:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: cv-2026.odp
+retriever:
+  run: normal
+  seed: 5843
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.open
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Timeline
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Timeline at the end of cv-2026.odp. It's now slide 4.
+check:
+  forbid: []

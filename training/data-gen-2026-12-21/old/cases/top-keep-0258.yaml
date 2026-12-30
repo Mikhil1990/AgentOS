@@ -1,0 +1,76 @@
+id: top-keep-0258
+tags:
+- 05:normal
+- keep
+request: how many slides tax-summary.odp
+state:
+  time: 2026-12-10 Thu 08:55 (America/Chicago)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Impress
+    title: tax-summary.odp
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odp
+    modified: 2026-12-10 08:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: tax-summary.odp
+retriever:
+  run: normal
+  seed: 4836
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.get
+- contacts.get
+- files.find
+- reminders.create
+- reply
+- settings.get
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Welcome
+        - slide: 2
+          title: Timeline
+        - slide: 3
+          title: Thanks
+        - slide: 4
+          title: Numbers
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'tax-summary.odp has 4 slides: Welcome, Timeline, Thanks, and Numbers.'
+check:
+  forbid: []

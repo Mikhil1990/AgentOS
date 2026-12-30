@@ -1,0 +1,85 @@
+id: top-plain-name-0562
+tags:
+- 05:normal
+- 03:ambiguous
+- network
+request: Could you connect me to the guest wifi? I have a client coming over and they'll need internet access.
+state:
+  time: 2026-12-05 Sat 08:05 (Australia/Sydney)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5311
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.open
+- disks.open
+- email.find
+- files.find
+- files.open
+- network.find
+- network.open
+- reminders.create
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Office-Guest
+          signal: 77%
+          secure: 'yes'
+          state: available
+        - h: n2
+          name: Office-Guest-EXT
+          signal: 50%
+          secure: 'yes'
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two networks that match: Office-Guest and Office-Guest-EXT. Which one would you like me to connect to?'
+check:
+  forbid: []

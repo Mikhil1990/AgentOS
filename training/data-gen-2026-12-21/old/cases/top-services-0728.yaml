@@ -1,0 +1,77 @@
+id: top-services-0728
+tags:
+- 05:normal
+- disks
+request: My photo drive won't show up when I plug it in. Can you mount the photo drive for me?
+state:
+  time: 2026-11-28 Sat 14:12 (America/Chicago)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5095
+  registry: 110
+offered:
+- ask
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Samsung T7 1TB at /run/media/bruno/SAMSUNG
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the photo drive is mounted at /run/media/bruno/SAMSUNG. You can open it from Files now.
+check:
+  forbid: []

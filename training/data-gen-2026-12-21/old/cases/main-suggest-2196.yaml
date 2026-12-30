@@ -1,0 +1,80 @@
+id: main-suggest-2196
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend to say I'll be late?
+state:
+  time: 2026-11-04 Wed 14:12 (Asia/Tokyo)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-04 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3560
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - web.open
+offered:
+- apps.open
+- ask
+- clipboard.set
+- docs.edit
+- docs.set
+- email.find
+- files.find
+- files.open
+- notifications.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages, there's no tool for that on this system. I could draft the message and copy it to your clipboard so you can paste it into your messaging app, or find your friend's email and draft an email instead.
+check:
+  forbid: []

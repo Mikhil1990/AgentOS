@@ -1,0 +1,75 @@
+id: main-office-3624
+tags:
+- 05:normal
+- slides
+request: add a slide called Results at the end of my packing list presentation
+state:
+  time: 2026-11-25 Wed 15:20 (Africa/Nairobi)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Impress
+    title: packing-list.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odp
+    modified: 2026-11-25 15:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: packing-list.odp
+retriever:
+  run: normal
+  seed: 4569
+  registry: 110
+offered:
+- ask
+- files.create
+- files.open
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Results
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Results at the end of packing-list.odp. It's now slide 4 in the presentation that's open in Impress.
+check:
+  forbid: []

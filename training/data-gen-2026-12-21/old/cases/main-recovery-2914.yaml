@@ -1,0 +1,91 @@
+id: main-recovery-2914
+tags:
+- 05:normal
+- recovery
+request: move the vlc window over to my second workspace
+state:
+  time: 2026-11-08 Sun 13:31 (Africa/Nairobi)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 555
+  registry: 110
+  right:
+  - notes.set
+  - reminders.close
+  - windows.find
+  - windows.move
+offered:
+- ask
+- context.find
+- notes.set
+- reminders.close
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+- windows.find
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args: &id001
+          window: VLC
+          workspace: '3'
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: workspaces only go up to 2
+    - call:
+        action: windows.move
+        args: &id002
+          window: VLC
+          workspace: '2'
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: moved window w3 to workspace 2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Moved VLC to workspace 2, where your Terminal is. You can undo it if that wasn't what you wanted.
+check:
+  forbid: []

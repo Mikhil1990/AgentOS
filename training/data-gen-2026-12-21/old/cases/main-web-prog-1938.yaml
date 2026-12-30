@@ -1,0 +1,85 @@
+id: main-web-prog-1938
+tags:
+- 05:normal
+- web_prog
+request: open the rust book ownership chapter tab
+state:
+  time: 2026-11-19 Thu 11:12 (Africa/Nairobi)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 7628
+  registry: 110
+offered:
+- ask
+- files.find
+- processes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Switched to the Rust book Ownership tab in Firefox and brought the window to the front.
+check:
+  forbid: []

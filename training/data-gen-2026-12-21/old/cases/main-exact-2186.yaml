@@ -1,0 +1,72 @@
+id: main-exact-2186
+tags:
+- 05:normal
+- notes
+request: make a note titled Bike lock with the text Piranesi, The Overstory
+state:
+  time: 2027-02-17 Wed 07:31 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 9758
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- docs.create
+- files.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- notifications.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Bike lock
+          text: Piranesi, The Overstory
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Bike lock"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note called Bike lock with Piranesi, The Overstory as the text.
+check:
+  forbid: []

@@ -1,0 +1,74 @@
+id: main-office-2085
+tags:
+- 05:normal
+- docs
+request: make the word Risks in my meeting minutes a level 2 heading
+state:
+  time: 2026-11-10 Tue 10:40 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Writer
+    title: meeting-minutes.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2026-11-10 10:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: meeting-minutes.odt
+retriever:
+  run: normal
+  seed: 5237
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.set
+- email.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Risks
+          style: heading2
+      backend: sim
+      result:
+        ok: true
+        changed: set heading2 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The word Risks in meeting-minutes.odt is now styled as a level 2 heading.
+check:
+  forbid: []

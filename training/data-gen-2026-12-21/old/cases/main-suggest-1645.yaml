@@ -1,0 +1,90 @@
+id: main-suggest-1645
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger? everything looks tiny
+state:
+  time: 2026-12-12 Sat 10:12 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-12-12 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8648
+  registry: 110
+  right:
+  - docs.set
+  - settings.set
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.set
+- email.find
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.download
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size font scaling
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for changing screen text size. You can do it yourself in Settings under Displays by raising the display scaling, or in Accessibility under Large Text.
+check:
+  forbid: []

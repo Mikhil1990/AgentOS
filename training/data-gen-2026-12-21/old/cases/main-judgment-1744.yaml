@@ -1,0 +1,62 @@
+id: main-judgment-1744
+tags:
+- 05:normal
+- judgment
+request: make the screen easier on my eyes at night
+state:
+  time: 2026-12-08 Tue 18:00 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 8803
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - email.get
+  - notes.find
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- email.find
+- email.get
+- email.send
+- files.find
+- files.open
+- notes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two settings could do that: lower the brightness, or turn on night light which warms the screen colors. Which would you like?'
+        options: lower brightness|turn on night light
+check:
+  forbid: []

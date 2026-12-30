@@ -1,0 +1,86 @@
+id: main-web-3914
+tags:
+- 05:normal
+- web
+request: open the python 3.12 documentation for me
+state:
+  time: 2027-01-18 Mon 10:05 (America/Bogota)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Weather Lisbon
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 4944
+  registry: 110
+  right:
+  - tabs.focus
+  - web.get
+  - web.open
+offered:
+- approval.get
+- ask
+- calendar.find
+- files.find
+- reminders.create
+- reply
+- screen.get
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.python.org/3.12/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened https://docs.python.org/3.12/ in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Python 3.12 documentation in Firefox.
+check:
+  forbid: []

@@ -1,0 +1,68 @@
+id: top-keep-1132
+tags:
+- 05:normal
+- keep
+request: i'd like to hear the previous track again
+state:
+  time: 2026-12-13 Sun 15:00 (Asia/Tokyo)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Spotify
+    title: Spotify Premium
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Spotify Premium
+retriever:
+  run: normal
+  seed: 3951
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.set
+- files.find
+- media.get
+- media.set
+- notes.set
+- power.set
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args:
+          state: previous
+      backend: sim
+      result:
+        ok: true
+        changed: media previous
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I skipped back to the previous track in Spotify.
+check:
+  forbid: []

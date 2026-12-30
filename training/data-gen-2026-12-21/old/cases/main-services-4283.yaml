@@ -1,0 +1,90 @@
+id: main-services-4283
+tags:
+- 05:normal
+- processes
+request: is the render-loop script still running?
+state:
+  time: 2027-01-27 Wed 08:05 (Europe/Warsaw)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 5417
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- notes.find
+- notifications.find
+- processes.close
+- processes.find
+- reminders.find
+- reply
+- services.find
+- settings.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/scripts/render-loop.py
+  content: "import time\nwhile True:\n    time.sleep(1)\n"
+- type: process
+  command: python3 /home/mikhil/scripts/render-loop.py
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: processes.find
+        args:
+          query: render-loop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: r1
+          name: python3 render-loop.py
+          user: mikhil
+          cpu: 3%
+          memory: 9.8MB
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, it's still running. The process python3 render-loop.py is using about 3% CPU and 9.8 MB of memory.
+check:
+  forbid: []

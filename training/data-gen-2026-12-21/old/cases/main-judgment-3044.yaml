@@ -1,0 +1,80 @@
+id: main-judgment-3044
+tags:
+- 05:normal
+- judgment
+request: open the letter
+state:
+  time: 2027-01-22 Fri 10:00 (Australia/Sydney)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2027-01-22 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 5808
+  registry: 110
+  right:
+  - calendar.find
+  - email.find
+  - notes.find
+  - settings.get
+offered:
+- apps.open
+- ask
+- calendar.delete
+- calendar.find
+- clipboard.get
+- email.find
+- email.get
+- network.find
+- notes.find
+- notes.get
+- notifications.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Did you mean the Writer document letter.odt or something else?
+        options: letter.odt|another letter
+check:
+  forbid: []

@@ -1,0 +1,90 @@
+id: main-files-2148
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: rename the file trip-plan.ods in my Downloads to trip-plan-final.ods
+state:
+  time: 2027-01-12 Tue 10:55 (America/Chicago)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9967
+  registry: 110
+offered:
+- ask
+- email.find
+- files.create
+- files.find
+- files.move
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/trip-plan.ods
+  modified: 2026-12-29 10:50
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-12-24 14:10
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: trip
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/trip-plan.ods
+          type: file
+          size: 18KB
+          modified: 2026-12-29 10:50
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Downloads/trip-plan-final.ods
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Downloads/trip-plan-final.ods
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I renamed it to trip-plan-final.ods in your Downloads folder. It's still about 18KB, just with the new name.
+check:
+  forbid: []

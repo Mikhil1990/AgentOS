@@ -1,0 +1,68 @@
+id: top-keep-0384
+tags:
+- 05:normal
+- keep
+request: could you send me the link of my Train bookmark?
+state:
+  time: 2026-11-04 Wed 07:31 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 6472
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- bookmarks.create
+- bookmarks.find
+- context.find
+- email.find
+- files.find
+- files.open
+- network.find
+- printers.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Train times
+          url: https://rail.example.org/timetable
+          folder: Reading
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Sure, your Train bookmark is titled "Train times" and points to https://rail.example.org/timetable. It's saved in the Reading folder.
+check:
+  forbid: []

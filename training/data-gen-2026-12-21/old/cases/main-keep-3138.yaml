@@ -1,0 +1,76 @@
+id: main-keep-3138
+tags:
+- 05:normal
+- keep
+request: can you save garden-notes as a pdf copy?
+state:
+  time: 2026-11-23 Mon 15:47 (Asia/Kolkata)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Writer
+    title: garden-notes.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-11-23 15:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: garden-notes.odt
+retriever:
+  run: normal
+  seed: 5815
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/garden-notes.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. A PDF copy of garden-notes.odt was saved as garden-notes.pdf in your Documents folder.
+check:
+  forbid: []

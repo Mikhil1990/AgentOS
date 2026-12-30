@@ -1,0 +1,85 @@
+id: top-plain-name-0206
+tags:
+- 05:normal
+- network
+request: I need to submit my assignment online tonight, can you connect me to the library wifi before the call?
+state:
+  time: 2026-12-06 Sun 09:20 (Asia/Kolkata)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 979
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.open
+- email.find
+- files.find
+- network.find
+- network.open
+- processes.find
+- reminders.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- trash.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: CityLibrary_Free
+          signal: 84%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to CityLibrary_Free
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're connected to CityLibrary_Free now, so you're all set for tonight. It was the only network matching your library wifi, secured and with a strong signal.
+check:
+  forbid: []

@@ -1,0 +1,94 @@
+id: main-services-0722
+tags:
+- 05:normal
+- power
+request: restart my computer please
+state:
+  time: 2026-11-04 Wed 10:20 (America/Bogota)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7873
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.set
+- docs.set
+- email.find
+- files.find
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: reboot
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: reboot started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can restart the computer now. This will close your running apps, so any unsaved work could be lost. It waits for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The reboot has started, so the computer will be back up in a moment.
+check:
+  forbid: []

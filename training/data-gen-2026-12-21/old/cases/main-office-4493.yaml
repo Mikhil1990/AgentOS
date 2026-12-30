@@ -1,0 +1,83 @@
+id: main-office-4493
+tags:
+- 05:normal
+- docs
+request: make Risks in my workshop agenda a level 2 heading
+state:
+  time: 2026-11-15 Sun 11:55 (Europe/Berlin)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Writer
+    title: workshop-agenda.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-11-15 11:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: workshop-agenda.odt
+retriever:
+  run: normal
+  seed: 4302
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- media.set
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Risks
+          style: heading2
+      backend: sim
+      result:
+        ok: true
+        changed: set heading2 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Risks in workshop-agenda.odt is now styled as heading2.
+check:
+  forbid: []

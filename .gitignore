@@ -3,5 +3,6 @@ __pycache__/
 .codebase-memory/
 # RunPod secrets and large training outputs
 docs/runpod-keys.local.md
-training/lora-2026-12-20/test-adapter/
-training/lora-2026-12-20/out/
+training/**
+# Local archives (may hold key files)
+docs.zip

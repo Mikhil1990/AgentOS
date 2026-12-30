@@ -1,0 +1,85 @@
+id: main-office-1033
+tags:
+- 05:normal
+- docs
+request: in my garden notes, change Berlin to Hamburg please
+state:
+  time: 2026-11-18 Wed 21:31 (Europe/Warsaw)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Writer
+    title: garden-notes.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-11-18 21:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: garden-notes.odt
+retriever:
+  run: normal
+  seed: 6910
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- files.find
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced Berlin with Hamburg in garden-notes.odt. The change is saved in the document.
+check:
+  forbid: []

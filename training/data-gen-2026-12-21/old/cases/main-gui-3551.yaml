@@ -1,0 +1,85 @@
+id: main-gui-3551
+tags:
+- 05:normal
+- gui
+request: press f11 in audacity
+state:
+  time: 2026-11-27 Fri 08:55 (America/Toronto)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 4168
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.find
+- gui.click
+- gui.key
+- gui.type
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: f11
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent f11 to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll send the F11 key to the Audacity window with your podcast project open. It waits for your OK before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, F11 was sent to Audacity.
+check:
+  forbid: []

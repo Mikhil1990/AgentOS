@@ -1,0 +1,76 @@
+id: main-office-1565
+tags:
+- 05:normal
+- docs
+request: make the Risks line in my budget-2027.odt a heading 2
+state:
+  time: 2027-02-02 Tue 15:00 (Africa/Nairobi)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Writer
+    title: budget-2027.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2027-02-02 15:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: budget-2027.odt
+retriever:
+  run: normal
+  seed: 2809
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- files.open
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Risks
+          style: heading2
+      backend: sim
+      result:
+        ok: true
+        changed: set heading2 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Risks line in budget-2027.odt is now styled as heading 2. You can undo it if it doesn't look right.
+check:
+  forbid: []

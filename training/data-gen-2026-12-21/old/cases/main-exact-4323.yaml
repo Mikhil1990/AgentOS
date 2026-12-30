@@ -1,0 +1,69 @@
+id: main-exact-4323
+tags:
+- 05:normal
+- calendar
+request: add a yoga session to my calendar this saturday at 10:30
+state:
+  time: 2026-12-22 Tue 19:31 (America/Chicago)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 302
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- notes.create
+- notifications.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Yoga
+          start: 2026-12-26 10:30
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Yoga" on 2026-12-26 10:30
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a Yoga event to your calendar for Saturday at 10:30.
+check:
+  forbid: []

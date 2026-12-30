@@ -1,0 +1,95 @@
+id: top-keep-0208
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in lease-renewal.ods? check before I head out tonight
+state:
+  time: 2027-01-24 Sun 22:47 (America/Chicago)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Calc
+    title: lease-renewal.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.ods
+    modified: 2027-01-24 22:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: lease-renewal.ods
+retriever:
+  run: normal
+  seed: 813
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.get
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Priyanka
+          B: 28
+        - row: 3
+          A: Jonas
+          B: 12
+        - row: 4
+          A: Fatima
+          B: 17
+        - row: 5
+          A: Noor
+          B: 20
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Priyanka logged the most hours with 28. Jonas has 12, Fatima 17, and Noor 20.
+check:
+  forbid: []

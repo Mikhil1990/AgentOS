@@ -1,0 +1,83 @@
+id: top-plain-name-0428
+tags:
+- 05:normal
+- devices
+request: please turn off my webcam for me
+state:
+  time: 2026-12-29 Tue 11:31 (America/Bogota)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6162
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.get
+- files.find
+- reminders.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: webcam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech C920
+          kind: camera
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Logitech C920
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your webcam, the Logitech C920, is now disconnected.
+check:
+  forbid: []

@@ -1,0 +1,81 @@
+id: main-keep-1267
+tags:
+- 05:normal
+- keep
+request: switch to my python pathlib docs tab
+state:
+  time: 2027-01-09 Sat 07:40 (America/Chicago)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 9790
+  registry: 110
+offered:
+- apps.find
+- ask
+- email.find
+- files.find
+- notes.find
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- trash.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Python docs pathlib tab is now in front.
+check:
+  forbid: []

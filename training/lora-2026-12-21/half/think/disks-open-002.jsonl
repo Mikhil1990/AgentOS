@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "disks.find", "arguments": "{}"}, "id": "vRtq0dtaG6Szn6rrLoIwI5Magfgmn1uR"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I couldn't find any disks or USB drives connected right now. The USB stick may not be plugged in, or it may not be detected yet. If you've just plugged it in, give it a moment and try again.\"}"}, "id": "vmx4nHabSUqrviQ1pS2Q4PPwAUSjjW7j"}]}

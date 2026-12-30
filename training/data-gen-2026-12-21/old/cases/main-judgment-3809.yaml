@@ -1,0 +1,89 @@
+id: main-judgment-3809
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: move the display settings window over to workspace 1
+state:
+  time: 2027-02-15 Mon 16:47 (America/Bogota)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3572
+  registry: 110
+  right:
+  - apps.find
+  - devices.find
+  - reminders.find
+  - tabs.find
+  - windows.close
+offered:
+- apps.find
+- apps.open
+- ask
+- devices.find
+- disks.close
+- processes.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- trash.find
+- web.open
+- windows.close
+- windows.find
+- windows.focus
+- windows.get
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.move
+        args: &id001
+          window: w2
+          workspace: '1'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: moved Settings "Display" to workspace 1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Display settings window is now on workspace 1. You can undo the move if you want it back on workspace 3.
+check:
+  forbid: []

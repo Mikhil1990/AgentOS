@@ -1,0 +1,102 @@
+id: main-gui-0161
+tags:
+- 05:normal
+- gui
+request: type Episode 4 intro into the name field in audacity
+state:
+  time: 2026-11-18 Wed 19:05 (Asia/Tokyo)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Audacity
+    title: Label Track
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: Label Track
+retriever:
+  run: normal
+  seed: 407
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- contacts.get
+- files.get
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.get
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Name
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: Episode 4 intro
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll type "Episode 4 intro" into the Name field of the Audacity dialog. It's waiting for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, "Episode 4 intro" is now in the Name field. You can click OK whenever you're ready.
+check:
+  forbid: []

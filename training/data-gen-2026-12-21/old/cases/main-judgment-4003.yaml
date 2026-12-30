@@ -1,0 +1,83 @@
+id: main-judgment-4003
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: set a reminder for tomorrow at 9 in the morning to review the workshop agenda
+state:
+  time: 2027-01-02 Sat 19:20 (Africa/Nairobi)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2027-01-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8190
+  registry: 110
+  right:
+  - apps.find
+  - media.get
+  - tabs.find
+offered:
+- apps.find
+- apps.install
+- apps.open
+- ask
+- media.get
+- reminders.create
+- reply
+- shell.run
+- slides.get
+- suggest
+- tabs.find
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Review the workshop agenda
+          due: 2027-01-03 09:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: added reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I set a reminder for tomorrow at 9:00 to review the workshop agenda.
+check:
+  forbid: []

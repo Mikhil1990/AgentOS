@@ -1,0 +1,83 @@
+id: main-office-1926
+tags:
+- 05:normal
+- slides
+request: add a slide titled Open questions at the end of my client brief
+state:
+  time: 2026-12-11 Fri 16:55 (Africa/Nairobi)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Impress
+    title: client-brief.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odp
+    modified: 2026-12-11 16:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: client-brief.odp
+retriever:
+  run: normal
+  seed: 826
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- files.find
+- notifications.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Open questions
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled Open questions as the last slide of client-brief.odp.
+check:
+  forbid: []

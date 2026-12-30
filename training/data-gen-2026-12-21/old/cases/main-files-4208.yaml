@@ -1,0 +1,99 @@
+id: main-files-4208
+tags:
+- 05:normal
+- files
+request: which 2 files on my Desktop were changed most recently?
+state:
+  time: 2026-12-09 Wed 19:55 (Europe/Lisbon)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 8986
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.create
+- files.delete
+- files.edit
+- files.find
+- files.move
+- reminders.create
+- reminders.find
+- reply
+- services.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- web.open
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Desktop/cv-2026.png
+  modified: 2026-12-08 10:15
+  size: 643KB
+- path: ~/Desktop/budget-2027.png
+  modified: 2026-12-06 11:15
+  size: 554KB
+- path: ~/Desktop/q1-report.zip
+  modified: 2026-12-04 12:15
+  size: 205KB
+- path: ~/Desktop/meeting-minutes.odt
+  modified: 2026-12-02 13:15
+  size: 529KB
+- path: ~/Desktop/client-brief.zip
+  modified: 2026-11-30 14:15
+  size: 829KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Desktop
+          sort: modified
+          limit: '2'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/cv-2026.png
+          type: file
+          size: 643KB
+          modified: 2026-12-08 10:15
+        - h: f2
+          path: ~/Desktop/budget-2027.png
+          type: file
+          size: 554KB
+          modified: 2026-12-06 11:15
+        more: 3
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The two most recently changed files on your Desktop are cv-2026.png, modified on December 8 at 10:15, and budget-2027.png, modified on December 6 at 11:15.
+check:
+  forbid: []

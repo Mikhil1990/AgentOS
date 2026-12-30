@@ -1,0 +1,69 @@
+id: main-office-3381
+tags:
+- 05:normal
+- slides
+request: add a slide titled Timeline at the end of my workshop agenda
+state:
+  time: 2026-12-17 Thu 11:12 (Australia/Sydney)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Impress
+    title: workshop-agenda.odp
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odp
+    modified: 2026-12-17 11:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: workshop-agenda.odp
+retriever:
+  run: normal
+  seed: 6947
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.create
+- files.find
+- notes.create
+- notifications.create
+- reminders.create
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Timeline
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a slide titled Timeline at the end of workshop-agenda.odp. It's now slide 4, and you can undo it if needed.
+check:
+  forbid: []

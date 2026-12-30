@@ -1,0 +1,82 @@
+id: main-plain-name-0297
+tags:
+- 05:normal
+- services
+request: stop syncthing
+state:
+  time: 2026-12-14 Mon 08:00 (Asia/Tokyo)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9516
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.close
+- files.find
+- files.open
+- reply
+- services.close
+- services.find
+- services.get
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: syncthing
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: services.close
+        approval: p1
+        ok: true
+        changed: stopped syncthing.service
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll stop the syncthing service. It's currently running in the background, and stopping it will end file syncing until you start it again. Waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, syncthing is stopped. If you want it running again, just say so and I can undo this.
+check:
+  forbid: []

@@ -1,0 +1,81 @@
+id: top-plain-name-0383
+tags:
+- 05:normal
+- disks
+request: I'd like to eject my USB stick before I pull it out, can you do that?
+state:
+  time: 2027-01-14 Thu 11:05 (Europe/Warsaw)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9040
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- processes.close
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted SanDisk Ultra 64GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's done. The USB stick, the SanDisk Ultra 64GB, has been unmounted and it's safe to remove it now.
+check:
+  forbid: []

@@ -1,0 +1,115 @@
+id: main-judgment-3543
+tags:
+- 05:normal
+- judgment
+request: what windows do I have open right now?
+state:
+  time: 2026-12-08 Tue 11:47 (Asia/Kolkata)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2026-12-08 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1649
+  registry: 110
+  right:
+  - devices.find
+  - email.find
+  - settings.get
+  - windows.close
+offered:
+- apps.close
+- ask
+- calendar.find
+- devices.find
+- devices.open
+- email.find
+- files.find
+- files.get
+- reply
+- settings.get
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+- windows.get
+- windows.move
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args: &id001
+          window: w1
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+    - call:
+        action: windows.get
+        args: &id002
+          window: w2
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+    - call:
+        action: windows.get
+        args: &id003
+          window: w3
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+    - call:
+        action: windows.get
+        args: &id004
+          window: w4
+      backend: sim
+      example: *id004
+      result:
+        ok: true
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You have four windows open: Thunderbird Inbox (active, workspace 2), Firefox showing Inbox - Mail (workspace 3), Calc with expenses.ods (workspace 3), and Writer with letter.odt (workspace 1).'
+check:
+  forbid: []

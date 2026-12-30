@@ -1,0 +1,88 @@
+id: top-judgment-0069
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you minimize the VLC window please? It's covering my terminal while I work.
+state:
+  time: 2027-01-12 Tue 16:55 (Africa/Nairobi)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 1710
+  registry: 110
+  right:
+  - calendar.find
+  - reminders.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- files.find
+- processes.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.open
+- windows.find
+- windows.get
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.set
+        args: &id001
+          state: minimized
+          window: w1
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: minimized window w1 (VLC)
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is now minimized, so the terminal is clear. The rain sounds keep playing, and you can restore the window anytime.
+check:
+  forbid: []

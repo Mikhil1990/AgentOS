@@ -1,0 +1,83 @@
+id: main-plain-name-1591
+tags:
+- 05:normal
+- network
+request: connect me to cafe wifi please
+state:
+  time: 2027-01-23 Sat 13:12 (Europe/Warsaw)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3732
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.open
+- network.find
+- network.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Cafe_Luna
+          signal: 45%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to Cafe_Luna
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're connected to Cafe_Luna now. Want me to check the signal strength or anything else?
+check:
+  forbid: []

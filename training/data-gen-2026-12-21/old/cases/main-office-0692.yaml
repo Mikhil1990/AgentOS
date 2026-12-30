@@ -1,0 +1,84 @@
+id: main-office-0692
+tags:
+- 05:normal
+- docs
+request: in the workshop agenda, change every draft to final please
+state:
+  time: 2027-01-01 Fri 07:55 (Europe/Berlin)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Writer
+    title: workshop-agenda.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2027-01-01 07:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: workshop-agenda.odt
+retriever:
+  run: normal
+  seed: 9505
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: draft
+          replace: final
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the one occurrence of draft with final in your workshop agenda.
+check:
+  forbid: []

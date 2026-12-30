@@ -1,0 +1,65 @@
+id: main-exact-2820
+tags:
+- 05:normal
+- reminders
+request: remind me to call elena tomorrow at 8 in the morning
+state:
+  time: 2027-02-13 Sat 21:47 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1211
+  registry: 110
+offered:
+- ask
+- calendar.create
+- email.create
+- email.find
+- files.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Elena
+          due: 2027-02-14 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to call Elena for tomorrow at 08:00. You can undo it if that was a mistake.
+check:
+  forbid: []

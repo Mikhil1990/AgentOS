@@ -1,0 +1,86 @@
+id: top-judgment-0580
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you close the VLC window playing rain sounds?
+state:
+  time: 2027-01-31 Sun 16:55 (America/Toronto)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-01-31 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 3193
+  registry: 110
+  right:
+  - email.find
+  - notes.find
+  - windows.close
+offered:
+- ask
+- calendar.find
+- email.find
+- notes.find
+- notes.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.close
+        args: &id001
+          window: w2
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: closed VLC window w2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Closed the VLC window that was playing rain-sounds.mp3 on workspace 3. You can undo it if you want it back.
+check:
+  forbid: []

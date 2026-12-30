@@ -1,0 +1,67 @@
+id: top-keep-0267
+tags:
+- 05:normal
+- keep
+request: Could you take a screenshot of my whole screen? I need it for a bug report.
+state:
+  time: 2026-11-23 Mon 09:12 (America/Chicago)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 7059
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- docs.create
+- email.create
+- email.find
+- files.find
+- notes.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2026-11-23-0912.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I saved a screenshot of the whole screen to ~/Pictures/Screenshots/Screenshot-2026-11-23-0912.png.
+check:
+  forbid: []

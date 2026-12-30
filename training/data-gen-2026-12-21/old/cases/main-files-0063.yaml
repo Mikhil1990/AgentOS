@@ -1,0 +1,78 @@
+id: main-files-0063
+tags:
+- 05:normal
+- files
+request: change the port in my client-brief.toml in Downloads from 5432 to 5433
+state:
+  time: 2027-02-15 Mon 12:05 (America/Chicago)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/client-brief.toml
+    modified: 2027-01-31 17:22
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 3828
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- files.create
+- files.edit
+- files.find
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/client-brief.toml
+  modified: 2027-01-31 17:22
+  content: 'name = "client-brief"
+
+    port = 5432
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 5432
+          replace: port = 5433
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I updated the port in client-brief.toml from 5432 to 5433. One change was made and you can undo it if needed.
+check:
+  forbid: []

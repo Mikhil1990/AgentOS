@@ -1,0 +1,65 @@
+id: main-office-2570
+tags:
+- 05:normal
+- docs
+request: make me a new doc for today's lease renewal, start it with a title line that has today's date
+state:
+  time: 2026-12-25 Fri 22:31 (America/Toronto)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4373
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.set
+- docs.write
+- files.create
+- files.find
+- files.open
+- reply
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/lease-renewal-2026-12-25.odt
+          text: Lease Renewal - 2026-12-25
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/lease-renewal-2026-12-25.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I created a new document at ~/Documents/lease-renewal-2026-12-25.odt with the title line Lease Renewal - 2026-12-25. Would you like me to open it for you?
+check:
+  forbid: []

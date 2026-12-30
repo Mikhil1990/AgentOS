@@ -1,0 +1,81 @@
+id: main-judgment-3516
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: turn on do not disturb for a while
+state:
+  time: 2026-11-21 Sat 17:31 (Europe/Warsaw)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3935
+  registry: 110
+  right:
+  - apps.find
+  - notes.find
+  - settings.get
+  - settings.set
+  - tabs.find
+offered:
+- apps.find
+- apps.open
+- ask
+- context.get
+- devices.find
+- files.find
+- notes.create
+- notes.find
+- reminders.create
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: do_not_disturb
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: set do_not_disturb to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Do not disturb is now on. Notifications will be silenced until you turn it off again.
+check:
+  forbid: []

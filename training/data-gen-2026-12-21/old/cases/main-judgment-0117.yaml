@@ -1,0 +1,88 @@
+id: main-judgment-0117
+tags:
+- 05:normal
+- judgment
+request: what tabs do I have open in Firefox?
+state:
+  time: 2027-01-07 Thu 08:31 (Asia/Kolkata)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2027-01-07 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 958
+  registry: 110
+  right:
+  - apps.find
+  - email.get
+  - notes.find
+  - tabs.find
+offered:
+- approval.get
+- apps.find
+- apps.install
+- ask
+- calendar.find
+- email.find
+- email.get
+- notes.create
+- notes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args: &id001
+          window: w1
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Inbox - Mail
+          url: https://mail.example.com
+          window: w1
+          flags: active
+        - h: t2
+          title: Fedora Docs - SELinux
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux
+          window: w1
+          flags: pinned
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Firefox has two tabs open: Inbox - Mail, which is the active tab, and a pinned tab with the Fedora Docs page on SELinux.'
+check:
+  forbid: []

@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "devices.get", "arguments": "{\"device\":\"mouse\"}"}, "id": "RTO8e0Ak0hOlBLFP7pc4MsJVe97WqN8y"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "devices.open", "arguments": "{\"device\":\"mouse\"}"}, "id": "jjRI2FVLb4T6GYU0ingJYzZ7wbexD7Yl"}]}

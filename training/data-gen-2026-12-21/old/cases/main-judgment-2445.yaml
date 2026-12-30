@@ -1,0 +1,67 @@
+id: main-judgment-2445
+tags:
+- 05:normal
+- judgment
+request: make my screen warmer
+state:
+  time: 2027-01-08 Fri 15:55 (Asia/Tokyo)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-01-08 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 9290
+  registry: 110
+  right:
+  - media.get
+  - settings.set
+  - windows.find
+offered:
+- ask
+- calendar.find
+- email.find
+- media.get
+- reply
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want night light turned on, or the color temperature lowered in the Display settings?
+        options: night light|display settings
+check:
+  forbid: []

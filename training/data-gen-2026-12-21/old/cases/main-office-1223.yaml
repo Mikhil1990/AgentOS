@@ -1,0 +1,98 @@
+id: main-office-1223
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my cv spreadsheet and put the total under the last row
+state:
+  time: 2026-11-05 Thu 07:40 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Calc
+    title: cv-2026.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.ods
+    modified: 2026-11-05 07:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: cv-2026.ods
+retriever:
+  run: normal
+  seed: 9865
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- ask
+- email.get
+- files.find
+- files.open
+- media.get
+- notes.set
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Phone 1
+          B: 386
+        - row: 3
+          A: Rent 2
+          B: 245
+        - row: 4
+          A: Power 3
+          B: 308
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 939
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a SUM formula in cell B5 of cv-2026.ods, right under the last row, and it shows a total of 939 for the Cost column.
+check:
+  forbid: []

@@ -1,0 +1,70 @@
+id: main-exact-1699
+tags:
+- 05:normal
+- settings
+request: turn the brightness all the way up please
+state:
+  time: 2027-02-18 Thu 08:31 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 7101
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.set
+- files.find
+- files.open
+- notes.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '100'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 100
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the brightness is now at 100. Your letter should be easier to read in the morning light.
+check:
+  forbid: []

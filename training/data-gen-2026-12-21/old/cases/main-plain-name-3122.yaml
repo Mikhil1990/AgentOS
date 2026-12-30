@@ -1,0 +1,111 @@
+id: main-plain-name-3122
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- apps
+request: please remove Thunderbird
+state:
+  time: 2027-01-26 Tue 16:47 (Australia/Sydney)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4136
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- email.find
+- files.open
+- media.get
+- reminders.create
+- reply
+- settings.get
+- shell.run
+- slides.get
+- suggest
+- tabs.get
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: is Thunderbird still installed?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can uninstall Thunderbird for you. This will remove the app from your system. Just say yes and I'll go ahead, or no to cancel.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Okay, I didn't uninstall Thunderbird. Nothing was changed.
+    - call:
+        action: apps.get
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Thunderbird
+          state: installed
+          version: '36.1'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Thunderbird is still installed, version 36.1. It wasn't removed.
+      turn: 2
+check:
+  forbid: []

@@ -1,0 +1,74 @@
+id: main-office-0415
+tags:
+- 05:normal
+- docs
+request: make the word Note in my client brief italic
+state:
+  time: 2026-11-04 Wed 08:31 (Europe/Warsaw)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Writer
+    title: client-brief.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-11-04 08:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: client-brief.odt
+retriever:
+  run: normal
+  seed: 9649
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.edit
+- docs.export
+- docs.set
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Note
+          style: italic
+      backend: sim
+      result:
+        ok: true
+        changed: set italic on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Note in client-brief.odt is now italic. Let me know if you want to adjust anything else.
+check:
+  forbid: []

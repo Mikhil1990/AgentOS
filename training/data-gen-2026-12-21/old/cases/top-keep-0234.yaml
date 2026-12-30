@@ -1,0 +1,98 @@
+id: top-keep-0234
+tags:
+- 05:normal
+- keep
+request: Could you check who logged the most hours in meeting-minutes.ods? I need it for the team report.
+state:
+  time: 2027-01-02 Sat 13:47 (Europe/Berlin)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Calc
+    title: meeting-minutes.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2027-01-02 13:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: meeting-minutes.ods
+retriever:
+  run: normal
+  seed: 3567
+  registry: 110
+offered:
+- apps.get
+- ask
+- calendar.find
+- email.find
+- files.get
+- files.open
+- reminders.create
+- reply
+- screen.get
+- services.get
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- web.get
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Lucas
+          B: 35
+        - row: 3
+          A: Chen
+          B: 35
+        - row: 4
+          A: Mei
+          B: 29
+        - row: 5
+          A: Priyanka
+          B: 32
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I read the hours from meeting-minutes.ods. Lucas and Chen are tied for the most with 35 hours each, followed by Priyanka with 32 and Mei with 29.
+check:
+  forbid: []

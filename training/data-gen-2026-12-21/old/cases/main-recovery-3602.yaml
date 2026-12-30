@@ -1,0 +1,75 @@
+id: main-recovery-3602
+tags:
+- 05:normal
+- recovery
+request: open the fedora docs homepage in my browser
+state:
+  time: 2026-12-05 Sat 12:47 (Europe/Lisbon)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 1474
+  registry: 110
+  right:
+  - notes.find
+  - reminders.close
+  - windows.move
+offered:
+- ask
+- email.find
+- notes.find
+- reminders.close
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: fedoraproject.org
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: include the scheme, for example https://
+    - call:
+        action: web.open
+        args: &id002
+          url: https://fedoraproject.org
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: opened https://fedoraproject.org in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Fedora docs homepage is now open in Firefox. I first tried without the https:// prefix and the browser rejected it, so I retried with the full address.
+check:
+  forbid: []

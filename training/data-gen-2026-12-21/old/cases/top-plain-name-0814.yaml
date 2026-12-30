@@ -1,0 +1,79 @@
+id: top-plain-name-0814
+tags:
+- 05:normal
+- network
+request: Could you connect me to my home network? I need it for a video call.
+state:
+  time: 2027-02-01 Mon 10:47 (Africa/Nairobi)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 598
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- email.find
+- network.find
+- network.open
+- processes.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: network
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: 45%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to HomeNet-5G
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're now connected to HomeNet-5G. Your video call should be good to go.
+check:
+  forbid: []

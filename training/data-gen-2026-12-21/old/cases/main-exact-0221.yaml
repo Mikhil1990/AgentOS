@@ -1,0 +1,67 @@
+id: main-exact-0221
+tags:
+- 05:normal
+- notes
+request: make a note titled Book list with the text code 0927
+state:
+  time: 2026-12-13 Sun 21:00 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3167
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- files.find
+- files.open
+- notes.create
+- notes.find
+- notes.set
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Book list
+          text: code 0927
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Book list"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a new note titled Book list with the text code 0927.
+check:
+  forbid: []

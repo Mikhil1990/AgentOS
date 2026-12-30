@@ -1,0 +1,84 @@
+id: main-services-2973
+tags:
+- 05:normal
+- logs
+request: why was nginx having trouble today?
+state:
+  time: 2026-11-12 Thu 15:12 (America/Chicago)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7158
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- contacts.find
+- context.find
+- files.find
+- logs.find
+- printers.find
+- reply
+- services.find
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- undo.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: nginx
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: '15:12'
+          level: error
+          service: nginx
+          message: 'bind() to 0.0.0.0:80 failed (98: Address in use)'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'I checked the nginx error log for today. At 15:12 there was an error: nginx could not bind to 0.0.0.0:80 because the address is already in use. That usually means another process is already listening on port 80, which would stop nginx from starting or reloading properly.'
+check:
+  forbid: []

@@ -1,0 +1,76 @@
+id: top-judgment-0481
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you bring the Calc window with expenses.ods to the front?
+state:
+  time: 2026-11-19 Thu 18:05 (Asia/Kolkata)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7566
+  registry: 110
+  right:
+  - calendar.find
+  - notes.find
+  - notes.get
+  - windows.find
+offered:
+- apps.get
+- ask
+- calendar.delete
+- calendar.find
+- files.open
+- notes.find
+- notes.get
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.focus
+        args: &id001
+          window: w2
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: focused Calc window expenses.ods
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the expenses.ods spreadsheet in Calc is now in front.
+check:
+  forbid: []

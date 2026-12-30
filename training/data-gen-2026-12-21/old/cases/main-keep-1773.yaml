@@ -1,0 +1,83 @@
+id: main-keep-1773
+tags:
+- 05:normal
+- keep
+request: what does the train times tab say
+state:
+  time: 2026-12-01 Tue 12:05 (Europe/Lisbon)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 9339
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: 'Next trains to Porto: 14:05 (platform 3), 15:35 (platform 1). The 16:50 is cancelled today.'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Here is the summary from the Train times tab. The next trains to Porto are at 14:05 from platform 3 and 15:35 from platform 1. The 16:50 is cancelled today.
+check:
+  forbid: []

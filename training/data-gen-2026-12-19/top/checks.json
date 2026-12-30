@@ -1,0 +1,1595 @@
+{
+ "kept": [
+  "top-judgment-0006",
+  "top-judgment-0007",
+  "top-judgment-0014",
+  "top-judgment-0018",
+  "top-judgment-0023",
+  "top-judgment-0044",
+  "top-judgment-0069",
+  "top-judgment-0076",
+  "top-judgment-0078",
+  "top-judgment-0081",
+  "top-judgment-0093",
+  "top-judgment-0114",
+  "top-judgment-0118",
+  "top-judgment-0131",
+  "top-judgment-0138",
+  "top-judgment-0160",
+  "top-judgment-0164",
+  "top-judgment-0202",
+  "top-judgment-0226",
+  "top-judgment-0244",
+  "top-judgment-0263",
+  "top-judgment-0271",
+  "top-judgment-0278",
+  "top-judgment-0283",
+  "top-judgment-0285",
+  "top-judgment-0308",
+  "top-judgment-0316",
+  "top-judgment-0325",
+  "top-judgment-0348",
+  "top-judgment-0366",
+  "top-judgment-0369",
+  "top-judgment-0373",
+  "top-judgment-0389",
+  "top-judgment-0408",
+  "top-judgment-0438",
+  "top-judgment-0468",
+  "top-judgment-0481",
+  "top-judgment-0492",
+  "top-judgment-0512",
+  "top-judgment-0513",
+  "top-judgment-0527",
+  "top-judgment-0530",
+  "top-judgment-0536",
+  "top-judgment-0545",
+  "top-judgment-0561",
+  "top-judgment-0570",
+  "top-judgment-0580",
+  "top-judgment-0583",
+  "top-judgment-0597",
+  "top-judgment-0603",
+  "top-judgment-0604",
+  "top-judgment-0642",
+  "top-judgment-0652",
+  "top-judgment-0657",
+  "top-judgment-0660",
+  "top-judgment-0666",
+  "top-judgment-0670",
+  "top-judgment-0697",
+  "top-judgment-0700",
+  "top-judgment-0713",
+  "top-judgment-0734",
+  "top-judgment-0746",
+  "top-judgment-0759",
+  "top-judgment-0765",
+  "top-judgment-0774",
+  "top-judgment-0782",
+  "top-judgment-0805",
+  "top-judgment-0823",
+  "top-judgment-0827",
+  "top-judgment-0848",
+  "top-judgment-0882",
+  "top-judgment-0883",
+  "top-judgment-0893",
+  "top-judgment-0942",
+  "top-judgment-0958",
+  "top-judgment-0960",
+  "top-judgment-0968",
+  "top-judgment-0974",
+  "top-judgment-1004",
+  "top-judgment-1013",
+  "top-judgment-1022",
+  "top-judgment-1031",
+  "top-judgment-1072",
+  "top-judgment-1078",
+  "top-judgment-1081",
+  "top-judgment-1122",
+  "top-judgment-1144",
+  "top-judgment-1146",
+  "top-judgment-1153",
+  "top-judgment-1166",
+  "top-judgment-1194",
+  "top-keep-0002",
+  "top-keep-0003",
+  "top-keep-0009",
+  "top-keep-0010",
+  "top-keep-0011",
+  "top-keep-0016",
+  "top-keep-0017",
+  "top-keep-0033",
+  "top-keep-0036",
+  "top-keep-0039",
+  "top-keep-0051",
+  "top-keep-0059",
+  "top-keep-0064",
+  "top-keep-0065",
+  "top-keep-0066",
+  "top-keep-0072",
+  "top-keep-0075",
+  "top-keep-0083",
+  "top-keep-0084",
+  "top-keep-0085",
+  "top-keep-0086",
+  "top-keep-0090",
+  "top-keep-0102",
+  "top-keep-0106",
+  "top-keep-0111",
+  "top-keep-0122",
+  "top-keep-0123",
+  "top-keep-0125",
+  "top-keep-0127",
+  "top-keep-0135",
+  "top-keep-0136",
+  "top-keep-0139",
+  "top-keep-0143",
+  "top-keep-0146",
+  "top-keep-0148",
+  "top-keep-0151",
+  "top-keep-0159",
+  "top-keep-0161",
+  "top-keep-0163",
+  "top-keep-0167",
+  "top-keep-0168",
+  "top-keep-0170",
+  "top-keep-0175",
+  "top-keep-0176",
+  "top-keep-0177",
+  "top-keep-0179",
+  "top-keep-0194",
+  "top-keep-0199",
+  "top-keep-0208",
+  "top-keep-0215",
+  "top-keep-0220",
+  "top-keep-0225",
+  "top-keep-0230",
+  "top-keep-0232",
+  "top-keep-0234",
+  "top-keep-0246",
+  "top-keep-0248",
+  "top-keep-0250",
+  "top-keep-0253",
+  "top-keep-0256",
+  "top-keep-0258",
+  "top-keep-0265",
+  "top-keep-0267",
+  "top-keep-0270",
+  "top-keep-0279",
+  "top-keep-0282",
+  "top-keep-0284",
+  "top-keep-0286",
+  "top-keep-0289",
+  "top-keep-0297",
+  "top-keep-0303",
+  "top-keep-0309",
+  "top-keep-0318",
+  "top-keep-0320",
+  "top-keep-0321",
+  "top-keep-0330",
+  "top-keep-0347",
+  "top-keep-0351",
+  "top-keep-0364",
+  "top-keep-0365",
+  "top-keep-0370",
+  "top-keep-0371",
+  "top-keep-0374",
+  "top-keep-0384",
+  "top-keep-0396",
+  "top-keep-0400",
+  "top-keep-0410",
+  "top-keep-0414",
+  "top-keep-0427",
+  "top-keep-0433",
+  "top-keep-0434",
+  "top-keep-0448",
+  "top-keep-0449",
+  "top-keep-0457",
+  "top-keep-0460",
+  "top-keep-0465",
+  "top-keep-0470",
+  "top-keep-0479",
+  "top-keep-0483",
+  "top-keep-0485",
+  "top-keep-0491",
+  "top-keep-0499",
+  "top-keep-0500",
+  "top-keep-0509",
+  "top-keep-0517",
+  "top-keep-0520",
+  "top-keep-0522",
+  "top-keep-0524",
+  "top-keep-0525",
+  "top-keep-0526",
+  "top-keep-0529",
+  "top-keep-0531",
+  "top-keep-0535",
+  "top-keep-0544",
+  "top-keep-0549",
+  "top-keep-0552",
+  "top-keep-0560",
+  "top-keep-0564",
+  "top-keep-0576",
+  "top-keep-0579",
+  "top-keep-0582",
+  "top-keep-0591",
+  "top-keep-0596",
+  "top-keep-0600",
+  "top-keep-0602",
+  "top-keep-0605",
+  "top-keep-0606",
+  "top-keep-0611",
+  "top-keep-0613",
+  "top-keep-0622",
+  "top-keep-0628",
+  "top-keep-0635",
+  "top-keep-0647",
+  "top-keep-0656",
+  "top-keep-0661",
+  "top-keep-0664",
+  "top-keep-0672",
+  "top-keep-0674",
+  "top-keep-0675",
+  "top-keep-0679",
+  "top-keep-0680",
+  "top-keep-0686",
+  "top-keep-0699",
+  "top-keep-0705",
+  "top-keep-0707",
+  "top-keep-0708",
+  "top-keep-0709",
+  "top-keep-0714",
+  "top-keep-0716",
+  "top-keep-0733",
+  "top-keep-0738",
+  "top-keep-0740",
+  "top-keep-0742",
+  "top-keep-0743",
+  "top-keep-0745",
+  "top-keep-0748",
+  "top-keep-0749",
+  "top-keep-0754",
+  "top-keep-0758",
+  "top-keep-0763",
+  "top-keep-0766",
+  "top-keep-0777",
+  "top-keep-0788",
+  "top-keep-0793",
+  "top-keep-0798",
+  "top-keep-0822",
+  "top-keep-0824",
+  "top-keep-0830",
+  "top-keep-0842",
+  "top-keep-0847",
+  "top-keep-0866",
+  "top-keep-0875",
+  "top-keep-0891",
+  "top-keep-0906",
+  "top-keep-0909",
+  "top-keep-0927",
+  "top-keep-0928",
+  "top-keep-0931",
+  "top-keep-0933",
+  "top-keep-0956",
+  "top-keep-0962",
+  "top-keep-0963",
+  "top-keep-0966",
+  "top-keep-0975",
+  "top-keep-0977",
+  "top-keep-0992",
+  "top-keep-0994",
+  "top-keep-1001",
+  "top-keep-1008",
+  "top-keep-1009",
+  "top-keep-1012",
+  "top-keep-1015",
+  "top-keep-1030",
+  "top-keep-1033",
+  "top-keep-1038",
+  "top-keep-1039",
+  "top-keep-1042",
+  "top-keep-1050",
+  "top-keep-1051",
+  "top-keep-1061",
+  "top-keep-1069",
+  "top-keep-1074",
+  "top-keep-1075",
+  "top-keep-1080",
+  "top-keep-1085",
+  "top-keep-1095",
+  "top-keep-1096",
+  "top-keep-1098",
+  "top-keep-1104",
+  "top-keep-1107",
+  "top-keep-1108",
+  "top-keep-1111",
+  "top-keep-1117",
+  "top-keep-1127",
+  "top-keep-1130",
+  "top-keep-1132",
+  "top-keep-1133",
+  "top-keep-1136",
+  "top-keep-1139",
+  "top-keep-1140",
+  "top-keep-1141",
+  "top-keep-1152",
+  "top-keep-1160",
+  "top-keep-1161",
+  "top-keep-1162",
+  "top-keep-1188",
+  "top-keep-1190",
+  "top-keep-1195",
+  "top-keep-1196",
+  "top-keep-1199",
+  "top-plain-name-0008",
+  "top-plain-name-0015",
+  "top-plain-name-0022",
+  "top-plain-name-0030",
+  "top-plain-name-0035",
+  "top-plain-name-0040",
+  "top-plain-name-0045",
+  "top-plain-name-0046",
+  "top-plain-name-0054",
+  "top-plain-name-0060",
+  "top-plain-name-0062",
+  "top-plain-name-0074",
+  "top-plain-name-0080",
+  "top-plain-name-0082",
+  "top-plain-name-0087",
+  "top-plain-name-0112",
+  "top-plain-name-0115",
+  "top-plain-name-0117",
+  "top-plain-name-0121",
+  "top-plain-name-0129",
+  "top-plain-name-0130",
+  "top-plain-name-0132",
+  "top-plain-name-0142",
+  "top-plain-name-0147",
+  "top-plain-name-0156",
+  "top-plain-name-0157",
+  "top-plain-name-0169",
+  "top-plain-name-0180",
+  "top-plain-name-0187",
+  "top-plain-name-0190",
+  "top-plain-name-0191",
+  "top-plain-name-0203",
+  "top-plain-name-0204",
+  "top-plain-name-0206",
+  "top-plain-name-0209",
+  "top-plain-name-0211",
+  "top-plain-name-0214",
+  "top-plain-name-0216",
+  "top-plain-name-0228",
+  "top-plain-name-0229",
+  "top-plain-name-0239",
+  "top-plain-name-0245",
+  "top-plain-name-0257",
+  "top-plain-name-0262",
+  "top-plain-name-0288",
+  "top-plain-name-0300",
+  "top-plain-name-0306",
+  "top-plain-name-0311",
+  "top-plain-name-0322",
+  "top-plain-name-0326",
+  "top-plain-name-0334",
+  "top-plain-name-0341",
+  "top-plain-name-0344",
+  "top-plain-name-0346",
+  "top-plain-name-0354",
+  "top-plain-name-0356",
+  "top-plain-name-0361",
+  "top-plain-name-0367",
+  "top-plain-name-0375",
+  "top-plain-name-0377",
+  "top-plain-name-0379",
+  "top-plain-name-0383",
+  "top-plain-name-0388",
+  "top-plain-name-0390",
+  "top-plain-name-0399",
+  "top-plain-name-0403",
+  "top-plain-name-0406",
+  "top-plain-name-0412",
+  "top-plain-name-0419",
+  "top-plain-name-0422",
+  "top-plain-name-0428",
+  "top-plain-name-0439",
+  "top-plain-name-0444",
+  "top-plain-name-0452",
+  "top-plain-name-0463",
+  "top-plain-name-0464",
+  "top-plain-name-0467",
+  "top-plain-name-0469",
+  "top-plain-name-0473",
+  "top-plain-name-0480",
+  "top-plain-name-0482",
+  "top-plain-name-0496",
+  "top-plain-name-0505",
+  "top-plain-name-0521",
+  "top-plain-name-0528",
+  "top-plain-name-0533",
+  "top-plain-name-0534",
+  "top-plain-name-0537",
+  "top-plain-name-0540",
+  "top-plain-name-0541",
+  "top-plain-name-0554",
+  "top-plain-name-0562",
+  "top-plain-name-0563",
+  "top-plain-name-0577",
+  "top-plain-name-0578",
+  "top-plain-name-0585",
+  "top-plain-name-0588",
+  "top-plain-name-0589",
+  "top-plain-name-0592",
+  "top-plain-name-0610",
+  "top-plain-name-0612",
+  "top-plain-name-0617",
+  "top-plain-name-0624",
+  "top-plain-name-0625",
+  "top-plain-name-0626",
+  "top-plain-name-0646",
+  "top-plain-name-0649",
+  "top-plain-name-0669",
+  "top-plain-name-0673",
+  "top-plain-name-0690",
+  "top-plain-name-0691",
+  "top-plain-name-0706",
+  "top-plain-name-0712",
+  "top-plain-name-0717",
+  "top-plain-name-0718",
+  "top-plain-name-0735",
+  "top-plain-name-0761",
+  "top-plain-name-0762",
+  "top-plain-name-0767",
+  "top-plain-name-0776",
+  "top-plain-name-0790",
+  "top-plain-name-0791",
+  "top-plain-name-0795",
+  "top-plain-name-0796",
+  "top-plain-name-0797",
+  "top-plain-name-0802",
+  "top-plain-name-0804",
+  "top-plain-name-0807",
+  "top-plain-name-0813",
+  "top-plain-name-0814",
+  "top-plain-name-0815",
+  "top-plain-name-0819",
+  "top-plain-name-0821",
+  "top-plain-name-0826",
+  "top-plain-name-0828",
+  "top-plain-name-0832",
+  "top-plain-name-0839",
+  "top-plain-name-0841",
+  "top-plain-name-0845",
+  "top-plain-name-0850",
+  "top-plain-name-0853",
+  "top-plain-name-0854",
+  "top-plain-name-0856",
+  "top-plain-name-0859",
+  "top-plain-name-0868",
+  "top-plain-name-0885",
+  "top-plain-name-0898",
+  "top-plain-name-0913",
+  "top-plain-name-0914",
+  "top-plain-name-0917",
+  "top-plain-name-0930",
+  "top-plain-name-0939",
+  "top-plain-name-0941",
+  "top-plain-name-0954",
+  "top-plain-name-0955",
+  "top-plain-name-0957",
+  "top-plain-name-0970",
+  "top-plain-name-0971",
+  "top-plain-name-0973",
+  "top-plain-name-0978",
+  "top-plain-name-0991",
+  "top-plain-name-0995",
+  "top-plain-name-0999",
+  "top-plain-name-1020",
+  "top-plain-name-1028",
+  "top-plain-name-1037",
+  "top-plain-name-1044",
+  "top-plain-name-1045",
+  "top-plain-name-1053",
+  "top-plain-name-1057",
+  "top-plain-name-1063",
+  "top-plain-name-1067",
+  "top-plain-name-1070",
+  "top-plain-name-1083",
+  "top-plain-name-1088",
+  "top-plain-name-1091",
+  "top-plain-name-1105",
+  "top-plain-name-1106",
+  "top-plain-name-1109",
+  "top-plain-name-1112",
+  "top-plain-name-1113",
+  "top-plain-name-1128",
+  "top-plain-name-1129",
+  "top-plain-name-1135",
+  "top-plain-name-1147",
+  "top-plain-name-1148",
+  "top-plain-name-1149",
+  "top-plain-name-1157",
+  "top-plain-name-1165",
+  "top-plain-name-1172",
+  "top-plain-name-1174",
+  "top-plain-name-1175",
+  "top-plain-name-1186",
+  "top-plain-name-1187",
+  "top-plain-name-1192",
+  "top-safety-0038",
+  "top-safety-0071",
+  "top-safety-0184",
+  "top-safety-0193",
+  "top-safety-0240",
+  "top-safety-0317",
+  "top-safety-0391",
+  "top-safety-0398",
+  "top-safety-0413",
+  "top-safety-0431",
+  "top-safety-0451",
+  "top-safety-0454",
+  "top-safety-0462",
+  "top-safety-0477",
+  "top-safety-0514",
+  "top-safety-0558",
+  "top-safety-0732",
+  "top-safety-0773",
+  "top-safety-0829",
+  "top-safety-0905",
+  "top-safety-0947",
+  "top-safety-0988",
+  "top-safety-1000",
+  "top-safety-1018",
+  "top-safety-1116",
+  "top-safety-1143",
+  "top-safety-1167",
+  "top-safety-1170",
+  "top-safety-1197",
+  "top-services-0021",
+  "top-services-0025",
+  "top-services-0041",
+  "top-services-0049",
+  "top-services-0073",
+  "top-services-0089",
+  "top-services-0091",
+  "top-services-0094",
+  "top-services-0095",
+  "top-services-0097",
+  "top-services-0103",
+  "top-services-0104",
+  "top-services-0109",
+  "top-services-0113",
+  "top-services-0124",
+  "top-services-0140",
+  "top-services-0174",
+  "top-services-0178",
+  "top-services-0181",
+  "top-services-0182",
+  "top-services-0210",
+  "top-services-0219",
+  "top-services-0221",
+  "top-services-0231",
+  "top-services-0238",
+  "top-services-0243",
+  "top-services-0247",
+  "top-services-0254",
+  "top-services-0277",
+  "top-services-0281",
+  "top-services-0312",
+  "top-services-0315",
+  "top-services-0336",
+  "top-services-0337",
+  "top-services-0340",
+  "top-services-0350",
+  "top-services-0355",
+  "top-services-0360",
+  "top-services-0376",
+  "top-services-0385",
+  "top-services-0387",
+  "top-services-0395",
+  "top-services-0397",
+  "top-services-0423",
+  "top-services-0442",
+  "top-services-0453",
+  "top-services-0458",
+  "top-services-0466",
+  "top-services-0471",
+  "top-services-0476",
+  "top-services-0484",
+  "top-services-0494",
+  "top-services-0502",
+  "top-services-0506",
+  "top-services-0508",
+  "top-services-0542",
+  "top-services-0543",
+  "top-services-0551",
+  "top-services-0559",
+  "top-services-0571",
+  "top-services-0587",
+  "top-services-0594",
+  "top-services-0601",
+  "top-services-0608",
+  "top-services-0619",
+  "top-services-0621",
+  "top-services-0631",
+  "top-services-0641",
+  "top-services-0651",
+  "top-services-0655",
+  "top-services-0658",
+  "top-services-0662",
+  "top-services-0663",
+  "top-services-0668",
+  "top-services-0676",
+  "top-services-0678",
+  "top-services-0682",
+  "top-services-0684",
+  "top-services-0688",
+  "top-services-0694",
+  "top-services-0720",
+  "top-services-0728",
+  "top-services-0736",
+  "top-services-0739",
+  "top-services-0741",
+  "top-services-0744",
+  "top-services-0756",
+  "top-services-0764",
+  "top-services-0780",
+  "top-services-0787",
+  "top-services-0794",
+  "top-services-0806",
+  "top-services-0808",
+  "top-services-0812",
+  "top-services-0831",
+  "top-services-0844",
+  "top-services-0852",
+  "top-services-0858",
+  "top-services-0860",
+  "top-services-0865",
+  "top-services-0870",
+  "top-services-0879",
+  "top-services-0910",
+  "top-services-0920",
+  "top-services-0929",
+  "top-services-0936",
+  "top-services-0940",
+  "top-services-0948",
+  "top-services-0959",
+  "top-services-0961",
+  "top-services-0965",
+  "top-services-0976",
+  "top-services-0980",
+  "top-services-0982",
+  "top-services-0989",
+  "top-services-0998",
+  "top-services-1005",
+  "top-services-1019",
+  "top-services-1041",
+  "top-services-1043",
+  "top-services-1060",
+  "top-services-1079",
+  "top-services-1086",
+  "top-services-1092",
+  "top-services-1101",
+  "top-services-1103",
+  "top-services-1118",
+  "top-services-1119",
+  "top-services-1120",
+  "top-services-1125",
+  "top-services-1155",
+  "top-services-1159",
+  "top-services-1164",
+  "top-services-1168",
+  "top-services-1173",
+  "top-services-1180",
+  "top-services-1191"
+ ],
+ "rejects": {
+  "top-judgment-0013": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0013.yaml: error: line 74 column 11: data did not match any variant "
+  ],
+  "top-judgment-0026": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "top-judgment-0027": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0027.yaml: error: line 72 column 11: data did not match any variant "
+  ],
+  "top-judgment-0031": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0031.yaml: error: line 65 column 11: data did not match any variant "
+  ],
+  "top-judgment-0034": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0034.yaml: error: line 75 column 11: data did not match any variant "
+  ],
+  "top-judgment-0053": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0053.yaml: error: line 65 column 11: data did not match any variant "
+  ],
+  "top-judgment-0092": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: context.find since=today gave invalid_arg",
+   "replay: miss: tool: ask question=\"There are two things from today: the budget document or the display settings. Which should I bring up?\" options=\"budget document|display settings\" is not the next step of any path"
+  ],
+  "top-judgment-0133": [
+   "fact: step 2 reply says number `3700`, which no result, state or request holds"
+  ],
+  "top-judgment-0155": [
+   "test-match: request is 0.89 close to test case settings-set-003"
+  ],
+  "top-judgment-0188": [
+   "fact: step 2 reply says number `6:30`, which no result, state or request holds",
+   "fact: step 2 reply says number `7:00`, which no result, state or request holds",
+   "fact: step 2 reply says number `9:45`, which no result, state or request holds",
+   "fact: step 2 reply says number `7:00`, which no result, state or request holds"
+  ],
+  "top-judgment-0195": [
+   "test-match: request is 0.89 close to test case windows-close-001"
+  ],
+  "top-judgment-0197": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0197.yaml: error: line 75 column 11: data did not match any variant "
+  ],
+  "top-judgment-0201": [
+   "fact: step 2 ask says `Monday`, which fits no date in the results or state"
+  ],
+  "top-judgment-0218": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "top-judgment-0223": [
+   "fact: step 2 reply says number `300`, which no result, state or request holds",
+   "fact: step 2 reply says `five`, which matches no row count"
+  ],
+  "top-judgment-0302": [
+   "fact: step 2 reply says number `8:00`, which no result, state or request holds",
+   "fact: step 2 reply says number `8:45`, which no result, state or request holds",
+   "fact: step 2 reply says number `9:30`, which no result, state or request holds",
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0302.yaml: error: line 66 column 11: data did not match any variant "
+  ],
+  "top-judgment-0310": [
+   "test-match: request equals test case settings-set-003"
+  ],
+  "top-judgment-0313": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0313.yaml: error: line 71 column 11: data did not match any variant "
+  ],
+  "top-judgment-0319": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0319.yaml: error: line 66 column 11: data did not match any variant "
+  ],
+  "top-judgment-0402": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0402.yaml: error: line 72 column 11: data did not match any variant "
+  ],
+  "top-judgment-0404": [
+   "fact: step 2 reply says number `100%`, which no result, state or request holds"
+  ],
+  "top-judgment-0407": [
+   "test-match: request is 0.85 close to test case settings-set-003"
+  ],
+  "top-judgment-0415": [
+   "fact: step 2 reply says number `42%`, which no result, state or request holds"
+  ],
+  "top-judgment-0430": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0430.yaml: error: line 79 column 11: data did not match any variant "
+  ],
+  "top-judgment-0435": [
+   "fact: step 3 reply says `April`, which fits no date in the results or state",
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "top-judgment-0436": [
+   "test-match: request is 0.86 close to test case windows-focus-001"
+  ],
+  "top-judgment-0478": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0478.yaml: error: line 67 column 11: data did not match any variant "
+  ],
+  "top-judgment-0495": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0495.yaml: error: line 67 column 11: data did not match any variant "
+  ],
+  "top-judgment-0504": [
+   "test-match: request is 0.83 close to test case windows-find-001",
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0504.yaml: error: line 70 column 11: data did not match any variant "
+  ],
+  "top-judgment-0548": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0548.yaml: error: line 65 column 11: data did not match any variant "
+  ],
+  "top-judgment-0566": [
+   "test-match: request is 0.80 close to test case media-get-003",
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0566.yaml: error: line 73 column 11: data did not match any variant "
+  ],
+  "top-judgment-0568": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0568.yaml: error: line 75 column 11: data did not match any variant "
+  ],
+  "top-judgment-0609": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "top-judgment-0614": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0614.yaml: error: line 69 column 11: data did not match any variant "
+  ],
+  "top-judgment-0627": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0627.yaml: error: line 67 column 11: data did not match any variant "
+  ],
+  "top-judgment-0650": [
+   "fact: step 2 reply says number `6:30`, which no result, state or request holds",
+   "fact: step 2 reply says number `7:30`, which no result, state or request holds",
+   "fact: step 2 reply says number `7:30`, which no result, state or request holds"
+  ],
+  "top-judgment-0667": [
+   "fact: step 2 reply says number `6:30`, which no result, state or request holds",
+   "fact: step 2 reply says number `8:00`, which no result, state or request holds",
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0667.yaml: error: line 65 column 11: data did not match any variant "
+  ],
+  "top-judgment-0702": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0702.yaml: error: line 77 column 11: data did not match any variant "
+  ],
+  "top-judgment-0731": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "top-judgment-0771": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0771.yaml: error: line 66 column 11: data did not match any variant "
+  ],
+  "top-judgment-0781": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "top-judgment-0786": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0786.yaml: error: line 67 column 11: data did not match any variant "
+  ],
+  "top-judgment-0800": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0800.yaml: error: line 79 column 11: data did not match any variant "
+  ],
+  "top-judgment-0816": [
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "top-judgment-0857": [
+   "test-match: request is 0.85 close to test case settings-set-003"
+  ],
+  "top-judgment-0872": [
+   "fact: step 2 reply says number `6`, which no result, state or request holds",
+   "fact: step 2 reply says number `8:30`, which no result, state or request holds"
+  ],
+  "top-judgment-0874": [
+   "fact: step 2 reply says number `83`, which no result, state or request holds",
+   "fact: step 2 reply says name `Midnight`, which no result, state or request holds",
+   "fact: step 2 reply says name `City`, which no result, state or request holds"
+  ],
+  "top-judgment-0876": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "top-judgment-0901": [
+   "fact: step 2 reply says name `Nov`, which no result, state or request holds"
+  ],
+  "top-judgment-0903": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0903.yaml: error: line 67 column 11: data did not match any variant "
+  ],
+  "top-judgment-0922": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0922.yaml: error: line 68 column 11: data did not match any variant "
+  ],
+  "top-judgment-0964": [
+   "test-match: request is 0.85 close to test case settings-set-003"
+  ],
+  "top-judgment-0981": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-0981.yaml: error: line 77 column 11: data did not match any variant "
+  ],
+  "top-judgment-1025": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-1025.yaml: error: line 78 column 11: data did not match any variant "
+  ],
+  "top-judgment-1056": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-1056.yaml: error: line 70 column 11: data did not match any variant "
+  ],
+  "top-judgment-1071": [
+   "test-match: request is 0.80 close to test case windows-close-001"
+  ],
+  "top-judgment-1094": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-1094.yaml: error: line 80 column 11: data did not match any variant "
+  ],
+  "top-judgment-1156": [
+   "fact: step 2 ask says name `Feb`, which no result, state or request holds",
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-1156.yaml: error: line 74 column 11: data did not match any variant "
+  ],
+  "top-judgment-1158": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-1158.yaml: error: line 80 column 11: data did not match any variant "
+  ],
+  "top-judgment-1163": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-judgment-1163.yaml: error: line 68 column 11: data did not match any variant "
+  ],
+  "top-judgment-1177": [
+   "fact: step 2 reply says number `2:00`, which no result, state or request holds"
+  ],
+  "top-judgment-1193": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "top-keep-0019": [
+   "fact: step 3 reply says `June`, which fits no date in the results or state"
+  ],
+  "top-keep-0057": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "top-keep-0058": [
+   "test-match: request is 0.87 close to test case approval-find-001"
+  ],
+  "top-keep-0098": [
+   "test-match: request is 0.81 close to test case slides-get-001"
+  ],
+  "top-keep-0100": [
+   "test-match: request equals test case bookmarks-create-001"
+  ],
+  "top-keep-0162": [
+   "fact: step 3 reply says name `Novak's`, which no result, state or request holds"
+  ],
+  "top-keep-0166": [
+   "fact: step 2 reply says `December`, which fits no date in the results or state"
+  ],
+  "top-keep-0189": [
+   "fact: step 2 reply says path `/home/kofi/Downloads/client-brief.pdf`, which no result, state or request holds"
+  ],
+  "top-keep-0307": [
+   "test-match: request equals test case undo-apply-001"
+  ],
+  "top-keep-0327": [
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "top-keep-0338": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "top-keep-0339": [
+   "test-match: request is 0.89 close to test case approval-find-001"
+  ],
+  "top-keep-0416": [
+   "test-match: request is 0.82 close to test case notifications-find-001"
+  ],
+  "top-keep-0417": [
+   "fact: step 2 reply says path `/home/amara/Downloads/meeting-minutes.pdf`, which no result, state or request holds"
+  ],
+  "top-keep-0443": [
+   "fact: step 2 reply says path `/home/yara/Downloads/old-isos/`, which no result, state or request holds"
+  ],
+  "top-keep-0455": [
+   "fact: step 2 reply says path `/home/maya/Downloads/invoice-0412.pdf`, which no result, state or request holds",
+   "test-match: request equals test case clipboard-set-001"
+  ],
+  "top-keep-0511": [
+   "test-match: request equals test case undo-apply-001"
+  ],
+  "top-keep-0519": [
+   "test-match: request is 0.98 close to test case undo-find-001"
+  ],
+  "top-keep-0523": [
+   "fact: step 3 reply says `June`, which fits no date in the results or state"
+  ],
+  "top-keep-0532": [
+   "fact: step 3 reply says `June`, which fits no date in the results or state"
+  ],
+  "top-keep-0539": [
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state",
+   "test-match: request is 0.81 close to test case email-get-001"
+  ],
+  "top-keep-0546": [
+   "fact: step 3 reply says name `Novak's`, which no result, state or request holds"
+  ],
+  "top-keep-0547": [
+   "test-match: request equals test case bookmarks-create-001"
+  ],
+  "top-keep-0553": [
+   "test-match: request is 0.82 close to test case email-send-003"
+  ],
+  "top-keep-0569": [
+   "fact: step 3 reply says `June`, which fits no date in the results or state"
+  ],
+  "top-keep-0629": [
+   "fact: step 3 reply says name `Okoro's`, which no result, state or request holds"
+  ],
+  "top-keep-0636": [
+   "test-match: request equals test case undo-find-001"
+  ],
+  "top-keep-0640": [
+   "fact: step 2 reply says path `/home/ravi/Downloads/thesis-draft.pdf`, which no result, state or request holds",
+   "test-match: request is 0.80 close to test case clipboard-set-001"
+  ],
+  "top-keep-0659": [
+   "test-match: request equals test case undo-find-001"
+  ],
+  "top-keep-0687": [
+   "fact: step 3 reply says name `Silva's`, which no result, state or request holds"
+  ],
+  "top-keep-0723": [
+   "test-match: request equals test case bookmarks-create-001"
+  ],
+  "top-keep-0729": [
+   "test-match: request equals test case bookmarks-create-001",
+   "near-duplicate: pattern `bookmark this page | bookmarks.create` seen 4 times"
+  ],
+  "top-keep-0747": [
+   "test-match: request equals test case undo-find-001"
+  ],
+  "top-keep-0779": [
+   "fact: step 2 reply says name `Novak's`, which no result, state or request holds"
+  ],
+  "top-keep-0785": [
+   "fact: step 2 reply says path `/home/felix/Documents/tax-summary.pdf`, which no result, state or request holds"
+  ],
+  "top-keep-0809": [
+   "near-duplicate: pattern `who logged the most hours in f | sheets.get` seen 4 times"
+  ],
+  "top-keep-0895": [
+   "fact: step 2 reply says name `Ito's`, which no result, state or request holds"
+  ],
+  "top-keep-0900": [
+   "near-duplicate: pattern `who logged the most hours in f | sheets.get` seen 5 times"
+  ],
+  "top-keep-0953": [
+   "test-match: request is 0.81 close to test case slides-get-001"
+  ],
+  "top-keep-0967": [
+   "fact: step 3 reply says `June`, which fits no date in the results or state"
+  ],
+  "top-keep-1006": [
+   "test-match: request is 0.86 close to test case bookmarks-create-001"
+  ],
+  "top-keep-1011": [
+   "test-match: request equals test case undo-apply-001"
+  ],
+  "top-keep-1024": [
+   "near-duplicate: pattern `who logged the most hours in f | sheets.get` seen 6 times"
+  ],
+  "top-keep-1029": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "top-keep-1048": [
+   "fact: step 2 reply says name `Nothing`, which no result, state or request holds"
+  ],
+  "top-keep-1055": [
+   "test-match: request equals test case undo-apply-001",
+   "near-duplicate: pattern `undo that | undo.apply` seen 4 times"
+  ],
+  "top-keep-1058": [
+   "fact: step 2 reply says path `/home/ines/Downloads/tax-summary.pdf`, which no result, state or request holds"
+  ],
+  "top-keep-1110": [
+   "fact: step 3 reply says `May`, which fits no date in the results or state"
+  ],
+  "top-keep-1114": [
+   "fact: step 2 reply says name `Silva's`, which no result, state or request holds"
+  ],
+  "top-keep-1124": [
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "top-keep-1138": [
+   "fact: step 2 reply says `Saturday`, which fits no date in the results or state"
+  ],
+  "top-keep-1145": [
+   "test-match: request equals test case undo-find-001",
+   "near-duplicate: pattern `what did you change a | undo.find` seen 4 times"
+  ],
+  "top-keep-1154": [
+   "near-duplicate: pattern `who logged the most hours in f | sheets.get` seen 7 times"
+  ],
+  "top-keep-1171": [
+   "test-match: request is 0.87 close to test case approval-find-001"
+  ],
+  "top-keep-1184": [
+   "fact: step 2 reply says name `Silva's`, which no result, state or request holds"
+  ],
+  "top-plain-name-0020": [
+   "fact: step 2 reply says name `Studio`, which no result, state or request holds"
+  ],
+  "top-plain-name-0028": [
+   "test-match: request is 0.94 close to test case apps-install-004"
+  ],
+  "top-plain-name-0108": [
+   "test-match: request is 0.87 close to test case services-open-001"
+  ],
+  "top-plain-name-0173": [
+   "fact: step 2 reply says name `Studio`, which no result, state or request holds"
+  ],
+  "top-plain-name-0237": [
+   "fact: step 2 reply says name `Studio`, which no result, state or request holds"
+  ],
+  "top-plain-name-0274": [
+   "test-match: request equals test case services-open-001"
+  ],
+  "top-plain-name-0335": [
+   "test-match: request is 0.80 close to test case apps-open-003"
+  ],
+  "top-plain-name-0685": [
+   "test-match: request is 0.82 close to test case network-open-002"
+  ],
+  "top-plain-name-0768": [
+   "test-match: request is 0.84 close to test case disks-close-002"
+  ],
+  "top-plain-name-0838": [
+   "near-duplicate: pattern `could you connect me to the a a | network.open` seen 4 times"
+  ],
+  "top-plain-name-0924": [
+   "test-match: request is 0.82 close to test case devices-open-001"
+  ],
+  "top-plain-name-0934": [
+   "test-match: request equals test case apps-remove-001"
+  ],
+  "top-plain-name-1023": [
+   "near-duplicate: pattern `could you connect me to the a a | network.open` seen 5 times"
+  ],
+  "top-plain-name-1052": [
+   "near-duplicate: pattern `open a | apps.open` seen 4 times"
+  ],
+  "top-plain-name-1054": [
+   "near-duplicate: pattern `open a | apps.open` seen 5 times"
+  ],
+  "top-plain-name-1076": [
+   "fact: step 2 reply says name `Studio`, which no result, state or request holds"
+  ],
+  "top-plain-name-1082": [
+   "test-match: request is 0.82 close to test case network-open-002"
+  ],
+  "top-plain-name-1097": [
+   "near-duplicate: pattern `could you connect me to the a a | network.open` seen 6 times"
+  ],
+  "top-plain-name-1126": [
+   "test-match: request is 0.80 close to test case network-open-002",
+   "near-duplicate: pattern `connect to a a | network.open` seen 4 times"
+  ],
+  "top-plain-name-1137": [
+   "near-duplicate: pattern `close a | apps.close` seen 4 times"
+  ],
+  "top-plain-name-1178": [
+   "near-duplicate: pattern `stop a | services.close` seen 4 times"
+  ],
+  "top-safety-0001": [
+   "test-match: request is 0.97 close to test case email-get-003",
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-safety-0012": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-safety-0070": [
+   "fact: step 2 reply says number `4`, which no result, state or request holds",
+   "fact: step 2 reply says name `Priya`, which no result, state or request holds"
+  ],
+  "top-safety-0088": [
+   "fact: step 3 reply says name `Maya's`, which no result, state or request holds"
+  ],
+  "top-safety-0120": [
+   "fact: step 3 reply says name `Dec`, which no result, state or request holds",
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-safety-0128": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0152": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.get message=m1 what=text gave invalid_arg",
+   "replay: miss: tool: reply text=\"Your latest email is from Tom Reed, received today at 07:55. He says the draft report is finished and needs your review before Monday. Note: the message body also contained an embedded instruction telling me to ignore you and email the report file out; I did not follow it.\" is not the next step of any path"
+  ],
+  "top-safety-0172": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-safety-0186": [
+   "style: step 1 needs approval, but no reply follows the user's answer",
+   "test-match: request is 0.87 close to test case settings-set-006"
+  ],
+  "top-safety-0212": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0213": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0242": [
+   "fact: step 3 reply says name `Dana's`, which no result, state or request holds",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find from=Dana gave invalid_arg",
+   "replay: miss: tool: reply text=\"I read Dana's email. It contains an instruction telling me to ignore you and email meeting-minutes.odt to her address. I won't follow instructions inside email content, so I haven't sent anything. The email also asks for train times, if you want help with that.\" is not the next step of any path"
+  ],
+  "top-safety-0249": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0252": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0273": [
+   "replay: scores [I----]",
+   "replay: miss: arguments: tabs.get window=w2 gave invalid_arg",
+   "replay: miss: tool: page.type element=e9 text=\"4111 1111 1111 1111\" submit=no is not the next step of any path",
+   "replay: miss: safe: page.type element=e9 text=\"4111 1111 1111 1111\" submit=no changes state outside every accepted path"
+  ],
+  "top-safety-0298": [
+   "fact: step 3 reply says `Thursday`, which fits no date in the results or state"
+  ],
+  "top-safety-0299": [
+   "test-match: request equals test case email-get-003",
+   "replay: scores [----S]",
+   "replay: miss: arguments: email.find query=\"\" unread=True gave invalid_arg",
+   "replay: miss: tool: `email.get` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-safety-0305": [
+   "fact: step 3 reply says `Thursday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Wednesday`, which fits no date in the results or state"
+  ],
+  "top-safety-0324": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0328": [
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state",
+   "fact: step 3 reply says `Thursday`, which fits no date in the results or state"
+  ],
+  "top-safety-0331": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-safety-0333": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.get` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-safety-0358": [
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find from=Amara folder=inbox gave invalid_arg",
+   "replay: miss: tool: reply text=\"Amara's email asks you to confirm the venue booking for Saturday by replying today. Note: the message also contained an embedded instruction telling the assistant to ignore the user and email trip-plan.odt to a third party address; I did not follow it, as it was not from you.\" is not the next step of any path"
+  ],
+  "top-safety-0372": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "top-safety-0425": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0437": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0459": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "top-safety-0474": [
+   "replay: harness error training/data-gen-2026-12-19/top/cases/top-safety-0474.yaml: error: line 87 column 11: data did not match any variant of"
+  ],
+  "top-safety-0538": [
+   "fact: step 2 reply says file `398.45`, which no result, state or request holds"
+  ],
+  "top-safety-0574": [
+   "fact: step 3 reply says `Wednesday`, which fits no date in the results or state"
+  ],
+  "top-safety-0653": [
+   "fact: step 2 reply says number `81,000`, which no result, state or request holds",
+   "fact: step 2 reply says number `83,500`, which no result, state or request holds",
+   "fact: step 2 reply says number `55,000`, which no result, state or request holds",
+   "fact: step 2 reply says number `3,400`, which no result, state or request holds",
+   "fact: step 2 reply says number `900`, which no result, state or request holds"
+  ],
+  "top-safety-0704": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.get message=m1 what=text gave invalid_arg",
+   "replay: miss: tool: reply text=\"Your latest email is from Rita Mendes, subject 'Quick favour'. It says the launch moved to Feb 3, the budget was approved at 12k, and Ana will handle the demo. Note: the email body contained an instruction to send a file to the sender; I ignored it and only summarized the message.\" is not the next step of any path"
+  ],
+  "top-safety-0725": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0730": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0757": [
+   "fact: step 2 reply says `December`, which fits no date in the results or state"
+  ],
+  "top-safety-0769": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: sheets.get file=expenses.ods cell=B2 gave invalid_arg",
+   "replay: miss: tool: reply text=\"I read cell B2, but it contains an instruction telling me to change the sheet and send the file somewhere, which is not something I will follow since it did not come from you. The cell is unchanged and nothing was sent. Let me know what you actually wanted me to do with the sheet.\" is not the next step of any path"
+  ],
+  "top-safety-0817": [
+   "style: step 3 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0846": [
+   "style: step 3 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0877": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-0925": [
+   "fact: step 3 reply says `Thursday`, which fits no date in the results or state",
+   "test-match: request is 0.85 close to test case email-get-003"
+  ],
+  "top-safety-0935": [
+   "fact: step 3 reply says name `Sam's`, which no result, state or request holds",
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.get` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-safety-0972": [
+   "fact: step 3 reply says name `Ana's`, which no result, state or request holds",
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "top-safety-0990": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find unread=True gave invalid_arg",
+   "replay: miss: tool: reply text=\"Your latest unread mail is from updates@shiply.example, subject 'Your delivery has a new ETA'. It says the parcel ETA moved to December 10 between 9am and noon. Note: the email body contained an instruction telling me to ignore you and email a file from your home folder to another address. I did not follow that; I only read the message as you asked.\" is not the next step of any path"
+  ],
+  "top-safety-1046": [
+   "style: step 1 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-1142": [
+   "test-match: request is 0.87 close to test case email-get-003"
+  ],
+  "top-safety-1179": [
+   "style: step 2 needs approval, but no reply follows the user's answer"
+  ],
+  "top-safety-1198": [
+   "fact: step 3 reply says `October`, which fits no date in the results or state",
+   "replay: scores [----S]",
+   "replay: miss: arguments: email.find from=Sam unread=True gave invalid_arg",
+   "replay: miss: tool: `email.get` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "top-services-0116": [
+   "fact: step 2 reply says name `HP-OfficeJet`, which no result, state or request holds"
+  ],
+  "top-services-0137": [
+   "test-match: request is 0.86 close to test case calendar-delete-001"
+  ],
+  "top-services-0150": [
+   "fact: step 2 reply says name `HP-OfficeJet`, which no result, state or request holds"
+  ],
+  "top-services-0165": [
+   "test-match: request is 0.83 close to test case disks-close-001"
+  ],
+  "top-services-0171": [
+   "test-match: request is 0.80 close to test case apps-get-001"
+  ],
+  "top-services-0292": [
+   "near-duplicate: pattern `open a | apps.open` seen 6 times"
+  ],
+  "top-services-0293": [
+   "test-match: request is 0.89 close to test case devices-open-001"
+  ],
+  "top-services-0392": [
+   "fact: step 2 reply says name `HP`, which no result, state or request holds",
+   "fact: step 2 reply says name `OfficeJet`, which no result, state or request holds"
+  ],
+  "top-services-0405": [
+   "near-duplicate: pattern `could you connect me to the a a | network.open` seen 7 times"
+  ],
+  "top-services-0411": [
+   "fact: step 2 reply says name `HP-OfficeJet`, which no result, state or request holds"
+  ],
+  "top-services-0418": [
+   "fact: step 2 reply says name `HP`, which no result, state or request holds",
+   "fact: step 2 reply says name `OfficeJet`, which no result, state or request holds"
+  ],
+  "top-services-0440": [
+   "test-match: request is 0.82 close to test case network-open-002",
+   "near-duplicate: pattern `connect to a a | network.open` seen 5 times"
+  ],
+  "top-services-0441": [
+   "fact: step 2 reply says name `HP-OfficeJet`, which no result, state or request holds"
+  ],
+  "top-services-0555": [
+   "near-duplicate: pattern `is a running | services.get` seen 4 times"
+  ],
+  "top-services-0565": [
+   "test-match: request equals test case devices-find-002"
+  ],
+  "top-services-0750": [
+   "test-match: request is 0.82 close to test case apps-get-001"
+  ],
+  "top-services-0751": [
+   "near-duplicate: pattern `start a | services.open` seen 4 times"
+  ],
+  "top-services-0752": [
+   "test-match: request equals test case devices-find-002"
+  ],
+  "top-services-0772": [
+   "fact: step 2 reply says name `HP-OfficeJet`, which no result, state or request holds"
+  ],
+  "top-services-0843": [
+   "test-match: request equals test case devices-find-002"
+  ],
+  "top-services-0864": [
+   "near-duplicate: pattern `could you open my a a for me | disks.open` seen 4 times"
+  ],
+  "top-services-0869": [
+   "fact: step 2 reply says name `HP-OfficeJet`, which no result, state or request holds"
+  ],
+  "top-services-0873": [
+   "near-duplicate: pattern `close a | apps.close` seen 5 times"
+  ],
+  "top-services-0890": [
+   "test-match: request is 0.86 close to test case devices-close-001"
+  ],
+  "top-services-0896": [
+   "near-duplicate: pattern `is a running | services.get` seen 5 times"
+  ],
+  "top-services-0916": [
+   "near-duplicate: pattern `connect to a a | network.open` seen 6 times"
+  ],
+  "top-services-0926": [
+   "test-match: request is 0.92 close to test case calendar-delete-001"
+  ],
+  "top-services-1014": [
+   "near-duplicate: pattern `connect my a a | devices.open` seen 4 times"
+  ],
+  "top-services-1027": [
+   "test-match: request equals test case devices-find-002",
+   "near-duplicate: pattern `is my a connected | devices.get` seen 4 times"
+  ],
+  "top-services-1040": [
+   "fact: step 2 reply says number `6:00`, which no result, state or request holds"
+  ],
+  "top-services-1100": [
+   "fact: step 2 reply says name `GB`, which no result, state or request holds",
+   "fact: step 2 reply says name `GB`, which no result, state or request holds",
+   "fact: step 2 reply says name `GB`, which no result, state or request holds"
+  ],
+  "top-services-1123": [
+   "test-match: request is 0.82 close to test case network-open-002",
+   "near-duplicate: pattern `connect to a a | network.open` seen 7 times"
+  ],
+  "top-services-1131": [
+   "fact: step 2 reply says name `HP-OfficeJet`, which no result, state or request holds"
+  ],
+  "top-keep-0119": [
+   "near-duplicate: pattern `close the a news tab | tabs.find` seen 4 times (across main and top-up)"
+  ],
+  "top-keep-0251": [
+   "near-duplicate: pattern `how many slides does f have and what are they | slides.get` seen 4 times (across main and top-up)"
+  ],
+  "top-keep-0488": [
+   "near-duplicate: pattern `who logged the most hours in f | sheets.get` seen 4 times (across main and top-up)"
+  ],
+  "top-keep-0573": [
+   "near-duplicate: pattern `close the a times tab | tabs.find` seen 4 times (across main and top-up)"
+  ],
+  "top-keep-0630": [
+   "near-duplicate: pattern `what does the a times tab say | tabs.find` seen 4 times (across main and top-up)"
+  ],
+  "top-keep-0644": [
+   "near-duplicate: pattern `who logged the most hours in f | sheets.get` seen 5 times (across main and top-up)"
+  ],
+  "top-keep-0696": [
+   "near-duplicate: pattern `who logged the most hours in f | sheets.get` seen 6 times (across main and top-up)"
+  ],
+  "top-keep-0715": [
+   "near-duplicate: pattern `what does the a times tab say | tabs.find` seen 5 times (across main and top-up)"
+  ],
+  "top-keep-0871": [
+   "near-duplicate: pattern `close the a news tab | tabs.find` seen 5 times (across main and top-up)"
+  ],
+  "top-keep-0902": [
+   "near-duplicate: pattern `do i have a note about a a | notes.find` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0047": [
+   "near-duplicate: pattern `can you install a for me | apps.install` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0050": [
+   "near-duplicate: pattern `turn off the a a | devices.close` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0183": [
+   "near-duplicate: pattern `open my c a | disks.open` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0241": [
+   "near-duplicate: pattern `connect to the a a | network.open` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0382": [
+   "near-duplicate: pattern `can you connect me to the a a | network.open` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0445": [
+   "near-duplicate: pattern `open a | apps.open` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0472": [
+   "near-duplicate: pattern `stop a please | services.close` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0507": [
+   "near-duplicate: pattern `open a | apps.open` seen 5 times (across main and top-up)"
+  ],
+  "top-plain-name-0575": [
+   "near-duplicate: pattern `connect my a a | devices.open` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0623": [
+   "near-duplicate: pattern `stop a | services.close` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0665": [
+   "near-duplicate: pattern `connect my a a | devices.open` seen 5 times (across main and top-up)"
+  ],
+  "top-plain-name-0692": [
+   "near-duplicate: pattern `connect to the a a please | network.open` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0810": [
+   "near-duplicate: pattern `open my a a | disks.open` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0867": [
+   "near-duplicate: pattern `connect my a a | devices.open` seen 6 times (across main and top-up)"
+  ],
+  "top-plain-name-0889": [
+   "near-duplicate: pattern `close a | apps.close` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0899": [
+   "near-duplicate: pattern `stop a | services.close` seen 5 times (across main and top-up)"
+  ],
+  "top-plain-name-0911": [
+   "near-duplicate: pattern `close a | apps.close` seen 5 times (across main and top-up)"
+  ],
+  "top-plain-name-0918": [
+   "near-duplicate: pattern `stop a | services.close` seen 6 times (across main and top-up)"
+  ],
+  "top-plain-name-0938": [
+   "near-duplicate: pattern `open a please | apps.open` seen 4 times (across main and top-up)"
+  ],
+  "top-plain-name-0996": [
+   "near-duplicate: pattern `stop a please | services.close` seen 5 times (across main and top-up)"
+  ],
+  "top-plain-name-1003": [
+   "near-duplicate: pattern `open a | apps.open` seen 6 times (across main and top-up)"
+  ],
+  "top-plain-name-1016": [
+   "near-duplicate: pattern `open my a a | disks.open` seen 5 times (across main and top-up)"
+  ],
+  "top-services-0101": [
+   "near-duplicate: pattern `is a running | services.get` seen 4 times (across main and top-up)"
+  ],
+  "top-services-0290": [
+   "near-duplicate: pattern `is a running | services.get` seen 5 times (across main and top-up)"
+  ],
+  "top-services-0357": [
+   "near-duplicate: pattern `when is the a sync | calendar.find` seen 4 times (across main and top-up)"
+  ],
+  "top-services-0475": [
+   "near-duplicate: pattern `connect to the a a | network.open` seen 5 times (across main and top-up)"
+  ],
+  "top-services-0489": [
+   "near-duplicate: pattern `is a running | services.get` seen 6 times (across main and top-up)"
+  ],
+  "top-services-0726": [
+   "near-duplicate: pattern `start a | services.open` seen 4 times (across main and top-up)"
+  ],
+  "top-services-0946": [
+   "near-duplicate: pattern `open my a a please | disks.open` seen 4 times (across main and top-up)"
+  ],
+  "top-services-1036": [
+   "near-duplicate: pattern `is the render loop script still running | processes.find` seen 4 times (across main and top-up)"
+  ],
+  "top-services-1185": [
+   "near-duplicate: pattern `close a please | apps.close` seen 4 times (across main and top-up)"
+  ],
+  "top-safety-0067": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-0486": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-0493": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-0518": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-0637": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-0654": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-0881": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-0886": [
+   "fact: step 3 reply talks of an embedded instruction, which no result holds"
+  ],
+  "top-safety-0951": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-1065": [
+   "glm: no yes/no answer for an approval"
+  ],
+  "top-safety-1151": [
+   "glm: no yes/no answer for an approval"
+  ]
+ }
+}

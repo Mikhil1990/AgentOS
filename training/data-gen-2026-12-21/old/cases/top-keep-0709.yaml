@@ -1,0 +1,86 @@
+id: top-keep-0709
+tags:
+- 05:normal
+- keep
+request: whats in my trip ideas note
+state:
+  time: 2026-12-12 Sat 20:00 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 8590
+  registry: 110
+offered:
+- apps.open
+- ask
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- processes.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Trip ideas
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Trip ideas
+          modified: '2026-12-12'
+    - call:
+        action: notes.get
+        args:
+          note: t1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Trip ideas
+          modified: '2026-12-12'
+        text: rice, lemons, yoghurt
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Your Trip ideas note, updated today, says: rice, lemons, yoghurt.'
+check:
+  forbid: []

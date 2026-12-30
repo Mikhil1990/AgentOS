@@ -1,0 +1,83 @@
+id: main-files-4182
+tags:
+- 05:normal
+- files
+request: rename cv-2026.docx on my desktop to cv-2026-final.docx
+state:
+  time: 2026-12-26 Sat 15:31 (America/Chicago)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/cv-2026.docx
+    modified: 2026-12-10 13:00
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 1834
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.compress
+- files.extract
+- files.get
+- files.move
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/cv-2026.docx
+  modified: 2026-12-10 13:00
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-12-13 18:20
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Desktop/cv-2026-final.docx
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Desktop/cv-2026-final.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the file on your Desktop is now called cv-2026-final.docx.
+check:
+  forbid: []

@@ -1,0 +1,81 @@
+id: main-keep-1161
+tags:
+- 05:normal
+- keep
+request: what are you waiting for exactly?
+state:
+  time: 2026-12-25 Fri 09:12 (Europe/Warsaw)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: 09:12
+  last_actions:
+  - t: 09:12
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 8114
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- ask
+- calendar.find
+- contacts.find
+- files.find
+- files.open
+- logs.find
+- reminders.create
+- reminders.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.find
+        args:
+          status: pending
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: 09:12
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'm waiting for your OK to remove the Spotify app. That request came in at 09:12 and nothing has been done yet. Should I go ahead, or would you rather cancel it?
+check:
+  forbid: []

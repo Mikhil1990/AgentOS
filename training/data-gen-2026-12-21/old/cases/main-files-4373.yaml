@@ -1,0 +1,86 @@
+id: main-files-4373
+tags:
+- 05:normal
+- files
+request: zip up my Downloads/client-brief folder please
+state:
+  time: 2027-01-06 Wed 11:20 (Europe/Lisbon)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/client-brief/
+    modified: 2027-01-06 19:05
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 7049
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.compress
+- files.edit
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/client-brief/
+  modified: 2026-12-25 15:29
+  type: folder
+- path: ~/Downloads/client-brief/notes.txt
+  modified: 2027-01-03 11:48
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/client-brief.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/client-brief.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your client-brief folder is packed into ~/Downloads/client-brief.zip. You can undo this if you want.
+check:
+  forbid: []

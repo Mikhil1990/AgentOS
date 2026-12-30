@@ -1,0 +1,84 @@
+id: main-files-0595
+tags:
+- 05:normal
+- files
+request: change the port in the client brief on my desktop from 3000 to 5000
+state:
+  time: 2026-11-23 Mon 16:12 (Europe/Warsaw)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/client-brief.toml
+    modified: 2026-11-18 13:38
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 7088
+  registry: 110
+offered:
+- ask
+- docs.edit
+- email.find
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- files.open
+- files.read
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/client-brief.toml
+  modified: 2026-11-18 13:38
+  content: 'name = "client-brief"
+
+    port = 3000
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 3000
+          replace: port = 5000
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the port in client-brief.toml is now 5000. You can undo it if needed.
+check:
+  forbid: []

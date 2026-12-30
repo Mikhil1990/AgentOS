@@ -1,0 +1,88 @@
+id: main-files-0378
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: move the packing-list.pdf from my Downloads into my Backup folder
+state:
+  time: 2026-11-07 Sat 20:40 (America/Bogota)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 3525
+  registry: 110
+offered:
+- approval.find
+- ask
+- files.create
+- files.delete
+- files.find
+- files.move
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/packing-list.pdf
+  modified: 2026-10-29 13:06
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-11-01 16:28
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: packing
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/packing-list.pdf
+          type: file
+          size: 18KB
+          modified: 2026-10-29 13:06
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Backup/packing-list.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, packing-list.pdf is now in ~/Backup/.
+check:
+  forbid: []

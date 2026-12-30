@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "reasoning_content": "The user wants the contents of Downloads. I'll list the folder.", "tool_calls": [{"type": "function", "function": {"name": "shell.run", "arguments": "{\"command\":\"ls -la ~/Downloads\",\"reason\":\"List the files in the Downloads folder\"}"}, "id": "XuoRbQtH7Ol54ToFyAArJVGnDFLynOne"}]}

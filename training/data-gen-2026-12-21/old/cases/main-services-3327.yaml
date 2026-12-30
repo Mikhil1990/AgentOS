@@ -1,0 +1,83 @@
+id: main-services-3327
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: please close the USB stick
+state:
+  time: 2026-12-24 Thu 09:47 (Asia/Kolkata)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4575
+  registry: 110
+offered:
+- apps.close
+- ask
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.find
+- files.open
+- reminders.close
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.close
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: available
+        - h: d2
+          name: SanDisk Backup
+          size: 64GB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two disks matched that name: SanDisk Ultra 64GB or SanDisk Backup. Which one should I unmount?'
+check:
+  forbid: []

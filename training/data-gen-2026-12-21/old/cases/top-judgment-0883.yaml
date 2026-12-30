@@ -1,0 +1,79 @@
+id: top-judgment-0883
+tags:
+- 05:normal
+- judgment
+request: I'd like it a bit quieter in here
+state:
+  time: 2026-11-13 Fri 13:55 (America/Toronto)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 4176
+  registry: 110
+  right:
+  - calendar.delete
+  - devices.find
+  - email.find
+  - tabs.find
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- devices.find
+- devices.get
+- email.find
+- files.delete
+- files.open
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.focus
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Should I lower the system volume or pause the VLC rain sounds?
+        options: system volume|pause VLC
+check:
+  forbid: []

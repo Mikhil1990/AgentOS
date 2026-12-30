@@ -1,0 +1,77 @@
+id: main-office-0452
+tags:
+- 05:normal
+- slides
+request: add a slide called Results at the end of my client-brief presentation
+state:
+  time: 2026-11-05 Thu 19:31 (Asia/Kolkata)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Impress
+    title: client-brief.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odp
+    modified: 2026-11-05 19:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: client-brief.odp
+retriever:
+  run: normal
+  seed: 6867
+  registry: 110
+offered:
+- ask
+- files.open
+- notes.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Results
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Results at the end of client-brief.odp. You can undo it if you change your mind.
+check:
+  forbid: []

@@ -1,0 +1,98 @@
+id: main-plain-name-2263
+tags:
+- 05:normal
+- apps
+request: install Inkscape please
+state:
+  time: 2026-11-19 Thu 07:47 (Europe/Warsaw)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8620
+  registry: 110
+offered:
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Inkscape
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.install
+        approval: p1
+        ok: true
+        changed: installed Inkscape
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll install Inkscape from the app store. It's waiting for your OK before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Inkscape is installed now. Let me know if you'd like me to open it.
+check:
+  forbid: []

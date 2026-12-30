@@ -1,0 +1,78 @@
+id: main-suggest-4455
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my sister that I'll be late
+state:
+  time: 2027-02-07 Sun 22:20 (Europe/Lisbon)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 6257
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - web.open
+offered:
+- ask
+- calendar.find
+- disks.open
+- email.create
+- email.find
+- email.send
+- files.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages, so I can't text her directly. If you'd like, I can write an email draft to her instead, or you can send the text from your phone yourself.
+check:
+  forbid: []

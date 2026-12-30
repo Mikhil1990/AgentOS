@@ -1,0 +1,72 @@
+id: main-services-1880
+tags:
+- 05:normal
+- calendar
+request: when is my piano lesson?
+state:
+  time: 2027-01-02 Sat 14:00 (America/Chicago)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2363
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.find
+- printers.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- trash.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Piano
+          since: '2027-01-02'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Piano lesson
+          start: 2027-01-03 10:00
+          end: 2027-01-03 11:00
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Piano lesson is tomorrow, Sunday January 3rd, from 10:00 to 11:00.
+check:
+  forbid: []

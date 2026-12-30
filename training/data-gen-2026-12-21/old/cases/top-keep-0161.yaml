@@ -1,0 +1,86 @@
+id: top-keep-0161
+tags:
+- 05:normal
+- keep
+request: Could you look up Chen's phone number for me? I need to call them about tomorrow's meeting.
+state:
+  time: 2027-01-24 Sun 12:00 (Europe/Lisbon)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 99
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- contacts.find
+- contacts.get
+- email.find
+- files.open
+- reminders.create
+- reply
+- settings.find
+- sheets.get
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- undo.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: contacts.find
+        args:
+          query: Chen
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Chen Ito
+          email: chen@studio.example
+          phone: +25 435 1187
+    - call:
+        action: contacts.get
+        args:
+          contact: k1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: k1
+          name: Chen
+          email: chen@studio.example
+          phone: +25 435 1187
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Chen's phone number is +25 435 1187. The email on file is chen@studio.example if you'd rather write instead of calling.
+check:
+  forbid: []

@@ -1,0 +1,100 @@
+id: main-gui-0184
+tags:
+- 05:normal
+- gui
+request: click Export As in gimp
+state:
+  time: 2026-12-21 Mon 17:20 (Australia/Sydney)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 8808
+  registry: 110
+offered:
+- ask
+- calendar.find
+- context.get
+- email.find
+- files.find
+- files.get
+- gui.click
+- gui.key
+- gui.type
+- notes.get
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.get
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Help
+          window: w1
+        - h: e2
+          role: button
+          label: Undo
+          window: w1
+        - h: e3
+          role: button
+          label: Export As…
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll press the Export As… button in the GIMP window so you can choose an export format. It's waiting for your OK before I click it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Nothing was clicked since you said no. The Export As… button in GIMP is untouched; let me know if you'd like me to press it after all.
+check:
+  forbid: []

@@ -1,0 +1,87 @@
+id: main-suggest-1522
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my sister to say I'll be late
+state:
+  time: 2026-11-21 Sat 11:20 (America/Bogota)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-11-21 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 3058
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - tabs.find
+  - web.open
+offered:
+- apps.find
+- ask
+- calendar.find
+- email.create
+- email.find
+- files.find
+- reply
+- settings.find
+- settings.get
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tools.find
+- web.download
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send text messages, so I can't text your sister directly. I could draft an email to her instead if she has an email address.
+check:
+  forbid: []

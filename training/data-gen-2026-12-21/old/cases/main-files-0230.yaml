@@ -1,0 +1,81 @@
+id: main-files-0230
+tags:
+- 05:normal
+- files
+request: rename my thesis draft to thesis-draft-final
+state:
+  time: 2026-11-21 Sat 12:40 (America/Bogota)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.ods
+    modified: 2026-11-06 13:52
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4032
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.edit
+- files.extract
+- files.find
+- files.get
+- files.move
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/thesis-draft.ods
+  modified: 2026-11-06 13:52
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-11-18 09:48
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/thesis-draft-final.ods
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/thesis-draft-final.ods
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your file is now named thesis-draft-final.ods in Documents.
+check:
+  forbid: []

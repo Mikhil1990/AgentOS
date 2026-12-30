@@ -1,0 +1,78 @@
+id: main-files-3161
+tags:
+- 05:normal
+- files
+request: copy client-brief.txt to the old folder on my desktop
+state:
+  time: 2026-12-18 Fri 10:05 (Europe/Berlin)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/client-brief.txt
+    modified: 2026-12-06 08:04
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 5150
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.copy
+- files.edit
+- files.extract
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/client-brief.txt
+  modified: 2026-12-06 08:04
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-12-07 19:00
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Desktop/old/client-brief.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied client-brief.txt from your Downloads to ~/Desktop/old/client-brief.txt.
+check:
+  forbid: []

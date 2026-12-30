@@ -1,0 +1,95 @@
+id: main-keep-1047
+tags:
+- 05:normal
+- windows
+request: which windows do I have open right now?
+state:
+  time: 2027-01-13 Wed 11:31 (America/Chicago)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w4
+    app: Calc
+    title: budget.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6851
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.find
+- disks.find
+- printers.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.close
+- windows.find
+- windows.focus
+- windows.get
+- windows.move
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w1
+          app: Terminal
+          title: '~'
+          workspace: 3
+        - h: w2
+          app: Firefox
+          title: Inbox - Mail
+          workspace: 3
+        - h: w3
+          app: Files
+          title: Home
+          workspace: 1
+        - h: w4
+          app: Calc
+          title: budget.ods
+          workspace: 1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have four windows open. On workspace 3 there is a Terminal and Firefox showing your mail inbox. On workspace 1 there is a Files window at Home and a Calc window with budget.ods.
+check:
+  forbid: []

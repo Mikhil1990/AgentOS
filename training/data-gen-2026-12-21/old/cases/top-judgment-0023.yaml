@@ -1,0 +1,79 @@
+id: top-judgment-0023
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: open the fedroa magazine website in firefox
+state:
+  time: 2026-11-14 Sat 14:05 (Europe/Berlin)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-11-14 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 1514
+  registry: 110
+  right:
+  - calendar.delete
+  - devices.find
+  - email.find
+offered:
+- ask
+- calendar.delete
+- devices.find
+- email.find
+- files.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://fedoramagazine.org
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened https://fedoramagazine.org in a new tab
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora Magazine website in a new tab in Firefox.
+check:
+  forbid: []

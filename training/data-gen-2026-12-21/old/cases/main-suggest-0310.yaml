@@ -1,0 +1,82 @@
+id: main-suggest-0310
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend that I'll be late
+state:
+  time: 2026-11-23 Mon 07:31 (America/Toronto)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-23 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 5173
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - web.open
+offered:
+- ask
+- docs.edit
+- docs.set
+- docs.write
+- email.find
+- network.open
+- power.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages from this computer. I could draft the message as an email in Firefox, or add a reminder so you don't forget to text him.
+check:
+  forbid: []

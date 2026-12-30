@@ -1,0 +1,71 @@
+id: main-keep-0395
+tags:
+- 05:normal
+- keep
+request: make a docx copy of tax-summary.odt
+state:
+  time: 2026-12-21 Mon 20:12 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Writer
+    title: tax-summary.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2026-12-21 20:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: tax-summary.odt
+retriever:
+  run: normal
+  seed: 7176
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.edit
+- docs.export
+- docs.set
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: docx
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/tax-summary.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I saved a DOCX copy of tax-summary.odt in your Documents folder as tax-summary.docx. The original ODT file is untouched.
+check:
+  forbid: []

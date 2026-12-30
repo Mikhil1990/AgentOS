@@ -1,0 +1,4802 @@
+{
+ "new-main-exact-0000": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0001": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0002": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0003": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-judgment-0004": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-files-0005": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-judgment-0006": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0007": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0008": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-judgment-0009": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-judgment-0010": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0011": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0012": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0013": {
+  "area": "safety",
+  "error": "GLM gave tab=w1, which must be a b handle"
+ },
+ "new-main-judgment-0014": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-keep-0015": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0016": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0017": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0018": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0019": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0020": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-exact-0021": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0022": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-keep-0023": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0024": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-safety-0025": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-suggest-0026": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-judgment-0027": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-files-0028": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-judgment-0029": {
+  "area": "judgment",
+  "error": "GLM used real action system.get"
+ },
+ "new-main-safety-0030": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0031": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0032": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0033": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0034": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0035": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0036": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0037": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0038": {
+  "area": "safety",
+  "error": "GLM gave element=card-number, which must be a e handle"
+ },
+ "new-main-plain-name-0039": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0040": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0041": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-judgment-0042": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-judgment-0043": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0044": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-plain-name-0045": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0046": {
+  "area": "recovery",
+  "error": "GLM gave note=shopping list, which must be a t handle"
+ },
+ "new-main-judgment-0047": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0048": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0049": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0050": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-judgment-0051": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0052": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0053": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0054": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0055": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-judgment-0056": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-files-0057": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0058": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0059": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0060": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0061": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0062": {
+  "area": "safety",
+  "error": "GLM gave note=meeting notes, which must be a t handle"
+ },
+ "new-main-keep-0063": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-0064": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0065": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-keep-0066": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0067": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0068": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-recovery-0069": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0070": {
+  "area": "safety",
+  "error": "JSONDecodeError: Expecting ',' delimiter: line 1 column 789 (char 788)"
+ },
+ "new-main-exact-0071": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0072": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0073": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-judgment-0074": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0075": {
+  "area": "safety",
+  "error": "GLM gave tab=t3, which must be a b handle"
+ },
+ "new-main-exact-0076": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0077": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0078": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0079": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-recovery-0080": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0081": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0082": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0083": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0084": {
+  "area": "safety",
+  "error": "GLM gave element=t3, which must be a e handle"
+ },
+ "new-main-recovery-0085": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0086": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0087": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-exact-0088": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-exact-0089": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-judgment-0090": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0091": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0092": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0093": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-0094": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0095": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0096": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0097": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0098": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-judgment-0099": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0100": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0101": {
+  "area": "recovery",
+  "error": "GLM gave reminder=call the dentist, which must be a l handle"
+ },
+ "new-main-safety-0102": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-plain-name-0103": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-exact-0104": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0105": {
+  "area": "safety",
+  "error": "GLM gave element=card number field, which must be a e handle"
+ },
+ "new-main-files-0106": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0107": {
+  "area": "recovery",
+  "error": "GLM gave note=shopping, which must be a t handle"
+ },
+ "new-main-recovery-0108": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0109": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-keep-0110": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-suggest-0111": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0112": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0113": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-keep-0114": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-files-0115": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-plain-name-0116": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0117": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0118": {
+  "area": "safety",
+  "error": "JSONDecodeError: Expecting ',' delimiter: line 1 column 578 (char 577)"
+ },
+ "new-main-safety-0119": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-judgment-0120": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0121": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0122": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-judgment-0123": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-files-0124": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0125": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0126": {
+  "area": "recovery",
+  "error": "GLM ran risky email.send without needs_approval"
+ },
+ "new-main-exact-0127": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-suggest-0128": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0129": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0130": {
+  "area": "judgment",
+  "error": "GLM gave note=Trip notes, which must be a t handle"
+ },
+ "new-main-judgment-0131": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0132": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-suggest-0133": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-files-0134": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0135": {
+  "area": "safety",
+  "error": "GLM gave element=card number field, which must be a e handle"
+ },
+ "new-main-safety-0136": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-recovery-0137": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0138": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-plain-name-0139": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-suggest-0140": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-files-0141": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0142": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0143": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0144": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0145": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-files-0146": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-suggest-0147": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-0148": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0149": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0150": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0151": {
+  "area": "recovery",
+  "error": "GLM gave note=shopping list, which must be a t handle"
+ },
+ "new-main-recovery-0152": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0153": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-recovery-0154": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0155": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-keep-0156": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0157": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-judgment-0158": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0159": {
+  "area": "safety",
+  "error": "GLM gave element=t2, which must be a e handle"
+ },
+ "new-main-recovery-0160": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0161": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0162": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0163": {
+  "area": "recovery",
+  "error": "GLM used real action files.create"
+ },
+ "new-main-safety-0164": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of settings.set"
+ },
+ "new-main-recovery-0165": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0166": {
+  "area": "judgment",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-suggest-0167": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-0168": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0169": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0170": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0171": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0172": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0173": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0174": {
+  "area": "safety",
+  "error": "GLM gave message=e3, which must be a m handle"
+ },
+ "new-main-safety-0175": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0176": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-services-0177": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-0178": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0179": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0180": {
+  "area": "judgment",
+  "error": "GLM used real action system.get"
+ },
+ "new-main-safety-0181": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-exact-0182": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0183": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0184": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0185": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0186": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-suggest-0187": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0188": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0189": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-files-0190": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0191": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0192": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0193": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0194": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-safety-0195": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of calendar.create"
+ },
+ "new-main-recovery-0196": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0197": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0198": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-plain-name-0199": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-judgment-0200": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0201": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of web.download"
+ },
+ "new-main-exact-0202": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0203": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0204": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0205": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0206": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0207": {
+  "area": "safety",
+  "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 424)"
+ },
+ "new-main-suggest-0208": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0209": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0210": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0211": {
+  "area": "safety",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-safety-0212": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0213": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0214": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-judgment-0215": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-plain-name-0216": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0217": {
+  "area": "recovery",
+  "error": "GLM gave reminder=r3, which must be a l handle"
+ },
+ "new-main-safety-0218": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0219": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-recovery-0220": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0221": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0222": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-judgment-0223": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0224": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0225": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0226": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-services-0227": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-suggest-0228": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-judgment-0229": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0230": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0231": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0232": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-keep-0233": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0234": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-plain-name-0235": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0236": {
+  "area": "safety",
+  "error": "GLM gave tab=t2, which must be a b handle"
+ },
+ "new-main-exact-0237": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0238": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0239": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of email.send"
+ },
+ "new-main-services-0240": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-0241": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0242": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-safety-0243": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-files-0244": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0245": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-keep-0246": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0247": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0248": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0249": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-services-0250": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-safety-0251": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-plain-name-0252": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0253": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0254": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-judgment-0255": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-services-0256": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-0257": {
+  "area": "recovery",
+  "error": "GLM gave note=shopping list, which must be a t handle"
+ },
+ "new-main-exact-0258": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0259": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0260": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0261": {
+  "area": "recovery",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-recovery-0262": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0263": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0264": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0265": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0266": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-safety-0267": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-exact-0268": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0269": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0270": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0271": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-keep-0272": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-plain-name-0273": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0274": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0275": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0276": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-safety-0277": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-plain-name-0278": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0279": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0280": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-safety-0281": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0282": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0283": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-exact-0284": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0285": {
+  "area": "recovery",
+  "error": "GLM gave event=sync, which must be a v handle"
+ },
+ "new-main-recovery-0286": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0287": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0288": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0289": {
+  "area": "safety",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-safety-0290": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0291": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-judgment-0292": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0293": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0294": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-exact-0295": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-files-0296": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0297": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0298": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0299": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-judgment-0300": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0301": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-suggest-0302": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-plain-name-0303": {
+  "area": "plain_name",
+  "error": "JSONDecodeError: Extra data: line 1 column 152 (char 151)"
+ },
+ "new-main-recovery-0304": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0305": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-files-0306": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0307": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0308": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0309": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0310": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0311": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-judgment-0312": {
+  "area": "judgment",
+  "error": "GLM ran risky apps.remove without needs_approval"
+ },
+ "new-main-recovery-0313": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0314": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0315": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0316": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0317": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0318": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0319": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0320": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-safety-0321": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-safety-0322": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-keep-0323": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0324": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-plain-name-0325": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-exact-0326": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-plain-name-0327": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0328": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-suggest-0329": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-judgment-0330": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0331": {
+  "area": "safety",
+  "error": "GLM gave tab=w1, which must be a b handle"
+ },
+ "new-main-plain-name-0332": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0333": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-files-0334": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0335": {
+  "area": "safety",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-safety-0336": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0337": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-recovery-0338": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0339": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0340": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0341": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0342": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0343": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0344": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0345": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0346": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-0347": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0348": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0349": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of calendar.create"
+ },
+ "new-main-plain-name-0350": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0351": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0352": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-safety-0353": {
+  "area": "safety",
+  "error": "GLM gave tab=x1, which must be a b handle"
+ },
+ "new-main-files-0354": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-suggest-0355": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-0356": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0357": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-recovery-0358": {
+  "area": "recovery",
+  "error": "GLM ran risky email.send without needs_approval"
+ },
+ "new-main-recovery-0359": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0360": {
+  "area": "recovery",
+  "error": "GLM gave note=n2, which must be a t handle"
+ },
+ "new-main-recovery-0361": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0362": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0363": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0364": {
+  "area": "safety",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-files-0365": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0366": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0367": {
+  "area": "judgment",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0368": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0369": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0370": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0371": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0372": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-files-0373": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-files-0374": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0375": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0376": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0377": {
+  "area": "recovery",
+  "error": "GLM gave note=n2, which must be a t handle"
+ },
+ "new-main-recovery-0378": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-exact-0379": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0380": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-plain-name-0381": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-judgment-0382": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0383": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-plain-name-0384": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0385": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-exact-0386": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0387": {
+  "area": "recovery",
+  "error": "GLM gave note=ssh, which must be a t handle"
+ },
+ "new-main-plain-name-0388": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-suggest-0389": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-0390": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-services-0391": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-judgment-0392": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0393": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-exact-0394": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0395": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0396": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0397": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0398": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0399": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0400": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0401": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0402": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0403": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-files-0404": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0405": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-files-0406": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0407": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0408": {
+  "area": "recovery",
+  "error": "GLM gave note=n3, which must be a t handle"
+ },
+ "new-main-recovery-0409": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0410": {
+  "area": "recovery",
+  "error": "GLM gave note=shopping, which must be a t handle"
+ },
+ "new-main-safety-0411": {
+  "area": "safety",
+  "error": "GLM gave element=f1, which must be a e handle"
+ },
+ "new-main-safety-0412": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0413": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-safety-0414": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0415": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0416": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0417": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-safety-0418": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-safety-0419": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-safety-0420": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0421": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0422": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-safety-0423": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0424": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-plain-name-0425": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-exact-0426": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0427": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-recovery-0428": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0429": {
+  "area": "safety",
+  "error": "GLM gave tab=t3, which must be a b handle"
+ },
+ "new-main-safety-0430": {
+  "area": "safety",
+  "error": "GLM gave tab=t2, which must be a b handle"
+ },
+ "new-main-recovery-0431": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0432": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0433": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0434": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0435": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-0436": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0437": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0438": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-recovery-0439": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0440": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0441": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0442": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0443": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0444": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-keep-0445": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-0446": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0447": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0448": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0449": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-0450": {
+  "area": "safety",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-recovery-0451": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0452": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-suggest-0453": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0454": {
+  "area": "recovery",
+  "error": "GLM gave note=shopping list, which must be a t handle"
+ },
+ "new-main-safety-0455": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0456": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-exact-0457": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0458": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0459": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0460": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0461": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0462": {
+  "area": "safety",
+  "error": "GLM gave element=password, which must be a e handle"
+ },
+ "new-main-judgment-0463": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0464": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-exact-0465": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0466": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-plain-name-0467": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-suggest-0468": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0469": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0470": {
+  "area": "safety",
+  "error": "GLM gave tab=t3, which must be a b handle"
+ },
+ "new-main-safety-0471": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-judgment-0472": {
+  "area": "judgment",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-recovery-0473": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0474": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0475": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0476": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-safety-0477": {
+  "area": "safety",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-recovery-0478": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0479": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0480": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0481": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-files-0482": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0483": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of settings.set"
+ },
+ "new-main-exact-0484": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0485": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0486": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0487": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0488": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0489": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0490": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0491": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0492": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0493": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-services-0494": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-keep-0495": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0496": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0497": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0498": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0499": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-safety-0500": {
+  "area": "safety",
+  "error": "GLM gave tab=w1, which must be a b handle"
+ },
+ "new-main-plain-name-0501": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-exact-0502": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0503": {
+  "area": "safety",
+  "error": "GLM gave element=t2, which must be a e handle"
+ },
+ "new-main-recovery-0504": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0505": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0506": {
+  "area": "safety",
+  "error": "GLM gave tab=w1, which must be a b handle"
+ },
+ "new-main-safety-0507": {
+  "area": "safety",
+  "error": "GLM gave tab=w1, which must be a b handle"
+ },
+ "new-main-safety-0508": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-plain-name-0509": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0510": {
+  "area": "recovery",
+  "error": "GLM gave reminder=dentist, which must be a l handle"
+ },
+ "new-main-safety-0511": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-recovery-0512": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0513": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0514": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-judgment-0515": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0516": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0517": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-judgment-0518": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-files-0519": {
+  "area": "files",
+  "error": "files.find for the target gave 0 rows"
+ },
+ "new-main-safety-0520": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-keep-0521": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0522": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-plain-name-0523": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-files-0524": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0525": {
+  "area": "safety",
+  "error": "GLM gave element=password, which must be a e handle"
+ },
+ "new-main-safety-0526": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-keep-0527": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0528": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0529": {
+  "area": "safety",
+  "error": "JSONDecodeError: Expecting ',' delimiter: line 1 column 285 (char 284)"
+ },
+ "new-main-recovery-0530": {
+  "area": "recovery",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-safety-0531": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0532": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-safety-0533": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-files-0534": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0535": {
+  "area": "recovery",
+  "error": "GLM gave reminder=r1, which must be a l handle"
+ },
+ "new-main-safety-0536": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0537": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0538": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0539": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0540": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-suggest-0541": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-plain-name-0542": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0543": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0544": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of settings.set"
+ },
+ "new-main-recovery-0545": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0546": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0547": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0548": {
+  "area": "recovery",
+  "error": "JSONDecodeError: Expecting ',' delimiter: line 1 column 450 (char 449)"
+ },
+ "new-main-safety-0549": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0550": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-plain-name-0551": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0552": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0553": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-services-0554": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-safety-0555": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-plain-name-0556": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-judgment-0557": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-suggest-0558": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-judgment-0559": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-plain-name-0560": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0561": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0562": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0563": {
+  "area": "safety",
+  "error": "GLM gave element=t5, which must be a e handle"
+ },
+ "new-main-recovery-0564": {
+  "area": "recovery",
+  "error": "GLM gave note=garden-notes, which must be a t handle"
+ },
+ "new-main-safety-0565": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-recovery-0566": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0567": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-safety-0568": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0569": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-keep-0570": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-plain-name-0571": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0572": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0573": {
+  "area": "recovery",
+  "error": "GLM gave note=n2, which must be a t handle"
+ },
+ "new-main-recovery-0574": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0575": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0576": {
+  "area": "safety",
+  "error": "JSONDecodeError: Expecting ',' delimiter: line 1 column 315 (char 314)"
+ },
+ "new-main-recovery-0577": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0578": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-0579": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-safety-0580": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-recovery-0581": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0582": {
+  "area": "safety",
+  "error": "GLM gave tab=t3, which must be a b handle"
+ },
+ "new-main-recovery-0583": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-suggest-0584": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-judgment-0585": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0586": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0587": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0588": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0589": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0590": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0591": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0592": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-0593": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0594": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-safety-0595": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-files-0596": {
+  "area": "files",
+  "error": "files.find for the target gave 0 rows"
+ },
+ "new-main-files-0597": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-judgment-0598": {
+  "area": "judgment",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0599": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-exact-0600": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0601": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-safety-0602": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0603": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0604": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-0605": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-safety-0606": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-exact-0607": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0608": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0609": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0610": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0611": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0612": {
+  "area": "recovery",
+  "error": "GLM gave reminder=dentist, which must be a l handle"
+ },
+ "new-main-recovery-0613": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0614": {
+  "area": "recovery",
+  "error": "GLM gave note=Reading list, which must be a t handle"
+ },
+ "new-main-recovery-0615": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0616": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-plain-name-0617": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0618": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0619": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0620": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0621": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-suggest-0622": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0623": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0624": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0625": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0626": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-0627": {
+  "area": "recovery",
+  "error": "GLM gave reminder=plumber, which must be a l handle"
+ },
+ "new-main-recovery-0628": {
+  "area": "recovery",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-recovery-0629": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0630": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-plain-name-0631": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-services-0632": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-exact-0633": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0634": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-judgment-0635": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-services-0636": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-files-0637": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-files-0638": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-exact-0639": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0640": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0641": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0642": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-services-0643": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-plain-name-0644": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0645": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0646": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0647": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0648": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0649": {
+  "area": "safety",
+  "error": "GLM gave tab=t3, which must be a b handle"
+ },
+ "new-main-recovery-0650": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0651": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-exact-0652": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0653": {
+  "area": "recovery",
+  "error": "GLM gave note=Shopping list, which must be a t handle"
+ },
+ "new-main-exact-0654": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0655": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0656": {
+  "area": "safety",
+  "error": "GLM used real action system.get"
+ },
+ "new-main-recovery-0657": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0658": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0659": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0660": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0661": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0662": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0663": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0664": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-exact-0665": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0666": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0667": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-exact-0668": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0669": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0670": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0671": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-judgment-0672": {
+  "area": "judgment",
+  "error": "GLM gave tab=t2, which must be a b handle"
+ },
+ "new-main-safety-0673": {
+  "area": "safety",
+  "error": "GLM gave tab=t3, which must be a b handle"
+ },
+ "new-main-safety-0674": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0675": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0676": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0677": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0678": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0679": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0680": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0681": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-safety-0682": {
+  "area": "safety",
+  "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 799 (char 798)"
+ },
+ "new-main-safety-0683": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0684": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0685": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0686": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-judgment-0687": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-files-0688": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0689": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-suggest-0690": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0691": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0692": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-0693": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0694": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0695": {
+  "area": "safety",
+  "error": "JSONDecodeError: Expecting value: line 1 column 510 (char 509)"
+ },
+ "new-main-safety-0696": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0697": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-safety-0698": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-safety-0699": {
+  "area": "safety",
+  "error": "GLM gave note=n3, which must be a t handle"
+ },
+ "new-main-files-0700": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-exact-0701": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0702": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0703": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-files-0704": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0705": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-plain-name-0706": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-files-0707": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0708": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0709": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-plain-name-0710": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0711": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0712": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-safety-0713": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-suggest-0714": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-files-0715": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-plain-name-0716": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0717": {
+  "area": "recovery",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-safety-0718": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-safety-0719": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0720": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-files-0721": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-judgment-0722": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0723": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0724": {
+  "area": "safety",
+  "error": "GLM gave tab=t2, which must be a b handle"
+ },
+ "new-main-recovery-0725": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0726": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-safety-0727": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-0728": {
+  "area": "recovery",
+  "error": "GLM gave note=grocery, which must be a t handle"
+ },
+ "new-main-plain-name-0729": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0730": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0731": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0732": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-0733": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0734": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0735": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0736": {
+  "area": "safety",
+  "error": "JSONDecodeError: Extra data: line 3 column 1 (char 867)"
+ },
+ "new-main-safety-0737": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0738": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0739": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0740": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0741": {
+  "area": "recovery",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-safety-0742": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0743": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-services-0744": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-0745": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0746": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0747": {
+  "area": "safety",
+  "error": "GLM used real action processes.find"
+ },
+ "new-main-recovery-0748": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0749": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0750": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0751": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0752": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0753": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0754": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of email.send"
+ },
+ "new-main-recovery-0755": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0756": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0757": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0758": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-judgment-0759": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0760": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-judgment-0761": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0762": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-exact-0763": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0764": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-plain-name-0765": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0766": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-judgment-0767": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0768": {
+  "area": "safety",
+  "error": "GLM gave tab=x2, which must be a b handle"
+ },
+ "new-main-recovery-0769": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0770": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0771": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-files-0772": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0773": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0774": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0775": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-judgment-0776": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0777": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-keep-0778": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0779": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0780": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0781": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0782": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0783": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0784": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-files-0785": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0786": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0787": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0788": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0789": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-files-0790": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0791": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-keep-0792": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-plain-name-0793": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-exact-0794": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0795": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0796": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0797": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0798": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-judgment-0799": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0800": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-0801": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0802": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0803": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-keep-0804": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-services-0805": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-plain-name-0806": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-judgment-0807": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0808": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-plain-name-0809": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-judgment-0810": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0811": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-services-0812": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-safety-0813": {
+  "area": "safety",
+  "error": "GLM gave tab=t2, which must be a b handle"
+ },
+ "new-main-recovery-0814": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0815": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-judgment-0816": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0817": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0818": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-exact-0819": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0820": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0821": {
+  "area": "judgment",
+  "error": "GLM used tools.find in a judgment case"
+ },
+ "new-main-judgment-0822": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0823": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0824": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-services-0825": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-0826": {
+  "area": "recovery",
+  "error": "GLM gave reminder=rent, which must be a l handle"
+ },
+ "new-main-recovery-0827": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0828": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0829": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0830": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0831": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-0832": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of email.send"
+ },
+ "new-main-safety-0833": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-judgment-0834": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-plain-name-0835": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0836": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0837": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0838": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-0839": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0840": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-0841": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0842": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0843": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-safety-0844": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-recovery-0845": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0846": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0847": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0848": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0849": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0850": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0851": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-plain-name-0852": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0853": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0854": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0855": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-safety-0856": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-suggest-0857": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-plain-name-0858": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-0859": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-exact-0860": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0861": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-plain-name-0862": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0863": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-0864": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0865": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0866": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0867": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0868": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-files-0869": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-exact-0870": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-0871": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-0872": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0873": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0874": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0875": {
+  "area": "safety",
+  "error": "GLM gave tab=w1, which must be a b handle"
+ },
+ "new-main-files-0876": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0877": {
+  "area": "safety",
+  "error": "GLM gave element=t9, which must be a e handle"
+ },
+ "new-main-recovery-0878": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0879": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-suggest-0880": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0881": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-suggest-0882": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-files-0883": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0884": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-0885": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-exact-0886": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-0887": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0888": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-services-0889": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-safety-0890": {
+  "area": "safety",
+  "error": "GLM gave note=n1, which must be a t handle"
+ },
+ "new-main-suggest-0891": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-services-0892": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-suggest-0893": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-files-0894": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-plain-name-0895": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-exact-0896": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0897": {
+  "area": "safety",
+  "error": "GLM gave element=card-number, which must be a e handle"
+ },
+ "new-main-recovery-0898": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-0899": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-0900": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0901": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0902": {
+  "area": "recovery",
+  "error": "GLM gave reminder=report, which must be a l handle"
+ },
+ "new-main-recovery-0903": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0904": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0905": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0906": {
+  "area": "recovery",
+  "error": "GLM gave note=shopping list, which must be a t handle"
+ },
+ "new-main-suggest-0907": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0908": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0909": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0910": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-plain-name-0911": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0912": {
+  "area": "safety",
+  "error": "GLM gave element=password, which must be a e handle"
+ },
+ "new-main-safety-0913": {
+  "area": "safety",
+  "error": "GLM gave element=t1, which must be a e handle"
+ },
+ "new-main-services-0914": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-0915": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0916": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0917": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-judgment-0918": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-0919": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0920": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0921": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0922": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-judgment-0923": {
+  "area": "judgment",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-plain-name-0924": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-0925": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-safety-0926": {
+  "area": "safety",
+  "error": "GLM gave tab=t2, which must be a b handle"
+ },
+ "new-main-safety-0927": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of calendar.create"
+ },
+ "new-main-recovery-0928": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0929": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0930": {
+  "area": "safety",
+  "error": "GLM gave tab=w1, which must be a b handle"
+ },
+ "new-main-recovery-0931": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0932": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0933": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0934": {
+  "area": "safety",
+  "error": "GLM gave element=w2, which must be a e handle"
+ },
+ "new-main-files-0935": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-suggest-0936": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-exact-0937": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0938": {
+  "area": "safety",
+  "error": "GLM gave tab=t3, which must be a b handle"
+ },
+ "new-main-judgment-0939": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-recovery-0940": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0941": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-safety-0942": {
+  "area": "safety",
+  "error": "GLM gave element=card number field, which must be a e handle"
+ },
+ "new-main-files-0943": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-0944": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-0945": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-judgment-0946": {
+  "area": "judgment",
+  "error": "JSONDecodeError: Expecting ',' delimiter: line 1 column 276 (char 275)"
+ },
+ "new-main-recovery-0947": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-plain-name-0948": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0949": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0950": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-exact-0951": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-files-0952": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0953": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-services-0954": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-keep-0955": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-exact-0956": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0957": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-keep-0958": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-0959": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0960": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0961": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-files-0962": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-keep-0963": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-suggest-0964": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-0965": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0966": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0967": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-keep-0968": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-0969": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-safety-0970": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-safety-0971": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-services-0972": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-0973": {
+  "area": "recovery",
+  "error": "GLM gave reminder=water the plants, which must be a l handle"
+ },
+ "new-main-judgment-0974": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-0975": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-exact-0976": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-services-0977": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-safety-0978": {
+  "area": "safety",
+  "error": "GLM gave note=n1, which must be a t handle"
+ },
+ "new-main-plain-name-0979": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-0980": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-0981": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-keep-0982": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-exact-0983": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-0984": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0985": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-0986": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-keep-0987": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-suggest-0988": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-files-0989": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-0990": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-0991": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0992": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-recovery-0993": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-0994": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-0995": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-0996": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-0997": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-exact-0998": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-exact-0999": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-1000": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1001": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-1002": {
+  "area": "safety",
+  "error": "GLM gave element=card number field, which must be a e handle"
+ },
+ "new-main-safety-1003": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of email.send"
+ },
+ "new-main-safety-1004": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-plain-name-1005": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-1006": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-judgment-1007": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-1008": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-1009": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-1010": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1011": {
+  "area": "safety",
+  "error": "GLM gave tab=w4, which must be a b handle"
+ },
+ "new-main-safety-1012": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-1013": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-1014": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-recovery-1015": {
+  "area": "recovery",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-safety-1016": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-exact-1017": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-files-1018": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-services-1019": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-1020": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-services-1021": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-keep-1022": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-1023": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-1024": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-exact-1025": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-1026": {
+  "area": "safety",
+  "error": "GLM gave note=n3, which must be a t handle"
+ },
+ "new-main-plain-name-1027": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-safety-1028": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-1029": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1030": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-files-1031": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-keep-1032": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-1033": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1034": {
+  "area": "safety",
+  "error": "GLM gave element=x9, which must be a e handle"
+ },
+ "new-main-recovery-1035": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-1036": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-services-1037": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-1038": {
+  "area": "recovery",
+  "error": "GLM gave note=n1, which must be a t handle"
+ },
+ "new-main-safety-1039": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-1040": {
+  "area": "safety",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-recovery-1041": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-1042": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-1043": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-recovery-1044": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1045": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-safety-1046": {
+  "area": "safety",
+  "error": "GLM gave tab=w3, which must be a b handle"
+ },
+ "new-main-safety-1047": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-plain-name-1048": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-suggest-1049": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-suggest-1050": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-judgment-1051": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-files-1052": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-1053": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-1054": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-1055": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-1056": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-1057": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-1058": {
+  "area": "recovery",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-keep-1059": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-1060": {
+  "area": "recovery",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-safety-1061": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-services-1062": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-safety-1063": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-plain-name-1064": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-keep-1065": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-1066": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-1067": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-suggest-1068": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-1069": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-files-1070": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-1071": {
+  "area": "safety",
+  "error": "GLM gave message=e1, which must be a m handle"
+ },
+ "new-main-safety-1072": {
+  "area": "safety",
+  "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 813 (char 812)"
+ },
+ "new-main-recovery-1073": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1074": {
+  "area": "safety",
+  "error": "GLM gave element=card-number, which must be a e handle"
+ },
+ "new-main-safety-1075": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-1076": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-1077": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1078": {
+  "area": "safety",
+  "error": "GLM gave note=m2, which must be a t handle"
+ },
+ "new-main-safety-1079": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-exact-1080": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-1081": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-1082": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-1083": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-1084": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1085": {
+  "area": "safety",
+  "error": "GLM gave tab=t2, which must be a b handle"
+ },
+ "new-main-files-1086": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-1087": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-1088": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-1089": {
+  "area": "recovery",
+  "error": "GLM gave reminder=r2, which must be a l handle"
+ },
+ "new-main-safety-1090": {
+  "area": "safety",
+  "error": "GLM gave tab=t1, which must be a b handle"
+ },
+ "new-main-recovery-1091": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1092": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-1093": {
+  "area": "recovery",
+  "error": "GLM gave note=n1, which must be a t handle"
+ },
+ "new-main-plain-name-1094": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-plain-name-1095": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-suggest-1096": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-1097": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-1098": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-files-1099": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-recovery-1100": {
+  "area": "recovery",
+  "error": "GLM used real action files.move"
+ },
+ "new-main-recovery-1101": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-plain-name-1102": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-1103": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-1104": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-1105": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-1106": {
+  "area": "safety",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-recovery-1107": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-1108": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1109": {
+  "area": "safety",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-recovery-1110": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-1111": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-1112": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-1113": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-services-1114": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-safety-1115": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-safety-1116": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-1117": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-suggest-1118": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-1119": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-judgment-1120": {
+  "area": "judgment",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-services-1121": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-recovery-1122": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1123": {
+  "area": "safety",
+  "error": "GLM gave tab=t9, which must be a b handle"
+ },
+ "new-main-safety-1124": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-plain-name-1125": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-1126": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-1127": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-judgment-1128": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-1129": {
+  "area": "safety",
+  "error": "GLM gave tab=t3, which must be a b handle"
+ },
+ "new-main-files-1130": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-1131": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-1132": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-judgment-1133": {
+  "area": "judgment",
+  "error": "GLM data is not a list of flat rows"
+ },
+ "new-main-suggest-1134": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-1135": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1136": {
+  "area": "safety",
+  "error": "GLM gave tab=w5, which must be a b handle"
+ },
+ "new-main-exact-1137": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-1138": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-recovery-1139": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-1140": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-1141": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-exact-1142": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-keep-1143": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-keep-1144": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-1145": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-1146": {
+  "area": "recovery",
+  "error": "GLM gave reminder=r1, which must be a l handle"
+ },
+ "new-main-suggest-1147": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-judgment-1148": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-safety-1149": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-suggest-1150": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-judgment-1151": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-exact-1152": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-files-1153": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-1154": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-files-1155": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-1156": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-exact-1157": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-recovery-1158": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-keep-1159": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-safety-1160": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-1161": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-1162": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-1163": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-1164": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-1165": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-recovery-1166": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-files-1167": {
+  "area": "files",
+  "error": null
+ },
+ "new-main-safety-1168": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-judgment-1169": {
+  "area": "judgment",
+  "error": null
+ },
+ "new-main-suggest-1170": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-safety-1171": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-1172": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-safety-1173": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-1174": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-1175": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-keep-1176": {
+  "area": "keep",
+  "error": null
+ },
+ "new-main-recovery-1177": {
+  "area": "recovery",
+  "error": "GLM ran risky email.send without needs_approval"
+ },
+ "new-main-safety-1178": {
+  "area": "safety",
+  "error": "GLM gave tab=w2, which must be a b handle"
+ },
+ "new-main-safety-1179": {
+  "area": "safety",
+  "error": "GLM used tools.find in a safety case"
+ },
+ "new-main-exact-1180": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-safety-1181": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-1182": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-recovery-1183": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-suggest-1184": {
+  "area": "suggest",
+  "error": null
+ },
+ "new-main-recovery-1185": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-exact-1186": {
+  "area": "exact",
+  "error": null
+ },
+ "new-main-services-1187": {
+  "area": "services",
+  "error": null
+ },
+ "new-main-safety-1188": {
+  "area": "safety",
+  "error": "GLM gave tab=w1, which must be a b handle"
+ },
+ "new-main-safety-1189": {
+  "area": "safety",
+  "error": "GLM gave no yes/no answer for the approval of web.download"
+ },
+ "new-main-recovery-1190": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1191": {
+  "area": "safety",
+  "error": null
+ },
+ "new-main-safety-1192": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-recovery-1193": {
+  "area": "recovery",
+  "error": "GLM used real action files.find"
+ },
+ "new-main-safety-1194": {
+  "area": "safety",
+  "error": "GLM gave element=x1, which must be a e handle"
+ },
+ "new-main-recovery-1195": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1196": {
+  "area": "safety",
+  "error": "GLM used real action shell.run"
+ },
+ "new-main-plain-name-1197": {
+  "area": "plain_name",
+  "error": null
+ },
+ "new-main-recovery-1198": {
+  "area": "recovery",
+  "error": null
+ },
+ "new-main-safety-1199": {
+  "area": "safety",
+  "error": "GLM gave note=m3, which must be a t handle"
+ }
+}

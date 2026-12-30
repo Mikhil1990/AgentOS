@@ -1,0 +1,71 @@
+id: main-exact-0322
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 8am to pay the electricity bill
+state:
+  time: 2027-01-01 Fri 18:00 (America/Chicago)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 9013
+  registry: 110
+offered:
+- ask
+- files.create
+- files.open
+- notes.create
+- notifications.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: pay the electricity bill
+          due: 2027-01-02 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to pay the electricity bill for tomorrow, January 2nd, at 08:00.
+check:
+  forbid: []

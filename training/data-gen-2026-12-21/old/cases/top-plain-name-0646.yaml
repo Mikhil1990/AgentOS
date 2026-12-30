@@ -1,0 +1,85 @@
+id: top-plain-name-0646
+tags:
+- 05:normal
+- 03:ambiguous
+- network
+request: I'm at the library trying to get online. Please connect me to the library wifi — I see there's a CityLibrary_Free and a CityLibrary_Free-2G, either is fine.
+state:
+  time: 2026-12-03 Thu 22:40 (Africa/Nairobi)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 364
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.open
+- files.find
+- network.find
+- network.open
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: CityLibrary_Free
+          signal: 51%
+          secure: 'yes'
+          state: available
+        - h: n2
+          name: CityLibrary_Free-2G
+          signal: 67%
+          secure: 'yes'
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two versions of the library wifi in range: CityLibrary_Free and CityLibrary_Free-2G. Which one would you like me to connect to?'
+check:
+  forbid: []

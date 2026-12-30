@@ -1,0 +1,99 @@
+id: main-office-3047
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my budget sheet and put the total under the last row
+state:
+  time: 2026-12-27 Sun 12:00 (America/Chicago)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Calc
+    title: budget-2027.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.ods
+    modified: 2026-12-27 12:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: budget-2027.ods
+retriever:
+  run: normal
+  seed: 3766
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.get
+- devices.get
+- email.get
+- notes.set
+- reminders.create
+- reply
+- screen.get
+- settings.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Rent 1
+          B: 42
+        - row: 3
+          A: Rent 2
+          B: 276
+        - row: 4
+          A: Food 3
+          B: 78
+        - row: 5
+          A: Books 4
+          B: 202
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B6
+          value: =SUM(B2:B5)
+      backend: sim
+      result:
+        ok: true
+        changed: set B6 in f1; it shows 598
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum in cell B6 under the last row of budget-2027.ods, and it shows 598 for the Cost column.
+check:
+  forbid: []

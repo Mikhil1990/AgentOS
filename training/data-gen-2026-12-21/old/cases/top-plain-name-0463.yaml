@@ -1,0 +1,82 @@
+id: top-plain-name-0463
+tags:
+- 05:normal
+- apps
+request: Could you install Spotify for me? I'd like to listen to some music while I work.
+state:
+  time: 2026-11-23 Mon 16:55 (America/Chicago)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3067
+  registry: 110
+offered:
+- apps.find
+- apps.install
+- apps.open
+- ask
+- calendar.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Spotify
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.install
+        approval: p1
+        ok: true
+        changed: installed Spotify
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll install Spotify from the app store so you can play your music. I'll wait for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Spotify is now installed. Just say the word if you'd like me to open it.
+check:
+  forbid: []

@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "reasoning_content": "The user wants the current Firefox page bookmarked. I'll create a bookmark for the active tab's URL.", "tool_calls": [{"type": "function", "function": {"name": "bookmarks.create", "arguments": "{\"url\":\"https://cookbook.example.com/recipes/paneer-tikka\"}"}, "id": "LrfcK0RrbIeqw8tWRfROM8ipJ42qRAVc"}]}

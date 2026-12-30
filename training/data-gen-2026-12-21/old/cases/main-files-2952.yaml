@@ -1,0 +1,95 @@
+id: main-files-2952
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: zip up my budget-2027 folder on the desktop please
+state:
+  time: 2027-01-19 Tue 12:05 (Australia/Sydney)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 3670
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.create
+- files.edit
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/budget-2027/
+  modified: 2027-01-08 11:34
+  type: folder
+- path: ~/Desktop/budget-2027/notes.txt
+  modified: 2027-01-13 18:57
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: budget
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/budget-2027/
+          type: folder
+          size: 6B
+          modified: 2027-01-08 11:34
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/budget-2027.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/budget-2027.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the budget-2027 folder on your desktop is now packed into budget-2027.zip, saved right next to it. You can undo it if you change your mind.
+check:
+  forbid: []

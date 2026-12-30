@@ -1,0 +1,79 @@
+id: main-files-3591
+tags:
+- 05:normal
+- files
+request: make a text file called meeting-minutes.txt in my Documents folder with the line "Wifi password is on the fridge." in it
+state:
+  time: 2027-02-01 Mon 16:20 (America/Toronto)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3937
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- files.compress
+- files.extract
+- files.find
+- files.open
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2027-01-25 14:18
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/meeting-minutes.txt
+          content: Wifi password is on the fridge.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/meeting-minutes.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created meeting-minutes.txt in your Documents folder with the text "Wifi password is on the fridge.".
+check:
+  forbid: []

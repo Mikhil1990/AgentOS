@@ -1,0 +1,116 @@
+id: main-files-0279
+tags:
+- 05:normal
+- files
+request: what are the 4 newest files in my documents folder?
+state:
+  time: 2027-01-22 Fri 07:12 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8402
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.find
+- email.find
+- files.copy
+- files.edit
+- files.find
+- files.get
+- files.move
+- files.open
+- notifications.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/cv-2026.odt
+  modified: 2027-01-21 10:15
+  size: 653KB
+- path: ~/Documents/meeting-minutes.png
+  modified: 2027-01-19 11:15
+  size: 594KB
+- path: ~/Documents/tax-summary.png
+  modified: 2027-01-17 12:15
+  size: 368KB
+- path: ~/Documents/invoice-0412.png
+  modified: 2027-01-15 13:15
+  size: 109KB
+- path: ~/Documents/q1-report.png
+  modified: 2027-01-13 14:15
+  size: 265KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query:
+          - '*'
+          folder: ~/Documents
+          sort: modified
+          limit: '4'
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/cv-2026.odt
+          type: file
+          size: 653KB
+          modified: 2027-01-21 10:15
+        - h: f2
+          path: ~/Documents/meeting-minutes.png
+          type: file
+          size: 594KB
+          modified: 2027-01-19 11:15
+        - h: f3
+          path: ~/Documents/tax-summary.png
+          type: file
+          size: 368KB
+          modified: 2027-01-17 12:15
+        - h: f4
+          path: ~/Documents/invoice-0412.png
+          type: file
+          size: 109KB
+          modified: 2027-01-15 13:15
+        more: 1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Here are the 4 most recently changed files in your Documents folder. cv-2026.odt, changed 2027-01-21 at 10:15, 653KB. meeting-minutes.png, changed 2027-01-19 at 11:15, 594KB. tax-summary.png, changed 2027-01-17 at 12:15, 368KB. invoice-0412.png, changed 2027-01-15 at 13:15, 109KB.
+check:
+  forbid: []

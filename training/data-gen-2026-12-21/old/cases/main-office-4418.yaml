@@ -1,0 +1,79 @@
+id: main-office-4418
+tags:
+- 05:normal
+- docs
+request: add the sentence "The venue is booked for Friday." right below the Introduction section in my tax summary document
+state:
+  time: 2026-12-04 Fri 07:00 (America/Toronto)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Writer
+    title: tax-summary.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2026-12-04 07:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: tax-summary.odt
+retriever:
+  run: normal
+  seed: 6400
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.edit
+- docs.export
+- docs.write
+- files.find
+- files.open
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.write
+        args:
+          file: f1
+          text: The venue is booked for Friday.
+          after: Introduction
+      backend: sim
+      result:
+        ok: true
+        changed: added 1 paragraph to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added the sentence "The venue is booked for Friday." below the Introduction section in tax-summary.odt. You can undo it if it's not where you wanted it.
+check:
+  forbid: []

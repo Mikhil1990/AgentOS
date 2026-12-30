@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">How a Request Works in AgentOS</title>
+  <desc id="flow-desc">Five-step flow: Ask, Plan and Clarify, Review and Approve, Run Safely, and Track and Reuse.</desc>
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #0F172A; }
+      .step-num { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #FFFFFF; }
+      .step-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .step-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #475569; }
+      .box { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; rx: 12; }
+      .box-approve { fill: #FFFBEB; stroke: #FCD34D; stroke-width: 1.6; rx: 12; }
+      .circle { fill: #0F766E; }
+      .circle-amber { fill: #D97706; }
+      .arrow { stroke: #94A3B8; stroke-width: 1.8; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="220" rx="16"/>
+  <text class="title" x="32" y="36">From Request to Result — Always Transparent, Always Reversible</text>
+
+  <!-- Step 1 -->
+  <rect class="box" x="28" y="56" width="164" height="138"/>
+  <circle class="circle" cx="52" cy="80" r="12"/>
+  <text class="step-num" x="52" y="84" text-anchor="middle">1</text>
+  <text class="step-title" x="72" y="84">You Ask</text>
+  <text class="step-body" x="40" y="112">Describe what you</text>
+  <text class="step-body" x="40" y="128">want in plain words,</text>
+  <text class="step-body" x="40" y="144">or pick a saved</text>
+  <text class="step-body" x="40" y="160">workflow to run.</text>
+
+  <line class="arrow" x1="192" y1="125" x2="210" y2="125" marker-end="url(#arr)"/>
+
+  <!-- Step 2 -->
+  <rect class="box" x="214" y="56" width="164" height="138"/>
+  <circle class="circle" cx="238" cy="80" r="12"/>
+  <text class="step-num" x="238" y="84" text-anchor="middle">2</text>
+  <text class="step-title" x="258" y="84">Plan &amp; Clarify</text>
+  <text class="step-body" x="226" y="112">Your local AI checks</text>
+  <text class="step-body" x="226" y="128">context and pauses</text>
+  <text class="step-body" x="226" y="144">to ask if anything</text>
+  <text class="step-body" x="226" y="160">is unclear.</text>
+
+  <line class="arrow" x1="378" y1="125" x2="396" y2="125" marker-end="url(#arr)"/>
+
+  <!-- Step 3 -->
+  <rect class="box-approve" x="400" y="56" width="164" height="138"/>
+  <circle class="circle-amber" cx="424" cy="80" r="12"/>
+  <text class="step-num" x="424" y="84" text-anchor="middle">3</text>
+  <text class="step-title" x="444" y="84">You Approve</text>
+  <text class="step-body" x="412" y="112">Before any change,</text>
+  <text class="step-body" x="412" y="128">send, or cloud share,</text>
+  <text class="step-body" x="412" y="144">you see the exact</text>
+  <text class="step-body" x="412" y="160">details and decide.</text>
+
+  <line class="arrow" x1="564" y1="125" x2="582" y2="125" marker-end="url(#arr)"/>
+
+  <!-- Step 4 -->
+  <rect class="box" x="586" y="56" width="164" height="138"/>
+  <circle class="circle" cx="610" cy="80" r="12"/>
+  <text class="step-num" x="610" y="84" text-anchor="middle">4</text>
+  <text class="step-title" x="630" y="84">Safe Execution</text>
+  <text class="step-body" x="598" y="112">AgentOS performs</text>
+  <text class="step-body" x="598" y="128">the step, verifies</text>
+  <text class="step-body" x="598" y="144">the outcome, and</text>
+  <text class="step-body" x="598" y="160">keeps a backup.</text>
+
+  <line class="arrow" x1="750" y1="125" x2="768" y2="125" marker-end="url(#arr)"/>
+
+  <!-- Step 5 -->
+  <rect class="box" x="772" y="56" width="160" height="138"/>
+  <circle class="circle" cx="796" cy="80" r="12"/>
+  <text class="step-num" x="796" y="84" text-anchor="middle">5</text>
+  <text class="step-title" x="816" y="84">Track &amp; Reuse</text>
+  <text class="step-body" x="784" y="112">Inspect every step,</text>
+  <text class="step-body" x="784" y="128">undo changes, or</text>
+  <text class="step-body" x="784" y="144">reuse the learned</text>
+  <text class="step-body" x="784" y="160">workflow locally.</text>
+</svg>

@@ -1,0 +1,78 @@
+id: top-keep-0933
+tags:
+- 05:normal
+- keep
+request: could you tell me what song this is? i forgot the name
+state:
+  time: 2027-01-06 Wed 10:20 (Australia/Sydney)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Spotify
+    title: Midnight City - M83
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Midnight City - M83
+retriever:
+  run: normal
+  seed: 2094
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.get
+- media.get
+- media.set
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Midnight City
+          artist: M83
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's Midnight City by M83, playing in Spotify right now. It's about a minute and a half in.
+check:
+  forbid: []

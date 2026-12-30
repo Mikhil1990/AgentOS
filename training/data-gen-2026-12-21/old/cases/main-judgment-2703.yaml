@@ -1,0 +1,88 @@
+id: main-judgment-2703
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: open the budget document for me
+state:
+  time: 2027-01-09 Sat 09:05 (Europe/Lisbon)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2027-01-09 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 2666
+  registry: 110
+  right:
+  - devices.find
+  - media.get
+  - reminders.find
+offered:
+- apps.open
+- ask
+- devices.find
+- devices.get
+- devices.open
+- disks.find
+- files.open
+- media.get
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args: &id001
+          file: ~/Documents/budget-2027.odt
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened budget-2027.odt in Writer
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened budget-2027.odt in Writer. You can undo this if you want.
+check:
+  forbid: []

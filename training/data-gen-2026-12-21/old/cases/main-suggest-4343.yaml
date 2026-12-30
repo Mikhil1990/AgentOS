@@ -1,0 +1,71 @@
+id: main-suggest-4343
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: text a happy new year message to my friend Mika
+state:
+  time: 2026-12-31 Thu 11:12 (Asia/Tokyo)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 4415
+  registry: 110
+  right:
+  - settings.find
+  - tabs.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- network.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message to a contact
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages from here. I could draft the message as a note-style reminder so you don't forget to send it, or you can text her from your phone.
+check:
+  forbid: []

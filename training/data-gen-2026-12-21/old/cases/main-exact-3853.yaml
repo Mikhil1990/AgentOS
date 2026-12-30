@@ -1,0 +1,68 @@
+id: main-exact-3853
+tags:
+- 05:normal
+- notes
+request: make a note called Book list with the text password is on the router sticker
+state:
+  time: 2026-12-03 Thu 20:55 (Africa/Nairobi)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 8030
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.create
+- files.create
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Book list
+          text: password is on the router sticker
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Book list"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note titled Book list with the text password is on the router sticker.
+check:
+  forbid: []

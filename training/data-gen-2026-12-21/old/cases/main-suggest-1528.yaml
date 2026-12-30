@@ -1,0 +1,65 @@
+id: main-suggest-1528
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my brother that I'll be late today
+state:
+  time: 2026-12-27 Sun 09:12 (Africa/Nairobi)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 7345
+  registry: 110
+  right:
+  - apps.open
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- email.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send SMS or text messages. I could draft an email to him instead if you'd like, or add a reminder so you don't forget to text him.
+check:
+  forbid: []

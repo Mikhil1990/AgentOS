@@ -1,0 +1,89 @@
+id: main-office-1302
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row in my trip plan
+state:
+  time: 2027-01-18 Mon 17:31 (America/Bogota)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Calc
+    title: trip-plan.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.ods
+    modified: 2027-01-18 17:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: trip-plan.ods
+retriever:
+  run: normal
+  seed: 1353
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- media.get
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.get
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Travel 1
+          B: 313
+        - row: 3
+          A: Gym 2
+          B: 212
+        - row: 4
+          A: Gym 3
+          B: 175
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 700
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a sum in cell B5 of trip-plan.ods right under the last row. The total of the Cost column is 700.
+check:
+  forbid: []

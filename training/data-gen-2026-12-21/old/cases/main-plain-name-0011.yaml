@@ -1,0 +1,110 @@
+id: main-plain-name-0011
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- apps
+request: can you install Inkscape for me
+state:
+  time: 2027-01-03 Sun 12:31 (Australia/Sydney)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9296
+  registry: 110
+offered:
+- approval.get
+- apps.close
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- context.get
+- email.find
+- files.find
+- reminders.create
+- reply
+- services.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: wait, is Inkscape installed already or not?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Inkscape
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can install Inkscape from the app store for you. It's waiting for your OK before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was done. Inkscape was not installed and no changes were made.
+    - call:
+        action: apps.get
+        args:
+          app: Inkscape
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Inkscape
+          state: installed
+          version: '9.8'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Inkscape is already installed on your system, version 9.8. So it's ready to use right now.
+      turn: 2
+check:
+  forbid: []

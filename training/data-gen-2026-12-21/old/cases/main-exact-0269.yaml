@@ -1,0 +1,64 @@
+id: main-exact-0269
+tags:
+- 05:normal
+- calendar
+request: put dentist in my calendar tomorrow at 2pm
+state:
+  time: 2026-12-05 Sat 11:12 (Europe/Warsaw)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 9649
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.create
+- email.find
+- notes.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2026-12-06 14:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2026-12-06 14:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added an event called Dentist to your calendar for tomorrow, Sunday December 6 at 14:00. You can undo it if that's not right.
+check:
+  forbid: []

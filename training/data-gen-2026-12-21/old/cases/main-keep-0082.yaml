@@ -1,0 +1,84 @@
+id: main-keep-0082
+tags:
+- 05:normal
+- keep
+request: what does the Fedora Docs page about DNF say? give me a quick summary
+state:
+  time: 2027-01-09 Sat 14:40 (Africa/Nairobi)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 2531
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- media.get
+- notifications.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- undo.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Fedora
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Fedora Docs - DNF
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Fedora Docs - DNF. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Fedora Docs page on DNF in your browser. From what I can read, it covers the topic in five sections, with the first one called Basics. The page text I got is only that summary, so I can't pull out more concrete facts yet.
+check:
+  forbid: []

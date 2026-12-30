@@ -1,0 +1,89 @@
+id: main-files-0340
+tags:
+- 05:normal
+- files
+request: move lease-renewal.ods from my downloads into the old folder on my desktop
+state:
+  time: 2026-12-30 Wed 11:55 (Australia/Sydney)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/lease-renewal.ods
+    modified: 2026-12-20 18:24
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 4365
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.create
+- files.extract
+- files.move
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/lease-renewal.ods
+  modified: 2026-12-20 18:24
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-12-14 12:20
+  type: folder
+- path: ~/Desktop/old/lease-renewal.ods
+  modified: 2026-12-11 14:59
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Desktop/old/lease-renewal.ods already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There's already a file called lease-renewal.ods in ~/Desktop/old/, so the move can't go through as is. Do you want me to replace the existing file, or keep both by giving the new one a different name?
+check:
+  forbid: []

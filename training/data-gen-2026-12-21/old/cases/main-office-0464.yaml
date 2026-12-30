@@ -1,0 +1,105 @@
+id: main-office-0464
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my thesis draft and put the total under the last row
+state:
+  time: 2026-11-22 Sun 07:31 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Calc
+    title: thesis-draft.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.ods
+    modified: 2026-11-22 07:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: thesis-draft.ods
+retriever:
+  run: normal
+  seed: 8566
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- context.get
+- email.find
+- email.get
+- files.find
+- files.open
+- media.get
+- reply
+- services.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Gym 1
+          B: 56
+        - row: 3
+          A: Phone 2
+          B: 173
+        - row: 4
+          A: Books 3
+          B: 197
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 426
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in B5 under the last row, and it shows a total of 426 for the Cost column. The file is saved with that change, and you can undo it if you want.
+check:
+  forbid: []

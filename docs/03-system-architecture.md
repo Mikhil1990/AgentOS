@@ -138,7 +138,7 @@ Also research: moving model workloads between CPU, GPU and RAM; quantised model 
 
 ## 8. OS base: Linux kernel, own distro image from day one
 
-Decided in review (see README D1–D2). The chat's "Ubuntu first, own distro later" plan is **dropped**: it builds the system twice.
+**Timing changed by README D62:** the image is still the goal, but it is built after the daily-use app works on the Fedora host. Decided in review (see README D1–D2). The chat's "Ubuntu first, own distro later" plan is **dropped**: it builds the system twice.
 
 | Option | Verdict |
 |---|---|
@@ -172,41 +172,60 @@ Architecture: x86_64 now. The image pipeline must be able to add aarch64 later w
 | App integration | System APIs, D-Bus, MCP, accessibility, CLI first; GUI automation last |
 | Local inference | llama.cpp embedded in a Rust service |
 | Model placement | Experts on CPU / system RAM, shared layers on GPU (unified memory later uses the same split) |
-| Local model | Fine-tuned MoE (see doc 04; base model pending licence research) |
+| Local model | Fine-tuned MoE — finalized on **Inkling-2-Mini** and **Qwen4-35B-A3B** (model-agnostic config; see [04-local-model-strategy.md](04-local-model-strategy.md)) |
 | State / context store | SQLite (rusqlite): node/edge tables + full-text search |
 | Undo | bootc rollback + btrfs snapshots + SQLite action journal |
+| First interface | Normal libcosmic window on the current desktop (README D62) |
+| Everyday apps | See README D61: open source, run by command or API; converters inside the OS |
 | Desktop | COSMIC components + own Rust shell apps (libcosmic, Wayland layer-shell). No compositor fork unless blocked. |
 | Cloud | Local by default; cloud only with user approval |
 
 ## 10. Build order
 
-Two tracks run in parallel (README D20). Nothing is thrown away.
+Changed by README D62: AgentOS first runs as an app plus background services on the Fedora host. The own OS image comes last. The services and the interface carry over into it.
 
 ```
-Track 1 (Ubuntu + GPU, now): action dataset ─► eval harness ─► llama.cpp model tests ─► go / no-go ─┐
-Track 2 (VM / non-GPU machine, now): 1 image ─► 2 state graph ─► 3 action service + undo ───────────┤
-                                                                                                     ▼
-                                                           4 proven model service moves into the OS ─► 5 shell surfaces
+Track 1 (model): dataset ─► harness ─► LoRA ─► go / no-go
+                                  │ model service, parser, policy, file actions are reused
+                                  ▼
+Track 2 (daily app): 0 measure ─► 1 window + model service (read only) ─► 2 file changes + undo ─► daily use
+                                                                                   │
+                     own OS image ◄─ 5 learn from failures ◄─ 4 browser, email ◄─ 3 documents + converters
 ```
 
-| Step | Deliverable |
-|---|---|
-| T1 | OS action vocabulary + test dataset, evaluation harness, candidate MoE models tested with llama.cpp (experts in RAM, shared layers on GPU), go / no-go |
-| 1 | Fedora bootc image with NVIDIA driver and COSMIC; builds and boots in the VM, then on real hardware |
-| 2 | State graph service: Computer State Graph + Context Graph in SQLite, exposed on D-Bus |
-| 3 | Action service: typed actions, polkit checks, per-agent identities, journal, btrfs snapshots, rollback |
-| 4 | Move the proven model service (llama.cpp in Rust, expert/shared-layer placement) into the OS; MCP tools over the action service |
-| 5 | Shell surfaces: home view, attention cards, assistant |
-| Later | Local/cloud execution scheduler, hardware budget profiles, aarch64 image, own NVIDIA driver build, own file manager (README D51), own smart glasses as a remote surface (README D50) |
+| Step | Deliverable | Status |
+|---|---|---|
+| T1 | OS action vocabulary + test dataset, evaluation harness, base model and LoRA runs, finalized local models (**Inkling-2-Mini** & **Qwen4-35B-A3B**) | Built (D56–D59) |
+| 0 | Speed and memory of the model with normal apps open (~3 GB VRAM with CPU-offloaded experts, D80) | Done |
+| 1 | Interface window, model service, live state summary, request queue; read-only actions | Built (D64–D69, D72) |
+| 2 | Action service: file changes, approval window, history, undo, folders on demand | Built (D70, D73, D90) |
+| 3 | Documents and spreadsheets: reading, editing, converters, and loss checks | Built (D71, D74) |
+| 4 | Browser & multi-page form learning, email, calendar, Personal Data Vault, optional Claude teacher & saved workflows, Process tab & run history, workflow editor & "Run" form, pause and help for stuck runs | Built (D75–D112) |
+| 5 | Using daily-use records (D63) for next training data | In progress |
+| Later | Own Fedora bootc image with NVIDIA driver and COSMIC, one Linux user per agent, attention cards, Context Graph, execution scheduler, hardware budget profiles, aarch64 image, own NVIDIA driver build, own file manager (README D51), own smart glasses (README D50) | Planned |
+
+### Daily app (current)
+
+```
+┌──────────────────────┐  D-Bus   ┌──────────────────────────────────┐  HTTP   ┌──────────────────────────┐
+│ Window (Rust,        │ ───────► │ Agent service (Rust)             │ ──────► │ Local model server       │
+│ libcosmic)           │ ◄─────── │ policy, approvals, vault,        │ ◄────── │ Inkling-2-Mini /         │
+│ requests, Process,   │  events  │ workflows, history, undo, state  │         │ Qwen4-35B-A3B (agnostic) │
+│ runs, workflows      │          └───────────────┬──────────────────┘         └──────────────────────────┘
+└──────────────────────┘                          ├─► files, docs & sheets, browser & forms, email, calendar
+                                                  └─► optional cloud teacher (opt-in, per-item approval)
+```
+
+The model only proposes. The agent service decides, runs and records. The window never runs an action itself.
 
 ## 11. Dev loop
 
 ```
-Code (Rust, on Ubuntu dev host) ─► build bootc image ─┬─► QEMU/KVM VM   (fast checks, no GPU)
-                                                      └─► dedicated SSD  (real boot, GPU, daily use)
+Code (Rust, on the Fedora host) ─► unit tests + test container ─► run in a test folder ─► daily use on the host
+                                                                          later ─► bootc image ─► VM ─► real boot
 ```
 
-Dev host today: Ubuntu 24.04, i5-14400 (16 threads), 31GB RAM, RTX 5060 Ti 16GB, KVM available. No spare disk yet. Buy a 500GB Gen4 TLC SSD only when the model passes go / no-go and the OS is stable enough for daily use (README D21). Podman, Rust and bootc tools still need installing.
+Dev host: Bluefin (Fedora 45, GNOME on Wayland, btrfs; README D60), i5-14400 (16 threads), 31GB RAM, RTX 5060 Ti 16GB. Podman is present. Buy the 500GB SSD only when README D21 is met.
 
 Tests run with no resource limits ("dev-full") for now. Later add cgroup budget profiles (for example 32GB RAM + 8GB GPU) to see how cheaper machines behave.
 

@@ -1,0 +1,77 @@
+id: main-web-prog-4521
+tags:
+- 05:normal
+- web_prog
+request: switch to my python pathlib docs tab
+state:
+  time: 2026-11-04 Wed 16:20 (Australia/Sydney)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Firefox
+    title: Train times
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Train times
+retriever:
+  run: normal
+  seed: 7502
+  registry: 110
+offered:
+- ask
+- email.find
+- network.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I switched to the Python docs - pathlib tab in Firefox and brought it to the front.
+check:
+  forbid: []

@@ -1,0 +1,83 @@
+id: main-keep-0293
+tags:
+- 05:normal
+- keep
+request: add "book the service" to my Groceries note
+state:
+  time: 2027-01-07 Thu 10:00 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 2052
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.find
+- docs.set
+- files.find
+- media.set
+- network.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reminders.create
+- reminders.find
+- reply
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Groceries
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Groceries
+          modified: '2027-01-07'
+    - call:
+        action: notes.set
+        args:
+          note: t1
+          text: book the service
+          mode: append
+      backend: sim
+      result:
+        ok: true
+        changed: added text to t1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added "book the service" to your Groceries note. You can undo it if that wasn't right.
+check:
+  forbid: []

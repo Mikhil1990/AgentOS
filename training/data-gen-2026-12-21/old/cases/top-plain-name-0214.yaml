@@ -1,0 +1,85 @@
+id: top-plain-name-0214
+tags:
+- 05:normal
+- network
+request: could you connect me to the guest wifi?
+state:
+  time: 2027-01-28 Thu 17:40 (Europe/Berlin)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2147
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.find
+- network.find
+- network.open
+- reminders.create
+- reply
+- services.find
+- services.open
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Office-Guest
+          signal: 75%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to Office-Guest
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're now connected to the guest wifi. It took a moment because the network is listed as Office-Guest.
+check:
+  forbid: []

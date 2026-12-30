@@ -1,0 +1,83 @@
+id: main-keep-3484
+tags:
+- 05:normal
+- keep
+request: undo that brightness change, back to how it was before
+state:
+  time: 2026-12-30 Wed 17:31 (Europe/Berlin)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: '17:31'
+    who: agent
+    action: settings.set
+    args:
+      key: brightness
+      value: '80'
+    result: ok, undo=u2
+  - t: '17:31'
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 5945
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.apply
+- undo.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.apply
+        args:
+          undo_id: u2
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness back to 30
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set the brightness back to 30. The dark mode change from earlier is still on, tell me if you want that undone too.
+check:
+  forbid: []

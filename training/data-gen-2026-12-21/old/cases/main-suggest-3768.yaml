@@ -1,0 +1,99 @@
+id: main-suggest-3768
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: change the font size for the entire letter to 14
+state:
+  time: 2026-12-30 Wed 13:05 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-12-30 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 4629
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.find
+  - settings.set
+  - tabs.set
+offered:
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- docs.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: set font size in document
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try a different wording
+    - call:
+        action: tools.find
+        args: &id002
+          query: format text document
+      backend: real
+      example: *id002
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't change font sizes with my tools. I can make text bold, italic or a heading in letter.odt, or you can open Writer and set the size there yourself.
+check:
+  forbid: []

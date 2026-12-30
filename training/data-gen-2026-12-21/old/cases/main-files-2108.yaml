@@ -1,0 +1,76 @@
+id: main-files-2108
+tags:
+- 05:normal
+- files
+request: make a new folder in Documents called garden-notes
+state:
+  time: 2027-02-01 Mon 12:31 (Europe/Warsaw)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2611
+  registry: 110
+offered:
+- ask
+- email.find
+- files.copy
+- files.create
+- files.delete
+- files.edit
+- files.move
+- notes.create
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Documents/garden-notes/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Documents/garden-notes/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder garden-notes in your Documents.
+check:
+  forbid: []

@@ -1,0 +1,76 @@
+id: main-suggest-1621
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you send a text message to my friend from here?
+state:
+  time: 2027-01-07 Thu 16:12 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2027-01-07 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3203
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.set
+- email.create
+- email.find
+- files.create
+- files.open
+- notifications.create
+- print.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.download
+- web.get
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send text messages. If you'd like, I can draft an email to your friend instead, or find their contact details for you.
+check:
+  forbid: []

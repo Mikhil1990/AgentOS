@@ -1,0 +1,78 @@
+id: main-office-2053
+tags:
+- 05:normal
+- docs
+request: replace the word draft with final in my cv
+state:
+  time: 2026-12-29 Tue 07:00 (Asia/Kolkata)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Writer
+    title: cv-2026.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-12-29 07:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: cv-2026.odt
+retriever:
+  run: normal
+  seed: 4161
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.set
+- files.open
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: draft
+          replace: final
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced one occurrence of draft with final in cv-2026.odt. The change is saved in the document.
+check:
+  forbid: []

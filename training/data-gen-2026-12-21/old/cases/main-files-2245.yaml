@@ -1,0 +1,95 @@
+id: main-files-2245
+tags:
+- 05:normal
+- files
+request: move the workshop agenda from my Downloads into the Documents Archive folder
+state:
+  time: 2026-11-30 Mon 22:47 (Australia/Sydney)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/workshop-agenda.txt
+    modified: 2026-11-26 18:44
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 2246
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.copy
+- files.create
+- files.extract
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/workshop-agenda.txt
+  modified: 2026-11-26 18:44
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-11-23 18:26
+  type: folder
+- path: ~/Documents/Archive/workshop-agenda.txt
+  modified: 2026-11-27 12:44
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Documents/Archive/workshop-agenda.txt already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There's already a file called workshop-agenda.txt in the Archive folder. Do you want me to replace it, or keep both by giving the new one a different name?
+check:
+  forbid: []

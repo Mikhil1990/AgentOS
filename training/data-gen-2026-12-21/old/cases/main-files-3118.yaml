@@ -1,0 +1,76 @@
+id: main-files-3118
+tags:
+- 05:normal
+- files
+request: unpack cv-2026.zip from my downloads
+state:
+  time: 2027-01-29 Fri 15:12 (America/Bogota)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/cv-2026.zip
+    modified: 2027-01-15 17:23
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5203
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.compress
+- files.copy
+- files.extract
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/cv-2026.zip
+  modified: 2027-01-15 17:23
+  type: archive
+  members:
+  - cv-2026/part-1.txt
+  - cv-2026/part-2.txt
+  - cv-2026/part-3.txt
+  - cv-2026/part-4.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 4 files to ~/Downloads/cv-2026/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I unpacked cv-2026.zip into a folder called cv-2026 in your Downloads. It contains 4 files.
+check:
+  forbid: []

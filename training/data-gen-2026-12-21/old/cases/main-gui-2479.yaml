@@ -1,0 +1,92 @@
+id: main-gui-2479
+tags:
+- 05:normal
+- gui
+request: undo that last brush stroke in gimp
+state:
+  time: 2026-12-19 Sat 11:05 (Africa/Nairobi)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: GIMP
+    title: photo-edit.xcf
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: photo-edit.xcf
+retriever:
+  run: normal
+  seed: 6812
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.find
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+z
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+z to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can send ctrl+z to GIMP so the last brush stroke in photo-edit.xcf gets undone. It waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, ctrl+z was sent to GIMP and the last change in photo-edit.xcf is undone.
+check:
+  forbid: []

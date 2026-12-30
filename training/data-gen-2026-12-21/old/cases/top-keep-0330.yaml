@@ -1,0 +1,84 @@
+id: top-keep-0330
+tags:
+- 05:normal
+- windows
+request: It would help if I knew which workspace VLC is on right now.
+state:
+  time: 2026-11-20 Fri 22:20 (America/Chicago)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 6985
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- context.get
+- email.find
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+- windows.find
+- windows.focus
+- windows.get
+- windows.move
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args:
+          window: w2
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w2
+          app: VLC
+          title: rain-sounds.mp3
+          workspace: 2
+          flags: none
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3 on workspace 2.
+check:
+  forbid: []

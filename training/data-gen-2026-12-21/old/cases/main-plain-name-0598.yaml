@@ -1,0 +1,86 @@
+id: main-plain-name-0598
+tags:
+- 05:normal
+- disks
+request: mount my photo drive please
+state:
+  time: 2027-01-13 Wed 14:55 (Asia/Tokyo)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4307
+  registry: 110
+offered:
+- approval.find
+- apps.find
+- apps.open
+- ask
+- devices.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.open
+- printers.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- undo.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted Samsung T7 1TB at /run/media/tomas/SAMSUNG
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your photo drive is mounted. It shows up as the Samsung T7 1TB at /run/media/tomas/SAMSUNG, so you can open its files now.
+check:
+  forbid: []

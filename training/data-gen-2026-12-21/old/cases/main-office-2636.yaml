@@ -1,0 +1,64 @@
+id: main-office-2636
+tags:
+- 05:normal
+- docs
+request: make a new document for today's workshop agenda, with the date in a title line
+state:
+  time: 2027-01-25 Mon 18:40 (America/Chicago)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 314
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.export
+- docs.set
+- email.create
+- email.find
+- notifications.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/workshop-agenda-2027-01-25.odt
+          text: Workshop Agenda - 2027-01-25
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/workshop-agenda-2027-01-25.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I created the document workshop-agenda-2027-01-25.odt in your Documents folder. It starts with the title line Workshop Agenda - 2027-01-25 with today's date.
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-suggest-2235
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you send a text message to Lena saying I'll be late
+state:
+  time: 2026-12-27 Sun 12:05 (Europe/Berlin)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-12-27 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 7022
+  registry: 110
+  right:
+  - email.create
+  - tabs.find
+  - tabs.set
+offered:
+- ask
+- email.create
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: There is no tool here that can send text messages, so I can't text Lena for you. You could send her an email instead, or I can set a reminder for you to text her later.
+check:
+  forbid: []

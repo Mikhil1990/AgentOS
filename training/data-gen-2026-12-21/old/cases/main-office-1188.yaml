@@ -1,0 +1,67 @@
+id: main-office-1188
+tags:
+- 05:normal
+- docs
+request: in my packing list, change draft to final please
+state:
+  time: 2027-02-07 Sun 12:40 (Europe/Warsaw)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Writer
+    title: packing-list.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-02-07 12:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: packing-list.odt
+retriever:
+  run: normal
+  seed: 3134
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.export
+- docs.write
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: draft
+          replace: final
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced draft with final in your packing list in Documents. You can undo it if needed.
+check:
+  forbid: []

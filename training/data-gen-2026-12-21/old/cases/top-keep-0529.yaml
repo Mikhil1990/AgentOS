@@ -1,0 +1,74 @@
+id: top-keep-0529
+tags:
+- 05:normal
+- notifications
+request: what notifications did i miss today before the call?
+state:
+  time: 2027-01-22 Fri 13:12 (Africa/Nairobi)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3271
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- files.find
+- files.open
+- notifications.create
+- notifications.find
+- processes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.find
+        args:
+          since: today
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: o1
+          app: Calendar
+          title: Call with Olga in 15 minutes
+          when: '13:12'
+        - h: o2
+          app: Software
+          title: 3 updates ready
+          when: '13:12'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You got two notifications today. At 13:12 the Calendar app reminded you about your call with Olga in 15 minutes, and the Software app told you there are 3 updates ready.
+check:
+  forbid: []

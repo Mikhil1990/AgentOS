@@ -1,0 +1,109 @@
+id: top-plain-name-0761
+tags:
+- 05:normal
+- 03:no_match
+- apps
+request: Could you please remove Inkscape for me? I don't use it anymore.
+state:
+  time: 2027-01-08 Fri 13:31 (Europe/Warsaw)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8406
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- contacts.find
+- files.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Inkscape
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for app. Try apps.find with fewer words, or ask the user.
+    - call:
+        action: apps.find
+        args:
+          query: Inkscape
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Inkscape
+          state: installed
+          version: '26.9'
+    - call:
+        action: apps.remove
+        args:
+          app: a1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed Inkscape
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found Inkscape version 26.9 installed and I'd like to uninstall it. The removal is waiting for your confirmation.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Inkscape has been removed from your system. If you change your mind, it can be restored.
+check:
+  forbid: []

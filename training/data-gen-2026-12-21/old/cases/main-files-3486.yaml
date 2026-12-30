@@ -1,0 +1,70 @@
+id: main-files-3486
+tags:
+- 05:normal
+- files
+request: make a folder on my desktop called q1-report
+state:
+  time: 2027-02-01 Mon 07:40 (America/Bogota)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 5411
+  registry: 110
+offered:
+- ask
+- docs.create
+- files.create
+- files.find
+- files.read
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Desktop/q1-report/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Desktop/q1-report/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the folder q1-report is now on your Desktop.
+check:
+  forbid: []

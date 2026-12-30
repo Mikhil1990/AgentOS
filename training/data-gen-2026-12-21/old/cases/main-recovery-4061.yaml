@@ -1,0 +1,95 @@
+id: main-recovery-4061
+tags:
+- 05:normal
+- recovery
+request: mute the volume please
+state:
+  time: 2027-01-07 Thu 15:40 (Asia/Kolkata)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4553
+  registry: 110
+  right:
+  - bookmarks.create
+  - notes.find
+  - reminders.close
+  - reminders.find
+offered:
+- ask
+- bookmarks.create
+- notes.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: volume
+          value: 'off'
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: volume takes a number from 0 to 100
+    - call:
+        action: settings.set
+        args: &id002
+          key: volume
+          value: '0'
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: volume set to 0
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is muted by setting it to 0. I can restore the previous level if you want.
+check:
+  forbid: []

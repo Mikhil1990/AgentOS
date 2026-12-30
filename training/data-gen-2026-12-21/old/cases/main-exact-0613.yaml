@@ -1,0 +1,61 @@
+id: main-exact-0613
+tags:
+- 05:normal
+- settings
+request: lower the screen brightness to 10
+state:
+  time: 2027-01-14 Thu 22:05 (America/Chicago)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 4026
+  registry: 110
+offered:
+- ask
+- files.find
+- media.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '10'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 10
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now set to 10.
+check:
+  forbid: []

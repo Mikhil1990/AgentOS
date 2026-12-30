@@ -1,0 +1,67 @@
+id: main-keep-1481
+tags:
+- 05:normal
+- files
+request: open garden-notes.pdf
+state:
+  time: 2027-01-28 Thu 15:12 (Africa/Nairobi)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.pdf
+    modified: 2027-01-28 15:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 299
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.open
+- email.find
+- files.copy
+- files.find
+- files.move
+- files.open
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: opened f1 in Document Viewer
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Garden notes is open in Document Viewer.
+check:
+  forbid: []

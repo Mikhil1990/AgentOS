@@ -1,0 +1,75 @@
+id: main-plain-name-1057
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: start syncthing for me
+state:
+  time: 2027-02-15 Mon 15:47 (America/Chicago)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4927
+  registry: 110
+offered:
+- ask
+- disks.open
+- email.find
+- reminders.create
+- reply
+- services.find
+- services.open
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.open
+        args:
+          service: syncthing
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: s1, s2. Pick one handle, or ask the user.'
+        data:
+        - h: s1
+          name: syncthing.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: syncthing-relay.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two services matching syncthing: syncthing.service and syncthing-relay.service. Which one would you like me to start?'
+check:
+  forbid: []

@@ -1,0 +1,80 @@
+id: main-keep-2092
+tags:
+- 05:normal
+- notifications
+request: pop up a notification that says Tea
+state:
+  time: 2026-12-04 Fri 10:05 (America/Bogota)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9874
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- docs.create
+- email.create
+- email.find
+- files.create
+- files.open
+- notes.create
+- notifications.create
+- notifications.find
+- print.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.create
+        args:
+          title: Tea
+          text: Tea is ready
+      backend: sim
+      result:
+        ok: true
+        changed: showed a notification
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, a notification titled Tea is on your screen now.
+check:
+  forbid: []

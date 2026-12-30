@@ -1,0 +1,90 @@
+id: main-files-0277
+tags:
+- 05:normal
+- files
+request: how big is tax-summary.pdf?
+state:
+  time: 2027-01-18 Mon 07:05 (Australia/Sydney)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.pdf
+    modified: 2027-01-03 08:47
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5752
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- files.compress
+- files.create
+- files.find
+- files.get
+- files.open
+- reply
+- settings.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/tax-summary.pdf
+  modified: 2027-01-03 08:47
+  size: 26MB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.get
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/tax-summary.pdf
+          type: file
+          size: 26MB
+          modified: 2027-01-03 08:47
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: tax-summary.pdf is 26 MB. It's in your Documents folder and was last modified on 3 January at 08:47.
+check:
+  forbid: []

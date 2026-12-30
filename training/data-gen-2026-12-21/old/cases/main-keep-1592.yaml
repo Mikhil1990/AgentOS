@@ -1,0 +1,84 @@
+id: main-keep-1592
+tags:
+- 05:normal
+- windows
+request: switch to my budget spreadsheet
+state:
+  time: 2027-01-27 Wed 14:55 (Asia/Tokyo)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w4
+    app: Calc
+    title: budget.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1444
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.focus
+- tools.find
+- web.open
+- windows.close
+- windows.find
+- windows.focus
+- windows.get
+- windows.move
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.focus
+        args:
+          window: w4
+      backend: sim
+      result:
+        ok: true
+        changed: focused w4
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I brought Calc with the budget sheet to the front.
+check:
+  forbid: []

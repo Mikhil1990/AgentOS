@@ -1,0 +1,70 @@
+id: top-keep-0286
+tags:
+- 05:normal
+- keep
+request: I need a DOCX copy of the budget sheet before tonight's call — can you save budget-2027.odt as docx?
+state:
+  time: 2026-11-10 Tue 15:05 (Africa/Nairobi)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Writer
+    title: budget-2027.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2026-11-10 15:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: budget-2027.odt
+retriever:
+  run: normal
+  seed: 5456
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: docx
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/budget-2027.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, budget-2027.docx is now saved in your Documents folder next to the original file. You're all set for tonight's call.
+check:
+  forbid: []

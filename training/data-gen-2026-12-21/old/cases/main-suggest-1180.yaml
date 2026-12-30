@@ -1,0 +1,89 @@
+id: main-suggest-1180
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the screen text bigger for me
+state:
+  time: 2026-11-18 Wed 10:55 (Africa/Nairobi)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2026-11-18 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3717
+  registry: 110
+  right:
+  - settings.find
+  - tabs.find
+  - web.open
+offered:
+- ask
+- reply
+- services.open
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.get
+- tools.find
+- web.download
+- web.get
+- web.open
+- windows.find
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text larger
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to change text size, but I can open your desktop settings guide in the browser, or you can open Settings > Display yourself to increase the text scaling.
+check:
+  forbid: []

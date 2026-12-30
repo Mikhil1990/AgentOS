@@ -1,0 +1,78 @@
+id: main-keep-3305
+tags:
+- 05:normal
+- keep
+request: did Priyanka write me this week?
+state:
+  time: 2026-12-25 Fri 07:00 (Africa/Nairobi)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1155
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.get
+- files.find
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args:
+          query: Priyanka
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: priyanka@studio.example
+          subject: Invoice for December
+          date: '2026-12-25'
+          unread: 'yes'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Yes, there''s one email from Priyanka this week: "Invoice for December", received today. It''s still unread. Want me to open it?'
+check:
+  forbid: []

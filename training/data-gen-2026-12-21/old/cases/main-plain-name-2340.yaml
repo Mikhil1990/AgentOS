@@ -1,0 +1,95 @@
+id: main-plain-name-2340
+tags:
+- 05:normal
+- devices
+request: disconnect my JBL speaker please
+state:
+  time: 2027-02-03 Wed 09:00 (Asia/Tokyo)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8351
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.find
+- notes.find
+- reminders.create
+- reminders.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: JBL Flip 6
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected JBL Flip 6
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your JBL speaker is disconnected.
+check:
+  forbid: []

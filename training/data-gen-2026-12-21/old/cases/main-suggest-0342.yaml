@@ -1,0 +1,92 @@
+id: main-suggest-0342
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger, everything looks tiny
+state:
+  time: 2027-02-05 Fri 20:20 (America/Bogota)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-02-05 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 6524
+  registry: 110
+  right:
+  - apps.open
+  - settings.find
+  - settings.set
+offered:
+- apps.close
+- apps.find
+- apps.open
+- apps.remove
+- ask
+- devices.open
+- docs.set
+- files.open
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: make screen text bigger
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool for changing text size
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for changing the text size. You can do it yourself in the Settings app under Display, where you're already have a window open on workspace 3.
+check:
+  forbid: []

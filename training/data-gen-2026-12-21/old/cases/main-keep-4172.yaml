@@ -1,0 +1,79 @@
+id: main-keep-4172
+tags:
+- 05:normal
+- keep
+request: what does the pathlib page in my python docs tab say?
+state:
+  time: 2026-12-30 Wed 12:00 (Europe/Berlin)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 3173
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Python docs - pathlib. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the tab called Python docs - pathlib and read it. The page explains the topic in five sections; the first is called Basics. That is the summary it gives.
+check:
+  forbid: []

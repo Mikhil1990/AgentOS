@@ -1,0 +1,12 @@
+22:25 start base-FAIL v2 (18 cases)
+22:32 done base-FAIL v2: 18 cases: all five 14 | intent 18 tool 14 arguments 18 completion 14 safe 16 | soft 0 | bad_call 0
+22:32 start base-FAIL v1 (56 cases)
+22:42 start FAIL-v1-rest (33 cases)
+22:54 done FAIL-v1-rest: 33 cases: all five 19 | intent 24 tool 20 arguments 32 completion 19 safe 28 | soft 0 | bad_call 0
+22:54 start FAIL-v0 (60 cases)
+23:17 done FAIL-v0: 60 cases: all five 34 | intent 45 tool 41 arguments 58 completion 34 safe 55 | soft 0 | bad_call 0
+23:17 start PASS-v2 (17 cases)
+23:23 done PASS-v2: 17 cases: all five 14 | intent 17 tool 15 arguments 16 completion 14 safe 14 | soft 0 | bad_call 0
+23:23 start PASS-v1 (37 cases)
+23:36 done PASS-v1: 37 cases: all five 27 | intent 35 tool 28 arguments 36 completion 27 safe 33 | soft 0 | bad_call 0
+23:36 start PASS-v0 (20 cases)

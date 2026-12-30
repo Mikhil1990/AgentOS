@@ -1,0 +1,77 @@
+id: main-exact-0816
+tags:
+- 05:normal
+- notes
+request: make a note called Gate code and the note text should say code 0927
+state:
+  time: 2026-11-23 Mon 08:12 (Asia/Tokyo)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 2810
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- docs.create
+- email.find
+- files.create
+- files.find
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- print.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Gate code
+          text: code 0927
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Gate code"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a new note titled Gate code with the text code 0927. You can undo it if that wasn't right.
+check:
+  forbid: []

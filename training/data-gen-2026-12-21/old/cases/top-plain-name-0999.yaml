@@ -1,0 +1,84 @@
+id: top-plain-name-0999
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: close the photo drive
+state:
+  time: 2027-01-08 Fri 11:55 (America/Bogota)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8110
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.close
+- disks.find
+- disks.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: available
+        - h: d2
+          name: Samsung Backup
+          size: 1TB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two drives match "photo drive": Samsung T7 1TB and Samsung Backup. Which one should I close?'
+check:
+  forbid: []

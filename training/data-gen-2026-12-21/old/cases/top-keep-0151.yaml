@@ -1,0 +1,89 @@
+id: top-keep-0151
+tags:
+- 05:normal
+- keep
+request: i forgot what this waiting spotify thing is about, what exactly would it do?
+state:
+  time: 2027-01-07 Thu 16:12 (Asia/Kolkata)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '16:12'
+  last_actions:
+  - t: '16:12'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 129
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.get
+- ask
+- contacts.get
+- devices.get
+- email.find
+- files.find
+- files.open
+- media.get
+- reply
+- screen.get
+- settings.set
+- sheets.get
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: '16:12'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: There is a pending request from 16:12 to remove the Spotify app. It would uninstall Spotify from your system, and it only goes ahead once you say OK.
+check:
+  forbid: []

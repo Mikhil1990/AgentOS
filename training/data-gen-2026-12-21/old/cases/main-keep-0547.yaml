@@ -1,0 +1,74 @@
+id: main-keep-0547
+tags:
+- 05:normal
+- keep
+request: close the fedora docs dnf tab
+state:
+  time: 2026-11-20 Fri 20:47 (Africa/Nairobi)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 1440
+  registry: 110
+offered:
+- apps.open
+- ask
+- reply
+- services.find
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Fedora
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Fedora Docs - DNF
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I closed the Fedora Docs - DNF tab in Firefox.
+check:
+  forbid: []

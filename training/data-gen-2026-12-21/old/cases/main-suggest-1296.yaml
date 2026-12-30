@@ -1,0 +1,83 @@
+id: main-suggest-1296
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Sara from my phone?
+state:
+  time: 2026-12-12 Sat 21:47 (America/Bogota)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-12-12 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7172
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.find
+  - settings.set
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.export
+- docs.set
+- docs.write
+- email.create
+- email.find
+- files.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send text messages, so I can't text Sara for you. I can draft an email instead if you'd like.
+check:
+  forbid: []

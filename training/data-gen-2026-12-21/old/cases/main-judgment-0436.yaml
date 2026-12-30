@@ -1,0 +1,81 @@
+id: main-judgment-0436
+tags:
+- 05:normal
+- judgment
+request: what's playing right now?
+state:
+  time: 2027-01-05 Tue 19:55 (America/Toronto)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3737
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - media.get
+  - reminders.find
+  - windows.close
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- email.find
+- files.open
+- media.get
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.close
+- windows.find
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m2
+          title: Everywhere
+          artist: Fleetwood Mac
+          app: Rhythmbox
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Rhythmbox is playing Everywhere by Fleetwood Mac, about a minute and a half in.
+check:
+  forbid: []

@@ -1,0 +1,62 @@
+id: main-judgment-2565
+tags:
+- 05:normal
+- judgment
+request: what windows do I have open right now?
+state:
+  time: 2027-01-03 Sun 19:40 (Asia/Kolkata)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-01-03 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 9389
+  registry: 110
+  right:
+  - email.find
+  - settings.get
+  - tabs.find
+  - windows.find
+offered:
+- approval.get
+- ask
+- email.find
+- files.open
+- reply
+- settings.get
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.find
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You have one window open: Files showing your Home folder, on workspace 3. It is the active window.'
+check:
+  forbid: []

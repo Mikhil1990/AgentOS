@@ -1,0 +1,82 @@
+id: main-judgment-1307
+tags:
+- 05:normal
+- judgment
+request: what's playing right now?
+state:
+  time: 2026-11-28 Sat 20:40 (Europe/Warsaw)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odt
+    modified: 2026-11-28 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 7278
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - media.get
+  - settings.set
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- files.delete
+- files.find
+- media.get
+- media.set
+- reminders.create
+- reply
+- services.get
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 00:12:37
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: VLC is playing rain-sounds.mp3, currently about 12 minutes 37 seconds in.
+check:
+  forbid: []

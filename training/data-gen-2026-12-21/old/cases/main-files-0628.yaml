@@ -1,0 +1,89 @@
+id: main-files-0628
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: move invoice-0412.odt from Documents into the Backup folder
+state:
+  time: 2026-12-24 Thu 15:05 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4957
+  registry: 110
+offered:
+- apps.find
+- ask
+- files.find
+- files.move
+- files.open
+- files.read
+- files.write
+- printers.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/invoice-0412.odt
+  modified: 2026-12-10 18:31
+  size: 18KB
+- path: ~/Backup/
+  modified: 2026-12-22 13:40
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: invoice
+          folder: ~/Documents
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/invoice-0412.odt
+          type: file
+          size: 18KB
+          modified: 2026-12-10 18:31
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Backup/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Backup/invoice-0412.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, invoice-0412.odt is now in ~/Backup/. If you want it back in Documents, just say so.
+check:
+  forbid: []

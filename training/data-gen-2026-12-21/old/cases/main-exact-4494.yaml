@@ -1,0 +1,75 @@
+id: main-exact-4494
+tags:
+- 05:normal
+- settings
+request: switch to dark mode please
+state:
+  time: 2027-01-15 Fri 12:20 (Europe/Warsaw)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 4648
+  registry: 110
+offered:
+- ask
+- email.find
+- files.find
+- files.open
+- media.set
+- notes.set
+- power.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: dark_mode
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set dark_mode to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, dark mode is now on. You can undo it if you change your mind.
+check:
+  forbid: []

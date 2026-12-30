@@ -1,0 +1,98 @@
+id: main-files-3595
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: zip up my trip-plan folder on the desktop please
+state:
+  time: 2027-01-01 Fri 07:00 (Europe/Lisbon)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 8538
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.compress
+- files.create
+- files.delete
+- files.edit
+- files.find
+- files.get
+- files.open
+- logs.find
+- processes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/trip-plan/
+  modified: 2026-12-19 18:12
+  type: folder
+- path: ~/Desktop/trip-plan/notes.txt
+  modified: 2026-12-17 08:22
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: trip
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/trip-plan/
+          type: folder
+          size: 6B
+          modified: 2026-12-19 18:12
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/trip-plan.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/trip-plan.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I packed the trip-plan folder into trip-plan.zip on your Desktop.
+check:
+  forbid: []

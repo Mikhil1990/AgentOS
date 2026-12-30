@@ -1,0 +1,71 @@
+id: main-files-1582
+tags:
+- 05:normal
+- files
+request: make a text file in Documents called garden-notes.txt with the line Bring the HDMI cable.
+state:
+  time: 2026-12-22 Tue 11:05 (America/Bogota)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9083
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- files.compress
+- files.extract
+- files.find
+- files.move
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-12-21 19:27
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/garden-notes.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/garden-notes.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created garden-notes.txt in your Documents folder with the text "Bring the HDMI cable."
+check:
+  forbid: []

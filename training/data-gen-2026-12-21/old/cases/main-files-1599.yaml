@@ -1,0 +1,83 @@
+id: main-files-1599
+tags:
+- 05:normal
+- files
+request: make a new folder in Downloads called meeting-minutes
+state:
+  time: 2027-01-12 Tue 22:12 (America/Toronto)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 3938
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- docs.create
+- files.create
+- files.delete
+- files.extract
+- files.find
+- files.get
+- files.open
+- print.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Downloads/meeting-minutes/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Downloads/meeting-minutes/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder meeting-minutes in your Downloads. It's ready to use.
+check:
+  forbid: []

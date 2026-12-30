@@ -1,0 +1,67 @@
+id: main-files-0888
+tags:
+- 05:normal
+- files
+request: make a folder on my desktop called client-brief
+state:
+  time: 2027-01-27 Wed 21:31 (Asia/Tokyo)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 4775
+  registry: 110
+offered:
+- ask
+- docs.create
+- files.create
+- files.edit
+- files.find
+- files.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Desktop/client-brief/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Desktop/client-brief/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the folder client-brief is now on your Desktop.
+check:
+  forbid: []

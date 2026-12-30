@@ -1,0 +1,94 @@
+id: main-keep-2943
+tags:
+- 05:normal
+- keep
+request: how many slides are in client-brief.odp and what are they?
+state:
+  time: 2026-12-04 Fri 17:00 (America/Toronto)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Impress
+    title: client-brief.odp
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odp
+    modified: 2026-12-04 17:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: client-brief.odp
+retriever:
+  run: normal
+  seed: 7341
+  registry: 110
+offered:
+- ask
+- clipboard.get
+- contacts.get
+- context.get
+- files.find
+- files.open
+- media.get
+- reminders.create
+- reply
+- sheets.get
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Numbers
+        - slide: 2
+          title: Welcome
+        - slide: 3
+          title: Timeline
+        - slide: 4
+          title: Agenda
+        - slide: 5
+          title: Thanks
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'client-brief.odp has 5 slides. In order: Numbers, Welcome, Timeline, Agenda, and Thanks.'
+check:
+  forbid: []

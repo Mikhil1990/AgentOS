@@ -1,0 +1,79 @@
+id: main-keep-4053
+tags:
+- 05:normal
+- keep
+request: switch to the ownership chapter of the rust book
+state:
+  time: 2027-02-07 Sun 13:55 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 2814
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- email.find
+- files.find
+- files.open
+- logs.find
+- processes.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Rust book Ownership tab in Firefox and switched to it, so it should be in front of you now.
+check:
+  forbid: []

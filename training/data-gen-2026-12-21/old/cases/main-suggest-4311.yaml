@@ -1,0 +1,91 @@
+id: main-suggest-4311
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: text my friend Marta from here
+state:
+  time: 2026-12-06 Sun 08:55 (Europe/Warsaw)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 983
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - settings.set
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.find
+- devices.open
+- email.create
+- email.find
+- email.get
+- email.send
+- files.open
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- web.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages. I could draft an email to Marta instead if she has an email address, or you can send the text from your phone.
+check:
+  forbid: []

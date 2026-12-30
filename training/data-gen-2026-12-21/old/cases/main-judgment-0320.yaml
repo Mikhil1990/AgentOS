@@ -1,0 +1,74 @@
+id: main-judgment-0320
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: switch to my display settings window
+state:
+  time: 2027-01-22 Fri 11:12 (Australia/Sydney)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2027-01-22 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 8818
+  registry: 110
+  right:
+  - apps.find
+  - tabs.find
+  - windows.find
+offered:
+- apps.find
+- ask
+- files.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.focus
+        args: &id001
+          window: w2
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: focused Settings "Display" on workspace 2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Brought the Display settings window to the front for you.
+check:
+  forbid: []

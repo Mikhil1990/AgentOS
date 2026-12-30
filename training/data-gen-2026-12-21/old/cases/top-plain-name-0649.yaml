@@ -1,0 +1,104 @@
+id: top-plain-name-0649
+tags:
+- 05:normal
+- 03:no_match
+- apps
+request: Could you please remove GIMP from my computer? I don't use it anymore and need the space.
+state:
+  time: 2027-01-10 Sun 20:55 (America/Bogota)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3507
+  registry: 110
+offered:
+- apps.find
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for app. Try apps.find with fewer words, or ask the user.
+    - call:
+        action: apps.find
+        args:
+          query: GIMP
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: GIMP
+          state: installed
+          version: '32.5'
+    - call:
+        action: apps.remove
+        args:
+          app: a1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed GIMP
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found GIMP version 32.5 installed and I'm ready to uninstall it. This will remove the app from your system, but it can be undone if you change your mind. It's waiting for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: GIMP has been uninstalled. If you ever want it back, just let me know and I can restore it.
+check:
+  forbid: []

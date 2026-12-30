@@ -1,0 +1,80 @@
+id: top-keep-0600
+tags:
+- 05:normal
+- keep
+request: rotate this photo a quarter turn clockwise
+state:
+  time: 2027-01-29 Fri 10:40 (Europe/Lisbon)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Image Viewer
+    title: IMG_3637.jpg
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Pictures/IMG_3637.jpg
+    modified: 2027-01-29 10:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Image Viewer
+    title: IMG_3637.jpg
+retriever:
+  run: normal
+  seed: 1273
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- docs.edit
+- email.find
+- files.edit
+- files.find
+- files.open
+- images.edit
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: f1
+          rotate: '90'
+      backend: sim
+      result:
+        ok: true
+        changed: rotated f1 by 90 degrees
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, IMG_3637.jpg has been rotated 90 degrees to the right. You can undo it if it looks wrong.
+check:
+  forbid: []

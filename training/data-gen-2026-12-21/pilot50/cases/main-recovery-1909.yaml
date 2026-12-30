@@ -1,0 +1,91 @@
+id: main-recovery-1909
+tags:
+- 05:normal
+- recovery
+request: remind me to water the plants tomorrow morning at 9
+state:
+  time: 2027-01-07 Thu 13:00 (Asia/Kolkata)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 2050
+  registry: 110
+  right:
+  - calendar.find
+  - media.set
+  - reminders.find
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.set
+- files.find
+- files.open
+- media.set
+- power.set
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Water the plants
+          due: tomorrow 9am
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: use an absolute due time like 2027-01-08 09:00
+    - call:
+        action: reminders.create
+        args: &id002
+          text: Water the plants
+          due: 2027-01-08 09:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to water the plants for tomorrow morning at 9:00.
+check:
+  forbid: []

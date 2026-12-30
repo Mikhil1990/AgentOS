@@ -1,0 +1,69 @@
+id: main-keep-2490
+tags:
+- 05:normal
+- keep
+request: what's the link to my rust bookmark
+state:
+  time: 2026-12-12 Sat 19:31 (America/Toronto)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 2869
+  registry: 110
+offered:
+- approval.find
+- apps.find
+- ask
+- bookmarks.create
+- bookmarks.find
+- contacts.find
+- files.open
+- printers.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          folder: Work
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Here it is: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html — the bookmark is saved as "Rust book - Ownership" in your Work folder.'
+check:
+  forbid: []

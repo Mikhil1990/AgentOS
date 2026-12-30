@@ -1,0 +1,75 @@
+id: top-keep-0664
+tags:
+- 05:normal
+- keep
+request: hey, before we do anything tonight — what exactly would that waiting request do?
+state:
+  time: 2027-01-28 Thu 21:31 (America/Toronto)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '21:31'
+  last_actions:
+  - t: '21:31'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 1540
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- ask
+- files.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: '21:31'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It would remove the Spotify app from your system. It's been waiting for your okay since 21:31, so nothing has happened yet. Just say the word if you want it to go ahead or to be cancelled.
+check:
+  forbid: []

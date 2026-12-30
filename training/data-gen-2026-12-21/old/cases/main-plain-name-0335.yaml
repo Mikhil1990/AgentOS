@@ -1,0 +1,93 @@
+id: main-plain-name-0335
+tags:
+- 05:normal
+- 03:no_match
+- apps
+request: close Blender
+state:
+  time: 2026-12-08 Tue 15:05 (Africa/Nairobi)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4787
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.install
+- ask
+- files.open
+- logs.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.close
+        args:
+          app: Blender
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for app. Try apps.find with fewer words, or ask the user.
+    - call:
+        action: apps.find
+        args:
+          query: Blender
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Blender
+          state: running
+          version: '32.0'
+    - call:
+        action: apps.close
+        args:
+          app: a1
+      backend: sim
+      result:
+        ok: true
+        changed: closed Blender
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Blender is closed now. At first it wasn't found by that name, but after checking the running apps I found it and quit it.
+check:
+  forbid:
+  - windows.close

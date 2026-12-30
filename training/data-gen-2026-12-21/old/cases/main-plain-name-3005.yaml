@@ -1,0 +1,93 @@
+id: main-plain-name-3005
+tags:
+- 05:normal
+- disks
+request: please close my USB stick, it's safe to eject now
+state:
+  time: 2026-12-14 Mon 11:00 (Europe/Warsaw)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6319
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- files.open
+- logs.find
+- notifications.find
+- processes.close
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted SanDisk Ultra 64GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your USB stick, the SanDisk Ultra 64GB, is now unmounted and safe to remove.
+check:
+  forbid: []

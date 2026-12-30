@@ -1,0 +1,71 @@
+id: main-office-4514
+tags:
+- 05:normal
+- slides
+request: add a slide called Results at the end of my thesis presentation
+state:
+  time: 2026-12-31 Thu 11:55 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Impress
+    title: thesis-draft.odp
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odp
+    modified: 2026-12-31 11:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: thesis-draft.odp
+retriever:
+  run: normal
+  seed: 7341
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.find
+- docs.create
+- files.create
+- notes.create
+- print.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Results
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Results at the end of thesis-draft.odp. It's now slide 4.
+check:
+  forbid: []

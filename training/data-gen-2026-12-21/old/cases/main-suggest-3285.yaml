@@ -1,0 +1,79 @@
+id: main-suggest-3285
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend that I'm running late
+state:
+  time: 2026-11-23 Mon 17:47 (America/Bogota)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-11-23 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 6210
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - tabs.set
+offered:
+- ask
+- docs.set
+- email.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message to a contact
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send text messages. I could draft an email instead, or add a reminder to message them later.
+check:
+  forbid: []

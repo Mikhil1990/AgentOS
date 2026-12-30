@@ -1,0 +1,90 @@
+id: main-web-0461
+tags:
+- 05:normal
+- web
+request: open the fedora docs page about selinux in the browser
+state:
+  time: 2027-02-12 Fri 21:00 (America/Chicago)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-02-12 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8607
+  registry: 110
+  right:
+  - web.download
+  - web.find
+  - web.get
+offered:
+- approval.get
+- apps.open
+- ask
+- bookmarks.find
+- clipboard.get
+- context.get
+- processes.find
+- reminders.create
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened SELinux docs page in Firefox
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora quick docs page on SELinux in Firefox.
+check:
+  forbid: []

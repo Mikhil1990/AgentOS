@@ -1,0 +1,72 @@
+id: main-suggest-4223
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I closed by accident
+state:
+  time: 2026-12-28 Mon 13:40 (America/Chicago)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 2057
+  registry: 110
+  right:
+  - docs.set
+  - tabs.find
+  - tabs.set
+offered:
+- ask
+- docs.set
+- docs.write
+- email.find
+- files.find
+- files.open
+- notes.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- windows.set
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to reopen closed tabs. You can press Ctrl+Shift+T in the browser yourself, or I can search your open tabs if it's still open in another window.
+check:
+  forbid: []

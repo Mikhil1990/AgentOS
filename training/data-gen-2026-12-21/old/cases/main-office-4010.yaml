@@ -1,0 +1,76 @@
+id: main-office-4010
+tags:
+- 05:normal
+- docs
+request: change every 2025 in my q1 report to 2026
+state:
+  time: 2026-11-20 Fri 13:47 (America/Toronto)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Writer
+    title: q1-report.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-11-20 13:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: q1-report.odt
+retriever:
+  run: normal
+  seed: 6227
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- files.find
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced the one occurrence of 2025 with 2026 in q1-report.odt. The change can be undone if needed.
+check:
+  forbid: []

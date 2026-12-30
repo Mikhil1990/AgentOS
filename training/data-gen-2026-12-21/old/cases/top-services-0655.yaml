@@ -1,0 +1,88 @@
+id: top-services-0655
+tags:
+- 05:normal
+- power
+request: I'm done for the day, heading to bed. Please suspend the computer.
+state:
+  time: 2027-02-11 Thu 18:40 (Europe/Berlin)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9160
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- docs.set
+- files.find
+- files.open
+- media.set
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- windows.focus
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: suspend
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: suspend started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You asked me to suspend the computer so it's ready for when you're done. This will pause everything and wake up on request. I'm waiting for your OK before it happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, suspend started. The computer is going to sleep now.
+check:
+  forbid: []

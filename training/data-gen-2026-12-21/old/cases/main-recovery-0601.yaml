@@ -1,0 +1,89 @@
+id: main-recovery-0601
+tags:
+- 05:normal
+- recovery
+request: open my garden notes file for me
+state:
+  time: 2026-12-16 Wed 13:00 (Asia/Kolkata)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2026-12-16 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 9555
+  registry: 110
+  right:
+  - media.set
+  - notes.set
+  - reminders.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- media.set
+- notes.get
+- notes.set
+- notifications.find
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args: &id001
+          app: garden-notes.odt
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: apps.open takes an app name, not a file; try opening LibreOffice Writer
+    - call:
+        action: apps.open
+        args: &id002
+          app: LibreOffice Writer
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: opened LibreOffice Writer (w4)
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: LibreOffice Writer is open now. Your file garden-notes.odt is in Documents, last edited this morning at 09:12.
+check:
+  forbid: []

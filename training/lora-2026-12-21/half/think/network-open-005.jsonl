@@ -1,0 +1,3 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "network.find", "arguments": "{}"}, "id": "Or5IyWZODyay7bkWNt5pHNA5qR33pw6z"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "network.open", "arguments": "{\"network\":\"n4\"}"}, "id": "eZKMpE5Zi5ayUAdplGoPWPeb5KgcETdF"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"Connected to Taj-Guest, the hotel Wi-Fi.\"}"}, "id": "pG1eeIJz36hJ82higI5j7XVfsKNgVJ3S"}]}

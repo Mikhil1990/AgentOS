@@ -1,0 +1,88 @@
+id: top-services-0182
+tags:
+- 05:normal
+- devices
+request: please disconnect the JBL speaker before my call tonight
+state:
+  time: 2026-12-25 Fri 09:40 (Africa/Nairobi)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2993
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- email.find
+- processes.close
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- windows.close
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: JBL Flip 6
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected JBL Flip 6
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The JBL Flip 6 is now disconnected. It won't play audio until you reconnect it.
+check:
+  forbid: []

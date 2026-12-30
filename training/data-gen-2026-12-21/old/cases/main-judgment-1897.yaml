@@ -1,0 +1,76 @@
+id: main-judgment-1897
+tags:
+- 05:normal
+- judgment
+request: close the letter window, it's distracting me
+state:
+  time: 2026-12-25 Fri 15:12 (Australia/Sydney)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-12-25 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1105
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - email.find
+  - notes.find
+  - notes.get
+offered:
+- ask
+- calendar.find
+- devices.find
+- email.find
+- notes.find
+- notes.get
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There are two windows with documents open. Which one should I close?
+        options: Writer letter.odt|Firefox Inbox - Mail
+check:
+  forbid: []

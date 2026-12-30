@@ -1,0 +1,91 @@
+id: top-plain-name-0074
+tags:
+- 05:normal
+- network
+request: could you connect me to the guest wifi please
+state:
+  time: 2027-01-11 Mon 21:20 (America/Chicago)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3824
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- bookmarks.find
+- calendar.find
+- disks.open
+- email.find
+- files.find
+- files.open
+- network.find
+- network.open
+- notes.find
+- printers.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Office-Guest
+          signal: 48%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to Office-Guest
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, you're connected to the Office-Guest network. It was listed under that name rather than guest wifi, but it's the only guest network in range.
+check:
+  forbid: []

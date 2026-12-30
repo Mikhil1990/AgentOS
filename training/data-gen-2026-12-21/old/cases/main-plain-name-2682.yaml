@@ -1,0 +1,87 @@
+id: main-plain-name-2682
+tags:
+- 05:normal
+- network
+request: connect me to my home network please
+state:
+  time: 2026-11-03 Tue 22:05 (Africa/Nairobi)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 736
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.find
+- context.find
+- network.find
+- network.open
+- reply
+- services.open
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: network
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: 77%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to HomeNet-5G
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're now connected to your home network, HomeNet-5G. The signal is strong at 77% and the network is secure.
+check:
+  forbid: []

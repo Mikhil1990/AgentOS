@@ -1,0 +1,71 @@
+id: main-suggest-0705
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my brother that dinner is at 7
+state:
+  time: 2026-11-13 Fri 19:12 (Africa/Nairobi)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 1314
+  registry: 110
+  right:
+  - apps.open
+  - tabs.find
+  - tabs.set
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- disks.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+- windows.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages with the tools I have. You could send the message from your phone, or I can add a reminder so you don't forget to text him.
+check:
+  forbid: []

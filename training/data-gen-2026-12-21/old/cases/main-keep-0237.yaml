@@ -1,0 +1,81 @@
+id: main-keep-0237
+tags:
+- 05:normal
+- keep
+request: flip the photo i have open upside down
+state:
+  time: 2026-11-03 Tue 21:12 (America/Chicago)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Image Viewer
+    title: IMG_3771.jpg
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Pictures/IMG_3771.jpg
+    modified: 2026-11-03 21:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Image Viewer
+    title: IMG_3771.jpg
+retriever:
+  run: normal
+  seed: 2919
+  registry: 110
+offered:
+- ask
+- docs.edit
+- files.edit
+- files.find
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: images.edit
+        args:
+          file: f1
+          rotate: '180'
+      backend: sim
+      result:
+        ok: true
+        changed: rotated f1 by 180 degrees
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, IMG_3771.jpg is now rotated 180 degrees, so it's upside down from how it was. I can undo it if you want it back the way it was.
+check:
+  forbid: []

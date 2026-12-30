@@ -1,0 +1,91 @@
+id: main-web-prog-1041
+tags:
+- 05:normal
+- web_prog
+request: mute the rust ownership tab
+state:
+  time: 2027-01-30 Sat 17:20 (Africa/Nairobi)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 657
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- files.find
+- files.open
+- notes.set
+- power.set
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- trash.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: mute
+      backend: sim
+      result:
+        ok: true
+        changed: muted b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Rust book - Ownership tab in Firefox and muted it, so it won't play any sound now.
+check:
+  forbid: []

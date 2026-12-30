@@ -1,0 +1,82 @@
+id: main-keep-0567
+tags:
+- 05:normal
+- keep
+request: mute the fedora docs tab
+state:
+  time: 2027-01-07 Thu 17:12 (America/Bogota)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 3582
+  registry: 110
+offered:
+- apps.open
+- ask
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Fedora
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Fedora Docs - DNF
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: mute
+      backend: sim
+      result:
+        ok: true
+        changed: muted b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Fedora Docs - DNF tab is muted now.
+check:
+  forbid: []

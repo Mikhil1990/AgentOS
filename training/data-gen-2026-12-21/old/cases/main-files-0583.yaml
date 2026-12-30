@@ -1,0 +1,96 @@
+id: main-files-0583
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: copy my thesis draft into the Archive folder in Documents
+state:
+  time: 2026-11-08 Sun 13:40 (Asia/Tokyo)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 100
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- files.compress
+- files.copy
+- files.create
+- files.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/thesis-draft.ods
+  modified: 2026-10-21 15:06
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-11-07 13:52
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: thesis
+          folder: ~/Documents
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/thesis-draft.ods
+          type: file
+          size: 18KB
+          modified: 2026-10-21 15:06
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Documents/Archive/thesis-draft.ods
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied thesis-draft.ods into ~/Documents/Archive/.
+check:
+  forbid: []

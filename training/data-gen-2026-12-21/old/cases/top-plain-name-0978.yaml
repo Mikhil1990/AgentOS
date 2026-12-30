@@ -1,0 +1,84 @@
+id: top-plain-name-0978
+tags:
+- 05:normal
+- 03:ambiguous
+- services
+request: Could you please stop nginx? I don't need it running anymore.
+state:
+  time: 2026-12-11 Fri 10:00 (Europe/Lisbon)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2727
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.close
+- disks.close
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: nginx
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: s1, s2. Pick one handle, or ask the user.'
+        data:
+        - h: s1
+          name: nginx.service
+          state: available
+          enabled: 'yes'
+        - h: s2
+          name: nginx-relay.service
+          state: available
+          enabled: 'yes'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matches: nginx.service and nginx-relay.service. Which one would you like me to stop?'
+check:
+  forbid: []

@@ -1,0 +1,76 @@
+id: main-keep-3969
+tags:
+- 05:normal
+- keep
+request: mute the python pathlib docs tab, it's playing audio
+state:
+  time: 2026-11-16 Mon 10:47 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Firefox
+    title: Hacker News
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Hacker News
+retriever:
+  run: normal
+  seed: 6064
+  registry: 110
+offered:
+- apps.open
+- ask
+- context.find
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.set
+        args:
+          tab: b1
+          state: mute
+      backend: sim
+      result:
+        ok: true
+        changed: muted b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I muted the Python docs - pathlib tab in Firefox.
+check:
+  forbid: []

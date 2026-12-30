@@ -1,0 +1,100 @@
+id: main-gui-0305
+tags:
+- 05:normal
+- gui
+request: press the Normalize button in audacity
+state:
+  time: 2026-12-14 Mon 15:00 (Asia/Tokyo)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: podcast-ep3.aup3
+retriever:
+  run: normal
+  seed: 4683
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- gui.click
+- gui.key
+- gui.type
+- reply
+- screen.create
+- screen.get
+- sheets.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e3
+          role: menu item
+          label: Normalize
+          window: w1
+        - h: e1
+          role: button
+          label: Cancel
+          window: w1
+        - h: e2
+          role: button
+          label: Undo
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Normalize control in the Audacity window with your podcast episode open. I'll click it to apply normalization, but I'll wait for your OK first.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Normalize control has been pressed in Audacity.
+check:
+  forbid: []

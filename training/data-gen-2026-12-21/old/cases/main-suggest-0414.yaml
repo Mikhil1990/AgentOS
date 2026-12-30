@@ -1,0 +1,77 @@
+id: main-suggest-0414
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you bring back the tab I just closed in the browser?
+state:
+  time: 2026-12-10 Thu 15:55 (America/Bogota)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4497
+  registry: 110
+  right:
+  - apps.open
+  - settings.set
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab restore browser history
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that restores closed tabs. You can press Ctrl+Shift+T in the browser window, or I can reopen the page by its URL if you tell me the address.
+check:
+  forbid: []

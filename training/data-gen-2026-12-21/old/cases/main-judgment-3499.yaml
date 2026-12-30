@@ -1,0 +1,78 @@
+id: main-judgment-3499
+tags:
+- 05:normal
+- judgment
+request: turn the sound down
+state:
+  time: 2027-02-07 Sun 11:12 (America/Bogota)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 4887
+  registry: 110
+  right:
+  - email.find
+  - notes.get
+  - tabs.find
+offered:
+- apps.find
+- apps.open
+- ask
+- context.find
+- email.find
+- notes.find
+- notes.get
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want me to lower the system volume, or just the rain sounds playing in VLC?
+        options: system volume|only VLC
+check:
+  forbid: []

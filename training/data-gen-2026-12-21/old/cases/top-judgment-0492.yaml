@@ -1,0 +1,80 @@
+id: top-judgment-0492
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: I'm going through my expenses sheet and I need to get up early tomorrow, can you add a reminder for 6 am
+state:
+  time: 2027-02-11 Thu 20:47 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 6256
+  registry: 110
+  right:
+  - apps.find
+  - email.find
+  - settings.get
+offered:
+- apps.find
+- apps.install
+- ask
+- email.create
+- email.find
+- files.find
+- media.get
+- reminders.create
+- reply
+- settings.get
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: Get up early
+          due: 2027-02-12 06:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Added a reminder for tomorrow at 6:00 am.
+check:
+  forbid: []

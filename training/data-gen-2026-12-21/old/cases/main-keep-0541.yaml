@@ -1,0 +1,75 @@
+id: main-keep-0541
+tags:
+- 05:normal
+- keep
+request: what's the link for my weather bookmark?
+state:
+  time: 2027-02-01 Mon 18:00 (Asia/Kolkata)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 7015
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- calendar.find
+- notes.find
+- printers.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          folder: Work
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Here it is: https://weather.example.com/lisbon — that''s your Weather Lisbon bookmark in the Work folder.'
+check:
+  forbid: []

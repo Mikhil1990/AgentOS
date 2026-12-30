@@ -1,0 +1,103 @@
+id: main-office-3068
+tags:
+- 05:normal
+- sheets
+request: add up the cost column and put the total under the last row of my packing list
+state:
+  time: 2026-12-01 Tue 12:12 (America/Chicago)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Calc
+    title: packing-list.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.ods
+    modified: 2026-12-01 12:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: packing-list.ods
+retriever:
+  run: normal
+  seed: 6675
+  registry: 110
+offered:
+- apps.open
+- ask
+- context.get
+- files.get
+- notes.set
+- reminders.create
+- reply
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Travel 1
+          B: 293
+        - row: 3
+          A: Rent 2
+          B: 67
+        - row: 4
+          A: Food 3
+          B: 242
+        - row: 5
+          A: Books 4
+          B: 205
+        - row: 6
+          A: Books 5
+          B: 183
+        - row: 7
+          A: Food 6
+          B: 354
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B8
+          value: =SUM(B2:B7)
+      backend: sim
+      result:
+        ok: true
+        changed: set B8 in f1; it shows 1344
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I put a sum formula in cell B8, right under the last row, and it shows a total of 1344 for the Cost column.
+check:
+  forbid: []

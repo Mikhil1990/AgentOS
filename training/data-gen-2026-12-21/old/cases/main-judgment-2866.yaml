@@ -1,0 +1,93 @@
+id: main-judgment-2866
+tags:
+- 05:normal
+- judgment
+request: hey, do I have any open reminders left for today?
+state:
+  time: 2026-11-13 Fri 22:31 (Europe/Warsaw)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-13 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 1153
+  registry: 110
+  right:
+  - calendar.delete
+  - media.get
+  - notes.get
+  - reminders.find
+  - settings.set
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- media.get
+- notes.get
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args: &id001
+          state: open
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: r1
+          text: Back up expenses.ods to USB drive
+          due: 2026-11-13 23:00
+          state: open
+        - h: r2
+          text: Water the plants
+          due: 2026-11-14 09:00
+          state: open
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have two open reminders. Back up expenses.ods to USB drive is due today at 23:00, and Water the plants is due tomorrow at 09:00.
+check:
+  forbid: []

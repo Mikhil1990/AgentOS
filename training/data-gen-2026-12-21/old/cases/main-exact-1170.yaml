@@ -1,0 +1,78 @@
+id: main-exact-1170
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 7pm to call elena
+state:
+  time: 2027-01-07 Thu 08:05 (Asia/Tokyo)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 8521
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- docs.create
+- email.find
+- files.find
+- notifications.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Elena
+          due: 2027-01-08 19:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to call Elena for tomorrow at 19:00.
+check:
+  forbid: []

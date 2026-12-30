@@ -1,0 +1,67 @@
+id: main-suggest-0306
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Jake real quick
+state:
+  time: 2026-12-16 Wed 11:55 (America/Chicago)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 9373
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - settings.set
+offered:
+- ask
+- email.create
+- email.find
+- email.get
+- files.open
+- reminders.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages, so I can't text Jake. If you'd like, I can draft an email to him instead, or you could use a messaging app on your phone.
+check:
+  forbid: []

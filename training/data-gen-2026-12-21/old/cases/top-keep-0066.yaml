@@ -1,0 +1,66 @@
+id: top-keep-0066
+tags:
+- 05:normal
+- keep
+request: coudl you save workshop-agenda.odt as a pdf copy for me
+state:
+  time: 2026-11-12 Thu 16:55 (America/Bogota)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Writer
+    title: workshop-agenda.odt
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-11-12 16:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: workshop-agenda.odt
+retriever:
+  run: normal
+  seed: 4793
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/workshop-agenda.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, workshop-agenda.odt is exported as a PDF at ~/Documents/workshop-agenda.pdf. The original document is unchanged.
+check:
+  forbid: []

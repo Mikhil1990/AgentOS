@@ -1,0 +1,106 @@
+id: top-plain-name-0612
+tags:
+- 05:normal
+- 03:no_match
+- apps
+request: Inkscape keeps crashing whenever I open my SVG files, so it's not much use to me. Please remove Inkscape from my computer.
+state:
+  time: 2026-12-01 Tue 07:55 (Europe/Warsaw)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1872
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.open
+- apps.remove
+- ask
+- email.find
+- files.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Inkscape
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for app. Try apps.find with fewer words, or ask the user.
+    - call:
+        action: apps.find
+        args:
+          query: Inkscape
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Inkscape
+          state: installed
+          version: '16.5'
+    - call:
+        action: apps.remove
+        args:
+          app: a1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed Inkscape
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found Inkscape, version 16.5, installed on your system. I will uninstall it, and this waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Inkscape has been removed. If you change your mind, this can be undone.
+check:
+  forbid: []

@@ -1,0 +1,73 @@
+id: top-services-0682
+tags:
+- 05:normal
+- apps
+request: Could you tell me which version of Thunderbird I have? I want to check if it's up to date.
+state:
+  time: 2027-01-01 Fri 09:00 (Asia/Tokyo)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 565
+  registry: 110
+offered:
+- approval.get
+- apps.close
+- apps.find
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- contacts.get
+- email.find
+- files.open
+- media.get
+- reply
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.get
+        args:
+          app: Thunderbird
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Thunderbird
+          state: installed
+          version: '57.5'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have Thunderbird version 57.5 installed.
+check:
+  forbid: []

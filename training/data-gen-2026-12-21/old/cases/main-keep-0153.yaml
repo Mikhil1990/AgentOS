@@ -1,0 +1,86 @@
+id: main-keep-0153
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in the budget sheet?
+state:
+  time: 2026-12-01 Tue 15:31 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Calc
+    title: budget-2027.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.ods
+    modified: 2026-12-01 15:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: budget-2027.ods
+retriever:
+  run: normal
+  seed: 435
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.get
+- email.get
+- files.find
+- reminders.create
+- reply
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Marek
+          B: 22
+        - row: 3
+          A: Fatima
+          B: 20
+        - row: 4
+          A: Olga
+          B: 35
+        - row: 5
+          A: Jonas
+          B: 36
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Jonas logged the most hours with 36. Olga is close behind at 35, then Marek with 22 and Fatima with 20.
+check:
+  forbid: []

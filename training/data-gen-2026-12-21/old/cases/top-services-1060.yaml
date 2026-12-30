@@ -1,0 +1,83 @@
+id: top-services-1060
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: I'm trying to open my photo drive but it's not mounting. Which one is it, the Samsung T7 1TB or the Samsung Backup?
+state:
+  time: 2026-11-28 Sat 08:31 (Europe/Berlin)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3047
+  registry: 110
+offered:
+- ask
+- devices.open
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.open
+- network.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: available
+        - h: d2
+          name: Samsung Backup
+          size: 1TB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two drives match the name photo drive: the Samsung T7 1TB and the Samsung Backup, both 1TB and available. Which one should I mount?'
+check:
+  forbid: []

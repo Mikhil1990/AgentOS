@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "reasoning_content": "The user wants the media volume up a bit. I'll raise the volume setting.", "tool_calls": [{"type": "function", "function": {"name": "settings.set", "arguments": "{\"key\":\"volume\",\"value\":\"up\"}"}, "id": "gafV4EeRJOYxPtLEFCWUx3W3M6czONjm"}]}

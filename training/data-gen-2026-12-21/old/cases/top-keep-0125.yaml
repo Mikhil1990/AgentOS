@@ -1,0 +1,84 @@
+id: top-keep-0125
+tags:
+- 05:normal
+- keep
+request: coudl you save my cv-2026.odt as a docx copy
+state:
+  time: 2027-01-07 Thu 19:12 (Australia/Sydney)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Writer
+    title: cv-2026.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-01-07 19:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: cv-2026.odt
+retriever:
+  run: normal
+  seed: 5930
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.write
+- email.find
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: docx
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/cv-2026.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your resume was saved as a DOCX copy at ~/Documents/cv-2026.docx. The original ODT file is untouched.
+check:
+  forbid: []

@@ -1,0 +1,81 @@
+id: main-files-1097
+tags:
+- 05:normal
+- files
+request: change the port in meeting-minutes.md on my desktop to 8081
+state:
+  time: 2027-01-15 Fri 21:40 (America/Bogota)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/meeting-minutes.md
+    modified: 2027-01-08 15:47
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 8428
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.edit
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/meeting-minutes.md
+  modified: 2027-01-08 15:47
+  content: 'name = "meeting-minutes"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced port = 8080 with port = 8081 in meeting-minutes.md on your Desktop. Just one match was changed, and the edit can be undone if needed.
+check:
+  forbid: []

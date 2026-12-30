@@ -1,0 +1,83 @@
+id: main-services-1842
+tags:
+- 05:normal
+- power
+request: lock my computer
+state:
+  time: 2027-01-15 Fri 12:47 (Europe/Warsaw)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6018
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- media.set
+- power.set
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: lock
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: lock started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll lock the screen now so nobody can use the computer while you're away. This waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the computer is locked.
+check:
+  forbid: []

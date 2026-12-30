@@ -1,0 +1,97 @@
+id: main-office-2063
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my cv-2026 sheet and put the total under the last row
+state:
+  time: 2026-11-05 Thu 19:12 (America/Bogota)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Calc
+    title: cv-2026.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.ods
+    modified: 2026-11-05 19:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: cv-2026.ods
+retriever:
+  run: normal
+  seed: 6277
+  registry: 110
+offered:
+- ask
+- clipboard.get
+- email.find
+- email.get
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Phone 1
+          B: 44
+        - row: 3
+          A: Rent 2
+          B: 399
+        - row: 4
+          A: Food 3
+          B: 161
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 604
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum of the Cost column in cell B5, right under the last row, and it shows 604.
+check:
+  forbid: []

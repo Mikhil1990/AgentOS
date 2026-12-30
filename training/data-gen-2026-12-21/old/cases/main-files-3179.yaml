@@ -1,0 +1,79 @@
+id: main-files-3179
+tags:
+- 05:normal
+- files
+request: move the budget-2027 file to the old folder on my desktop
+state:
+  time: 2027-02-18 Thu 14:05 (America/Toronto)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.docx
+    modified: 2027-01-31 11:21
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6616
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.copy
+- files.delete
+- files.edit
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/budget-2027.docx
+  modified: 2027-01-31 11:21
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2027-02-07 15:48
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Desktop/old/budget-2027.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, budget-2027.docx is now in the old folder on your Desktop.
+check:
+  forbid: []

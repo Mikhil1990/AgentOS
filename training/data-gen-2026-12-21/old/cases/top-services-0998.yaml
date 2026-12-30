@@ -1,0 +1,86 @@
+id: top-services-0998
+tags:
+- 05:normal
+- apps
+request: I'm looking at my Files folder right now and realized I don't have an image editor. Can you install GIMP for me?
+state:
+  time: 2027-01-14 Thu 09:31 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4040
+  registry: 110
+offered:
+- apps.close
+- apps.install
+- apps.open
+- ask
+- calendar.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.install
+        approval: p1
+        ok: true
+        changed: installed GIMP
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can install GIMP from the app store. It will be added to your system and ready to use. This waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: GIMP is installed. You can open it whenever you like.
+check:
+  forbid: []

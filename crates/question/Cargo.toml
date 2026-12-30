@@ -1,0 +1,18 @@
+[package]
+name = "agentos-question"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+publish = false
+
+[dependencies]
+libc = "0.2"
+
+# As in crates/window, but without `a11y`: over the accessibility bus other programs could press
+# Allow. And without `x11`: every X11 program can send clicks to X11 windows. Build it on its own
+# (`-p agentos-question`), or cargo joins the features of both windows.
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic"
+rev = "ea55b4848667f4ade977f81b302cf72e6a99e9b4"
+default-features = false
+features = ["winit", "tokio", "wayland", "multi-window"]

@@ -1,0 +1,87 @@
+id: main-files-0779
+tags:
+- 05:normal
+- files
+request: delete the trip-plan pdf from my Downloads folder
+state:
+  time: 2026-12-07 Mon 10:40 (Africa/Nairobi)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/trip-plan.pdf
+    modified: 2026-12-05 16:23
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 864
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.delete
+- files.create
+- files.delete
+- files.find
+- files.get
+- files.write
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/trip-plan.pdf
+  modified: 2026-12-05 16:23
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/trip-plan.pdf to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll move trip-plan.pdf from your Downloads folder to the trash. It can be restored if you change your mind. Just say the word and I'll do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done — trip-plan.pdf is now in the trash. You can undo this if you need it back.
+check:
+  forbid: []

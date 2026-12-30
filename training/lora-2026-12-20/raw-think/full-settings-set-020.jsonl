@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "ask", "arguments": "{\"options\":\"increase brightness|turn on night light\",\"question\":\"Should I increase the screen brightness or turn on night light for you?\"}"}, "id": "mtlvMhp4J1d4gii17lidNJ6lNecwbgdS"}]}

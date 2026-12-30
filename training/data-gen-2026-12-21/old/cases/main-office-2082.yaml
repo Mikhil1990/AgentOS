@@ -1,0 +1,69 @@
+id: main-office-2082
+tags:
+- 05:normal
+- slides
+request: add a slide called Timeline at the end of my trip plan presentation
+state:
+  time: 2027-02-06 Sat 08:47 (Europe/Warsaw)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Impress
+    title: trip-plan.odp
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/trip-plan.odp
+    modified: 2027-02-06 08:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: trip-plan.odp
+retriever:
+  run: normal
+  seed: 52
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.find
+- files.create
+- files.open
+- notes.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Timeline
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Timeline at the end of trip-plan.odp. It's now slide 4.
+check:
+  forbid: []

@@ -1,0 +1,96 @@
+id: top-judgment-0014
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you turn on dark mode for me? My eyes hurt in this bright light.
+state:
+  time: 2027-02-13 Sat 13:12 (America/Toronto)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2027-02-13 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 4979
+  registry: 110
+  right:
+  - calendar.delete
+  - email.find
+  - email.get
+  - notes.find
+  - settings.get
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- email.get
+- files.open
+- notes.find
+- notes.set
+- reminders.create
+- reply
+- settings.get
+- settings.set
+- sheets.get
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: dark_mode
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: dark mode enabled
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Dark mode is now on across the system. If it's too dark, I can switch it back.
+check:
+  forbid: []

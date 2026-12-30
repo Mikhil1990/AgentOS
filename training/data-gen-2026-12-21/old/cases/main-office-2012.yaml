@@ -1,0 +1,106 @@
+id: main-office-2012
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my workshop agenda and put the total under the last row
+state:
+  time: 2026-12-29 Tue 10:47 (Asia/Kolkata)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Calc
+    title: workshop-agenda.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.ods
+    modified: 2026-12-29 10:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: workshop-agenda.ods
+retriever:
+  run: normal
+  seed: 1967
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- email.get
+- files.find
+- reminders.create
+- reply
+- screen.get
+- settings.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.get
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Travel 1
+          B: 310
+        - row: 3
+          A: Rent 2
+          B: 69
+        - row: 4
+          A: Books 3
+          B: 392
+        - row: 5
+          A: Gym 4
+          B: 247
+        - row: 6
+          A: Rent 5
+          B: 318
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B7
+          value: =SUM(B2:B6)
+      backend: sim
+      result:
+        ok: true
+        changed: set B7 in f1; it shows 1336
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B7 of workshop-agenda.ods, right under the last row. The total of the Cost column is 1336.
+check:
+  forbid: []

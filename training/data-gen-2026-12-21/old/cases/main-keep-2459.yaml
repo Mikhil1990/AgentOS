@@ -1,0 +1,73 @@
+id: main-keep-2459
+tags:
+- 05:normal
+- keep
+request: export the open invoice as a pdf
+state:
+  time: 2027-01-24 Sun 19:40 (Australia/Sydney)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Writer
+    title: invoice-0412.odt
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2027-01-24 19:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: invoice-0412.odt
+retriever:
+  run: normal
+  seed: 3685
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/invoice-0412.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, invoice-0412.odt is saved as a PDF copy at ~/Documents/invoice-0412.pdf. The original document is unchanged.
+check:
+  forbid: []

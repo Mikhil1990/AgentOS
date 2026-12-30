@@ -1,0 +1,77 @@
+id: top-keep-0351
+tags:
+- 05:normal
+- keep
+request: I need to send my CV as a PDF but I only have the ODT file open. Can you save cv-2026.odt as a PDF copy for me?
+state:
+  time: 2026-12-24 Thu 09:05 (America/Toronto)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Writer
+    title: cv-2026.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-12-24 09:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: cv-2026.odt
+retriever:
+  run: normal
+  seed: 2340
+  registry: 110
+offered:
+- ask
+- docs.edit
+- docs.export
+- docs.write
+- email.find
+- files.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: pdf
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/cv-2026.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your CV was exported as a PDF copy at ~/Documents/cv-2026.pdf. The original ODT file is untouched.
+check:
+  forbid: []

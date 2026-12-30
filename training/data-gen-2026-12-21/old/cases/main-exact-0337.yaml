@@ -1,0 +1,68 @@
+id: main-exact-0337
+tags:
+- 05:normal
+- settings
+request: kill all the radios please, everything wireless off
+state:
+  time: 2026-11-03 Tue 17:47 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3693
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.open
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: airplane_mode
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set airplane_mode to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, wireless is all off now. Wi-Fi and Bluetooth were switched off together, and your open Writer document was not touched.
+check:
+  forbid: []

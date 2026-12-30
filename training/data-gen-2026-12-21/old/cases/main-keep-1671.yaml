@@ -1,0 +1,81 @@
+id: main-keep-1671
+tags:
+- 05:normal
+- keep
+request: switch to the Fedora Docs - DNF tab in firefox
+state:
+  time: 2027-01-11 Mon 09:00 (America/Toronto)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 9158
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Fedora
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Fedora Docs - DNF
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnf/
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Fedora Docs - DNF tab is now open and focused in Firefox.
+check:
+  forbid: []

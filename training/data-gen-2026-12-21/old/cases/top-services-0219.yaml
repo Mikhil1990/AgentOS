@@ -1,0 +1,66 @@
+id: top-services-0219
+tags:
+- 05:normal
+- printers
+request: Could you tell me which printers I can use?
+state:
+  time: 2027-01-22 Fri 07:00 (Asia/Kolkata)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5298
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.open
+- network.find
+- printers.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: printers.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: q1
+          name: HP-OfficeJet
+          state: idle
+          default: 'yes'
+        - h: q2
+          name: Brother-HL2350
+          state: offline
+          default: 'no'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have two printers available. HP-OfficeJet is idle and set as the default, while Brother-HL2350 is currently offline.
+check:
+  forbid: []

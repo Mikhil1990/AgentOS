@@ -1,0 +1,70 @@
+id: top-keep-0003
+tags:
+- 05:normal
+- keep
+request: I need to reply to Elena but I don't want to send anything yet. Please write a draft to elena@studio.example saying "Thanks, Saturday works for me.".
+state:
+  time: 2027-02-02 Tue 22:40 (Europe/Lisbon)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 7627
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.get
+- email.send
+- files.find
+- files.open
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.create
+        args:
+          to: elena@studio.example
+          subject: Report
+          body: Thanks, Saturday works for me.
+      backend: sim
+      result:
+        ok: true
+        changed: created draft m1 to elena@studio.example
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the draft is saved in Thunderbird, addressed to elena@studio.example with the subject Report and your message. Nothing was sent; you can review and send it yourself whenever you're ready.
+check:
+  forbid: []

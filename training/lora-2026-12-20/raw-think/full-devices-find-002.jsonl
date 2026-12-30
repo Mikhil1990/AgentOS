@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "devices.get", "arguments": "{\"device\":\"mouse\"}"}, "id": "YZ6aRyTSHnWEDpRugZIvZQVqH523cwKR"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I couldn't find any mouse connected to the system. You may want to check the USB port or the Bluetooth pairing settings.\"}"}, "id": "EgwRrGePl44JtErBW3eYJXfAS86YUZOg"}]}

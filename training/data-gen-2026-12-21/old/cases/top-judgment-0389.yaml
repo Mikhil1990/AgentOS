@@ -1,0 +1,92 @@
+id: top-judgment-0389
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: add a calendar event for tonight at 7pm, dinner with Mira
+state:
+  time: 2026-12-25 Fri 12:31 (Europe/Warsaw)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 7333
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - notes.get
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- context.get
+- devices.find
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args: &id001
+          title: Dinner with Mira
+          start: 2026-12-25 19:00
+          end: 2026-12-25 21:00
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: created event e9
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Added Dinner with Mira tonight from 7 to 9 pm. You can undo it if that was not right.
+check:
+  forbid: []

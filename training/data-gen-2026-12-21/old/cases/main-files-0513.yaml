@@ -1,0 +1,90 @@
+id: main-files-0513
+tags:
+- 05:normal
+- files
+request: please delete tax-summary.txt in my Documents folder
+state:
+  time: 2027-01-18 Mon 12:40 (Asia/Tokyo)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.txt
+    modified: 2026-12-31 18:08
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9623
+  registry: 110
+offered:
+- ask
+- calendar.delete
+- files.create
+- files.delete
+- files.move
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Documents/tax-summary.txt
+  modified: 2026-12-31 18:08
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Documents/tax-summary.txt to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll move tax-summary.txt from your Documents folder to the trash, so you can undo it if needed. It will wait until you give the OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, tax-summary.txt is now in the trash. You can undo this if you change your mind.
+check:
+  forbid: []

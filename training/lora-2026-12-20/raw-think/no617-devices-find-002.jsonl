@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "reasoning_content": "The user asks if their mouse is connected. I should check devices.", "tool_calls": [{"type": "function", "function": {"name": "devices.get", "arguments": "{\"device\":\"mouse\"}"}, "id": "sUSM91Ah79gKyuVYfRXvXY15N9Syg5Hv"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "devices.find", "arguments": "{\"query\":\"mouse\"}"}, "id": "DtCb4BuHMbb3NmU05haGkOF3vT5eTASP"}]}

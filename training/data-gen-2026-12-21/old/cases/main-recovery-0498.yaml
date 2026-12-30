@@ -1,0 +1,100 @@
+id: main-recovery-0498
+tags:
+- 05:normal
+- recovery
+request: find that email about the budget from this week
+state:
+  time: 2027-02-12 Fri 18:12 (Asia/Tokyo)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 1806
+  registry: 110
+  right:
+  - bookmarks.create
+  - calendar.create
+  - contacts.find
+  - windows.find
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- contacts.find
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args: &id001
+          query: budget
+          folder: inbox
+          since: week
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no matches in inbox; try folder=all
+    - call:
+        action: email.find
+        args: &id002
+          query: budget
+          folder: all
+          since: week
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: m3
+          from: maria.lopez@corp.example.com
+          subject: Q1 budget draft
+          date: '2027-02-10'
+          unread: true
+        - h: m4
+          from: finance@corp.example.com
+          subject: Budget review meeting notes
+          date: '2027-02-09'
+          unread: false
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found two emails about the budget from this week. The unread one is "Q1 budget draft" from Maria Lopez, sent February 10, and there's also "Budget review meeting notes" from finance, sent February 9.
+check:
+  forbid: []

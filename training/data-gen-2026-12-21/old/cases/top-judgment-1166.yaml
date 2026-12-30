@@ -1,0 +1,97 @@
+id: top-judgment-1166
+tags:
+- 05:normal
+- judgment
+request: check screen brightness
+state:
+  time: 2027-01-13 Wed 20:40 (Europe/Berlin)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2027-01-13 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 6606
+  registry: 110
+  right:
+  - apps.find
+  - calendar.delete
+  - notes.get
+  - settings.get
+  - windows.find
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.delete
+- calendar.find
+- notes.get
+- printers.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: brightness
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: display.brightness
+          value: 72%
+        - h: s2
+          key: display.night-light
+          value: 'off'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Screen brightness is at 72%. Night light is off.
+check:
+  forbid: []

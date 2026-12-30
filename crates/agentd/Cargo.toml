@@ -1,0 +1,21 @@
+[package]
+name = "agentd"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[[bin]]
+name = "agentos-agentd"
+path = "src/main.rs"
+
+[dependencies]
+agentos-core = { path = "../core" }
+# MIT or Apache-2.0: prctl and renameat2, which std does not have.
+libc = "0.2"
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde-saphyr = "3"
+# MIT or Apache-2.0: the answers of agent-browser, up to some MB, which the YAML reader is not made for.
+serde_json = "1"
+zbus = "6"

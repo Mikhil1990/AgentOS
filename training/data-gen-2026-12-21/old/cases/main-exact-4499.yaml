@@ -1,0 +1,75 @@
+id: main-exact-4499
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 7pm to take out the recycling
+state:
+  time: 2026-11-29 Sun 21:31 (Asia/Tokyo)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 8172
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- docs.create
+- email.find
+- files.create
+- notes.create
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: take out recycling
+          due: 2026-11-30 19:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder to take out the recycling for tomorrow, November 30th at 19:00.
+check:
+  forbid: []

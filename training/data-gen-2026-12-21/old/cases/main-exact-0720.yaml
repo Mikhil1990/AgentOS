@@ -1,0 +1,71 @@
+id: main-exact-0720
+tags:
+- 05:normal
+- settings
+request: kill all the radios please, everything wireless off
+state:
+  time: 2026-11-28 Sat 20:40 (Europe/Berlin)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 176
+  registry: 110
+offered:
+- ask
+- email.find
+- reply
+- settings.get
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: airplane_mode
+          value: 'on'
+      backend: sim
+      result:
+        ok: true
+        changed: set airplane_mode to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, all wireless is off now. Wi-Fi and Bluetooth were switched off together, and you can undo it if you want them back.
+check:
+  forbid: []

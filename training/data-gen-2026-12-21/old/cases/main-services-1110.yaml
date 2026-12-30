@@ -1,0 +1,84 @@
+id: main-services-1110
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: please close the SD card so i can take it out
+state:
+  time: 2027-01-13 Wed 12:05 (Asia/Kolkata)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9240
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: available
+        - h: d2
+          name: Lexar 32GB
+          size: 128GB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two disks match that name: Lexar SD 128GB and Lexar 32GB. Which one should I close?'
+check:
+  forbid: []

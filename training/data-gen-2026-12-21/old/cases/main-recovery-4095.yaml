@@ -1,0 +1,97 @@
+id: main-recovery-4095
+tags:
+- 05:normal
+- recovery
+request: remind me tomorrow morning to file the tax report before the deadline
+state:
+  time: 2026-12-31 Thu 19:55 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 6500
+  registry: 110
+  right:
+  - email.create
+  - media.set
+  - reminders.find
+  - windows.move
+offered:
+- ask
+- clipboard.set
+- email.create
+- media.set
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.get
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args: &id001
+          text: File the tax report before the deadline
+          due: tomorrow morning
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: due must be an ISO time like 2027-01-01T09:00
+    - call:
+        action: reminders.create
+        args: &id002
+          text: File the tax report before the deadline
+          due: 2027-01-01T09:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created reminder r2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow at 9:00 to file the tax report before the deadline.
+check:
+  forbid: []

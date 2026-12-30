@@ -1,0 +1,81 @@
+id: main-plain-name-0683
+tags:
+- 05:normal
+- disks
+request: eject my backup drive please
+state:
+  time: 2026-11-14 Sat 21:12 (Europe/Warsaw)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4026
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: WD Passport 2TB
+          size: 2TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted WD Passport 2TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The drive showed up as WD Passport 2TB and it's now unmounted, so it's safe to remove.
+check:
+  forbid: []

@@ -1,0 +1,83 @@
+id: main-files-0027
+tags:
+- 05:normal
+- files
+request: zip up the workshop-agenda folder in Downloads please
+state:
+  time: 2027-02-15 Mon 13:12 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/workshop-agenda/
+    modified: 2027-01-31 16:37
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 4798
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.compress
+- files.copy
+- files.find
+- files.open
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/workshop-agenda/
+  modified: 2027-01-27 18:46
+  type: folder
+- path: ~/Downloads/workshop-agenda/notes.txt
+  modified: 2027-02-02 14:25
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/workshop-agenda.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/workshop-agenda.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The folder workshop-agenda in your Downloads is packed into ~/Downloads/workshop-agenda.zip.
+check:
+  forbid: []

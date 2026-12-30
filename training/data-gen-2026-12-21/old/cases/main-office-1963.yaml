@@ -1,0 +1,83 @@
+id: main-office-1963
+tags:
+- 05:normal
+- docs
+request: make the word Risks in my invoice document a heading 2
+state:
+  time: 2027-01-01 Fri 18:47 (America/Bogota)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Writer
+    title: invoice-0412.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2027-01-01 18:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: invoice-0412.odt
+retriever:
+  run: normal
+  seed: 2134
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.open
+- power.set
+- reminders.create
+- reply
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Risks
+          style: heading2
+      backend: sim
+      result:
+        ok: true
+        changed: set heading2 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The text "Risks" in invoice-0412.odt is now styled as heading2.
+check:
+  forbid: []

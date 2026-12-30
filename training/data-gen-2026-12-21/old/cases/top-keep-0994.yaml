@@ -1,0 +1,91 @@
+id: top-keep-0994
+tags:
+- 05:normal
+- keep
+request: I wrote a reply to Elena but never got around to sending it. Please send that draft to her now.
+state:
+  time: 2027-01-26 Tue 14:00 (Europe/Warsaw)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+  last_actions:
+  - t: '14:00'
+    who: agent
+    action: email.create
+    args:
+      to: elena@mailbox.example
+    result: ok, m1
+retriever:
+  run: normal
+  seed: 3478
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.create
+- email.find
+- email.get
+- email.send
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.send
+        args:
+          message: m1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: email.send
+        approval: p1
+        ok: true
+        changed: sent m1 to elena@mailbox.example
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the draft to Elena and I'm ready to send it to elena@mailbox.example. It waits for your OK before anything goes out.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the draft has been sent to Elena. Nothing else is pending.
+check:
+  forbid: []

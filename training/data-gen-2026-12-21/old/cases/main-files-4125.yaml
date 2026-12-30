@@ -1,0 +1,82 @@
+id: main-files-4125
+tags:
+- 05:normal
+- files
+request: zip up my meeting-minutes folder on the desktop
+state:
+  time: 2026-12-17 Thu 10:31 (America/Bogota)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/meeting-minutes/
+    modified: 2026-12-04 19:55
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 2798
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.compress
+- files.create
+- files.find
+- files.move
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/meeting-minutes/
+  modified: 2026-11-30 14:21
+  type: folder
+- path: ~/Desktop/meeting-minutes/notes.txt
+  modified: 2026-12-03 08:43
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/meeting-minutes.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/meeting-minutes.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the meeting-minutes folder on your Desktop is now packed into meeting-minutes.zip.
+check:
+  forbid: []

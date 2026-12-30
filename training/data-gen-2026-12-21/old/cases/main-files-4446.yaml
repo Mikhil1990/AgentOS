@@ -1,0 +1,79 @@
+id: main-files-4446
+tags:
+- 05:normal
+- files
+request: 'make a text file garden-notes.txt in Documents with the text: Wifi password is on the fridge.'
+state:
+  time: 2026-12-20 Sun 18:40 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 7420
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- email.find
+- files.compress
+- files.edit
+- files.extract
+- files.find
+- files.open
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-12-05 12:12
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/garden-notes.txt
+          content: Wifi password is on the fridge.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/garden-notes.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created garden-notes.txt in your Documents folder with the text "Wifi password is on the fridge.".
+check:
+  forbid: []

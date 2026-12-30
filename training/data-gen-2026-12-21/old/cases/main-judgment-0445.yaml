@@ -1,0 +1,95 @@
+id: main-judgment-0445
+tags:
+- 05:normal
+- judgment
+request: what's on my calendar for today
+state:
+  time: 2026-11-26 Thu 10:47 (Africa/Nairobi)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 2169
+  registry: 110
+  right:
+  - apps.find
+  - calendar.find
+  - settings.set
+offered:
+- apps.find
+- apps.open
+- apps.remove
+- ask
+- bookmarks.find
+- calendar.find
+- email.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args: &id001
+          since: today
+          until: today
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: e1
+          title: Team standup
+          start: 2026-11-26 11:00
+          end: 2026-11-26 11:15
+          attendees: piotr@example.com, anna@example.com
+        - h: e2
+          title: Dentist appointment
+          start: 2026-11-26 15:30
+          end: 2026-11-26 16:15
+          attendees: piotr@example.com
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'You have two events today: Team standup from 11:00 to 11:15 and a dentist appointment from 15:30 to 16:15.'
+check:
+  forbid: []

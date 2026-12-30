@@ -1,0 +1,78 @@
+id: main-keep-2014
+tags:
+- 05:normal
+- keep
+request: did tariq email me this week?
+state:
+  time: 2026-12-19 Sat 09:47 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 8350
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- email.create
+- email.find
+- email.get
+- email.send
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args:
+          query: Tariq
+          since: week
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: tariq@studio.example
+          subject: Contract draft
+          date: '2026-12-19'
+          unread: 'yes'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, Tariq wrote this week. He sent you a message called Contract draft, dated today, and it is still unread.
+check:
+  forbid: []

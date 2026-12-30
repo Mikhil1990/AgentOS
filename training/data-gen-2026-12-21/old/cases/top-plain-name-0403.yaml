@@ -1,0 +1,75 @@
+id: top-plain-name-0403
+tags:
+- 05:normal
+- 03:ambiguous
+- network
+request: I'm getting my laptop set up in the new apartment and want to get online. Can you connect me to my home network, either HomeNet-5G or HomeNet-5G-EXT, whichever works better?
+state:
+  time: 2027-01-21 Thu 19:55 (America/Chicago)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5923
+  registry: 110
+offered:
+- ask
+- devices.open
+- files.find
+- files.open
+- network.find
+- network.open
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: network
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: 73%
+          secure: 'yes'
+          state: available
+        - h: n2
+          name: HomeNet-5G-EXT
+          signal: 74%
+          secure: 'yes'
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Both are in range and secure: HomeNet-5G has a 73% signal and HomeNet-5G-EXT has 74%. Which one should I connect you to?'
+check:
+  forbid: []

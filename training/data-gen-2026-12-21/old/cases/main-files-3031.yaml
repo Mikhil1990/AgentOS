@@ -1,0 +1,84 @@
+id: main-files-3031
+tags:
+- 05:normal
+- files
+request: unzip my cv archive in downloads
+state:
+  time: 2026-11-21 Sat 10:40 (Europe/Lisbon)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/cv-2026.zip
+    modified: 2026-11-04 16:45
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 3273
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.extract
+- files.find
+- files.get
+- files.open
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/cv-2026.zip
+  modified: 2026-11-04 16:45
+  type: archive
+  members:
+  - cv-2026/part-1.txt
+  - cv-2026/part-2.txt
+  - cv-2026/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/cv-2026/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I unpacked cv-2026.zip into the folder cv-2026 in your Downloads. It contains 3 files, and you can undo this if needed.
+check:
+  forbid: []

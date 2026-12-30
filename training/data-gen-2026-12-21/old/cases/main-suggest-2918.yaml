@@ -1,0 +1,86 @@
+id: main-suggest-2918
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text on my screen bigger, everything is too small
+state:
+  time: 2027-02-01 Mon 12:55 (Europe/Berlin)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w4
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2027-02-01 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 9313
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - settings.set
+offered:
+- ask
+- docs.create
+- docs.set
+- docs.write
+- email.find
+- files.open
+- media.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: screen text size font scaling
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: There is no tool that changes the screen text size. You could open Settings yourself and adjust the display scaling under Displays, or I can lower the screen resolution brightness-wise no, that would not help. The manual route in the Settings app is the way to go.
+check:
+  forbid: []

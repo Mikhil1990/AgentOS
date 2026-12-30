@@ -1,0 +1,79 @@
+id: main-services-3824
+tags:
+- 05:normal
+- calendar
+request: cancel the dentist appointment tomorrow please
+state:
+  time: 2026-12-30 Wed 08:47 (Europe/Warsaw)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9607
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- files.delete
+- files.find
+- files.open
+- logs.find
+- notes.find
+- processes.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Dentist
+          since: '2026-12-30'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Dentist
+          start: 2026-12-31 10:00
+          end: 2026-12-31 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I cancelled your Dentist event tomorrow, December 31 from 10:00 to 11:00. You can undo it if that was a mistake.
+check:
+  forbid: []

@@ -1,0 +1,85 @@
+id: main-files-2084
+tags:
+- 05:normal
+- files
+request: zip up the client-brief folder in my Downloads for me
+state:
+  time: 2026-11-07 Sat 13:00 (America/Chicago)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/client-brief/
+    modified: 2026-10-29 18:04
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 3499
+  registry: 110
+offered:
+- ask
+- email.find
+- files.compress
+- files.create
+- files.open
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/client-brief/
+  modified: 2026-10-24 09:46
+  type: folder
+- path: ~/Downloads/client-brief/notes.txt
+  modified: 2026-10-26 10:29
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/client-brief.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/client-brief.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I packed the client-brief folder into ~/Downloads/client-brief.zip. You can undo this if you change your mind.
+check:
+  forbid: []

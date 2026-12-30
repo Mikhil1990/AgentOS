@@ -1,0 +1,81 @@
+id: main-plain-name-2697
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: safely close the SD card please
+state:
+  time: 2027-02-05 Fri 15:00 (Africa/Nairobi)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9110
+  registry: 110
+offered:
+- ask
+- calendar.find
+- disks.close
+- disks.find
+- disks.open
+- files.open
+- processes.close
+- reminders.close
+- reply
+- services.close
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- web.open
+- windows.close
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: available
+        - h: d2
+          name: Lexar 256GB
+          size: 128GB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two disks matched "SD card": the Lexar SD 128GB and the Lexar 256GB. Which one should I close?'
+check:
+  forbid: []

@@ -1,0 +1,78 @@
+id: main-keep-0805
+tags:
+- 05:normal
+- keep
+request: what's this song called?
+state:
+  time: 2027-01-24 Sun 08:12 (America/Bogota)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Spotify
+    title: Midnight City - M83
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Midnight City - M83
+retriever:
+  run: normal
+  seed: 8177
+  registry: 110
+offered:
+- ask
+- context.get
+- email.find
+- email.get
+- files.find
+- files.get
+- media.get
+- media.set
+- reminders.create
+- reply
+- screen.get
+- settings.get
+- settings.set
+- sheets.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Midnight City
+          artist: M83
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're listening to Midnight City by M83 on Spotify. It's about a minute and a half in.
+check:
+  forbid: []

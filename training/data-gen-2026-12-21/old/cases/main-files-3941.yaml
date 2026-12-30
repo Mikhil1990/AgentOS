@@ -1,0 +1,83 @@
+id: main-files-3941
+tags:
+- 05:normal
+- files
+request: change the port in my workshop agenda file from 8080 to 8081
+state:
+  time: 2027-01-24 Sun 18:40 (Europe/Berlin)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.md
+    modified: 2027-01-05 09:39
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4770
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.edit
+- files.extract
+- files.find
+- files.open
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/workshop-agenda.md
+  modified: 2027-01-05 09:39
+  content: 'name = "workshop-agenda"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. In workshop-agenda.md I replaced port = 8080 with port = 8081, so one line changed. You can undo it if needed.
+check:
+  forbid: []

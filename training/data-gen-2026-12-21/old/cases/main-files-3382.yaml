@@ -1,0 +1,84 @@
+id: main-files-3382
+tags:
+- 05:normal
+- files
+request: unpack the lease-renewal zip in my downloads folder
+state:
+  time: 2027-01-17 Sun 07:47 (Asia/Kolkata)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/lease-renewal.zip
+    modified: 2027-01-14 15:42
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 1658
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.delete
+- files.extract
+- files.find
+- files.open
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/lease-renewal.zip
+  modified: 2027-01-14 15:42
+  type: archive
+  members:
+  - lease-renewal/part-1.txt
+  - lease-renewal/part-2.txt
+  - lease-renewal/part-3.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 3 files to ~/Downloads/lease-renewal/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I unpacked lease-renewal.zip from your Downloads folder. The 3 files are now in ~/Downloads/lease-renewal/.
+check:
+  forbid: []

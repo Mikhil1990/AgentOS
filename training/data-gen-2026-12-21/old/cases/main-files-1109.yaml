@@ -1,0 +1,78 @@
+id: main-files-1109
+tags:
+- 05:normal
+- files
+request: copy recipe-book.docx to the Archive folder in my Documents
+state:
+  time: 2026-11-23 Mon 16:20 (Australia/Sydney)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.docx
+    modified: 2026-11-07 14:56
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6150
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.compress
+- files.copy
+- files.delete
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/recipe-book.docx
+  modified: 2026-11-07 14:56
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-11-20 18:15
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.copy
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: true
+        changed: copied f1 to ~/Documents/Archive/recipe-book.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I copied recipe-book.docx into ~/Documents/Archive/.
+check:
+  forbid: []

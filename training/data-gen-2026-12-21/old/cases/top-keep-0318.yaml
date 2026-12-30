@@ -1,0 +1,77 @@
+id: top-keep-0318
+tags:
+- 05:normal
+- keep
+request: Could you switch to the Python docs tab about pathlib? I need to check the docs for a script I'm writing.
+state:
+  time: 2027-02-13 Sat 10:40 (Europe/Berlin)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 6034
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Python
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Python docs - pathlib
+          url: https://docs.python.org/3/library/pathlib.html
+          window: w1
+    - call:
+        action: tabs.focus
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: focused b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Firefox is now on the Python docs tab for pathlib.
+check:
+  forbid: []

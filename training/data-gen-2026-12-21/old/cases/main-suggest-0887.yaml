@@ -1,0 +1,89 @@
+id: main-suggest-0887
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I closed by mistake?
+state:
+  time: 2026-11-06 Fri 07:47 (Europe/Lisbon)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-11-06 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3654
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - tabs.find
+  - tabs.set
+offered:
+- ask
+- email.create
+- email.find
+- email.send
+- files.find
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to reopen closed tabs. You can press Ctrl+Shift+T in the browser window to restore the last closed tab.
+check:
+  forbid: []

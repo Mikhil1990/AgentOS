@@ -1,0 +1,84 @@
+id: main-suggest-3037
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: how do I make the text on my screen bigger
+state:
+  time: 2026-12-20 Sun 12:47 (Australia/Sydney)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2026-12-20 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 5847
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - tabs.set
+offered:
+- apps.open
+- ask
+- calendar.create
+- docs.create
+- docs.export
+- docs.set
+- email.create
+- email.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: text size display scaling
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: There is no tool here that changes screen text size or display scaling. You can open GNOME Settings and adjust the display scaling under Displays, or increase the font size under Accessibility.
+check:
+  forbid: []

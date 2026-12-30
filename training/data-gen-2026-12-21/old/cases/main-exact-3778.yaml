@@ -1,0 +1,70 @@
+id: main-exact-3778
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 8 to call Chen
+state:
+  time: 2027-01-28 Thu 10:00 (America/Toronto)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 7576
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.find
+- email.find
+- files.create
+- files.open
+- notes.create
+- print.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Chen
+          due: 2027-01-29 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow, January 29 at 08:00, to call Chen.
+check:
+  forbid: []

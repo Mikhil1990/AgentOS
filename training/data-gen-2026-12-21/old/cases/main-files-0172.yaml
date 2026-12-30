@@ -1,0 +1,71 @@
+id: main-files-0172
+tags:
+- 05:normal
+- files
+request: make a text file called recipe-book.txt in Documents with the line Wifi password is on the fridge.
+state:
+  time: 2026-11-12 Thu 08:20 (Asia/Kolkata)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 2263
+  registry: 110
+offered:
+- ask
+- docs.write
+- files.extract
+- files.find
+- files.write
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-11-03 11:21
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/recipe-book.txt
+          content: Wifi password is on the fridge.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/recipe-book.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created recipe-book.txt in your Documents folder with the text "Wifi password is on the fridge.". You can undo this if you want.
+check:
+  forbid: []

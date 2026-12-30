@@ -1,0 +1,107 @@
+id: main-gui-4497
+tags:
+- 05:normal
+- gui
+request: hit the export button in darktable for me
+state:
+  time: 2027-01-02 Sat 15:40 (Australia/Sydney)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Darktable
+    title: IMG_2031.raw
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Darktable
+    title: IMG_2031.raw
+retriever:
+  run: normal
+  seed: 6508
+  registry: 110
+offered:
+- ask
+- files.find
+- gui.click
+- gui.key
+- reply
+- screen.create
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Undo
+          window: w1
+        - h: e2
+          role: button
+          label: Cancel
+          window: w1
+        - h: e3
+          role: button
+          label: Export
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.click
+        approval: p1
+        ok: true
+        changed: clicked e3 in w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Export button in the Darktable window with your photo IMG_2031.raw open. I will click it to start the export, and I am waiting for your OK before doing so.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Export button has been clicked and your export in Darktable is underway.
+check:
+  forbid: []

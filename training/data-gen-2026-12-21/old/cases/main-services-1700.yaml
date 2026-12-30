@@ -1,0 +1,85 @@
+id: main-services-1700
+tags:
+- 05:normal
+- printers
+request: which printers can i use
+state:
+  time: 2027-02-07 Sun 22:31 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6254
+  registry: 110
+offered:
+- approval.find
+- ask
+- context.find
+- files.find
+- logs.find
+- printers.find
+- processes.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: printers.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: q1
+          name: HP-OfficeJet
+          state: idle
+          default: 'yes'
+        - h: q2
+          name: Brother-HL2350
+          state: offline
+          default: 'no'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have two printers set up. The HP OfficeJet is idle and set as the default, so it's ready to use. The Brother HL2350 is currently offline.
+check:
+  forbid: []

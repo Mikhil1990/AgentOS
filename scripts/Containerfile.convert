@@ -1,0 +1,8 @@
+# The converters of the daily app (D71): Pandoc, LibreOffice, Typst, pdftotext. Separate programs,
+# only used through crates/agentd/src/convert.rs. Built by scripts/build-converters.sh.
+FROM registry.fedoraproject.org/fedora:45
+# Fonts of many languages: without one a PDF shows empty boxes.
+RUN bash -c 'dnf -y -q install --setopt=install_weak_deps=False pandoc-cli libreoffice-writer libreoffice-calc liberation-fonts-all google-noto-sans-fonts poppler-utils unzip zip fontconfig \
+      google-noto-sans-{cjk,arabic,bengali,devanagari,gujarati,gurmukhi,hebrew,kannada,malayalam,tamil,telugu,thai}-fonts google-noto-color-emoji-fonts \
+ && dnf clean all && rm -rf /var/cache/* /usr/share/doc /usr/share/man'
+COPY typst /usr/bin/typst

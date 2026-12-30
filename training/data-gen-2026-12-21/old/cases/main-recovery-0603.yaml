@@ -1,0 +1,107 @@
+id: main-recovery-0603
+tags:
+- 05:normal
+- recovery
+request: set up a sprint review meeting with Priya and Dan this Friday 2pm for an hour and send them invites
+state:
+  time: 2026-11-15 Sun 16:20 (Australia/Sydney)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 5478
+  registry: 110
+  right:
+  - calendar.create
+  - calendar.find
+  - contacts.find
+  - notes.set
+  - windows.move
+offered:
+- ask
+- calendar.create
+- calendar.find
+- contacts.find
+- notes.set
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args: &id001
+          title: Sprint review
+          start: 2026-11-20 14:00
+          end: 2026-11-20 15:00
+          attendees: Priya, Dan
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: attendees must be email addresses; look them up with contacts.find
+    - call:
+        action: contacts.find
+        args: &id002
+          query: Priya Dan
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: c1
+          name: Priya Nair
+          email: priya.nair@example.com
+          phone: 0401 223 887
+        - h: c2
+          name: Dan Okafor
+          email: dan.okafor@example.com
+          phone: 0412 556 190
+    - call:
+        action: calendar.create
+        args: &id003
+          attendees: priya.nair@example.com, dan.okafor@example.com
+          end: 2026-11-20 15:00
+          start: 2026-11-20 14:00
+          title: Sprint review
+      backend: sim
+      example: *id003
+      result:
+        ok: true
+        changed: created event 'Sprint review' on Fri 2026-11-20 14:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Sprint review is set for Friday 20 November 2 to 3 pm, and invites went out to Priya and Dan.
+check:
+  forbid: []

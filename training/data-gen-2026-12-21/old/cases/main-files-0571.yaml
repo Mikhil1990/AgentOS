@@ -1,0 +1,93 @@
+id: main-files-0571
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: rename thesis-draft.txt in Downloads to thesis-draft-final.txt
+state:
+  time: 2027-01-01 Fri 17:20 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 7532
+  registry: 110
+offered:
+- ask
+- files.delete
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/thesis-draft.txt
+  modified: 2026-12-28 16:00
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-12-30 16:18
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: thesis
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/thesis-draft.txt
+          type: file
+          size: 18KB
+          modified: 2026-12-28 16:00
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Downloads/thesis-draft-final.txt
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Downloads/thesis-draft-final.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the file in Downloads is now called thesis-draft-final.txt.
+check:
+  forbid: []

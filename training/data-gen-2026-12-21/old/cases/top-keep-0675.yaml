@@ -1,0 +1,84 @@
+id: top-keep-0675
+tags:
+- 05:normal
+- keep
+request: I'm squinting at this screen, the brightness change was too much. Undo that.
+state:
+  time: 2026-11-12 Thu 10:55 (Europe/Berlin)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: '10:55'
+    who: agent
+    action: settings.set
+    args:
+      key: brightness
+      value: '80'
+    result: ok, undo=u2
+  - t: '10:55'
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 2031
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.write
+- email.find
+- files.delete
+- files.find
+- files.open
+- notes.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.apply
+- undo.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.apply
+        args:
+          undo_id: u2
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness back to 30
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the brightness is back to 30.
+check:
+  forbid: []

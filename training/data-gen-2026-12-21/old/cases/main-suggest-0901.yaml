@@ -1,0 +1,81 @@
+id: main-suggest-0901
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you bring back the tab I closed earlier in Firefox
+state:
+  time: 2027-01-09 Sat 15:47 (Australia/Sydney)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9294
+  registry: 110
+  right:
+  - settings.find
+  - settings.set
+  - tabs.find
+  - tabs.set
+  - web.open
+offered:
+- ask
+- calendar.find
+- files.open
+- notifications.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.set
+- tools.find
+- undo.find
+- web.get
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool can restore closed tabs
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: No tool can reopen a closed tab, but you can do it yourself in Firefox with Ctrl+Shift+T, or go back to the mail page and I can help from there.
+check:
+  forbid: []

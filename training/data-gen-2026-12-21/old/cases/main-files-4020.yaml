@@ -1,0 +1,87 @@
+id: main-files-4020
+tags:
+- 05:normal
+- files
+request: how big is my recipe-book.pdf?
+state:
+  time: 2026-11-24 Tue 22:47 (America/Toronto)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.pdf
+    modified: 2026-11-20 19:02
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 9000
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.edit
+- files.find
+- files.get
+- files.move
+- files.open
+- media.get
+- reply
+- sheets.get
+- shell.run
+- suggest
+- tools.find
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/recipe-book.pdf
+  modified: 2026-11-20 19:02
+  size: 20MB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.get
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/recipe-book.pdf
+          type: file
+          size: 20MB
+          modified: 2026-11-20 19:02
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your recipe-book.pdf in Documents is 20 MB. It was last modified on November 20 at 19:02.
+check:
+  forbid: []

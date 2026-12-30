@@ -1,0 +1,87 @@
+id: main-recovery-3921
+tags:
+- 05:normal
+- recovery
+request: save a bookmark for https://fedoramagazine.org
+state:
+  time: 2026-12-02 Wed 16:55 (Europe/Warsaw)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 5362
+  registry: 110
+  right:
+  - bookmarks.create
+  - contacts.find
+  - email.create
+  - notes.set
+offered:
+- ask
+- bookmarks.create
+- contacts.find
+- email.create
+- email.find
+- notes.set
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.create
+        args: &id001
+          url: https://fedoramagazine.org
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: a title is required for a new bookmark
+    - call:
+        action: bookmarks.create
+        args: &id002
+          url: https://fedoramagazine.org
+          title: Fedora Magazine
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: saved bookmark b2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Saved https://fedoramagazine.org as a bookmark called Fedora Magazine. You can undo it if you want.
+check:
+  forbid: []

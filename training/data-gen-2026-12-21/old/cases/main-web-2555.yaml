@@ -1,0 +1,78 @@
+id: main-web-2555
+tags:
+- 05:normal
+- web
+request: open the fedora docs on selinux for me
+state:
+  time: 2026-11-06 Fri 12:31 (Europe/Berlin)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Hacker News
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-06 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3227
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - web.download
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- files.find
+- files.open
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tools.find
+- web.download
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened page in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in Firefox.
+check:
+  forbid: []

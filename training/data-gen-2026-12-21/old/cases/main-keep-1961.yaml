@@ -1,0 +1,60 @@
+id: main-keep-1961
+tags:
+- 05:normal
+- keep
+request: skip to the next song
+state:
+  time: 2026-12-13 Sun 20:31 (Australia/Sydney)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Spotify
+    title: Spotify Premium
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Spotify Premium
+retriever:
+  run: normal
+  seed: 2657
+  registry: 110
+offered:
+- ask
+- email.find
+- media.get
+- media.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args:
+          state: next
+      backend: sim
+      result:
+        ok: true
+        changed: media next
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I skipped to the next track in Spotify. You can undo this if it wasn't the right one.
+check:
+  forbid: []

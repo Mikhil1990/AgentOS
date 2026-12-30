@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"I can help with that. What's the hotel Wi-Fi network name (SSID), and do you know the password? I can check the networks in range first.\"}"}, "id": "gdy01RRvHIqnZxZakf9Q8DcoaxhugPff"}]}

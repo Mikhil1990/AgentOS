@@ -1,0 +1,75 @@
+id: main-exact-0848
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 8 to pay the electricity bill
+state:
+  time: 2026-11-24 Tue 10:47 (Australia/Sydney)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8924
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- notes.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: pay the electricity bill
+          due: 2026-11-25 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow, November 25 at 08:00, to pay the electricity bill.
+check:
+  forbid: []

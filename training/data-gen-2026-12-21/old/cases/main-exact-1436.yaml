@@ -1,0 +1,66 @@
+id: main-exact-1436
+tags:
+- 05:normal
+- settings
+request: set volume to 40
+state:
+  time: 2027-01-21 Thu 09:12 (America/Toronto)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 5285
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.open
+- notes.set
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: volume
+          value: '40'
+      backend: sim
+      result:
+        ok: true
+        changed: set volume to 40
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is now at 40.
+check:
+  forbid: []

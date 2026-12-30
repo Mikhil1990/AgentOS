@@ -1,0 +1,90 @@
+id: main-suggest-2139
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the browser tab I just closed?
+state:
+  time: 2026-12-09 Wed 14:40 (America/Chicago)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 7741
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - web.open
+offered:
+- apps.close
+- apps.open
+- apps.remove
+- ask
+- bookmarks.create
+- calendar.find
+- devices.open
+- email.create
+- email.find
+- files.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.download
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool matches this
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I have no tool that restores closed tabs. You can press Ctrl+Shift+T in the browser yourself, or I can reopen the page if you tell me its address.
+check:
+  forbid: []

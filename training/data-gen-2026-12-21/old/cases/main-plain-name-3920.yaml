@@ -1,0 +1,85 @@
+id: main-plain-name-3920
+tags:
+- 05:normal
+- disks
+request: close the SD card please
+state:
+  time: 2026-11-16 Mon 08:05 (Africa/Nairobi)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7187
+  registry: 110
+offered:
+- apps.open
+- ask
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- logs.find
+- notes.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- undo.find
+- web.find
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Lexar SD 128GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your SD card is unmounted and safe to remove. Just pull it out whenever you're ready.
+check:
+  forbid: []

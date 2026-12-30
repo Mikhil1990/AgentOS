@@ -1,0 +1,67 @@
+id: main-judgment-0734
+tags:
+- 05:normal
+- judgment
+request: turn down the volume a bit, or actually just mute it for the call
+state:
+  time: 2027-01-19 Tue 18:20 (Europe/Warsaw)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 949
+  registry: 110
+  right:
+  - calendar.delete
+  - calendar.find
+  - media.get
+  - windows.close
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- files.open
+- media.get
+- media.set
+- reply
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want me to lower the volume or mute it completely for the call?
+        options: lower volume|mute
+check:
+  forbid: []

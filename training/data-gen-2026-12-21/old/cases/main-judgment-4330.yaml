@@ -1,0 +1,88 @@
+id: main-judgment-4330
+tags:
+- 05:normal
+- judgment
+request: open my cv
+state:
+  time: 2027-01-13 Wed 20:47 (America/Bogota)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2027-01-13 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 893
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - settings.get
+  - tabs.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- contacts.find
+- devices.find
+- devices.open
+- email.find
+- files.open
+- reminders.create
+- reply
+- services.get
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args: &id001
+          file: ~/Documents/cv-2026.odt
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened cv-2026.odt in Writer
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened cv-2026.odt from Documents in Writer.
+check:
+  forbid: []

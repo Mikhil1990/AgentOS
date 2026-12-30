@@ -1,0 +1,86 @@
+id: top-plain-name-0322
+tags:
+- 05:normal
+- disks
+request: Could you open my USB stick for me? I need to grab some photos from it.
+state:
+  time: 2026-12-21 Mon 07:20 (Europe/Warsaw)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4318
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- notes.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted SanDisk Ultra 64GB at /run/media/amara/SANDISK
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your USB stick is mounted. It shows up as SanDisk Ultra 64GB and you can find its files at /run/media/amara/SANDISK.
+check:
+  forbid: []

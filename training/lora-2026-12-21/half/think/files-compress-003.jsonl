@@ -1,0 +1,2 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "files.compress", "arguments": "{\"dest\":\"~/Pictures/Photos-2025.zip\",\"format\":\"zip\",\"source\":\"~/Pictures/Photos-2025/\"}"}, "id": "Zj83ZAYtpCPJ71u7tyRQl9rXLuAzR1zb"}]}
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "reply", "arguments": "{\"text\":\"Done \u2014 I packed the Photos-2025 folder into ~/Pictures/Photos-2025.zip. It's ready to attach to your email.\"}"}, "id": "uA1cMuu5CnMDSPBTGja6FhhyN8yu42hM"}]}

@@ -1,0 +1,66 @@
+id: main-exact-2708
+tags:
+- 05:normal
+- calendar
+request: add a dentist appointment to my calendar thursday at 4:15 pm
+state:
+  time: 2026-11-03 Tue 09:20 (America/Chicago)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 4690
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- files.open
+- notes.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2026-11-05 16:15
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2026-11-05 16:15
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added "Dentist" to your calendar for Thursday, November 5 at 4:15 pm.
+check:
+  forbid: []

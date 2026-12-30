@@ -1,0 +1,86 @@
+id: main-plain-name-0896
+tags:
+- 05:normal
+- disks
+request: eject my USB stick
+state:
+  time: 2026-11-22 Sun 18:47 (Asia/Kolkata)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3765
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.find
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- files.find
+- notifications.find
+- reply
+- services.find
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- trash.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted SanDisk Ultra 64GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your USB stick is the SanDisk Ultra 64GB and it has been unmounted. It is safe to remove it now.
+check:
+  forbid: []

@@ -1,0 +1,83 @@
+id: main-suggest-0492
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Dave from my phone messages?
+state:
+  time: 2027-01-03 Sun 12:05 (Australia/Sydney)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 9656
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - email.create
+  - settings.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.set
+- email.create
+- email.find
+- files.open
+- reply
+- screen.create
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages. I could draft an email to Dave instead, or you can send the text from your phone yourself.
+check:
+  forbid: []

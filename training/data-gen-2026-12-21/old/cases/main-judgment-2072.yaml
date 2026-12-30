@@ -1,0 +1,77 @@
+id: main-judgment-2072
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: maximize the files window
+state:
+  time: 2027-02-03 Wed 14:55 (Asia/Tokyo)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2027-02-03 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 649
+  registry: 110
+  right:
+  - email.find
+  - email.get
+  - media.get
+  - notes.find
+  - windows.find
+offered:
+- ask
+- calendar.find
+- disks.find
+- email.find
+- email.get
+- media.get
+- notes.find
+- notes.get
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.set
+        args: &id001
+          window: w1
+          state: maximized
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: maximized Files "Home"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Files window is now maximized. You can undo this if you want it back to its previous size.
+check:
+  forbid: []

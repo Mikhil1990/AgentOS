@@ -1,0 +1,73 @@
+id: main-exact-2909
+tags:
+- 05:normal
+- settings
+request: switch to power saver mode please
+state:
+  time: 2026-12-03 Thu 20:00 (Asia/Tokyo)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8109
+  registry: 110
+offered:
+- ask
+- email.find
+- files.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: power_profile
+          value: saver
+      backend: sim
+      result:
+        ok: true
+        changed: set power_profile to saver
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the power profile is now set to saver.
+check:
+  forbid: []

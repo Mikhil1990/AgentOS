@@ -1,0 +1,73 @@
+id: main-office-4078
+tags:
+- 05:normal
+- docs
+request: make the word Note italic in my meeting minutes
+state:
+  time: 2026-12-29 Tue 19:31 (Africa/Nairobi)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Writer
+    title: meeting-minutes.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.odt
+    modified: 2026-12-29 19:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: meeting-minutes.odt
+retriever:
+  run: normal
+  seed: 8396
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.set
+- docs.create
+- docs.edit
+- docs.set
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Note
+          style: italic
+      backend: sim
+      result:
+        ok: true
+        changed: set italic on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the word Note in meeting-minutes.odt is now italic. You can undo it if it doesn't look right.
+check:
+  forbid: []

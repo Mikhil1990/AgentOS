@@ -1,0 +1,74 @@
+id: main-keep-0156
+tags:
+- 05:normal
+- keep
+request: close the train times tab in firefox
+state:
+  time: 2026-11-09 Mon 07:40 (Asia/Tokyo)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Fedora Docs - DNF
+retriever:
+  run: normal
+  seed: 1437
+  registry: 110
+offered:
+- ask
+- files.find
+- notifications.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Train
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Train times
+          url: https://rail.example.org/timetable
+          window: w1
+    - call:
+        action: tabs.close
+        args:
+          tab: b1
+      backend: sim
+      result:
+        ok: true
+        changed: closed b1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I closed the Train times tab in Firefox. The Fedora Docs tab is still open.
+check:
+  forbid: []

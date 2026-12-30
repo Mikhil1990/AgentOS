@@ -1,0 +1,65 @@
+id: top-services-0277
+tags:
+- 05:normal
+- devices
+request: I'd like to check if my mouse is connected right now.
+state:
+  time: 2026-11-22 Sun 16:31 (Europe/Lisbon)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2489
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.close
+- devices.find
+- devices.get
+- files.find
+- reply
+- settings.set
+- sheets.get
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.get
+        args:
+          device: mouse
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: MX Master 3S
+          kind: bluetooth
+          state: available
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your MX Master 3S shows up as an available Bluetooth device, but it is not connected at the moment. Would you like me to try reconnecting it?
+check:
+  forbid: []

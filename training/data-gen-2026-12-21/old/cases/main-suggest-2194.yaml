@@ -1,0 +1,79 @@
+id: main-suggest-2194
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you make the text on my screen bigger, everything looks too small
+state:
+  time: 2027-01-02 Sat 08:20 (Europe/Lisbon)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2027-01-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 4733
+  registry: 110
+  right:
+  - apps.open
+  - settings.find
+  - settings.set
+  - tabs.find
+offered:
+- apps.open
+- ask
+- files.open
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: text size display scaling
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: There is no tool here to change the text size. You can open the Settings app, which is already showing the Display panel, and adjust the screen scaling there.
+check:
+  forbid: []

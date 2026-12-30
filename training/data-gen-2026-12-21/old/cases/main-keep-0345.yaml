@@ -1,0 +1,98 @@
+id: main-keep-0345
+tags:
+- 05:normal
+- keep
+request: add book the service to my Trip ideas note
+state:
+  time: 2026-11-09 Mon 21:05 (Europe/Lisbon)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 9136
+  registry: 110
+offered:
+- ask
+- bookmarks.find
+- calendar.find
+- context.find
+- docs.set
+- files.open
+- network.find
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+- web.open
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Trip ideas
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Trip ideas
+          modified: '2026-11-09'
+    - call:
+        action: notes.set
+        args:
+          note: t1
+          text: book the service
+          mode: append
+      backend: sim
+      result:
+        ok: true
+        changed: added text to t1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added "book the service" to your Trip ideas note. You can undo it if you want.
+check:
+  forbid: []

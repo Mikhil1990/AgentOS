@@ -1,0 +1,93 @@
+id: main-gui-1644
+tags:
+- 05:normal
+- gui
+request: type Episode 4 intro into the title field in gimp
+state:
+  time: 2026-12-28 Mon 19:00 (Europe/Lisbon)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: GIMP
+    title: Export Image
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: Export Image
+retriever:
+  run: normal
+  seed: 2210
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.get
+- gui.click
+- gui.type
+- reply
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Title
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: Episode 4 intro
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can type Episode 4 intro into the Title field of the GIMP export dialog. It will wait for your approval before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Episode 4 intro is now in the Title field.
+check:
+  forbid: []

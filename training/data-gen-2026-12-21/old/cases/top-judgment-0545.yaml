@@ -1,0 +1,77 @@
+id: top-judgment-0545
+tags:
+- 05:normal
+- judgment
+request: turn the volume down
+state:
+  time: 2027-02-08 Mon 07:55 (Asia/Tokyo)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8815
+  registry: 110
+  right:
+  - notes.find
+  - settings.set
+  - windows.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.set
+- email.find
+- files.find
+- notes.find
+- power.set
+- printers.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+- windows.get
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: volume
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: volume
+          value: '65'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Down from 65 — how much lower should it go?
+        options: 50|35|20
+check:
+  forbid: []

@@ -1,0 +1,65 @@
+id: main-keep-1176
+tags:
+- 05:normal
+- settings
+request: what power profile am i on?
+state:
+  time: 2027-02-08 Mon 21:55 (America/Bogota)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 3434
+  registry: 110
+offered:
+- apps.get
+- ask
+- calendar.find
+- files.open
+- reply
+- screen.get
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args:
+          key: power_profile
+      backend: sim
+      result:
+        ok: true
+        data:
+        - key: power_profile
+          value: balanced
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your power profile is set to balanced.
+check:
+  forbid: []

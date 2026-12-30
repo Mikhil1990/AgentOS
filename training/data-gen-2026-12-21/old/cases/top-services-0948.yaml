@@ -1,0 +1,84 @@
+id: top-services-0948
+tags:
+- 05:normal
+- power
+request: Could you lock my computer please? I'm stepping away from my desk for a bit.
+state:
+  time: 2026-11-29 Sun 07:00 (Europe/Lisbon)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 966
+  registry: 110
+offered:
+- ask
+- clipboard.set
+- power.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: power.set
+        args:
+          state: lock
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: power.set
+        approval: p1
+        ok: true
+        changed: lock started
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll lock the computer now so nobody can use it while you're away. This waits for your OK before it happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the computer is locked. It's safe to step away.
+check:
+  forbid: []

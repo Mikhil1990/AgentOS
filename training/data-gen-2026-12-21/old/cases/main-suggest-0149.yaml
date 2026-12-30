@@ -1,0 +1,93 @@
+id: main-suggest-0149
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I closed earlier in Firefox?
+state:
+  time: 2026-11-26 Thu 21:47 (Asia/Tokyo)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2026-11-26 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 1835
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - tabs.set
+offered:
+- apps.close
+- apps.open
+- ask
+- clipboard.set
+- devices.open
+- docs.create
+- docs.set
+- docs.write
+- email.find
+- files.find
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.set
+- tools.find
+- web.open
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab browser history
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for reopening closed tabs. In Firefox you can press Ctrl+Shift+T to reopen the last closed tab, or open the History menu and pick it from there.
+check:
+  forbid: []

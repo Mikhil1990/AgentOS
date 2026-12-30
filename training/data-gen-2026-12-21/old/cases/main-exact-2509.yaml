@@ -1,0 +1,69 @@
+id: main-exact-2509
+tags:
+- 05:normal
+- calendar
+request: add a call with Olga to my calendar this Friday at 2pm
+state:
+  time: 2026-12-02 Wed 13:00 (Europe/Warsaw)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 7968
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- files.create
+- files.find
+- print.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Call with Olga
+          start: 2026-12-04 14:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Call with Olga" on 2026-12-04 14:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Ravi. The event Call with Olga is on your calendar for Friday, December 4 at 14:00.
+check:
+  forbid: []

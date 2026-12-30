@@ -1,0 +1,86 @@
+id: main-suggest-0868
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you send a text message to my friend Ana from here?
+state:
+  time: 2026-12-18 Fri 09:31 (Europe/Lisbon)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-12-18 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 7949
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - settings.set
+  - tabs.find
+  - web.open
+offered:
+- ask
+- devices.find
+- docs.set
+- files.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.get
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send text messages, so I can't text Ana from here. You'll need to do that from your phone or a messaging app yourself.
+check:
+  forbid: []

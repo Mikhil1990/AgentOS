@@ -1,0 +1,82 @@
+id: main-web-3374
+tags:
+- 05:normal
+- web
+request: look up the fedora silverblue docs for me
+state:
+  time: 2027-02-02 Tue 16:47 (Africa/Nairobi)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 9601
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.focus
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- devices.open
+- email.find
+- files.create
+- files.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.focus
+- tabs.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/fedora-silverblue/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened Fedora Silverblue docs in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora Silverblue documentation in Firefox. It should be loading now.
+check:
+  forbid: []

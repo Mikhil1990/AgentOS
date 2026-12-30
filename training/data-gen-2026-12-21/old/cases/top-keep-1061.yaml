@@ -1,0 +1,89 @@
+id: top-keep-1061
+tags:
+- 05:normal
+- keep
+request: Could you tell me how many slides workshop-agenda.odp has and what each one is? I want to check the agenda before the session.
+state:
+  time: 2026-11-07 Sat 14:40 (Asia/Kolkata)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Impress
+    title: workshop-agenda.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odp
+    modified: 2026-11-07 14:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: workshop-agenda.odp
+retriever:
+  run: normal
+  seed: 2864
+  registry: 110
+offered:
+- ask
+- contacts.get
+- context.get
+- devices.get
+- email.get
+- files.find
+- reminders.create
+- reply
+- screen.get
+- services.get
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Numbers
+        - slide: 2
+          title: Risks
+        - slide: 3
+          title: Thanks
+        - slide: 4
+          title: Timeline
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The presentation has 4 slides: Numbers, Risks, Thanks, and Timeline.'
+check:
+  forbid: []

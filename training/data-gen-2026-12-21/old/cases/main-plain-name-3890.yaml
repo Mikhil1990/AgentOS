@@ -1,0 +1,74 @@
+id: main-plain-name-3890
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: turn off the webcam please
+state:
+  time: 2026-12-25 Fri 22:55 (America/Bogota)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 4498
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- devices.close
+- devices.find
+- devices.get
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: webcam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech C920
+          kind: camera
+          state: available
+        - h: x2
+          name: Logitech II
+          kind: camera
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two cameras: the Logitech C920 and the Logitech II. Which one should I close?'
+check:
+  forbid: []

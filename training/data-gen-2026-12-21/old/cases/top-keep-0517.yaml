@@ -1,0 +1,74 @@
+id: top-keep-0517
+tags:
+- 05:normal
+- windows
+request: I'm working in my spreadsheet and lost track of it somehow. Which workspace is Calc on?
+state:
+  time: 2026-12-18 Fri 09:12 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 9101
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args:
+          window: w2
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w2
+          app: Calc
+          title: expenses.ods
+          workspace: 3
+          flags: none
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Calc window with expenses.ods is on workspace 3.
+check:
+  forbid: []

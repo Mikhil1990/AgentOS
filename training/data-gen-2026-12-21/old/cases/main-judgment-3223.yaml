@@ -1,0 +1,88 @@
+id: main-judgment-3223
+tags:
+- 05:normal
+- judgment
+request: can you make the screen easier on my eyes
+state:
+  time: 2026-11-06 Fri 10:12 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6830
+  registry: 110
+  right:
+  - devices.find
+  - email.find
+  - notes.find
+  - settings.get
+  - windows.find
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.get
+- devices.find
+- disks.find
+- email.find
+- files.find
+- notes.find
+- notes.set
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: brightness
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - key: brightness
+          value: 90%
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: I can either lower the brightness or turn on night light for warmer colors. Which would you like?
+        options: lower brightness|night light
+check:
+  forbid: []

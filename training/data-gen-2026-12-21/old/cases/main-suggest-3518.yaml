@@ -1,0 +1,78 @@
+id: main-suggest-3518
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you order me a pizza from the place downtown
+state:
+  time: 2026-12-11 Fri 09:55 (America/Toronto)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 3986
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - web.open
+offered:
+- ask
+- email.create
+- email.find
+- processes.find
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- web.download
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: order food
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can place food orders. I could open the restaurant's website in the browser so you can order it yourself.
+check:
+  forbid: []

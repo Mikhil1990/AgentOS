@@ -1,0 +1,98 @@
+id: main-gui-2670
+tags:
+- 05:normal
+- gui
+request: click Save Copy in Inkscape for me
+state:
+  time: 2027-01-12 Tue 08:47 (Europe/Warsaw)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Inkscape
+    title: logo.svg
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: logo.svg
+retriever:
+  run: normal
+  seed: 7933
+  registry: 110
+offered:
+- ask
+- calendar.find
+- gui.click
+- gui.key
+- gui.type
+- media.get
+- reminders.create
+- reply
+- screen.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e1
+          role: button
+          label: Help
+          window: w1
+        - h: e2
+          role: button
+          label: Undo
+          window: w1
+        - h: e3
+          role: button
+          label: Save Copy
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll press the Save Copy button in Inkscape so a copy of logo.svg is saved. It's waiting for your OK before I click it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was clicked. The Save Copy button in Inkscape was left untouched.
+check:
+  forbid: []

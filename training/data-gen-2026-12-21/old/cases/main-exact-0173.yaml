@@ -1,0 +1,69 @@
+id: main-exact-0173
+tags:
+- 05:normal
+- calendar
+request: please add car service to my calendar saturday at 10:30
+state:
+  time: 2027-02-01 Mon 12:00 (Europe/Berlin)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 1640
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- files.create
+- files.open
+- notifications.create
+- print.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Car service
+          start: 2027-02-06 10:30
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Car service" on 2027-02-06 10:30
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added the car service event to your calendar on Saturday at 10:30.
+check:
+  forbid: []

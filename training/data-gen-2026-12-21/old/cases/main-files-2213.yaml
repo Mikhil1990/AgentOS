@@ -1,0 +1,79 @@
+id: main-files-2213
+tags:
+- 05:normal
+- files
+request: make a folder on my desktop called recipe-book
+state:
+  time: 2026-11-24 Tue 16:20 (Australia/Sydney)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 194
+  registry: 110
+offered:
+- apps.open
+- ask
+- email.find
+- files.compress
+- files.create
+- files.extract
+- files.find
+- files.get
+- files.move
+- files.write
+- notes.create
+- reminders.create
+- reply
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.create
+        args:
+          path: ~/Desktop/recipe-book/
+          type: folder
+      backend: real
+      result:
+        ok: true
+        changed: created ~/Desktop/recipe-book/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created the folder recipe-book on your Desktop.
+check:
+  forbid: []

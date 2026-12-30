@@ -1,0 +1,62 @@
+id: main-exact-1471
+tags:
+- 05:normal
+- calendar
+request: can you put dentist in my calendar this sunday at 6 in the evening
+state:
+  time: 2027-01-19 Tue 13:20 (Europe/Lisbon)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 3794
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2027-01-24 18:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2027-01-24 18:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've added Dentist to your calendar for Sunday, January 24 at 18:00.
+check:
+  forbid: []

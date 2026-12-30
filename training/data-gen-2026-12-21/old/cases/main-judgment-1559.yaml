@@ -1,0 +1,75 @@
+id: main-judgment-1559
+tags:
+- 05:normal
+- judgment
+request: how much disk space is left on the machine?
+state:
+  time: 2026-11-05 Thu 20:20 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 9721
+  registry: 110
+  right:
+  - apps.find
+  - calendar.delete
+  - email.find
+  - reminders.find
+  - settings.get
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.delete
+- devices.get
+- email.find
+- email.get
+- reminders.close
+- reminders.find
+- reply
+- services.find
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: Do you want a quick summary of disk space for all mounts, or the details of one specific drive?
+        options: summary|one drive
+check:
+  forbid: []

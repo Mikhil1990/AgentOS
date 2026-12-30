@@ -1,0 +1,78 @@
+id: main-files-0217
+tags:
+- 05:normal
+- files
+request: move garden-notes.txt from my Downloads into the Documents Archive folder
+state:
+  time: 2026-11-04 Wed 12:55 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/garden-notes.txt
+    modified: 2026-10-17 09:11
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9401
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.copy
+- files.delete
+- files.extract
+- files.find
+- files.move
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/garden-notes.txt
+  modified: 2026-10-17 09:11
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-11-01 14:27
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/Archive/garden-notes.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I moved garden-notes.txt from your Downloads into ~/Documents/Archive/.
+check:
+  forbid: []

@@ -1,0 +1,94 @@
+id: main-gui-1995
+tags:
+- 05:normal
+- gui
+request: type holiday-banner in the title field of the export dialog
+state:
+  time: 2027-02-09 Tue 09:40 (America/Bogota)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: GIMP
+    title: Export Image
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: GIMP
+    title: Export Image
+retriever:
+  run: normal
+  seed: 3089
+  registry: 110
+offered:
+- ask
+- gui.click
+- gui.type
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Title
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: holiday-banner
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll type holiday-banner into the Title field of the GIMP export dialog. It's waiting for your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, holiday-banner is now in the Title field.
+check:
+  forbid: []

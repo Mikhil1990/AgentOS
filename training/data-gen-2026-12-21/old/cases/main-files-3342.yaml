@@ -1,0 +1,97 @@
+id: main-files-3342
+tags:
+- 05:normal
+- files
+request: please delete tax-summary.pdf from my downloads
+state:
+  time: 2027-01-30 Sat 08:47 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/tax-summary.pdf
+    modified: 2027-01-25 16:39
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 4032
+  registry: 110
+offered:
+- ask
+- calendar.delete
+- calendar.find
+- email.find
+- files.compress
+- files.delete
+- files.extract
+- files.find
+- files.move
+- files.open
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Downloads/tax-summary.pdf
+  modified: 2027-01-25 16:39
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Downloads/tax-summary.pdf to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll move tax-summary.pdf from your Downloads folder to the trash. It can be restored if you change your mind. Just give me the OK and I'll do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, tax-summary.pdf is now in the trash. You can undo this if you need it back.
+check:
+  forbid: []

@@ -1,0 +1,86 @@
+id: top-plain-name-0588
+tags:
+- 05:normal
+- disks
+request: I'm done copying photos, can you close the SD card so I can pull it out?
+state:
+  time: 2026-12-09 Wed 22:12 (America/Chicago)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 677
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- calendar.find
+- devices.close
+- disks.close
+- disks.find
+- disks.open
+- processes.close
+- reminders.close
+- reminders.create
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: card
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Lexar SD 128GB
+          size: 128GB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Lexar SD 128GB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The SD card (Lexar SD 128GB) has been unmounted and it is safe to remove it now.
+check:
+  forbid: []

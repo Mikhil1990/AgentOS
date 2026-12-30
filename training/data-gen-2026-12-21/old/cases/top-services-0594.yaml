@@ -1,0 +1,86 @@
+id: top-services-0594
+tags:
+- 05:normal
+- devices
+request: I'd like to use my webcam for a bit, could you open it?
+state:
+  time: 2026-12-08 Tue 09:00 (Africa/Nairobi)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1059
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.find
+- devices.get
+- devices.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: webcam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech C920
+          kind: camera
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Logitech C920
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your webcam, the Logitech C920, is now connected and ready to use.
+check:
+  forbid: []

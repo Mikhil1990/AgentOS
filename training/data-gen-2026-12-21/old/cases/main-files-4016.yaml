@@ -1,0 +1,67 @@
+id: main-files-4016
+tags:
+- 05:normal
+- files
+request: make a text file in Documents called lease-renewal.txt that says Bring the HDMI cable.
+state:
+  time: 2026-12-30 Wed 11:12 (Australia/Sydney)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 3518
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.write
+- files.find
+- files.move
+- files.open
+- files.write
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-12-17 15:17
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/lease-renewal.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/lease-renewal.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created lease-renewal.txt in your Documents folder with the text "Bring the HDMI cable."
+check:
+  forbid: []

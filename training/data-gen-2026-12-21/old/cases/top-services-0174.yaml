@@ -1,0 +1,95 @@
+id: top-services-0174
+tags:
+- 05:normal
+- calendar
+request: I just realized I can't make my dentist appointment on Monday. Can you cancel the Dentist event from my calendar?
+state:
+  time: 2027-01-23 Sat 21:00 (Australia/Sydney)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1819
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.find
+- files.open
+- logs.find
+- network.find
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Dentist
+          since: '2027-01-23'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Dentist
+          start: 2027-01-25 10:00
+          end: 2027-01-25 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I deleted the Dentist event that was scheduled for Monday, January 25 from 10:00 to 11:00. You can undo this if it was a mistake.
+check:
+  forbid: []

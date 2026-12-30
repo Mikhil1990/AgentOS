@@ -1,0 +1,88 @@
+id: main-web-0634
+tags:
+- 05:normal
+- web
+request: open the Fedora docs page on SELinux for me
+state:
+  time: 2027-02-09 Tue 07:40 (Australia/Sydney)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Weather Lisbon
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8614
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - web.find
+  - web.get
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- calendar.find
+- files.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tabs.get
+- tabs.set
+- tools.find
+- trash.find
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/selinux/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened tab w5 in Firefox
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the Fedora SELinux quick docs in Firefox.
+check:
+  forbid: []

@@ -1,0 +1,76 @@
+id: main-services-4367
+tags:
+- 05:normal
+- printers
+request: what printers do I have available?
+state:
+  time: 2026-12-01 Tue 12:05 (America/Toronto)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7768
+  registry: 110
+offered:
+- ask
+- calendar.find
+- devices.find
+- disks.find
+- logs.find
+- printers.find
+- processes.find
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: printers.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: q1
+          name: HP-OfficeJet
+          state: idle
+          default: 'yes'
+        - h: q2
+          name: Brother-HL2350
+          state: offline
+          default: 'no'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have two printers set up. HP-OfficeJet is idle and is your default, and Brother-HL2350 is currently offline.
+check:
+  forbid: []

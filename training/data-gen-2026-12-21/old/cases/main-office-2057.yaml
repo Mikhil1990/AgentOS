@@ -1,0 +1,74 @@
+id: main-office-2057
+tags:
+- 05:normal
+- docs
+request: hey can you change the year 2025 to 2026 in my q1 report
+state:
+  time: 2026-12-08 Tue 07:05 (Australia/Sydney)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Writer
+    title: q1-report.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-12-08 07:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: q1-report.odt
+retriever:
+  run: normal
+  seed: 4960
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.edit
+- files.open
+- images.edit
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced 2025 with 2026 in q1-report.odt. One match was changed.
+check:
+  forbid: []

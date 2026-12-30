@@ -1,0 +1,89 @@
+id: main-judgment-0477
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: switch the system to dark mode
+state:
+  time: 2027-01-05 Tue 21:00 (Asia/Kolkata)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 8499
+  registry: 110
+  right:
+  - devices.find
+  - email.find
+  - windows.find
+offered:
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- disks.find
+- email.find
+- email.get
+- files.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: dark_mode
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: set dark_mode to on
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Dark mode is on. I can undo it if you want the light theme back.
+check:
+  forbid: []

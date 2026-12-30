@@ -1,0 +1,132 @@
+id: top-services-0395
+tags:
+- 05:normal
+- 03:no_match
+- 04:ask_no_follow_up
+- services
+request: Could you close syncthing for me? It's syncing files and I don't need it running right now.
+state:
+  time: 2027-02-05 Fri 10:55 (Europe/Warsaw)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8783
+  registry: 110
+offered:
+- ask
+- email.find
+- files.find
+- network.find
+- processes.close
+- processes.find
+- reminders.close
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- web.find
+- web.open
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: Is syncthing still running right now?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: syncthing
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for service. Try services.find with fewer words, or ask the user.
+    - call:
+        action: services.find
+        args:
+          query: syncthing
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: syncthing.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found syncthing.service, which is running and set to start automatically. Stopping it would end syncing until you start it again. I'm waiting for your OK before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, I didn't stop anything. Syncthing is still running as before.
+    - call:
+        action: services.get
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s2
+          name: syncthing.service
+          state: running
+          enabled: 'yes'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Syncthing is currently running and enabled, so it will also start on boot. Nothing was changed.
+      turn: 2
+check:
+  forbid: []

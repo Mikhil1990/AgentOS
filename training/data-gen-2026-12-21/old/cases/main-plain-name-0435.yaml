@@ -1,0 +1,86 @@
+id: main-plain-name-0435
+tags:
+- 05:normal
+- apps
+request: please uninstall Blender, I don't use it anymore
+state:
+  time: 2026-12-14 Mon 10:55 (America/Bogota)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7740
+  registry: 110
+offered:
+- apps.close
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- email.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Blender
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed Blender
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can uninstall Blender, which will remove the app and all its files from your system. This will wait for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, Blender has been uninstalled. You can undo this if you change your mind.
+check:
+  forbid: []

@@ -1,0 +1,73 @@
+id: main-suggest-1770
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you get back the tab I closed by mistake in the browser?
+state:
+  time: 2027-01-25 Mon 07:31 (Asia/Kolkata)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 9220
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - web.open
+offered:
+- apps.close
+- apps.open
+- ask
+- bookmarks.create
+- email.create
+- email.find
+- email.send
+- print.create
+- reply
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.download
+- web.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed browser tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool to reopen closed tabs. You can press Ctrl+Shift+T in the browser yourself, or I can open a web page again if you tell me its address.
+check:
+  forbid: []

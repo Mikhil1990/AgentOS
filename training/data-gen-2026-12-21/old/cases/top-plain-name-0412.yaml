@@ -1,0 +1,92 @@
+id: top-plain-name-0412
+tags:
+- 05:normal
+- devices
+request: disconnect my jabra earbuds pls
+state:
+  time: 2026-12-17 Thu 15:47 (Africa/Nairobi)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 5355
+  registry: 110
+offered:
+- approval.find
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- files.find
+- notifications.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: earbuds
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Jabra Elite 4
+          kind: bluetooth
+          state: connected
+    - call:
+        action: devices.close
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: disconnected Jabra Elite 4
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your Jabra Elite 4 earbuds are disconnected now.
+check:
+  forbid: []

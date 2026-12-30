@@ -1,0 +1,87 @@
+id: main-suggest-0167
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Brian that I'll be late
+state:
+  time: 2026-11-17 Tue 13:12 (Africa/Nairobi)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-11-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 9469
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - email.create
+  - settings.find
+  - web.open
+offered:
+- apps.close
+- apps.open
+- ask
+- context.find
+- docs.set
+- email.create
+- email.find
+- files.find
+- files.open
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send SMS text message to contact
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool that can send SMS text messages. I can draft an email to him instead if you like, or you could send the text from your phone.
+check:
+  forbid: []

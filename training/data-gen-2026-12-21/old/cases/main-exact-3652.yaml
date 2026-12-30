@@ -1,0 +1,66 @@
+id: main-exact-3652
+tags:
+- 05:normal
+- settings
+request: set screen brightness to 80 please
+state:
+  time: 2026-12-06 Sun 11:31 (America/Toronto)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 5443
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: brightness
+          value: '80'
+      backend: sim
+      result:
+        ok: true
+        changed: set brightness to 80
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screen brightness is now at 80.
+check:
+  forbid: []

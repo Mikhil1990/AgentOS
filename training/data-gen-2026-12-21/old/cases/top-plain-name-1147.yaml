@@ -1,0 +1,95 @@
+id: top-plain-name-1147
+tags:
+- 05:normal
+- devices
+request: I'd like to use my Marshall speaker for the music
+state:
+  time: 2027-02-04 Thu 10:55 (Europe/Warsaw)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 2991
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- email.find
+- files.find
+- network.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Marshall Emberton II
+          kind: bluetooth
+          state: available
+    - call:
+        action: devices.open
+        args:
+          device: x1
+      backend: sim
+      result:
+        ok: true
+        changed: connected Marshall Emberton II
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Marshall speaker is connected and ready to play sound.
+check:
+  forbid: []

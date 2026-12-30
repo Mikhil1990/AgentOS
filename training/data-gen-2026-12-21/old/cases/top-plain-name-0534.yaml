@@ -1,0 +1,86 @@
+id: top-plain-name-0534
+tags:
+- 05:normal
+- network
+request: can you connect me to the guest wifi before my call at 9?
+state:
+  time: 2027-01-06 Wed 08:12 (Asia/Tokyo)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1130
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.find
+- email.find
+- logs.find
+- network.find
+- network.open
+- notifications.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Office-Guest
+          signal: 92%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to Office-Guest
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're connected to the guest wifi (Office-Guest) now. The signal is strong, so you should be set before your call.
+check:
+  forbid: []

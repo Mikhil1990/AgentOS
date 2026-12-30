@@ -1,0 +1,88 @@
+id: main-files-0711
+tags:
+- 05:normal
+- files
+request: zip the garden-notes folder in my Downloads
+state:
+  time: 2027-01-02 Sat 22:47 (America/Chicago)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/garden-notes/
+    modified: 2026-12-18 19:03
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 5594
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.compress
+- files.copy
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/garden-notes/
+  modified: 2026-12-25 10:54
+  type: folder
+- path: ~/Downloads/garden-notes/notes.txt
+  modified: 2026-12-18 08:41
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/garden-notes.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/garden-notes.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your garden-notes folder is now packed into garden-notes.zip in Downloads.
+check:
+  forbid: []

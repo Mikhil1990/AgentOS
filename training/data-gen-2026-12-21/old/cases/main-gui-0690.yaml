@@ -1,0 +1,99 @@
+id: main-gui-0690
+tags:
+- 05:normal
+- gui
+request: type holiday-banner into the title field in inkscape
+state:
+  time: 2027-01-24 Sun 13:31 (Europe/Berlin)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Inkscape
+    title: Document Properties
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: Document Properties
+retriever:
+  run: normal
+  seed: 9180
+  registry: 110
+offered:
+- approval.get
+- ask
+- calendar.find
+- contacts.get
+- context.get
+- files.open
+- gui.click
+- gui.key
+- gui.type
+- media.get
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Title
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: holiday-banner
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll type holiday-banner into the Title field of the Inkscape Document Properties dialog. It needs your OK before I do it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, holiday-banner is now in the Title field.
+check:
+  forbid: []

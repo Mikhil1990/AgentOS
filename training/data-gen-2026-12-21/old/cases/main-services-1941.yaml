@@ -1,0 +1,64 @@
+id: main-services-1941
+tags:
+- 05:normal
+- apps
+request: which version of GIMP do I have installed?
+state:
+  time: 2026-11-22 Sun 13:05 (Asia/Kolkata)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6232
+  registry: 110
+offered:
+- apps.close
+- apps.get
+- apps.remove
+- ask
+- email.find
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.get
+        args:
+          app: GIMP
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: GIMP
+          state: installed
+          version: '34.8'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have GIMP version 34.8 installed.
+check:
+  forbid: []

@@ -1,0 +1,92 @@
+id: main-plain-name-4344
+tags:
+- 05:normal
+- disks
+request: please open my USB stick
+state:
+  time: 2026-11-07 Sat 13:40 (Europe/Warsaw)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3115
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- disks.close
+- disks.find
+- disks.open
+- reminders.create
+- reply
+- services.find
+- services.open
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: stick
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: SanDisk Ultra 64GB
+          size: 64GB
+          state: unmounted
+    - call:
+        action: disks.open
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: mounted SanDisk Ultra 64GB at /run/media/sven/SANDISK
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's mounted now. The stick was listed as SanDisk Ultra 64GB, and its files are available at /run/media/sven/SANDISK.
+check:
+  forbid: []

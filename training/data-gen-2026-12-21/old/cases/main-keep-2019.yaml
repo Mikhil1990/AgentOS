@@ -1,0 +1,86 @@
+id: main-keep-2019
+tags:
+- 05:normal
+- keep
+request: send that draft to kenji now please
+state:
+  time: 2026-11-17 Tue 18:12 (Asia/Tokyo)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+  last_actions:
+  - t: '18:12'
+    who: agent
+    action: email.create
+    args:
+      to: kenji@mailbox.example
+    result: ok, m1
+retriever:
+  run: normal
+  seed: 6379
+  registry: 110
+offered:
+- ask
+- email.find
+- email.get
+- email.send
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.send
+        args:
+          message: m1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: email.send
+        approval: p1
+        ok: true
+        changed: sent m1 to kenji@mailbox.example
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'm ready to send the draft email to kenji@mailbox.example. It's waiting for your OK before anything goes out.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the email was sent to Kenji.
+check:
+  forbid: []

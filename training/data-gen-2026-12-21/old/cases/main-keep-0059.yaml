@@ -1,0 +1,78 @@
+id: main-keep-0059
+tags:
+- 05:normal
+- notifications
+request: what notifications did I miss today
+state:
+  time: 2026-11-17 Tue 11:40 (America/Toronto)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 1690
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.find
+- files.open
+- logs.find
+- notifications.create
+- notifications.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notifications.find
+        args:
+          since: today
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: o1
+          app: Calendar
+          title: Call with Priyanka in 15 minutes
+          when: '11:40'
+        - h: o2
+          app: Software
+          title: 3 updates ready
+          when: '11:40'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have two notifications from today. Calendar reminded you about a call with Priyanka in 15 minutes, and Software says 3 updates are ready to install.
+check:
+  forbid: []

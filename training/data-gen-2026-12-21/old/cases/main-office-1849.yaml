@@ -1,0 +1,72 @@
+id: main-office-1849
+tags:
+- 05:normal
+- slides
+request: add a slide that says thank you at the end of my garden notes presentation
+state:
+  time: 2027-01-11 Mon 19:40 (Asia/Tokyo)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Impress
+    title: garden-notes.odp
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odp
+    modified: 2027-01-11 19:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: garden-notes.odp
+retriever:
+  run: normal
+  seed: 2610
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- docs.create
+- email.create
+- email.find
+- files.create
+- notes.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Thank you
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Thank you at the end of garden-notes.odp. It's now slide 4.
+check:
+  forbid: []

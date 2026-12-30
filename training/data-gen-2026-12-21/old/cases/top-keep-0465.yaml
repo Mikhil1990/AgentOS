@@ -1,0 +1,62 @@
+id: top-keep-0465
+tags:
+- 05:normal
+- keep
+request: I need the link of my Rust bookmark before I close this tab tonight
+state:
+  time: 2027-02-16 Tue 22:00 (Africa/Nairobi)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 2557
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- files.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: bookmarks.find
+        args:
+          query: Rust
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Rust book - Ownership
+          url: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
+          folder: Toolbar
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Rust bookmark is titled Rust book - Ownership and the link is https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html. It is saved in the Toolbar folder.
+check:
+  forbid: []

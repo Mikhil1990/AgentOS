@@ -1,0 +1,89 @@
+id: top-keep-0371
+tags:
+- 05:normal
+- keep
+request: undo that, plese put the volume back
+state:
+  time: 2027-01-07 Thu 12:47 (Europe/Warsaw)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: '12:47'
+    who: agent
+    action: settings.set
+    args:
+      key: volume
+      value: '100'
+    result: ok, undo=u2
+  - t: '12:47'
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 2197
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- email.find
+- files.create
+- files.find
+- files.open
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+- undo.apply
+- undo.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.apply
+        args:
+          undo_id: u2
+      backend: sim
+      result:
+        ok: true
+        changed: set volume back to 70
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is back at 70.
+check:
+  forbid: []

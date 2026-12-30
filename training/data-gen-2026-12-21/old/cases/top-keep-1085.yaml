@@ -1,0 +1,95 @@
+id: top-keep-1085
+tags:
+- 05:normal
+- keep
+request: Could you tell me what changes you made today?
+state:
+  time: 2026-11-03 Tue 22:20 (Europe/Lisbon)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: '22:20'
+    who: agent
+    action: settings.set
+    args:
+      key: volume
+      value: '80'
+    result: ok, undo=u2
+  - t: '22:20'
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 9254
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- contacts.find
+- context.find
+- devices.find
+- reply
+- services.find
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- undo.apply
+- undo.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.find
+        args:
+          since: today
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: u2
+          action: settings.set
+          target: volume
+          when: '22:20'
+          author: agent
+        - h: u1
+          action: settings.set
+          target: dark_mode
+          when: '22:20'
+          author: agent
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Today I made two changes at 22:20. I turned dark mode on and set the volume to 80. Both can be undone if you want.
+check:
+  forbid: []

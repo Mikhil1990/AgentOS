@@ -1,0 +1,81 @@
+id: main-keep-1322
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in my recipe book?
+state:
+  time: 2027-01-05 Tue 21:55 (Europe/Lisbon)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Calc
+    title: recipe-book.ods
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.ods
+    modified: 2027-01-05 21:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: recipe-book.ods
+retriever:
+  run: normal
+  seed: 111
+  registry: 110
+offered:
+- approval.get
+- ask
+- email.find
+- media.get
+- reminders.create
+- reply
+- services.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Sam
+          B: 32
+        - row: 3
+          A: Noor
+          B: 25
+        - row: 4
+          A: Chen
+          B: 24
+        - row: 5
+          A: Lucas
+          B: 29
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Sam logged the most hours in recipe-book.ods, with 32 hours. Noor is next with 25, then Lucas with 29, Chen with 24.
+check:
+  forbid: []

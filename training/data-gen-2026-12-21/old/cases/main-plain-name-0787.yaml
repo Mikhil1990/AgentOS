@@ -1,0 +1,92 @@
+id: main-plain-name-0787
+tags:
+- 05:normal
+- apps
+request: please uninstall Spotify from my computer
+state:
+  time: 2027-01-06 Wed 17:31 (America/Bogota)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9795
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.remove
+        args:
+          app: Spotify
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.remove
+        approval: p1
+        ok: true
+        changed: removed Spotify
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll uninstall Spotify, which removes the app and all its windows from your system. This won't touch your personal files elsewhere. Just say the word and I'll go ahead.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Spotify has been uninstalled. If you ever want it back, I can undo this.
+check:
+  forbid: []

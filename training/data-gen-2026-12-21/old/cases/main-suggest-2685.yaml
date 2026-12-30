@@ -1,0 +1,83 @@
+id: main-suggest-2685
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Ama to say I'll be late
+state:
+  time: 2026-12-14 Mon 11:12 (Asia/Kolkata)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 2550
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - email.create
+  - settings.set
+offered:
+- apps.open
+- ask
+- docs.set
+- email.create
+- email.send
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message to a friend
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool for sending texts or messages. I could draft an email to her instead, if you have her email address.
+check:
+  forbid: []

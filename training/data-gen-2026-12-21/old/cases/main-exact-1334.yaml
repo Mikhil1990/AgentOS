@@ -1,0 +1,77 @@
+id: main-exact-1334
+tags:
+- 05:normal
+- calendar
+request: put dentist in my calendar tomorrow at 9
+state:
+  time: 2027-01-14 Thu 09:40 (America/Chicago)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 5349
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- email.create
+- files.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2027-01-15 09:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2027-01-15 09:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a Dentist event to your calendar for tomorrow, Friday January 15 at 9:00 in the morning.
+check:
+  forbid: []

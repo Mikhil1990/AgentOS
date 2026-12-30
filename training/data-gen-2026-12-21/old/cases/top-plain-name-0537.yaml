@@ -1,0 +1,86 @@
+id: top-plain-name-0537
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: close the webcam, i need to disconnect it
+state:
+  time: 2026-12-10 Thu 10:47 (America/Chicago)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6012
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- email.find
+- files.open
+- processes.close
+- reply
+- services.close
+- shell.run
+- suggest
+- tools.find
+- windows.close
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: webcam
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech C920
+          kind: camera
+          state: available
+        - h: x2
+          name: Logitech Go 3
+          kind: camera
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two cameras match that name: the Logitech C920 and the Logitech Go 3. Which one is the webcam you want me to disconnect?'
+check:
+  forbid: []

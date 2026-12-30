@@ -1,0 +1,70 @@
+id: main-web-2899
+tags:
+- 05:normal
+- web
+request: look up the fedora dnsmasq docs for me
+state:
+  time: 2026-11-21 Sat 19:05 (Europe/Warsaw)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Hacker News
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 1966
+  registry: 110
+  right:
+  - tabs.find
+  - web.find
+  - web.get
+  - web.open
+offered:
+- ask
+- files.open
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+- web.find
+- web.get
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://docs.fedoraproject.org/en-US/quick-docs/dnsmasq/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened https://docs.fedoraproject.org/en-US/quick-docs/dnsmasq/ in a new browser tab
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I opened the Fedora quick docs page for dnsmasq in Firefox.
+check:
+  forbid: []

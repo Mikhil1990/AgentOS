@@ -1,0 +1,93 @@
+id: main-keep-4505
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in the q1 report?
+state:
+  time: 2026-11-13 Fri 07:55 (America/Toronto)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Calc
+    title: q1-report.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.ods
+    modified: 2026-11-13 07:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: q1-report.ods
+retriever:
+  run: normal
+  seed: 679
+  registry: 110
+offered:
+- approval.get
+- ask
+- clipboard.get
+- context.get
+- email.find
+- email.get
+- files.get
+- files.open
+- notes.get
+- reminders.create
+- reply
+- screen.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tools.find
+- web.get
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Kenji
+          B: 20
+        - row: 3
+          A: Chen
+          B: 4
+        - row: 4
+          A: Priyanka
+          B: 40
+        - row: 5
+          A: Ana
+          B: 21
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Priyanka logged the most hours in q1-report.ods, with 40 hours. Kenji is next with 20.
+check:
+  forbid: []

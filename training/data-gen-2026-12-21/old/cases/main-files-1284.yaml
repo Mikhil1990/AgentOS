@@ -1,0 +1,94 @@
+id: main-files-1284
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: rename trip-plan.docx in Downloads to trip-plan-final.docx
+state:
+  time: 2026-11-14 Sat 14:40 (America/Toronto)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 842
+  registry: 110
+offered:
+- approval.find
+- ask
+- calendar.find
+- files.find
+- files.get
+- files.move
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/trip-plan.docx
+  modified: 2026-10-31 17:57
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-10-26 19:21
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: trip
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/trip-plan.docx
+          type: file
+          size: 18KB
+          modified: 2026-10-31 17:57
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Downloads/trip-plan-final.docx
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Downloads/trip-plan-final.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the file is now called trip-plan-final.docx in your Downloads folder.
+check:
+  forbid: []

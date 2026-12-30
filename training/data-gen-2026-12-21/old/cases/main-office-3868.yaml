@@ -1,0 +1,76 @@
+id: main-office-3868
+tags:
+- 05:normal
+- docs
+request: make the Risks line in my packing list a heading 2
+state:
+  time: 2026-11-04 Wed 21:47 (America/Toronto)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Writer
+    title: packing-list.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-04 21:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: packing-list.odt
+retriever:
+  run: normal
+  seed: 7128
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.set
+- docs.write
+- media.set
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.set
+        args:
+          file: f1
+          find: Risks
+          style: heading2
+      backend: sim
+      result:
+        ok: true
+        changed: set heading2 on 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the Risks line in packing-list.odt is now styled as heading 2. I can undo it if you change your mind.
+check:
+  forbid: []

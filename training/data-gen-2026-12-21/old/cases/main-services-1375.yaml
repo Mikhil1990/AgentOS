@@ -1,0 +1,69 @@
+id: main-services-1375
+tags:
+- 05:normal
+- devices
+request: is my keyboard connected?
+state:
+  time: 2026-12-05 Sat 15:31 (America/Bogota)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9854
+  registry: 110
+offered:
+- ask
+- contacts.get
+- devices.close
+- devices.find
+- devices.get
+- email.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.get
+        args:
+          device: keyboard
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Logitech MX Keys
+          kind: bluetooth
+          state: connected
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, your Logitech MX Keys is connected over Bluetooth.
+check:
+  forbid: []

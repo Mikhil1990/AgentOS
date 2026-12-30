@@ -1,0 +1,77 @@
+id: main-files-1790
+tags:
+- 05:normal
+- files
+request: change the port in my workshop agenda file in Downloads to 8081
+state:
+  time: 2027-02-18 Thu 20:55 (Australia/Sydney)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/workshop-agenda.md
+    modified: 2027-02-18 08:55
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 4547
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.edit
+- files.edit
+- files.move
+- files.write
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/workshop-agenda.md
+  modified: 2027-02-18 08:55
+  content: 'name = "workshop-agenda"
+
+    port = 8080
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 8080
+          replace: port = 8081
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the port in workshop-agenda.md is now 8081. You can undo the change if needed.
+check:
+  forbid: []

@@ -1,0 +1,80 @@
+id: main-files-3259
+tags:
+- 05:normal
+- files
+request: extract recipe-book.zip from my downloads
+state:
+  time: 2027-01-10 Sun 10:05 (Africa/Nairobi)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/recipe-book.zip
+    modified: 2026-12-30 08:33
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 9972
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.compress
+- files.extract
+- files.open
+- files.read
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/recipe-book.zip
+  modified: 2026-12-30 08:33
+  type: archive
+  members:
+  - recipe-book/part-1.txt
+  - recipe-book/part-2.txt
+  - recipe-book/part-3.txt
+  - recipe-book/part-4.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 4 files to ~/Downloads/recipe-book/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I unpacked recipe-book.zip into ~/Downloads/recipe-book/ with 4 files inside.
+check:
+  forbid: []

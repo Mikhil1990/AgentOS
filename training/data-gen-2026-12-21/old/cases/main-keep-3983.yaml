@@ -1,0 +1,92 @@
+id: main-keep-3983
+tags:
+- 05:normal
+- keep
+request: who's got the most hours logged in invoice-0412.ods?
+state:
+  time: 2027-01-28 Thu 19:40 (Europe/Lisbon)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Calc
+    title: invoice-0412.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.ods
+    modified: 2027-01-28 19:40
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: invoice-0412.ods
+retriever:
+  run: normal
+  seed: 852
+  registry: 110
+offered:
+- approval.get
+- ask
+- clipboard.get
+- email.find
+- files.find
+- media.get
+- reminders.create
+- reply
+- screen.get
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- web.open
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Ana
+          B: 12
+        - row: 3
+          A: Lucas
+          B: 6
+        - row: 4
+          A: Priyanka
+          B: 15
+        - row: 5
+          A: Marek
+          B: 30
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Marek logged the most hours in invoice-0412.ods with 30 hours. Priyanka is second with 15, followed by Ana with 12, Lucas with 6.
+check:
+  forbid: []

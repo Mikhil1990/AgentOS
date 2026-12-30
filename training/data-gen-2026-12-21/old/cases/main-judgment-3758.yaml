@@ -1,0 +1,82 @@
+id: main-judgment-3758
+tags:
+- 05:normal
+- judgment
+request: remind me about the lease thing
+state:
+  time: 2027-02-08 Mon 22:55 (Australia/Sydney)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.odt
+    modified: 2027-02-08 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 3697
+  registry: 110
+  right:
+  - apps.find
+  - media.get
+  - notes.find
+offered:
+- apps.close
+- apps.find
+- apps.get
+- apps.install
+- ask
+- clipboard.get
+- media.get
+- notes.find
+- notes.get
+- reminders.create
+- reply
+- services.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args: &id001
+          query: lease
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: n2
+          title: Lease renewal deadline
+          modified: '2027-02-05'
+        - h: n3
+          title: Lease inspection checklist
+          modified: '2027-02-01'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'Two things fit: remind you about the lease renewal deadline or the lease inspection. Which one?'
+        options: renewal deadline|inspection
+check:
+  forbid: []

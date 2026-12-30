@@ -1,0 +1,86 @@
+id: main-plain-name-0206
+tags:
+- 05:normal
+- 03:ambiguous
+- disks
+request: please close my backup drive
+state:
+  time: 2026-12-06 Sun 17:12 (Australia/Sydney)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1312
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- disks.close
+- disks.find
+- disks.open
+- email.find
+- processes.close
+- reminders.close
+- reminders.create
+- reply
+- services.close
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: WD Passport 2TB
+          size: 2TB
+          state: available
+        - h: d2
+          name: WD Backup
+          size: 2TB
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two disks matching "backup drive": the WD Passport 2TB and the WD Backup. Which one should I close?'
+check:
+  forbid: []

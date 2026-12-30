@@ -1,0 +1,106 @@
+id: main-files-0849
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: whats in my lease renewal note in downloads
+state:
+  time: 2027-02-11 Thu 11:20 (America/Chicago)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 4156
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- files.copy
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- files.read
+- files.write
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+status: unverified
+fixture:
+- path: ~/Downloads/lease-renewal.txt
+  modified: 2027-01-29 14:14
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2027-02-14 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: lease
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/lease-renewal.txt
+          type: file
+          size: 87B
+          modified: 2027-01-29 14:14
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2027-02-14 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Your lease-renewal.txt file has a shopping list with eggs, oat milk, and coffee beans, plus an appointment: dentist on February 14, 2027 at 10:30.'
+check:
+  forbid: []

@@ -1,0 +1,77 @@
+id: top-services-0113
+tags:
+- 05:normal
+- calendar
+request: cancell my lunch with elena
+state:
+  time: 2026-12-16 Wed 16:00 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 119
+  registry: 110
+offered:
+- apps.find
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.find
+- network.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.find
+        args:
+          query: Lunch
+          since: '2026-12-16'
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: v1
+          title: Lunch with Elena
+          start: 2026-12-17 10:00
+          end: 2026-12-17 11:00
+    - call:
+        action: calendar.delete
+        args:
+          event: v1
+      backend: sim
+      result:
+        ok: true
+        changed: deleted v1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I deleted the Lunch with Elena event scheduled for tomorrow, December 17 from 10:00 to 11:00. You can undo it if you change your mind.
+check:
+  forbid: []

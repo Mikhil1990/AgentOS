@@ -1,0 +1,88 @@
+id: top-keep-0579
+tags:
+- 05:normal
+- keep
+request: who has the most hours loged in cv-2026.ods?
+state:
+  time: 2026-12-27 Sun 19:05 (America/Bogota)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Calc
+    title: cv-2026.ods
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.ods
+    modified: 2026-12-27 19:05
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: cv-2026.ods
+retriever:
+  run: normal
+  seed: 9536
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- apps.open
+- ask
+- clipboard.get
+- context.get
+- email.find
+- files.find
+- files.open
+- notes.get
+- reply
+- settings.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Mei
+          B: 33
+        - row: 3
+          A: Olga
+          B: 15
+        - row: 4
+          A: Fatima
+          B: 37
+        - row: 5
+          A: Tariq
+          B: 31
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Fatima logged the most hours in cv-2026.ods, with 37 hours. Mei follows with 33 and Tariq with 31.
+check:
+  forbid: []

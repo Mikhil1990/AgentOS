@@ -1,0 +1,77 @@
+id: main-files-1613
+tags:
+- 05:normal
+- files
+request: make a text file in Documents called invoice-0412.txt that just says Bring the HDMI cable.
+state:
+  time: 2027-02-17 Wed 16:55 (Asia/Kolkata)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 6277
+  registry: 110
+offered:
+- ask
+- docs.write
+- files.compress
+- files.copy
+- files.find
+- files.open
+- files.write
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2027-01-29 16:27
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/invoice-0412.txt
+          content: Bring the HDMI cable.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/invoice-0412.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created invoice-0412.txt in your Documents folder with the text "Bring the HDMI cable."
+check:
+  forbid: []

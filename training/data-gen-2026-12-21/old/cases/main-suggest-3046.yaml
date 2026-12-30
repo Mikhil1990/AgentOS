@@ -1,0 +1,91 @@
+id: main-suggest-3046
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: make the text on my screen bigger overall, my eyes are straining
+state:
+  time: 2027-01-02 Sat 07:05 (Asia/Kolkata)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2027-01-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 6489
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - web.open
+offered:
+- ask
+- email.create
+- files.open
+- network.open
+- reply
+- services.open
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: increase screen text size accessibility font scaling
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try searching for display or accessibility settings instead
+    - call:
+        action: settings.find
+        args: &id002
+          query: text scaling accessibility display
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: accessibility.text-scaling
+          value: '1.0'
+          allowed: 0.75 1.0 1.25 1.5 2.0
+        - h: s2
+          key: interface.font-name
+          value: Cantarell 11
+          allowed: any
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't change it directly, but your accessibility setting text scaling is at 1.0 and can go up to 1.25 or 1.5. Want me to walk you through it, or is 1.25 fine to try first?
+check:
+  forbid: []

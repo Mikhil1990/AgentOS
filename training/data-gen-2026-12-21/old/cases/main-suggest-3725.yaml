@@ -1,0 +1,77 @@
+id: main-suggest-3725
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you bring back the tab I just closed in the browser
+state:
+  time: 2027-01-22 Fri 14:12 (America/Toronto)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 8241
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - settings.find
+  - settings.set
+  - web.open
+offered:
+- apps.open
+- ask
+- disks.find
+- email.create
+- email.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try opening the browser and using its history instead
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for reopening closed tabs. I can open the browser for you, then you can press Ctrl+Shift+T or check its history to restore the tab.
+check:
+  forbid: []

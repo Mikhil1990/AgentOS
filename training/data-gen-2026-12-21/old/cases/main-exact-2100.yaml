@@ -1,0 +1,73 @@
+id: main-exact-2100
+tags:
+- 05:normal
+- notes
+request: make a note called "Gate code" with the text "Piranesi, The Overstory"
+state:
+  time: 2026-11-02 Mon 21:00 (America/Chicago)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 3706
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- files.create
+- files.find
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- notifications.create
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.create
+        args:
+          title: Gate code
+          text: Piranesi, The Overstory
+      backend: sim
+      result:
+        ok: true
+        changed: created note t1 "Gate code"
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created a note titled "Gate code" with the text "Piranesi, The Overstory". You can undo it if you want.
+check:
+  forbid: []

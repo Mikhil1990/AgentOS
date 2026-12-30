@@ -1,0 +1,85 @@
+id: top-judgment-0782
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: Could you turn on dark mode for me?
+state:
+  time: 2026-11-09 Mon 14:00 (America/Chicago)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 8196
+  registry: 110
+  right:
+  - apps.find
+  - calendar.find
+  - media.get
+  - reminders.find
+  - settings.set
+offered:
+- apps.close
+- apps.find
+- apps.open
+- ask
+- calendar.find
+- files.open
+- media.get
+- reminders.find
+- reply
+- screen.get
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: dark_mode
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: dark mode enabled
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Dark mode is on. You can undo it if you want to go back to light mode.
+check:
+  forbid: []

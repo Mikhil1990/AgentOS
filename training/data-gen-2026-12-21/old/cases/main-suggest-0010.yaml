@@ -1,0 +1,89 @@
+id: main-suggest-0010
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you set the font for the whole letter to Liberation Serif
+state:
+  time: 2027-02-02 Tue 19:47 (Europe/Warsaw)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w4
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 9192
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - settings.find
+offered:
+- approval.find
+- apps.close
+- apps.find
+- apps.open
+- ask
+- bookmarks.find
+- docs.edit
+- docs.set
+- files.open
+- notifications.find
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: set font of a document
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for changing fonts. I can make text bold, italic, or a heading in letter.odt, or you could change the font yourself in the Writer window.
+check:
+  forbid: []

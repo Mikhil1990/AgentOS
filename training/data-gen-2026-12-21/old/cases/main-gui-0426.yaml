@@ -1,0 +1,99 @@
+id: main-gui-0426
+tags:
+- 05:normal
+- gui
+request: type poster-final into the title field in inkscape
+state:
+  time: 2026-11-02 Mon 17:12 (America/Bogota)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Inkscape
+    title: Document Properties
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: Document Properties
+retriever:
+  run: normal
+  seed: 6506
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- email.get
+- gui.click
+- gui.key
+- gui.type
+- media.get
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Title
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: poster-final
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Title field in the Document Properties dialog. I'll type poster-final into it, but first I need your OK since this changes the dialog.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, poster-final is now in the Title field.
+check:
+  forbid: []

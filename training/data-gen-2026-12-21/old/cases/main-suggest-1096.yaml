@@ -1,0 +1,89 @@
+id: main-suggest-1096
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Sam that I'll be late tomorrow
+state:
+  time: 2026-11-30 Mon 21:47 (Australia/Sydney)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.odt
+    modified: 2026-11-30 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 984
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - tabs.find
+  - web.open
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.find
+- docs.edit
+- docs.set
+- docs.write
+- files.find
+- files.open
+- media.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tabs.find
+- tools.find
+- web.find
+- web.get
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send text messages, so I can't text Sam for you. You could message Sam yourself from your phone or a messaging app, or I can open your email if you'd like to send it that way.
+check:
+  forbid: []

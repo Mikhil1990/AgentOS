@@ -1,0 +1,87 @@
+id: main-keep-4314
+tags:
+- 05:normal
+- keep
+request: what are you waiting for right now?
+state:
+  time: 2026-11-19 Thu 08:20 (Africa/Nairobi)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: files.delete
+    detail: ~/Downloads/old-isos/
+    asked: 08:20
+  last_actions:
+  - t: 08:20
+    who: agent
+    action: files.delete
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 5730
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- apps.open
+- ask
+- calendar.find
+- contacts.find
+- notifications.find
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.find
+        args:
+          status: pending
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: files.delete
+          detail: ~/Downloads/old-isos/
+          asked: 08:20
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'There is one pending approval from 08:20: deleting the old-isos folder in your Downloads. It will stay untouched until you give the OK.'
+check:
+  forbid: []

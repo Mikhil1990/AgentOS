@@ -1,0 +1,125 @@
+id: main-plain-name-0068
+tags:
+- 05:normal
+- 03:no_match
+- 04:ask_no_follow_up
+- services
+request: stop docker please
+state:
+  time: 2026-11-16 Mon 22:00 (America/Toronto)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3593
+  registry: 110
+offered:
+- ask
+- email.get
+- reminders.create
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: is docker running right now?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.close
+        args:
+          service: docker
+      backend: sim
+      result:
+        ok: false
+        error: not_found
+        hint: No match for service. Try services.find with fewer words, or ask the user.
+    - call:
+        action: services.find
+        args:
+          query: docker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: docker.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: services.close
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the docker service and it is currently running. I can stop it for you, but I'll wait for your confirmation before doing anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was changed. The docker service is still running as before.
+    - call:
+        action: services.get
+        args:
+          service: s1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s2
+          name: docker.service
+          state: running
+          enabled: 'yes'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The docker service is still running and enabled.
+      turn: 2
+check:
+  forbid: []

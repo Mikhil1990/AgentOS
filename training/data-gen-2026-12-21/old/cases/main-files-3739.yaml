@@ -1,0 +1,93 @@
+id: main-files-3739
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: move the q1-report.txt from my Downloads into the Desktop old folder
+state:
+  time: 2026-11-12 Thu 17:40 (America/Chicago)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 266
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.create
+- files.find
+- files.move
+- printers.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/q1-report.txt
+  modified: 2026-10-26 11:53
+  size: 18KB
+- path: ~/Desktop/old/
+  modified: 2026-11-12 08:11
+  type: folder
+- path: ~/Desktop/old/q1-report.txt
+  modified: 2026-10-25 15:40
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: q1
+          folder: ~/Downloads
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/q1-report.txt
+          type: file
+          size: 18KB
+          modified: 2026-10-26 11:53
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Desktop/old/
+      backend: real
+      result:
+        ok: false
+        error: conflict
+        hint: ~/Desktop/old/q1-report.txt already exists. Use another dest, or ask the user.
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: There's already a file named q1-report.txt in ~/Desktop/old/. Do you want me to replace it, or keep both by giving the moved file a new name?
+check:
+  forbid: []

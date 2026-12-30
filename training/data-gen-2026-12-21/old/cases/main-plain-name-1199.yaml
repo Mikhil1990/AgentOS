@@ -1,0 +1,90 @@
+id: main-plain-name-1199
+tags:
+- 05:normal
+- apps
+request: please install Krita on my machine
+state:
+  time: 2026-11-05 Thu 18:12 (Asia/Kolkata)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8038
+  registry: 110
+offered:
+- apps.find
+- apps.install
+- ask
+- calendar.find
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: apps.install
+        approval: p1
+        ok: true
+        changed: installed Krita
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I'll install Krita from the app store. It's waiting for your approval before anything runs.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Krita is installed now. You can open it whenever you like.
+check:
+  forbid: []

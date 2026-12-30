@@ -1,0 +1,84 @@
+id: top-services-0651
+tags:
+- 05:normal
+- reminders
+request: mark call the plumber done
+state:
+  time: 2026-11-12 Thu 15:47 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9968
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- calendar.find
+- disks.close
+- email.find
+- network.find
+- notes.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.find
+        args:
+          state: open
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: l1
+          text: call the plumber
+          due: 2026-11-12 18:00
+          state: open
+    - call:
+        action: reminders.close
+        args:
+          reminder: l1
+      backend: sim
+      result:
+        ok: true
+        changed: marked l1 done
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the reminder call the plumber is marked as completed. You can undo it if that was too soon.
+check:
+  forbid: []

@@ -1,0 +1,86 @@
+id: main-recovery-4547
+tags:
+- 05:normal
+- recovery
+request: turn the volume all the way up
+state:
+  time: 2026-12-03 Thu 16:47 (Europe/Berlin)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2026-12-03 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 8660
+  registry: 110
+  right:
+  - calendar.create
+  - contacts.find
+  - notes.set
+offered:
+- ask
+- calendar.create
+- contacts.find
+- contacts.get
+- notes.set
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: volume
+          value: max
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: volume takes a number from 0 to 100
+    - call:
+        action: settings.set
+        args: &id002
+          key: volume
+          value: '100'
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: set volume to 100
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the system volume is now at 100.
+check:
+  forbid: []

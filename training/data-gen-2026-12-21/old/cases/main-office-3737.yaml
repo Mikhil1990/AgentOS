@@ -1,0 +1,70 @@
+id: main-office-3737
+tags:
+- 05:normal
+- docs
+request: make me a new document for today's recipe book, with today's date as the title line
+state:
+  time: 2026-11-16 Mon 17:12 (Europe/Lisbon)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5069
+  registry: 110
+offered:
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- files.create
+- files.find
+- reminders.create
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.create
+        args:
+          path: ~/Documents/recipe-book-2026-11-16.odt
+          text: Recipe Book - 2026-11-16
+      backend: sim
+      result:
+        ok: true
+        changed: created ~/Documents/recipe-book-2026-11-16.odt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I created a new document at ~/Documents/recipe-book-2026-11-16.odt with the title line Recipe Book - 2026-11-16.
+check:
+  forbid: []

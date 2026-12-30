@@ -1,0 +1,86 @@
+id: main-keep-4598
+tags:
+- 05:normal
+- windows
+request: which workspace is my terminal on?
+state:
+  time: 2026-12-30 Wed 18:47 (Europe/Warsaw)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 2620
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- notes.get
+- reminders.create
+- reply
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.find
+- windows.focus
+- windows.get
+- windows.move
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args:
+          window: w4
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w4
+          app: Terminal
+          title: '~'
+          workspace: 3
+          flags: none
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your Terminal window is on workspace 3, the same one as VLC playing rain-sounds.mp3.
+check:
+  forbid: []

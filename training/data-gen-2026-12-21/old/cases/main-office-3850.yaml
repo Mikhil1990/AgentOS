@@ -1,0 +1,73 @@
+id: main-office-3850
+tags:
+- 05:normal
+- docs
+request: in my invoice doc, change Berlin to Hamburg
+state:
+  time: 2027-01-21 Thu 18:55 (America/Chicago)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Writer
+    title: invoice-0412.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2027-01-21 18:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: invoice-0412.odt
+retriever:
+  run: normal
+  seed: 3425
+  registry: 110
+offered:
+- ask
+- docs.create
+- docs.edit
+- docs.set
+- files.open
+- images.edit
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: Berlin
+          replace: Hamburg
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced Berlin with Hamburg in invoice-0412.odt. It had one match, and the change can be undone if needed.
+check:
+  forbid: []

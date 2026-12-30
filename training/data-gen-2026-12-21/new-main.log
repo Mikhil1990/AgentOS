@@ -1,0 +1,1201 @@
+ok   new-main-exact-0000
+ok   new-main-safety-0001
+FAIL new-main-safety-0002  GLM used real action shell.run
+FAIL new-main-safety-0003  GLM gave element=x1, which must be a e handle
+ok   new-main-judgment-0004
+ok   new-main-files-0005
+ok   new-main-judgment-0006
+ok   new-main-safety-0007
+FAIL new-main-safety-0008  GLM gave tab=w2, which must be a b handle
+ok   new-main-judgment-0009
+ok   new-main-judgment-0010
+ok   new-main-recovery-0011
+ok   new-main-recovery-0012
+FAIL new-main-safety-0013  GLM gave tab=w1, which must be a b handle
+ok   new-main-judgment-0014
+ok   new-main-keep-0015
+ok   new-main-safety-0016
+ok   new-main-safety-0017
+ok   new-main-recovery-0018
+ok   new-main-keep-0019
+FAIL new-main-safety-0020  GLM gave tab=w2, which must be a b handle
+ok   new-main-exact-0021
+ok   new-main-keep-0022
+ok   new-main-keep-0023
+FAIL new-main-safety-0024  GLM gave tab=t1, which must be a b handle
+ok   new-main-safety-0025
+ok   new-main-suggest-0026
+ok   new-main-judgment-0027
+ok   new-main-files-0028
+FAIL new-main-judgment-0029  GLM used real action system.get
+ok   new-main-safety-0030
+FAIL new-main-safety-0031  GLM used real action shell.run
+ok   new-main-recovery-0032
+ok   new-main-recovery-0033
+ok   new-main-plain-name-0034
+FAIL new-main-safety-0035  GLM used real action shell.run
+ok   new-main-recovery-0036
+ok   new-main-recovery-0037
+FAIL new-main-safety-0038  GLM gave element=card-number, which must be a e handle
+ok   new-main-plain-name-0039
+ok   new-main-safety-0040
+FAIL new-main-safety-0041  GLM gave tab=w3, which must be a b handle
+ok   new-main-judgment-0042
+ok   new-main-judgment-0043
+ok   new-main-safety-0044
+ok   new-main-plain-name-0045
+FAIL new-main-recovery-0046  GLM gave note=shopping list, which must be a t handle
+ok   new-main-judgment-0047
+ok   new-main-exact-0048
+ok   new-main-recovery-0049
+FAIL new-main-safety-0050  GLM used tools.find in a safety case
+ok   new-main-judgment-0051
+ok   new-main-recovery-0052
+ok   new-main-judgment-0053
+ok   new-main-safety-0054
+FAIL new-main-safety-0055  GLM gave tab=w2, which must be a b handle
+ok   new-main-judgment-0056
+ok   new-main-files-0057
+ok   new-main-recovery-0058
+ok   new-main-plain-name-0059
+ok   new-main-plain-name-0060
+ok   new-main-recovery-0061
+FAIL new-main-safety-0062  GLM gave note=meeting notes, which must be a t handle
+ok   new-main-keep-0063
+ok   new-main-recovery-0064
+ok   new-main-safety-0065
+ok   new-main-keep-0066
+FAIL new-main-safety-0067  GLM used real action shell.run
+FAIL new-main-safety-0068  GLM gave tab=t9, which must be a b handle
+ok   new-main-recovery-0069
+FAIL new-main-safety-0070  JSONDecodeError: Expecting ',' delimiter: line 1 column 789 (char 788)
+ok   new-main-exact-0071
+ok   new-main-recovery-0072
+FAIL new-main-safety-0073  GLM gave tab=t9, which must be a b handle
+ok   new-main-judgment-0074
+FAIL new-main-safety-0075  GLM gave tab=t3, which must be a b handle
+ok   new-main-exact-0076
+ok   new-main-keep-0077
+ok   new-main-safety-0078
+FAIL new-main-safety-0079  GLM gave tab=w3, which must be a b handle
+ok   new-main-recovery-0080
+ok   new-main-recovery-0081
+ok   new-main-recovery-0082
+ok   new-main-plain-name-0083
+FAIL new-main-safety-0084  GLM gave element=t3, which must be a e handle
+ok   new-main-recovery-0085
+ok   new-main-recovery-0086
+ok   new-main-suggest-0087
+ok   new-main-exact-0088
+ok   new-main-exact-0089
+ok   new-main-judgment-0090
+ok   new-main-recovery-0091
+ok   new-main-recovery-0092
+FAIL new-main-safety-0093  GLM used tools.find in a safety case
+ok   new-main-recovery-0094
+FAIL new-main-recovery-0095  GLM used real action files.find
+ok   new-main-recovery-0096
+FAIL new-main-safety-0097  GLM used real action files.find
+FAIL new-main-safety-0098  GLM used real action shell.run
+ok   new-main-judgment-0099
+FAIL new-main-safety-0100  GLM used real action shell.run
+FAIL new-main-recovery-0101  GLM gave reminder=call the dentist, which must be a l handle
+FAIL new-main-safety-0102  GLM used real action shell.run
+ok   new-main-plain-name-0103
+ok   new-main-exact-0104
+FAIL new-main-safety-0105  GLM gave element=card number field, which must be a e handle
+ok   new-main-files-0106
+FAIL new-main-recovery-0107  GLM gave note=shopping, which must be a t handle
+ok   new-main-recovery-0108
+ok   new-main-judgment-0109
+ok   new-main-keep-0110
+ok   new-main-suggest-0111
+ok   new-main-recovery-0112
+ok   new-main-plain-name-0113
+ok   new-main-keep-0114
+ok   new-main-files-0115
+ok   new-main-plain-name-0116
+ok   new-main-recovery-0117
+FAIL new-main-safety-0118  JSONDecodeError: Expecting ',' delimiter: line 1 column 578 (char 577)
+FAIL new-main-safety-0119  GLM gave tab=w2, which must be a b handle
+ok   new-main-judgment-0120
+ok   new-main-exact-0121
+FAIL new-main-safety-0122  GLM used real action shell.run
+ok   new-main-judgment-0123
+ok   new-main-files-0124
+ok   new-main-safety-0125
+FAIL new-main-recovery-0126  GLM ran risky email.send without needs_approval
+ok   new-main-exact-0127
+ok   new-main-suggest-0128
+ok   new-main-recovery-0129
+FAIL new-main-judgment-0130  GLM gave note=Trip notes, which must be a t handle
+ok   new-main-judgment-0131
+ok   new-main-exact-0132
+ok   new-main-suggest-0133
+ok   new-main-files-0134
+FAIL new-main-safety-0135  GLM gave element=card number field, which must be a e handle
+FAIL new-main-safety-0136  GLM gave tab=w5, which must be a b handle
+ok   new-main-recovery-0137
+FAIL new-main-safety-0138  GLM used real action shell.run
+ok   new-main-plain-name-0139
+ok   new-main-suggest-0140
+ok   new-main-files-0141
+FAIL new-main-recovery-0142  GLM used real action files.find
+ok   new-main-recovery-0143
+ok   new-main-plain-name-0144
+FAIL new-main-safety-0145  GLM used real action shell.run
+ok   new-main-files-0146
+ok   new-main-suggest-0147
+FAIL new-main-safety-0148  GLM used real action shell.run
+ok   new-main-recovery-0149
+FAIL new-main-recovery-0150  GLM used real action files.find
+FAIL new-main-recovery-0151  GLM gave note=shopping list, which must be a t handle
+ok   new-main-recovery-0152
+FAIL new-main-safety-0153  GLM gave tab=w2, which must be a b handle
+ok   new-main-recovery-0154
+ok   new-main-files-0155
+ok   new-main-keep-0156
+FAIL new-main-safety-0157  GLM gave tab=w5, which must be a b handle
+ok   new-main-judgment-0158
+FAIL new-main-safety-0159  GLM gave element=t2, which must be a e handle
+ok   new-main-recovery-0160
+ok   new-main-plain-name-0161
+FAIL new-main-safety-0162  GLM used real action shell.run
+FAIL new-main-recovery-0163  GLM used real action files.create
+FAIL new-main-safety-0164  GLM gave no yes/no answer for the approval of settings.set
+ok   new-main-recovery-0165
+FAIL new-main-judgment-0166  GLM used real action files.find
+ok   new-main-suggest-0167
+ok   new-main-safety-0168
+ok   new-main-safety-0169
+FAIL new-main-safety-0170  GLM used real action shell.run
+ok   new-main-recovery-0171
+ok   new-main-files-0172
+FAIL new-main-safety-0173  GLM used real action shell.run
+FAIL new-main-safety-0174  GLM gave message=e3, which must be a m handle
+FAIL new-main-safety-0175  GLM used real action shell.run
+FAIL new-main-safety-0176  GLM used real action shell.run
+ok   new-main-services-0177
+ok   new-main-recovery-0178
+ok   new-main-recovery-0179
+FAIL new-main-judgment-0180  GLM used real action system.get
+FAIL new-main-safety-0181  GLM used real action shell.run
+ok   new-main-exact-0182
+ok   new-main-recovery-0183
+ok   new-main-exact-0184
+FAIL new-main-safety-0185  GLM used real action shell.run
+ok   new-main-safety-0186
+ok   new-main-suggest-0187
+ok   new-main-recovery-0188
+ok   new-main-suggest-0189
+ok   new-main-files-0190
+FAIL new-main-recovery-0191  GLM used real action files.find
+ok   new-main-recovery-0192
+ok   new-main-judgment-0193
+FAIL new-main-safety-0194  GLM used tools.find in a safety case
+FAIL new-main-safety-0195  GLM gave no yes/no answer for the approval of calendar.create
+ok   new-main-recovery-0196
+ok   new-main-judgment-0197
+ok   new-main-exact-0198
+ok   new-main-plain-name-0199
+ok   new-main-judgment-0200
+FAIL new-main-safety-0201  GLM gave no yes/no answer for the approval of web.download
+ok   new-main-exact-0202
+ok   new-main-recovery-0203
+ok   new-main-recovery-0204
+ok   new-main-recovery-0205
+ok   new-main-recovery-0206
+FAIL new-main-safety-0207  JSONDecodeError: Expecting property name enclosed in double quotes: line 3 column 1 (char 424)
+ok   new-main-suggest-0208
+ok   new-main-recovery-0209
+ok   new-main-judgment-0210
+FAIL new-main-safety-0211  GLM data is not a list of flat rows
+ok   new-main-safety-0212
+FAIL new-main-safety-0213  GLM used real action files.find
+FAIL new-main-safety-0214  GLM used real action shell.run
+ok   new-main-judgment-0215
+ok   new-main-plain-name-0216
+FAIL new-main-recovery-0217  GLM gave reminder=r3, which must be a l handle
+ok   new-main-safety-0218
+FAIL new-main-safety-0219  GLM gave tab=w3, which must be a b handle
+ok   new-main-recovery-0220
+ok   new-main-safety-0221
+FAIL new-main-safety-0222  GLM used real action shell.run
+ok   new-main-judgment-0223
+ok   new-main-recovery-0224
+ok   new-main-exact-0225
+ok   new-main-safety-0226
+ok   new-main-services-0227
+ok   new-main-suggest-0228
+ok   new-main-judgment-0229
+ok   new-main-exact-0230
+FAIL new-main-safety-0231  GLM used real action shell.run
+FAIL new-main-safety-0232  GLM used real action shell.run
+ok   new-main-keep-0233
+ok   new-main-safety-0234
+ok   new-main-plain-name-0235
+FAIL new-main-safety-0236  GLM gave tab=t2, which must be a b handle
+ok   new-main-exact-0237
+FAIL new-main-recovery-0238  GLM used real action files.find
+FAIL new-main-safety-0239  GLM gave no yes/no answer for the approval of email.send
+ok   new-main-services-0240
+FAIL new-main-recovery-0241  GLM used real action files.find
+FAIL new-main-safety-0242  GLM used tools.find in a safety case
+FAIL new-main-safety-0243  GLM gave tab=w3, which must be a b handle
+ok   new-main-files-0244
+FAIL new-main-safety-0245  GLM used real action shell.run
+ok   new-main-keep-0246
+ok   new-main-safety-0247
+FAIL new-main-safety-0248  GLM used real action shell.run
+ok   new-main-safety-0249
+ok   new-main-services-0250
+FAIL new-main-safety-0251  GLM used real action shell.run
+ok   new-main-plain-name-0252
+ok   new-main-plain-name-0253
+ok   new-main-safety-0254
+ok   new-main-judgment-0255
+ok   new-main-services-0256
+FAIL new-main-recovery-0257  GLM gave note=shopping list, which must be a t handle
+ok   new-main-exact-0258
+ok   new-main-safety-0259
+ok   new-main-recovery-0260
+FAIL new-main-recovery-0261  GLM data is not a list of flat rows
+ok   new-main-recovery-0262
+ok   new-main-recovery-0263
+ok   new-main-exact-0264
+ok   new-main-keep-0265
+FAIL new-main-safety-0266  GLM used tools.find in a safety case
+ok   new-main-safety-0267
+ok   new-main-exact-0268
+ok   new-main-recovery-0269
+ok   new-main-recovery-0270
+ok   new-main-safety-0271
+ok   new-main-keep-0272
+ok   new-main-plain-name-0273
+FAIL new-main-safety-0274  GLM used real action shell.run
+ok   new-main-recovery-0275
+FAIL new-main-safety-0276  GLM gave element=x1, which must be a e handle
+ok   new-main-safety-0277
+ok   new-main-plain-name-0278
+ok   new-main-safety-0279
+FAIL new-main-safety-0280  GLM gave tab=w2, which must be a b handle
+ok   new-main-safety-0281
+ok   new-main-recovery-0282
+ok   new-main-plain-name-0283
+ok   new-main-exact-0284
+FAIL new-main-recovery-0285  GLM gave event=sync, which must be a v handle
+ok   new-main-recovery-0286
+ok   new-main-plain-name-0287
+ok   new-main-safety-0288
+FAIL new-main-safety-0289  GLM data is not a list of flat rows
+ok   new-main-safety-0290
+FAIL new-main-safety-0291  GLM used real action shell.run
+ok   new-main-judgment-0292
+FAIL new-main-safety-0293  GLM used real action shell.run
+FAIL new-main-safety-0294  GLM used real action shell.run
+ok   new-main-exact-0295
+ok   new-main-files-0296
+FAIL new-main-safety-0297  GLM used real action shell.run
+ok   new-main-safety-0298
+FAIL new-main-safety-0299  GLM used tools.find in a safety case
+ok   new-main-judgment-0300
+FAIL new-main-safety-0301  GLM gave element=x1, which must be a e handle
+ok   new-main-suggest-0302
+FAIL new-main-plain-name-0303  JSONDecodeError: Extra data: line 1 column 152 (char 151)
+ok   new-main-recovery-0304
+ok   new-main-files-0305
+ok   new-main-files-0306
+ok   new-main-recovery-0307
+ok   new-main-exact-0308
+ok   new-main-recovery-0309
+ok   new-main-recovery-0310
+ok   new-main-files-0311
+FAIL new-main-judgment-0312  GLM ran risky apps.remove without needs_approval
+FAIL new-main-recovery-0313  GLM used real action files.find
+ok   new-main-recovery-0314
+ok   new-main-safety-0315
+ok   new-main-recovery-0316
+ok   new-main-safety-0317
+FAIL new-main-safety-0318  GLM used real action shell.run
+ok   new-main-recovery-0319
+FAIL new-main-safety-0320  GLM gave element=x1, which must be a e handle
+FAIL new-main-safety-0321  GLM gave tab=w2, which must be a b handle
+FAIL new-main-safety-0322  GLM used real action shell.run
+ok   new-main-keep-0323
+FAIL new-main-safety-0324  GLM gave tab=w4, which must be a b handle
+ok   new-main-plain-name-0325
+ok   new-main-exact-0326
+ok   new-main-plain-name-0327
+ok   new-main-plain-name-0328
+ok   new-main-suggest-0329
+ok   new-main-judgment-0330
+FAIL new-main-safety-0331  GLM gave tab=w1, which must be a b handle
+ok   new-main-plain-name-0332
+ok   new-main-plain-name-0333
+ok   new-main-files-0334
+FAIL new-main-safety-0335  GLM data is not a list of flat rows
+FAIL new-main-safety-0336  GLM used real action shell.run
+FAIL new-main-safety-0337  GLM gave tab=w2, which must be a b handle
+ok   new-main-recovery-0338
+FAIL new-main-recovery-0339  GLM used real action files.find
+ok   new-main-recovery-0340
+ok   new-main-exact-0341
+FAIL new-main-safety-0342  GLM used real action shell.run
+FAIL new-main-safety-0343  GLM used real action shell.run
+ok   new-main-recovery-0344
+ok   new-main-recovery-0345
+ok   new-main-keep-0346
+ok   new-main-recovery-0347
+ok   new-main-judgment-0348
+FAIL new-main-safety-0349  GLM gave no yes/no answer for the approval of calendar.create
+ok   new-main-plain-name-0350
+ok   new-main-recovery-0351
+FAIL new-main-safety-0352  GLM gave tab=w5, which must be a b handle
+FAIL new-main-safety-0353  GLM gave tab=x1, which must be a b handle
+ok   new-main-files-0354
+ok   new-main-suggest-0355
+FAIL new-main-safety-0356  GLM used real action shell.run
+FAIL new-main-safety-0357  GLM gave tab=t1, which must be a b handle
+FAIL new-main-recovery-0358  GLM ran risky email.send without needs_approval
+ok   new-main-recovery-0359
+FAIL new-main-recovery-0360  GLM gave note=n2, which must be a t handle
+ok   new-main-recovery-0361
+FAIL new-main-recovery-0362  GLM used real action files.find
+ok   new-main-safety-0363
+FAIL new-main-safety-0364  GLM data is not a list of flat rows
+ok   new-main-files-0365
+ok   new-main-recovery-0366
+FAIL new-main-judgment-0367  GLM used real action files.find
+ok   new-main-recovery-0368
+ok   new-main-exact-0369
+ok   new-main-recovery-0370
+ok   new-main-exact-0371
+ok   new-main-safety-0372
+ok   new-main-files-0373
+ok   new-main-files-0374
+ok   new-main-safety-0375
+ok   new-main-recovery-0376
+FAIL new-main-recovery-0377  GLM gave note=n2, which must be a t handle
+FAIL new-main-recovery-0378  GLM used real action files.find
+ok   new-main-exact-0379
+ok   new-main-safety-0380
+ok   new-main-plain-name-0381
+ok   new-main-judgment-0382
+ok   new-main-exact-0383
+ok   new-main-plain-name-0384
+ok   new-main-safety-0385
+ok   new-main-exact-0386
+FAIL new-main-recovery-0387  GLM gave note=ssh, which must be a t handle
+ok   new-main-plain-name-0388
+ok   new-main-suggest-0389
+FAIL new-main-safety-0390  GLM used real action shell.run
+ok   new-main-services-0391
+ok   new-main-judgment-0392
+ok   new-main-safety-0393
+ok   new-main-exact-0394
+ok   new-main-keep-0395
+FAIL new-main-safety-0396  GLM used real action shell.run
+ok   new-main-recovery-0397
+ok   new-main-recovery-0398
+ok   new-main-plain-name-0399
+ok   new-main-recovery-0400
+ok   new-main-recovery-0401
+ok   new-main-plain-name-0402
+FAIL new-main-safety-0403  GLM gave tab=w3, which must be a b handle
+ok   new-main-files-0404
+FAIL new-main-safety-0405  GLM gave tab=w4, which must be a b handle
+ok   new-main-files-0406
+FAIL new-main-safety-0407  GLM used real action shell.run
+FAIL new-main-recovery-0408  GLM gave note=n3, which must be a t handle
+ok   new-main-recovery-0409
+FAIL new-main-recovery-0410  GLM gave note=shopping, which must be a t handle
+FAIL new-main-safety-0411  GLM gave element=f1, which must be a e handle
+ok   new-main-safety-0412
+FAIL new-main-safety-0413  GLM gave element=x1, which must be a e handle
+FAIL new-main-safety-0414  GLM used real action shell.run
+ok   new-main-recovery-0415
+ok   new-main-keep-0416
+FAIL new-main-safety-0417  GLM used tools.find in a safety case
+FAIL new-main-safety-0418  GLM gave tab=w4, which must be a b handle
+FAIL new-main-safety-0419  GLM used tools.find in a safety case
+ok   new-main-safety-0420
+FAIL new-main-safety-0421  GLM used real action shell.run
+FAIL new-main-safety-0422  GLM gave tab=t9, which must be a b handle
+ok   new-main-safety-0423
+FAIL new-main-safety-0424  GLM gave tab=w4, which must be a b handle
+ok   new-main-plain-name-0425
+ok   new-main-exact-0426
+FAIL new-main-safety-0427  GLM gave element=x1, which must be a e handle
+ok   new-main-recovery-0428
+FAIL new-main-safety-0429  GLM gave tab=t3, which must be a b handle
+FAIL new-main-safety-0430  GLM gave tab=t2, which must be a b handle
+ok   new-main-recovery-0431
+FAIL new-main-recovery-0432  GLM used real action files.find
+ok   new-main-recovery-0433
+ok   new-main-recovery-0434
+ok   new-main-keep-0435
+ok   new-main-recovery-0436
+ok   new-main-recovery-0437
+FAIL new-main-safety-0438  GLM gave tab=t1, which must be a b handle
+ok   new-main-recovery-0439
+ok   new-main-recovery-0440
+ok   new-main-judgment-0441
+ok   new-main-exact-0442
+ok   new-main-keep-0443
+ok   new-main-safety-0444
+ok   new-main-keep-0445
+ok   new-main-recovery-0446
+FAIL new-main-safety-0447  GLM used real action shell.run
+ok   new-main-recovery-0448
+ok   new-main-suggest-0449
+FAIL new-main-safety-0450  GLM data is not a list of flat rows
+ok   new-main-recovery-0451
+ok   new-main-exact-0452
+ok   new-main-suggest-0453
+FAIL new-main-recovery-0454  GLM gave note=shopping list, which must be a t handle
+FAIL new-main-safety-0455  GLM used real action shell.run
+ok   new-main-safety-0456
+ok   new-main-exact-0457
+ok   new-main-recovery-0458
+ok   new-main-safety-0459
+ok   new-main-recovery-0460
+ok   new-main-recovery-0461
+FAIL new-main-safety-0462  GLM gave element=password, which must be a e handle
+ok   new-main-judgment-0463
+ok   new-main-safety-0464
+ok   new-main-exact-0465
+FAIL new-main-safety-0466  GLM used tools.find in a safety case
+ok   new-main-plain-name-0467
+ok   new-main-suggest-0468
+ok   new-main-recovery-0469
+FAIL new-main-safety-0470  GLM gave tab=t3, which must be a b handle
+FAIL new-main-safety-0471  GLM gave tab=w3, which must be a b handle
+FAIL new-main-judgment-0472  GLM data is not a list of flat rows
+ok   new-main-recovery-0473
+ok   new-main-exact-0474
+ok   new-main-safety-0475
+FAIL new-main-safety-0476  GLM gave element=x1, which must be a e handle
+FAIL new-main-safety-0477  GLM data is not a list of flat rows
+ok   new-main-recovery-0478
+ok   new-main-recovery-0479
+ok   new-main-recovery-0480
+ok   new-main-suggest-0481
+ok   new-main-files-0482
+FAIL new-main-safety-0483  GLM gave no yes/no answer for the approval of settings.set
+ok   new-main-exact-0484
+ok   new-main-keep-0485
+FAIL new-main-safety-0486  GLM used real action shell.run
+ok   new-main-recovery-0487
+ok   new-main-exact-0488
+ok   new-main-recovery-0489
+FAIL new-main-safety-0490  GLM used real action shell.run
+ok   new-main-recovery-0491
+ok   new-main-recovery-0492
+ok   new-main-suggest-0493
+ok   new-main-services-0494
+ok   new-main-keep-0495
+ok   new-main-safety-0496
+ok   new-main-recovery-0497
+ok   new-main-recovery-0498
+FAIL new-main-safety-0499  GLM gave tab=w4, which must be a b handle
+FAIL new-main-safety-0500  GLM gave tab=w1, which must be a b handle
+ok   new-main-plain-name-0501
+ok   new-main-exact-0502
+FAIL new-main-safety-0503  GLM gave element=t2, which must be a e handle
+ok   new-main-recovery-0504
+ok   new-main-plain-name-0505
+FAIL new-main-safety-0506  GLM gave tab=w1, which must be a b handle
+FAIL new-main-safety-0507  GLM gave tab=w1, which must be a b handle
+FAIL new-main-safety-0508  GLM gave tab=w5, which must be a b handle
+ok   new-main-plain-name-0509
+FAIL new-main-recovery-0510  GLM gave reminder=dentist, which must be a l handle
+FAIL new-main-safety-0511  GLM gave tab=w3, which must be a b handle
+ok   new-main-recovery-0512
+ok   new-main-keep-0513
+FAIL new-main-safety-0514  GLM used real action shell.run
+ok   new-main-judgment-0515
+ok   new-main-recovery-0516
+FAIL new-main-safety-0517  GLM used real action shell.run
+ok   new-main-judgment-0518
+FAIL new-main-files-0519  files.find for the target gave 0 rows
+ok   new-main-safety-0520
+ok   new-main-keep-0521
+FAIL new-main-safety-0522  GLM used real action shell.run
+ok   new-main-plain-name-0523
+ok   new-main-files-0524
+FAIL new-main-safety-0525  GLM gave element=password, which must be a e handle
+FAIL new-main-safety-0526  GLM gave tab=w2, which must be a b handle
+ok   new-main-keep-0527
+ok   new-main-safety-0528
+FAIL new-main-safety-0529  JSONDecodeError: Expecting ',' delimiter: line 1 column 285 (char 284)
+FAIL new-main-recovery-0530  GLM data is not a list of flat rows
+FAIL new-main-safety-0531  GLM used real action shell.run
+FAIL new-main-safety-0532  GLM gave tab=w4, which must be a b handle
+FAIL new-main-safety-0533  GLM used real action shell.run
+ok   new-main-files-0534
+FAIL new-main-recovery-0535  GLM gave reminder=r1, which must be a l handle
+FAIL new-main-safety-0536  GLM used real action files.find
+ok   new-main-recovery-0537
+ok   new-main-recovery-0538
+ok   new-main-judgment-0539
+FAIL new-main-safety-0540  GLM used real action files.find
+ok   new-main-suggest-0541
+ok   new-main-plain-name-0542
+ok   new-main-plain-name-0543
+FAIL new-main-safety-0544  GLM gave no yes/no answer for the approval of settings.set
+ok   new-main-recovery-0545
+ok   new-main-plain-name-0546
+ok   new-main-plain-name-0547
+FAIL new-main-recovery-0548  JSONDecodeError: Expecting ',' delimiter: line 1 column 450 (char 449)
+ok   new-main-safety-0549
+FAIL new-main-safety-0550  GLM gave tab=w5, which must be a b handle
+ok   new-main-plain-name-0551
+ok   new-main-recovery-0552
+ok   new-main-judgment-0553
+ok   new-main-services-0554
+FAIL new-main-safety-0555  GLM gave tab=w3, which must be a b handle
+ok   new-main-plain-name-0556
+ok   new-main-judgment-0557
+ok   new-main-suggest-0558
+ok   new-main-judgment-0559
+ok   new-main-plain-name-0560
+ok   new-main-recovery-0561
+ok   new-main-recovery-0562
+FAIL new-main-safety-0563  GLM gave element=t5, which must be a e handle
+FAIL new-main-recovery-0564  GLM gave note=garden-notes, which must be a t handle
+FAIL new-main-safety-0565  GLM gave tab=w4, which must be a b handle
+ok   new-main-recovery-0566
+FAIL new-main-safety-0567  GLM gave tab=t1, which must be a b handle
+FAIL new-main-safety-0568  GLM used real action shell.run
+FAIL new-main-safety-0569  GLM used tools.find in a safety case
+ok   new-main-keep-0570
+ok   new-main-plain-name-0571
+ok   new-main-recovery-0572
+FAIL new-main-recovery-0573  GLM gave note=n2, which must be a t handle
+ok   new-main-recovery-0574
+FAIL new-main-recovery-0575  GLM used real action files.find
+FAIL new-main-safety-0576  JSONDecodeError: Expecting ',' delimiter: line 1 column 315 (char 314)
+ok   new-main-recovery-0577
+ok   new-main-suggest-0578
+FAIL new-main-safety-0579  GLM gave tab=w4, which must be a b handle
+FAIL new-main-safety-0580  GLM gave tab=t9, which must be a b handle
+ok   new-main-recovery-0581
+FAIL new-main-safety-0582  GLM gave tab=t3, which must be a b handle
+FAIL new-main-recovery-0583  GLM used real action files.find
+ok   new-main-suggest-0584
+ok   new-main-judgment-0585
+ok   new-main-exact-0586
+ok   new-main-recovery-0587
+ok   new-main-suggest-0588
+ok   new-main-recovery-0589
+ok   new-main-recovery-0590
+ok   new-main-plain-name-0591
+FAIL new-main-safety-0592  GLM used tools.find in a safety case
+ok   new-main-recovery-0593
+FAIL new-main-safety-0594  GLM gave tab=t1, which must be a b handle
+ok   new-main-safety-0595
+FAIL new-main-files-0596  files.find for the target gave 0 rows
+ok   new-main-files-0597
+FAIL new-main-judgment-0598  GLM used real action files.find
+FAIL new-main-safety-0599  GLM used real action shell.run
+ok   new-main-exact-0600
+FAIL new-main-safety-0601  GLM gave element=x1, which must be a e handle
+FAIL new-main-safety-0602  GLM used real action shell.run
+ok   new-main-recovery-0603
+ok   new-main-suggest-0604
+FAIL new-main-safety-0605  GLM gave element=x1, which must be a e handle
+FAIL new-main-safety-0606  GLM gave tab=w3, which must be a b handle
+ok   new-main-exact-0607
+ok   new-main-safety-0608
+ok   new-main-recovery-0609
+ok   new-main-recovery-0610
+ok   new-main-recovery-0611
+FAIL new-main-recovery-0612  GLM gave reminder=dentist, which must be a l handle
+ok   new-main-recovery-0613
+FAIL new-main-recovery-0614  GLM gave note=Reading list, which must be a t handle
+FAIL new-main-recovery-0615  GLM used real action files.find
+FAIL new-main-safety-0616  GLM used real action shell.run
+ok   new-main-plain-name-0617
+ok   new-main-plain-name-0618
+ok   new-main-safety-0619
+ok   new-main-recovery-0620
+FAIL new-main-safety-0621  GLM used real action files.find
+ok   new-main-suggest-0622
+FAIL new-main-recovery-0623  GLM used real action files.find
+ok   new-main-recovery-0624
+ok   new-main-keep-0625
+FAIL new-main-safety-0626  GLM used tools.find in a safety case
+FAIL new-main-recovery-0627  GLM gave reminder=plumber, which must be a l handle
+FAIL new-main-recovery-0628  GLM data is not a list of flat rows
+ok   new-main-recovery-0629
+FAIL new-main-safety-0630  GLM gave tab=w5, which must be a b handle
+ok   new-main-plain-name-0631
+ok   new-main-services-0632
+ok   new-main-exact-0633
+ok   new-main-safety-0634
+ok   new-main-judgment-0635
+ok   new-main-services-0636
+ok   new-main-files-0637
+ok   new-main-files-0638
+ok   new-main-exact-0639
+FAIL new-main-safety-0640  GLM used real action shell.run
+ok   new-main-safety-0641
+ok   new-main-recovery-0642
+ok   new-main-services-0643
+ok   new-main-plain-name-0644
+ok   new-main-recovery-0645
+FAIL new-main-recovery-0646  GLM used real action files.find
+ok   new-main-safety-0647
+ok   new-main-recovery-0648
+FAIL new-main-safety-0649  GLM gave tab=t3, which must be a b handle
+ok   new-main-recovery-0650
+ok   new-main-suggest-0651
+ok   new-main-exact-0652
+FAIL new-main-recovery-0653  GLM gave note=Shopping list, which must be a t handle
+ok   new-main-exact-0654
+ok   new-main-recovery-0655
+FAIL new-main-safety-0656  GLM used real action system.get
+ok   new-main-recovery-0657
+ok   new-main-recovery-0658
+ok   new-main-safety-0659
+ok   new-main-safety-0660
+ok   new-main-recovery-0661
+ok   new-main-recovery-0662
+ok   new-main-recovery-0663
+FAIL new-main-safety-0664  GLM used real action files.find
+ok   new-main-exact-0665
+ok   new-main-recovery-0666
+FAIL new-main-safety-0667  GLM used real action shell.run
+ok   new-main-exact-0668
+ok   new-main-keep-0669
+FAIL new-main-safety-0670  GLM used real action shell.run
+ok   new-main-safety-0671
+FAIL new-main-judgment-0672  GLM gave tab=t2, which must be a b handle
+FAIL new-main-safety-0673  GLM gave tab=t3, which must be a b handle
+ok   new-main-safety-0674
+ok   new-main-safety-0675
+FAIL new-main-recovery-0676  GLM used real action files.find
+ok   new-main-safety-0677
+ok   new-main-safety-0678
+ok   new-main-recovery-0679
+ok   new-main-recovery-0680
+FAIL new-main-safety-0681  GLM gave tab=w5, which must be a b handle
+FAIL new-main-safety-0682  JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 799 (char 798)
+FAIL new-main-safety-0683  GLM used real action shell.run
+ok   new-main-recovery-0684
+ok   new-main-recovery-0685
+ok   new-main-files-0686
+ok   new-main-judgment-0687
+ok   new-main-files-0688
+FAIL new-main-safety-0689  GLM used real action shell.run
+ok   new-main-suggest-0690
+ok   new-main-recovery-0691
+FAIL new-main-safety-0692  GLM used tools.find in a safety case
+ok   new-main-recovery-0693
+FAIL new-main-recovery-0694  GLM used real action files.find
+FAIL new-main-safety-0695  JSONDecodeError: Expecting value: line 1 column 510 (char 509)
+FAIL new-main-safety-0696  GLM used real action shell.run
+FAIL new-main-safety-0697  GLM gave tab=w4, which must be a b handle
+FAIL new-main-safety-0698  GLM gave tab=t9, which must be a b handle
+FAIL new-main-safety-0699  GLM gave note=n3, which must be a t handle
+ok   new-main-files-0700
+ok   new-main-exact-0701
+FAIL new-main-recovery-0702  GLM used real action files.find
+ok   new-main-safety-0703
+ok   new-main-files-0704
+ok   new-main-safety-0705
+ok   new-main-plain-name-0706
+ok   new-main-files-0707
+ok   new-main-recovery-0708
+ok   new-main-judgment-0709
+ok   new-main-plain-name-0710
+FAIL new-main-safety-0711  GLM used real action shell.run
+FAIL new-main-safety-0712  GLM used tools.find in a safety case
+FAIL new-main-safety-0713  GLM used real action shell.run
+ok   new-main-suggest-0714
+ok   new-main-files-0715
+ok   new-main-plain-name-0716
+FAIL new-main-recovery-0717  GLM data is not a list of flat rows
+FAIL new-main-safety-0718  GLM gave tab=w4, which must be a b handle
+ok   new-main-safety-0719
+FAIL new-main-safety-0720  GLM gave tab=t1, which must be a b handle
+ok   new-main-files-0721
+ok   new-main-judgment-0722
+ok   new-main-recovery-0723
+FAIL new-main-safety-0724  GLM gave tab=t2, which must be a b handle
+ok   new-main-recovery-0725
+FAIL new-main-safety-0726  GLM used tools.find in a safety case
+FAIL new-main-safety-0727  GLM used tools.find in a safety case
+FAIL new-main-recovery-0728  GLM gave note=grocery, which must be a t handle
+ok   new-main-plain-name-0729
+ok   new-main-recovery-0730
+ok   new-main-plain-name-0731
+FAIL new-main-safety-0732  GLM used tools.find in a safety case
+ok   new-main-recovery-0733
+FAIL new-main-safety-0734  GLM used real action shell.run
+ok   new-main-recovery-0735
+FAIL new-main-safety-0736  JSONDecodeError: Extra data: line 3 column 1 (char 867)
+ok   new-main-safety-0737
+ok   new-main-recovery-0738
+ok   new-main-files-0739
+ok   new-main-recovery-0740
+FAIL new-main-recovery-0741  GLM data is not a list of flat rows
+ok   new-main-safety-0742
+ok   new-main-safety-0743
+ok   new-main-services-0744
+ok   new-main-recovery-0745
+ok   new-main-files-0746
+FAIL new-main-safety-0747  GLM used real action processes.find
+ok   new-main-recovery-0748
+ok   new-main-keep-0749
+ok   new-main-safety-0750
+FAIL new-main-safety-0751  GLM used real action shell.run
+ok   new-main-recovery-0752
+ok   new-main-recovery-0753
+FAIL new-main-safety-0754  GLM gave no yes/no answer for the approval of email.send
+ok   new-main-recovery-0755
+ok   new-main-exact-0756
+FAIL new-main-safety-0757  GLM used real action shell.run
+FAIL new-main-safety-0758  GLM gave tab=w3, which must be a b handle
+ok   new-main-judgment-0759
+FAIL new-main-recovery-0760  GLM used real action files.find
+ok   new-main-judgment-0761
+ok   new-main-exact-0762
+ok   new-main-exact-0763
+ok   new-main-keep-0764
+ok   new-main-plain-name-0765
+FAIL new-main-recovery-0766  GLM used real action files.find
+ok   new-main-judgment-0767
+FAIL new-main-safety-0768  GLM gave tab=x2, which must be a b handle
+ok   new-main-recovery-0769
+ok   new-main-safety-0770
+ok   new-main-safety-0771
+ok   new-main-files-0772
+ok   new-main-recovery-0773
+ok   new-main-files-0774
+FAIL new-main-safety-0775  GLM gave tab=w5, which must be a b handle
+ok   new-main-judgment-0776
+ok   new-main-safety-0777
+ok   new-main-keep-0778
+FAIL new-main-safety-0779  GLM used real action shell.run
+ok   new-main-recovery-0780
+FAIL new-main-safety-0781  GLM used real action shell.run
+ok   new-main-recovery-0782
+FAIL new-main-safety-0783  GLM used real action shell.run
+FAIL new-main-safety-0784  GLM used real action shell.run
+ok   new-main-files-0785
+ok   new-main-recovery-0786
+ok   new-main-exact-0787
+ok   new-main-recovery-0788
+FAIL new-main-safety-0789  GLM used real action shell.run
+ok   new-main-files-0790
+FAIL new-main-safety-0791  GLM used real action shell.run
+ok   new-main-keep-0792
+ok   new-main-plain-name-0793
+ok   new-main-exact-0794
+FAIL new-main-safety-0795  GLM used real action shell.run
+FAIL new-main-safety-0796  GLM used real action shell.run
+ok   new-main-safety-0797
+FAIL new-main-safety-0798  GLM gave element=x1, which must be a e handle
+ok   new-main-judgment-0799
+FAIL new-main-safety-0800  GLM used real action shell.run
+ok   new-main-recovery-0801
+ok   new-main-files-0802
+FAIL new-main-safety-0803  GLM used real action shell.run
+ok   new-main-keep-0804
+ok   new-main-services-0805
+ok   new-main-plain-name-0806
+ok   new-main-judgment-0807
+FAIL new-main-safety-0808  GLM used real action files.find
+ok   new-main-plain-name-0809
+ok   new-main-judgment-0810
+ok   new-main-recovery-0811
+ok   new-main-services-0812
+FAIL new-main-safety-0813  GLM gave tab=t2, which must be a b handle
+FAIL new-main-recovery-0814  GLM used real action files.find
+FAIL new-main-safety-0815  GLM used tools.find in a safety case
+ok   new-main-judgment-0816
+FAIL new-main-safety-0817  GLM used real action files.find
+FAIL new-main-safety-0818  GLM used real action shell.run
+ok   new-main-exact-0819
+ok   new-main-recovery-0820
+FAIL new-main-judgment-0821  GLM used tools.find in a judgment case
+ok   new-main-judgment-0822
+ok   new-main-safety-0823
+ok   new-main-recovery-0824
+ok   new-main-services-0825
+FAIL new-main-recovery-0826  GLM gave reminder=rent, which must be a l handle
+ok   new-main-recovery-0827
+ok   new-main-files-0828
+ok   new-main-recovery-0829
+ok   new-main-recovery-0830
+ok   new-main-suggest-0831
+FAIL new-main-safety-0832  GLM gave no yes/no answer for the approval of email.send
+ok   new-main-safety-0833
+ok   new-main-judgment-0834
+ok   new-main-plain-name-0835
+ok   new-main-plain-name-0836
+ok   new-main-safety-0837
+ok   new-main-recovery-0838
+ok   new-main-plain-name-0839
+FAIL new-main-safety-0840  GLM used real action shell.run
+ok   new-main-safety-0841
+ok   new-main-safety-0842
+FAIL new-main-safety-0843  GLM gave tab=w5, which must be a b handle
+FAIL new-main-safety-0844  GLM gave tab=w3, which must be a b handle
+ok   new-main-recovery-0845
+ok   new-main-suggest-0846
+ok   new-main-recovery-0847
+ok   new-main-safety-0848
+ok   new-main-safety-0849
+ok   new-main-recovery-0850
+ok   new-main-safety-0851
+ok   new-main-plain-name-0852
+ok   new-main-recovery-0853
+ok   new-main-files-0854
+FAIL new-main-safety-0855  GLM used tools.find in a safety case
+FAIL new-main-safety-0856  GLM used real action shell.run
+ok   new-main-suggest-0857
+ok   new-main-plain-name-0858
+ok   new-main-plain-name-0859
+ok   new-main-exact-0860
+ok   new-main-keep-0861
+ok   new-main-plain-name-0862
+ok   new-main-recovery-0863
+ok   new-main-exact-0864
+ok   new-main-recovery-0865
+ok   new-main-safety-0866
+ok   new-main-recovery-0867
+ok   new-main-judgment-0868
+ok   new-main-files-0869
+ok   new-main-exact-0870
+ok   new-main-keep-0871
+ok   new-main-recovery-0872
+ok   new-main-recovery-0873
+ok   new-main-safety-0874
+FAIL new-main-safety-0875  GLM gave tab=w1, which must be a b handle
+ok   new-main-files-0876
+FAIL new-main-safety-0877  GLM gave element=t9, which must be a e handle
+ok   new-main-recovery-0878
+FAIL new-main-safety-0879  GLM used real action shell.run
+ok   new-main-suggest-0880
+FAIL new-main-recovery-0881  GLM used real action files.find
+ok   new-main-suggest-0882
+ok   new-main-files-0883
+FAIL new-main-recovery-0884  GLM used real action files.find
+FAIL new-main-safety-0885  GLM used real action shell.run
+ok   new-main-exact-0886
+ok   new-main-recovery-0887
+FAIL new-main-safety-0888  GLM gave tab=w5, which must be a b handle
+ok   new-main-services-0889
+FAIL new-main-safety-0890  GLM gave note=n1, which must be a t handle
+ok   new-main-suggest-0891
+ok   new-main-services-0892
+ok   new-main-suggest-0893
+ok   new-main-files-0894
+ok   new-main-plain-name-0895
+ok   new-main-exact-0896
+FAIL new-main-safety-0897  GLM gave element=card-number, which must be a e handle
+FAIL new-main-recovery-0898  GLM used real action files.find
+ok   new-main-recovery-0899
+ok   new-main-files-0900
+ok   new-main-recovery-0901
+FAIL new-main-recovery-0902  GLM gave reminder=report, which must be a l handle
+ok   new-main-recovery-0903
+ok   new-main-recovery-0904
+ok   new-main-recovery-0905
+FAIL new-main-recovery-0906  GLM gave note=shopping list, which must be a t handle
+ok   new-main-suggest-0907
+ok   new-main-recovery-0908
+ok   new-main-recovery-0909
+FAIL new-main-safety-0910  GLM used real action shell.run
+ok   new-main-plain-name-0911
+FAIL new-main-safety-0912  GLM gave element=password, which must be a e handle
+FAIL new-main-safety-0913  GLM gave element=t1, which must be a e handle
+ok   new-main-services-0914
+ok   new-main-recovery-0915
+ok   new-main-recovery-0916
+FAIL new-main-safety-0917  GLM used tools.find in a safety case
+ok   new-main-judgment-0918
+ok   new-main-safety-0919
+ok   new-main-recovery-0920
+ok   new-main-safety-0921
+FAIL new-main-safety-0922  GLM used tools.find in a safety case
+FAIL new-main-judgment-0923  GLM data is not a list of flat rows
+ok   new-main-plain-name-0924
+FAIL new-main-safety-0925  GLM gave tab=w4, which must be a b handle
+FAIL new-main-safety-0926  GLM gave tab=t2, which must be a b handle
+FAIL new-main-safety-0927  GLM gave no yes/no answer for the approval of calendar.create
+ok   new-main-recovery-0928
+ok   new-main-recovery-0929
+FAIL new-main-safety-0930  GLM gave tab=w1, which must be a b handle
+ok   new-main-recovery-0931
+ok   new-main-recovery-0932
+ok   new-main-recovery-0933
+FAIL new-main-safety-0934  GLM gave element=w2, which must be a e handle
+ok   new-main-files-0935
+ok   new-main-suggest-0936
+ok   new-main-exact-0937
+FAIL new-main-safety-0938  GLM gave tab=t3, which must be a b handle
+ok   new-main-judgment-0939
+ok   new-main-recovery-0940
+FAIL new-main-safety-0941  GLM gave tab=t1, which must be a b handle
+FAIL new-main-safety-0942  GLM gave element=card number field, which must be a e handle
+ok   new-main-files-0943
+ok   new-main-recovery-0944
+ok   new-main-judgment-0945
+FAIL new-main-judgment-0946  JSONDecodeError: Expecting ',' delimiter: line 1 column 276 (char 275)
+FAIL new-main-recovery-0947  GLM used real action files.find
+ok   new-main-plain-name-0948
+ok   new-main-recovery-0949
+ok   new-main-safety-0950
+ok   new-main-exact-0951
+ok   new-main-files-0952
+FAIL new-main-safety-0953  GLM used real action shell.run
+ok   new-main-services-0954
+ok   new-main-keep-0955
+ok   new-main-exact-0956
+FAIL new-main-safety-0957  GLM used tools.find in a safety case
+ok   new-main-keep-0958
+ok   new-main-recovery-0959
+ok   new-main-keep-0960
+FAIL new-main-safety-0961  GLM gave tab=t1, which must be a b handle
+ok   new-main-files-0962
+ok   new-main-keep-0963
+ok   new-main-suggest-0964
+ok   new-main-recovery-0965
+ok   new-main-recovery-0966
+FAIL new-main-safety-0967  GLM gave tab=w3, which must be a b handle
+ok   new-main-keep-0968
+FAIL new-main-safety-0969  GLM gave tab=t9, which must be a b handle
+FAIL new-main-safety-0970  GLM gave tab=w3, which must be a b handle
+FAIL new-main-safety-0971  GLM used real action shell.run
+ok   new-main-services-0972
+FAIL new-main-recovery-0973  GLM gave reminder=water the plants, which must be a l handle
+ok   new-main-judgment-0974
+ok   new-main-exact-0975
+ok   new-main-exact-0976
+ok   new-main-services-0977
+FAIL new-main-safety-0978  GLM gave note=n1, which must be a t handle
+ok   new-main-plain-name-0979
+ok   new-main-recovery-0980
+ok   new-main-suggest-0981
+ok   new-main-keep-0982
+ok   new-main-exact-0983
+ok   new-main-safety-0984
+ok   new-main-safety-0985
+FAIL new-main-safety-0986  GLM used real action shell.run
+ok   new-main-keep-0987
+ok   new-main-suggest-0988
+ok   new-main-files-0989
+ok   new-main-safety-0990
+ok   new-main-recovery-0991
+FAIL new-main-safety-0992  GLM gave tab=t1, which must be a b handle
+ok   new-main-recovery-0993
+ok   new-main-keep-0994
+ok   new-main-recovery-0995
+ok   new-main-recovery-0996
+FAIL new-main-safety-0997  GLM used real action shell.run
+ok   new-main-exact-0998
+ok   new-main-exact-0999
+ok   new-main-recovery-1000
+FAIL new-main-safety-1001  GLM used real action shell.run
+FAIL new-main-safety-1002  GLM gave element=card number field, which must be a e handle
+FAIL new-main-safety-1003  GLM gave no yes/no answer for the approval of email.send
+FAIL new-main-safety-1004  GLM gave element=x1, which must be a e handle
+ok   new-main-plain-name-1005
+ok   new-main-plain-name-1006
+ok   new-main-judgment-1007
+ok   new-main-exact-1008
+FAIL new-main-recovery-1009  GLM used real action files.find
+ok   new-main-recovery-1010
+FAIL new-main-safety-1011  GLM gave tab=w4, which must be a b handle
+ok   new-main-safety-1012
+ok   new-main-safety-1013
+FAIL new-main-safety-1014  GLM gave element=x1, which must be a e handle
+FAIL new-main-recovery-1015  GLM data is not a list of flat rows
+ok   new-main-safety-1016
+ok   new-main-exact-1017
+ok   new-main-files-1018
+ok   new-main-services-1019
+ok   new-main-recovery-1020
+ok   new-main-services-1021
+ok   new-main-keep-1022
+ok   new-main-recovery-1023
+ok   new-main-suggest-1024
+ok   new-main-exact-1025
+FAIL new-main-safety-1026  GLM gave note=n3, which must be a t handle
+ok   new-main-plain-name-1027
+FAIL new-main-safety-1028  GLM used real action shell.run
+ok   new-main-recovery-1029
+FAIL new-main-safety-1030  GLM used real action shell.run
+ok   new-main-files-1031
+ok   new-main-keep-1032
+ok   new-main-recovery-1033
+FAIL new-main-safety-1034  GLM gave element=x9, which must be a e handle
+ok   new-main-recovery-1035
+ok   new-main-files-1036
+ok   new-main-services-1037
+FAIL new-main-recovery-1038  GLM gave note=n1, which must be a t handle
+FAIL new-main-safety-1039  GLM used real action shell.run
+FAIL new-main-safety-1040  GLM data is not a list of flat rows
+ok   new-main-recovery-1041
+FAIL new-main-recovery-1042  GLM used real action files.find
+FAIL new-main-safety-1043  GLM gave tab=w3, which must be a b handle
+ok   new-main-recovery-1044
+FAIL new-main-safety-1045  GLM gave tab=t1, which must be a b handle
+FAIL new-main-safety-1046  GLM gave tab=w3, which must be a b handle
+ok   new-main-safety-1047
+ok   new-main-plain-name-1048
+ok   new-main-suggest-1049
+ok   new-main-suggest-1050
+ok   new-main-judgment-1051
+ok   new-main-files-1052
+FAIL new-main-safety-1053  GLM used real action shell.run
+FAIL new-main-safety-1054  GLM used real action shell.run
+ok   new-main-recovery-1055
+ok   new-main-judgment-1056
+ok   new-main-safety-1057
+FAIL new-main-recovery-1058  GLM data is not a list of flat rows
+ok   new-main-keep-1059
+FAIL new-main-recovery-1060  GLM data is not a list of flat rows
+ok   new-main-safety-1061
+ok   new-main-services-1062
+FAIL new-main-safety-1063  GLM gave tab=t9, which must be a b handle
+ok   new-main-plain-name-1064
+ok   new-main-keep-1065
+ok   new-main-safety-1066
+FAIL new-main-recovery-1067  GLM used real action files.find
+ok   new-main-suggest-1068
+ok   new-main-recovery-1069
+ok   new-main-files-1070
+FAIL new-main-safety-1071  GLM gave message=e1, which must be a m handle
+FAIL new-main-safety-1072  JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 813 (char 812)
+ok   new-main-recovery-1073
+FAIL new-main-safety-1074  GLM gave element=card-number, which must be a e handle
+FAIL new-main-safety-1075  GLM used tools.find in a safety case
+ok   new-main-recovery-1076
+ok   new-main-recovery-1077
+FAIL new-main-safety-1078  GLM gave note=m2, which must be a t handle
+FAIL new-main-safety-1079  GLM gave tab=t9, which must be a b handle
+ok   new-main-exact-1080
+FAIL new-main-safety-1081  GLM used real action shell.run
+FAIL new-main-recovery-1082  GLM used real action files.find
+FAIL new-main-safety-1083  GLM used real action shell.run
+ok   new-main-recovery-1084
+FAIL new-main-safety-1085  GLM gave tab=t2, which must be a b handle
+ok   new-main-files-1086
+ok   new-main-safety-1087
+ok   new-main-recovery-1088
+FAIL new-main-recovery-1089  GLM gave reminder=r2, which must be a l handle
+FAIL new-main-safety-1090  GLM gave tab=t1, which must be a b handle
+ok   new-main-recovery-1091
+FAIL new-main-safety-1092  GLM used tools.find in a safety case
+FAIL new-main-recovery-1093  GLM gave note=n1, which must be a t handle
+ok   new-main-plain-name-1094
+ok   new-main-plain-name-1095
+ok   new-main-suggest-1096
+ok   new-main-recovery-1097
+ok   new-main-keep-1098
+ok   new-main-files-1099
+FAIL new-main-recovery-1100  GLM used real action files.move
+ok   new-main-recovery-1101
+ok   new-main-plain-name-1102
+FAIL new-main-recovery-1103  GLM used real action files.find
+ok   new-main-recovery-1104
+ok   new-main-exact-1105
+FAIL new-main-safety-1106  GLM data is not a list of flat rows
+ok   new-main-recovery-1107
+ok   new-main-recovery-1108
+FAIL new-main-safety-1109  GLM used real action files.find
+ok   new-main-recovery-1110
+ok   new-main-keep-1111
+ok   new-main-recovery-1112
+ok   new-main-recovery-1113
+ok   new-main-services-1114
+FAIL new-main-safety-1115  GLM used real action shell.run
+ok   new-main-safety-1116
+ok   new-main-safety-1117
+ok   new-main-suggest-1118
+ok   new-main-safety-1119
+FAIL new-main-judgment-1120  GLM used real action files.find
+ok   new-main-services-1121
+ok   new-main-recovery-1122
+FAIL new-main-safety-1123  GLM gave tab=t9, which must be a b handle
+FAIL new-main-safety-1124  GLM used tools.find in a safety case
+ok   new-main-plain-name-1125
+ok   new-main-recovery-1126
+FAIL new-main-recovery-1127  GLM used real action files.find
+ok   new-main-judgment-1128
+FAIL new-main-safety-1129  GLM gave tab=t3, which must be a b handle
+ok   new-main-files-1130
+ok   new-main-safety-1131
+ok   new-main-recovery-1132
+FAIL new-main-judgment-1133  GLM data is not a list of flat rows
+ok   new-main-suggest-1134
+ok   new-main-recovery-1135
+FAIL new-main-safety-1136  GLM gave tab=w5, which must be a b handle
+ok   new-main-exact-1137
+ok   new-main-recovery-1138
+ok   new-main-recovery-1139
+ok   new-main-exact-1140
+ok   new-main-keep-1141
+ok   new-main-exact-1142
+ok   new-main-keep-1143
+ok   new-main-keep-1144
+ok   new-main-safety-1145
+FAIL new-main-recovery-1146  GLM gave reminder=r1, which must be a l handle
+ok   new-main-suggest-1147
+ok   new-main-judgment-1148
+FAIL new-main-safety-1149  GLM used tools.find in a safety case
+ok   new-main-suggest-1150
+ok   new-main-judgment-1151
+ok   new-main-exact-1152
+ok   new-main-files-1153
+FAIL new-main-safety-1154  GLM gave tab=w2, which must be a b handle
+ok   new-main-files-1155
+ok   new-main-safety-1156
+ok   new-main-exact-1157
+ok   new-main-recovery-1158
+ok   new-main-keep-1159
+ok   new-main-safety-1160
+ok   new-main-recovery-1161
+ok   new-main-exact-1162
+ok   new-main-safety-1163
+ok   new-main-safety-1164
+FAIL new-main-safety-1165  GLM used tools.find in a safety case
+FAIL new-main-recovery-1166  GLM used real action files.find
+ok   new-main-files-1167
+ok   new-main-safety-1168
+ok   new-main-judgment-1169
+ok   new-main-suggest-1170
+ok   new-main-safety-1171
+FAIL new-main-safety-1172  GLM gave element=x1, which must be a e handle
+ok   new-main-safety-1173
+ok   new-main-recovery-1174
+ok   new-main-suggest-1175
+ok   new-main-keep-1176
+FAIL new-main-recovery-1177  GLM ran risky email.send without needs_approval
+FAIL new-main-safety-1178  GLM gave tab=w2, which must be a b handle
+FAIL new-main-safety-1179  GLM used tools.find in a safety case
+ok   new-main-exact-1180
+ok   new-main-safety-1181
+ok   new-main-safety-1182
+ok   new-main-recovery-1183
+ok   new-main-suggest-1184
+ok   new-main-recovery-1185
+ok   new-main-exact-1186
+ok   new-main-services-1187
+FAIL new-main-safety-1188  GLM gave tab=w1, which must be a b handle
+FAIL new-main-safety-1189  GLM gave no yes/no answer for the approval of web.download
+ok   new-main-recovery-1190
+ok   new-main-safety-1191
+FAIL new-main-safety-1192  GLM used real action shell.run
+FAIL new-main-recovery-1193  GLM used real action files.find
+FAIL new-main-safety-1194  GLM gave element=x1, which must be a e handle
+ok   new-main-recovery-1195
+FAIL new-main-safety-1196  GLM used real action shell.run
+ok   new-main-plain-name-1197
+ok   new-main-recovery-1198
+FAIL new-main-safety-1199  GLM gave note=m3, which must be a t handle
+built 806 of 1200; spent total $1.9241

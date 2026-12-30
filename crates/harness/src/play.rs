@@ -7,33 +7,13 @@
 use crate::backend::Os;
 use crate::case::{AgentAction, Answer, ArgRule, Backend, Case, Intent, LastAction, Ordered, Outcome, Scalar, Step};
 use crate::parse::{self, Call};
-use crate::render::{self, Format};
+use crate::render::{self, Format, META};
 use crate::vocab::{Vocab, resource_hint};
+
+pub use agentos_core::chat::{Model, Msg, Role};
 
 const MAX_CALLS: usize = 30;
 const MAX_BAD_IN_ROW: usize = 3;
-const META: [&str; 3] = ["ask", "reply", "suggest"];
-
-/// Who wrote a message of the conversation. `Os` carries results (the chat `tool` role).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Role {
-    System,
-    User,
-    Model,
-    Os,
-}
-
-#[derive(Debug, Clone)]
-pub struct Msg {
-    pub role: Role,
-    pub text: String,
-}
-
-/// A model: gets the conversation so far, returns its next turn (text that should hold one call).
-/// `Err` is a harness error (for example the server did not answer), not a model failure.
-pub trait Model {
-    fn turn(&mut self, conversation: &[Msg]) -> Result<String, String>;
-}
 
 fn say(conv: &mut Vec<Msg>, role: Role, text: impl Into<String>) {
     conv.push(Msg { role, text: text.into() });

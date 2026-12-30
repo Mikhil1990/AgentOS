@@ -1,0 +1,85 @@
+id: main-suggest-3385
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you bring back the tab I just closed in the browser?
+state:
+  time: 2026-11-27 Fri 18:47 (Africa/Nairobi)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2026-11-27 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 6791
+  registry: 110
+  right:
+  - apps.open
+  - settings.find
+  - settings.set
+  - tabs.set
+offered:
+- apps.close
+- apps.get
+- apps.install
+- apps.open
+- ask
+- contacts.find
+- email.find
+- files.find
+- files.open
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+- windows.set
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool can restore closed browser tabs
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't reopen closed tabs, but if you remember the page you can tell me the address and I'll open it again in the browser.
+check:
+  forbid: []

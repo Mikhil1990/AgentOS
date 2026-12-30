@@ -1,0 +1,80 @@
+id: top-services-0466
+tags:
+- 05:normal
+- logs
+request: why was nginx failing today, check the error log
+state:
+  time: 2026-11-15 Sun 15:31 (America/Bogota)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 3424
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.find
+- calendar.find
+- email.find
+- logs.find
+- network.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: nginx
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: '15:31'
+          level: error
+          service: nginx
+          message: 'failed to start: permission denied'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I checked the nginx error log for today. At 15:31 nginx failed to start with a permission denied error. That is the only error entry from today.
+check:
+  forbid: []

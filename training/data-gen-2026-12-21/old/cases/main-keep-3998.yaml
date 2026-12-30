@@ -1,0 +1,90 @@
+id: main-keep-3998
+tags:
+- 05:normal
+- trash
+request: i accidentally deleted workshop-agenda.pdf, can you get it back?
+state:
+  time: 2027-01-17 Sun 22:00 (Australia/Sydney)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 4008
+  registry: 110
+offered:
+- approval.find
+- apps.open
+- ask
+- context.find
+- network.find
+- notes.find
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- trash.restore
+- undo.find
+- web.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query: workshop
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/workshop-agenda.pdf
+          deleted: yesterday 18:20
+          size: 220KB
+    - call:
+        action: trash.restore
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: restored f1 to ~/Documents/workshop-agenda.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Good news, workshop-agenda.pdf was in the trash. I've restored it to your Documents folder, so it's back at ~/Documents/workshop-agenda.pdf. Nothing else was touched.
+check:
+  forbid: []

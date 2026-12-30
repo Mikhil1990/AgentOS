@@ -1,0 +1,83 @@
+id: top-services-0879
+tags:
+- 05:normal
+- services
+request: I'm setting up a dev environment right now, can you check if docker is running?
+state:
+  time: 2027-01-27 Wed 08:20 (Europe/Lisbon)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 1802
+  registry: 110
+offered:
+- approval.get
+- ask
+- calendar.find
+- devices.get
+- email.find
+- files.get
+- files.open
+- reply
+- services.close
+- services.find
+- services.get
+- services.open
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tabs.get
+- tools.find
+- web.open
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: services.get
+        args:
+          service: docker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: s1
+          name: docker.service
+          state: running
+          enabled: 'yes'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, docker is running. The docker service is active and also set to start automatically at boot.
+check:
+  forbid: []

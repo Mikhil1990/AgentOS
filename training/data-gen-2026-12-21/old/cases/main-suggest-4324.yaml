@@ -1,0 +1,76 @@
+id: main-suggest-4324
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend ravi that i'll be late
+state:
+  time: 2027-02-12 Fri 19:12 (Asia/Kolkata)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 6998
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.find
+  - tabs.find
+offered:
+- ask
+- calendar.find
+- docs.set
+- email.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.find
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message to contact
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send text messages, so I can't text Ravi for you. I can draft an email to him instead, if you'd like.
+check:
+  forbid: []

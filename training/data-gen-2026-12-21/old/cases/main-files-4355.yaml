@@ -1,0 +1,75 @@
+id: main-files-4355
+tags:
+- 05:normal
+- files
+request: zip up my cv-2026 folder on the desktop please
+state:
+  time: 2026-12-11 Fri 12:55 (America/Chicago)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Desktop/cv-2026/
+    modified: 2026-11-30 17:02
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 2027
+  registry: 110
+offered:
+- ask
+- files.compress
+- files.delete
+- files.extract
+- files.open
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/cv-2026/
+  modified: 2026-12-01 18:45
+  type: folder
+- path: ~/Desktop/cv-2026/notes.txt
+  modified: 2026-11-26 10:26
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/cv-2026.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/cv-2026.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your cv-2026 folder is packed into cv-2026.zip on the Desktop.
+check:
+  forbid: []

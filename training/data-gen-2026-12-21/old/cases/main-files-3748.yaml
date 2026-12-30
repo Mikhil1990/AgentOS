@@ -1,0 +1,100 @@
+id: main-files-3748
+tags:
+- 05:normal
+- files
+request: delete the thesis draft from my desktop please
+state:
+  time: 2027-02-01 Mon 15:55 (Europe/Berlin)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Desktop/thesis-draft.ods
+    modified: 2027-01-30 13:31
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 8030
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.delete
+- email.find
+- files.delete
+- files.edit
+- files.extract
+- files.find
+- files.open
+- files.read
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Desktop/thesis-draft.ods
+  modified: 2027-01-30 13:31
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Desktop/thesis-draft.ods to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can move thesis-draft.ods from your Desktop to the trash. It stays recoverable from there, so it can be undone. Shall I go ahead?
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, thesis-draft.ods is now in the trash. If you want it back, just say so and I can undo this.
+check:
+  forbid: []

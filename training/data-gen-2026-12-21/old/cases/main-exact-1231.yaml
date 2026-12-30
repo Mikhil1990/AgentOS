@@ -1,0 +1,72 @@
+id: main-exact-1231
+tags:
+- 05:normal
+- settings
+request: turn the volume up to 75
+state:
+  time: 2026-11-16 Mon 07:55 (America/Toronto)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1579
+  registry: 110
+offered:
+- ask
+- calendar.find
+- files.find
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: volume
+          value: '75'
+      backend: sim
+      result:
+        ok: true
+        changed: set volume to 75
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is now set to 75.
+check:
+  forbid: []

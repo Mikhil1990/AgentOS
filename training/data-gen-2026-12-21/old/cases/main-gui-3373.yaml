@@ -1,0 +1,87 @@
+id: main-gui-3373
+tags:
+- 05:normal
+- gui
+request: save my inkscape drawing with ctrl+s
+state:
+  time: 2027-02-14 Sun 14:47 (America/Chicago)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Inkscape
+    title: logo.svg
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: logo.svg
+retriever:
+  run: normal
+  seed: 2698
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.find
+- gui.click
+- gui.key
+- gui.type
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: gui.key
+        args:
+          keys: ctrl+s
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.key
+        approval: p1
+        ok: true
+        changed: sent ctrl+s to w1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can send the ctrl+s key combination to your Inkscape window with logo.svg open, so your drawing gets saved. It waits for your OK before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, ctrl+s was sent to Inkscape and your logo.svg should be saved now.
+check:
+  forbid: []

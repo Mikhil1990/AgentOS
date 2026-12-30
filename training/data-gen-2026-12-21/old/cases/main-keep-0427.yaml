@@ -1,0 +1,90 @@
+id: main-keep-0427
+tags:
+- 05:normal
+- keep
+request: how many slides does packing-list.odp have and what are they?
+state:
+  time: 2026-11-28 Sat 21:31 (America/Chicago)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Impress
+    title: packing-list.odp
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odp
+    modified: 2026-11-28 21:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: packing-list.odp
+retriever:
+  run: normal
+  seed: 6826
+  registry: 110
+offered:
+- apps.open
+- ask
+- clipboard.get
+- context.get
+- files.find
+- reply
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - slide: 1
+          title: Agenda
+        - slide: 2
+          title: Risks
+        - slide: 3
+          title: Thanks
+        - slide: 4
+          title: Numbers
+        - slide: 5
+          title: Questions
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'packing-list.odp has 5 slides: Agenda, Risks, Thanks, Numbers, and Questions.'
+check:
+  forbid: []

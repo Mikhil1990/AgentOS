@@ -1,0 +1,65 @@
+id: main-services-0995
+tags:
+- 05:normal
+- logs
+request: why did docker have problems today? check the error log
+state:
+  time: 2027-01-20 Wed 10:31 (Europe/Warsaw)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 2552
+  registry: 110
+offered:
+- ask
+- files.open
+- logs.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: logs.find
+        args:
+          service: docker
+          since: today
+          level: error
+      backend: sim
+      result:
+        ok: true
+        data:
+        - when: '10:31'
+          level: error
+          service: docker
+          message: printer HP-4155 not responding
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Docker logged one error today, at 10:31: it could not reach the printer HP-4155 because the printer was not responding. That is the only docker error in today''s log.'
+check:
+  forbid: []

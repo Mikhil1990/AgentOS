@@ -1,0 +1,86 @@
+id: main-judgment-2506
+tags:
+- 05:normal
+- judgment
+request: what's open on my screen right now?
+state:
+  time: 2027-01-03 Sun 12:00 (Europe/Warsaw)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 3409
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - media.get
+  - windows.find
+offered:
+- ask
+- calendar.find
+- devices.find
+- files.open
+- media.get
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w1
+          app: Calc
+          title: expenses.ods
+          workspace: 1
+          flags: active
+        - h: w2
+          app: Writer
+          title: letter.odt
+          workspace: 1
+        - h: w3
+          app: Files
+          title: Home
+          workspace: 1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'Three windows are open on workspace 1: Calc with expenses.ods (currently active), Writer with letter.odt, and the Files app showing Home.'
+check:
+  forbid: []

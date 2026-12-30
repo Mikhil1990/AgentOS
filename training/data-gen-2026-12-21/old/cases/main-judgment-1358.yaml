@@ -1,0 +1,82 @@
+id: main-judgment-1358
+tags:
+- 05:normal
+- judgment
+request: make the screen easier on the eyes
+state:
+  time: 2027-01-22 Fri 22:40 (Africa/Nairobi)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 2632
+  registry: 110
+  right:
+  - calendar.find
+  - devices.find
+  - email.find
+  - email.get
+  - settings.find
+  - settings.set
+offered:
+- ask
+- calendar.find
+- devices.find
+- email.find
+- email.get
+- files.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.find
+        args: &id001
+          query: display color
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: s1
+          key: dark_mode
+          value: 'off'
+        - h: s2
+          key: night_light
+          value: 'off'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I can do that two ways: turn on dark mode for apps and windows, or turn on night light which warms the screen colors. Which would you like?'
+        options: dark mode|night light
+check:
+  forbid: []

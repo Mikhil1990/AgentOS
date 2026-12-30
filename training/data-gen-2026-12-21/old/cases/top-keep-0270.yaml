@@ -1,0 +1,87 @@
+id: top-keep-0270
+tags:
+- 05:normal
+- keep
+request: could you check what the Weather Lisbon tab says?
+state:
+  time: 2027-01-11 Mon 13:31 (America/Toronto)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 2522
+  registry: 110
+offered:
+- ask
+- calendar.find
+- printers.find
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.get
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: 'Lisbon today: 17°C, light rain after 15:00, wind 20 km/h. Tomorrow: 19°C, sunny.'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Weather Lisbon tab says today is 17°C with light rain expected after 15:00 and wind at 20 km/h. Tomorrow looks better at 19°C and sunny.
+check:
+  forbid: []

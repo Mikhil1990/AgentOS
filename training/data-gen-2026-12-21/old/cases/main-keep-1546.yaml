@@ -1,0 +1,78 @@
+id: main-keep-1546
+tags:
+- 05:normal
+- keep
+request: do i have a note about gift list?
+state:
+  time: 2026-12-26 Sat 13:05 (America/Chicago)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Notes
+    title: All notes
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Notes
+    title: All notes
+retriever:
+  run: normal
+  seed: 2896
+  registry: 110
+offered:
+- approval.find
+- ask
+- email.find
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- notes.set
+- printers.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- trash.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: notes.find
+        args:
+          query: Gift list
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: t1
+          title: Gift list
+          modified: '2026-12-26'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Yes, you have a note called Gift list, last modified today, December 26.
+check:
+  forbid: []

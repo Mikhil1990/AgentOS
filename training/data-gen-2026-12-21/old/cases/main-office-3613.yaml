@@ -1,0 +1,100 @@
+id: main-office-3613
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my workshop agenda and put the total under the last row
+state:
+  time: 2027-01-17 Sun 16:12 (America/Chicago)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Calc
+    title: workshop-agenda.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.ods
+    modified: 2027-01-17 16:12
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: workshop-agenda.ods
+retriever:
+  run: normal
+  seed: 2683
+  registry: 110
+offered:
+- approval.get
+- apps.get
+- apps.open
+- ask
+- clipboard.set
+- email.get
+- files.find
+- files.open
+- notes.get
+- notes.set
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- tabs.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Travel 1
+          B: 303
+        - row: 3
+          A: Rent 2
+          B: 22
+        - row: 4
+          A: Phone 3
+          B: 364
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 689
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I added a sum formula in cell B5 of workshop-agenda.ods, right under the last Cost entry, and it shows 689 as the total.
+check:
+  forbid: []

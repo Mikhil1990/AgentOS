@@ -1,0 +1,74 @@
+id: top-services-0542
+tags:
+- 05:normal
+- apps
+request: Could you check which version of Blender I have installed?
+state:
+  time: 2026-11-12 Thu 09:31 (Asia/Kolkata)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 9182
+  registry: 110
+offered:
+- apps.close
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.get
+        args:
+          app: Blender
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Blender
+          state: installed
+          version: '63.9'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have Blender version 63.9 installed.
+check:
+  forbid: []

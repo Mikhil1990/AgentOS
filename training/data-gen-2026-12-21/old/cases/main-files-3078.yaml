@@ -1,0 +1,108 @@
+id: main-files-3078
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: delete the thesis draft on my desktop
+state:
+  time: 2027-02-16 Tue 16:00 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 1545
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.delete
+- files.find
+- files.open
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- undo.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+status: unverified
+fixture:
+- path: ~/Desktop/thesis-draft.pdf
+  modified: 2027-02-02 08:15
+  size: 18KB
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: thesis
+          folder: ~/Desktop
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/thesis-draft.pdf
+          type: file
+          size: 18KB
+          modified: 2027-02-02 08:15
+    - call:
+        action: files.delete
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        ok: true
+        changed: moved ~/Desktop/thesis-draft.pdf to the trash
+        undo: u1
+        approval: p1
+        for: files.delete
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found thesis-draft.pdf on your Desktop, 18KB, last modified February 2. I'll move it to the trash so you can undo this later if needed. It waits for your OK.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, thesis-draft.pdf is now in the trash. If you want it back, just say so and I can undo the deletion.
+check:
+  forbid: []

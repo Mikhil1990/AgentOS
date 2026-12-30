@@ -1,0 +1,80 @@
+id: main-suggest-0554
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text Dana to say I'll be late tonight?
+state:
+  time: 2027-01-16 Sat 19:20 (Australia/Sydney)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 58
+  registry: 110
+  right:
+  - email.create
+  - settings.find
+  - settings.set
+  - web.open
+offered:
+- ask
+- contacts.find
+- email.create
+- email.find
+- email.send
+- files.open
+- reply
+- services.find
+- services.open
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.download
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't send text messages, there's no tool for that. I could email Dana instead if she's in your contacts.
+check:
+  forbid: []

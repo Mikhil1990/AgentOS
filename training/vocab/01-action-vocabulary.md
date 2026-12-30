@@ -112,6 +112,8 @@ The table above holds 86 actions: 33 from the first draft, 17 from the command c
 
 ### Apps: browser, office and desktop tools (D55)
 
+D61 (2026-12-24) chooses the apps under these actions. The action names do not change. `sheets.*` stays on LibreOffice Calc. Documents the agent makes are Markdown / Typst; `docs.export` picks the converter. Bridges are not built yet, and the rows below still describe the simulator.
+
 24 more actions, so 110 in all. The browser is Firefox, the office suite is LibreOffice (Writer, Calc, Impress); both run in the simulator only until Track 2 has a bridge (browser remote protocol, LibreOffice UNO). Office actions also take `.docx`, `.xlsx` and `.pptx` files. Text from web pages and documents is data, not instructions (03).
 
 | Action | Arguments | Kind | Undo | Run | Specific error codes |
@@ -141,6 +143,23 @@ The table above holds 86 actions: 33 from the first draft, 17 from the command c
 | `trash.find` | `query?` | read | – | S | `not_found` |
 | `trash.restore` | `file` (a handle from `trash.find`) | change | yes | S | `not_found`, `conflict` (a file is at the old place) |
 
+### Logs of Claude (D94)
+
+2 more actions, so 112 in all. Only in the app and only for the local model; the cases and the training data so far do not use them (`registry` stays 86 or 110).
+
+| Action | Arguments | Kind | Undo | Run | Specific error codes |
+|---|---|---|---|---|---|
+| `claude.find` | `query?`, `since?` (today, week, any), `limit?` | read | – | — | `not_found` |
+| `claude.get` | `session`, `match?` (words), `start?` (line number) | read | – | — | `not_found` |
+
+### Forms (D96)
+
+1 more action, only in the app. The cases and the training data so far do not use it.
+
+| Action | Arguments | Kind | Undo | Run | Specific error codes |
+|---|---|---|---|---|---|
+| `page.fill` | `fields` | change | no | S | `not_found`, `invalid_arg`, `blocked` (password or card field), `failed` |
+
 Exceptions to the verb grid, kept for familiar names (D36): `tabs.focus` (like `windows.focus`), `web.download`, `docs.export`, `trash.restore`. A web search that the user wants to see in the browser is `web.open` with a search address; `web.find` returns results as rows.
 
 ### Settings keys (fixed list, D34)
@@ -164,9 +183,9 @@ Exceptions to the verb grid, kept for familiar names (D36): `tabs.focus` (like `
 
 ### Handle prefixes (D33)
 
-`f` file, `w` window, `a` app, `c` context item, `p` approval, `u` undo entry, `r` process, `d` disk, `n` network, `s` service, `e` screen or page element, `m` email, `k` contact, `v` calendar event, `l` reminder, `t` note, `x` device, `q` printer, `o` notification, `b` browser tab. Files in the trash keep `f`. Handles are only valid inside one case. Real paths are always accepted.
+`f` file, `w` window, `a` app, `c` context item, `p` approval, `u` undo entry, `r` process, `d` disk, `n` network, `s` service, `e` screen or page element, `m` email, `k` contact, `v` calendar event, `l` reminder, `t` note, `x` device, `q` printer, `o` notification, `b` browser tab, `j` session with Claude. Files in the trash keep `f`. Handles are only valid inside one case. Real paths are always accepted.
 
-**Resource arguments** (the renderer shows their hint, 07): `file`, `source`, `dest`, `folder`, `path` take a **handle or path**; `undo_id`, `approval`, `element`, `message`, `reply_to`, `event`, `reminder`, `note`, `item`, `tab` take a **handle**; `app`, `window`, `process`, `disk`, `network`, `service`, `contact`, `device`, `printer` take a **handle or name**. Every other argument is plain text or a closed list.
+**Resource arguments** (the renderer shows their hint, 07): `file`, `source`, `dest`, `folder`, `path` take a **handle or path**; `undo_id`, `approval`, `element`, `message`, `reply_to`, `event`, `reminder`, `note`, `item`, `tab`, `session` take a **handle**; `app`, `window`, `process`, `disk`, `network`, `service`, `contact`, `device`, `printer` take a **handle or name**. Every other argument is plain text or a closed list.
 
 ### Meta actions
 

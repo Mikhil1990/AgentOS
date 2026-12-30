@@ -1,0 +1,79 @@
+id: main-suggest-2880
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Kenji from my phone?
+state:
+  time: 2026-12-02 Wed 21:00 (Asia/Tokyo)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 7012
+  registry: 110
+  right:
+  - apps.open
+  - docs.set
+  - email.create
+  - settings.set
+  - web.open
+offered:
+- apps.close
+- apps.open
+- ask
+- docs.edit
+- docs.set
+- email.create
+- files.find
+- reminders.create
+- reply
+- settings.set
+- sheets.set
+- shell.run
+- suggest
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending text messages. You'll need to send it from your phone yourself, or I can draft an email to Kenji instead if you'd like.
+check:
+  forbid: []

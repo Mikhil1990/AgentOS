@@ -1,0 +1,80 @@
+id: main-judgment-4272
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: open the calculator for me
+state:
+  time: 2026-11-17 Tue 22:12 (Asia/Kolkata)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2026-11-17 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 4719
+  registry: 110
+  right:
+  - devices.find
+  - email.find
+  - notes.find
+  - notes.get
+  - settings.get
+offered:
+- apps.open
+- ask
+- devices.find
+- devices.open
+- email.find
+- notes.find
+- notes.get
+- notifications.find
+- reply
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args: &id001
+          app: Calculator
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: started Calculator w2
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Calculator is open and ready to use.
+check:
+  forbid: []

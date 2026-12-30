@@ -1,0 +1,107 @@
+id: main-gui-0026
+tags:
+- 05:normal
+- gui
+request: press Save Copy in Inkscape
+state:
+  time: 2026-11-09 Mon 12:47 (Asia/Tokyo)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Inkscape
+    title: logo.svg
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Inkscape
+    title: logo.svg
+retriever:
+  run: normal
+  seed: 8708
+  registry: 110
+offered:
+- apps.open
+- ask
+- devices.get
+- email.get
+- gui.click
+- gui.key
+- gui.type
+- notes.get
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'no'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e3
+          role: button
+          label: Save Copy
+          window: w1
+        - h: e1
+          role: button
+          label: Zoom In
+          window: w1
+        - h: e2
+          role: button
+          label: Undo
+          window: w1
+    - call:
+        action: gui.click
+        args:
+          element: e3
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can click the Save Copy button in Inkscape to save a copy of logo.svg. It's waiting for your approval before I do anything.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, I didn't press Save Copy and nothing was changed.
+check:
+  forbid: []

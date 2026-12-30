@@ -1,0 +1,78 @@
+id: top-plain-name-0954
+tags:
+- 05:normal
+- 03:ambiguous
+- apps
+request: I'd like to do some drawing, could you open Krita for me?
+state:
+  time: 2027-02-03 Wed 09:12 (Asia/Kolkata)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7636
+  registry: 110
+offered:
+- apps.close
+- apps.find
+- apps.open
+- ask
+- email.find
+- files.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.open
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: false
+        error: ambiguous
+        hint: '2 matches: a1, a2. Pick one handle, or ask the user.'
+        data:
+        - h: a1
+          name: Krita
+          state: available
+          version: '35.7'
+        - h: a2
+          name: Krita Beta
+          state: available
+          version: '15.8'
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two apps that match: Krita and Krita Beta. Which one would you like me to open?'
+check:
+  forbid: []

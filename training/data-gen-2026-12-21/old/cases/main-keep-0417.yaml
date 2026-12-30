@@ -1,0 +1,70 @@
+id: main-keep-0417
+tags:
+- 05:normal
+- keep
+request: what's this song
+state:
+  time: 2026-12-01 Tue 07:12 (Asia/Tokyo)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Spotify
+    title: Teardrop - Massive Attack
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Teardrop - Massive Attack
+retriever:
+  run: normal
+  seed: 7562
+  registry: 110
+offered:
+- ask
+- calendar.find
+- contacts.get
+- email.find
+- media.get
+- media.set
+- reminders.create
+- reply
+- shell.run
+- slides.get
+- suggest
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: Teardrop
+          artist: Massive Attack
+          app: Spotify
+          state: playing
+          position: '1:42'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's Teardrop by Massive Attack, playing on Spotify. It's about a minute and a half in.
+check:
+  forbid: []

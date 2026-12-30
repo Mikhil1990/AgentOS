@@ -1,0 +1,80 @@
+id: main-web-2177
+tags:
+- 05:normal
+- web
+request: look up the GNOME Settings user guide in the browser
+state:
+  time: 2026-11-25 Wed 18:47 (Europe/Berlin)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-25 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 6322
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - tabs.focus
+  - web.find
+offered:
+- ask
+- bookmarks.create
+- bookmarks.find
+- files.find
+- network.find
+- reply
+- shell.run
+- slides.create
+- suggest
+- tabs.find
+- tabs.focus
+- tools.find
+- web.download
+- web.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.open
+        args: &id001
+          url: https://help.gnome.org/users/gnome-help/stable/
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened page in Firefox, tab t3
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened the GNOME Settings user guide in Firefox.
+check:
+  forbid: []

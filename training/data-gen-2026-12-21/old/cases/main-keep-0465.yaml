@@ -1,0 +1,85 @@
+id: main-keep-0465
+tags:
+- 05:normal
+- keep
+request: who logged the most hours in meeting-minutes.ods?
+state:
+  time: 2027-01-13 Wed 15:20 (Africa/Nairobi)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Calc
+    title: meeting-minutes.ods
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/meeting-minutes.ods
+    modified: 2027-01-13 15:20
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: meeting-minutes.ods
+retriever:
+  run: normal
+  seed: 1693
+  registry: 110
+offered:
+- ask
+- calendar.find
+- clipboard.get
+- files.open
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Name
+          B: Hours
+        - row: 2
+          A: Kenji
+          B: 38
+        - row: 3
+          A: Lucas
+          B: 28
+        - row: 4
+          A: Jonas
+          B: 12
+        - row: 5
+          A: Chen
+          B: 22
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Kenji logged the most hours with 38. Lucas is next with 28, then Chen with 22 and Jonas with 12.
+check:
+  forbid: []

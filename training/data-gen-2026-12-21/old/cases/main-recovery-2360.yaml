@@ -1,0 +1,86 @@
+id: main-recovery-2360
+tags:
+- 05:normal
+- recovery
+request: turn the brightness all the way down, it's late
+state:
+  time: 2027-01-31 Sun 21:47 (Africa/Nairobi)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 3
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.odt
+    modified: 2027-01-31 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1420
+  registry: 110
+  right:
+  - calendar.create
+  - notes.find
+  - reminders.find
+offered:
+- approval.find
+- apps.open
+- ask
+- calendar.create
+- calendar.find
+- network.find
+- notes.find
+- notes.get
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: brightness
+          value: 0%
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: use a number from 10 to 100, for example 30
+    - call:
+        action: settings.set
+        args: &id002
+          key: brightness
+          value: '10'
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: brightness set to 10
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Brightness is now at the lowest level, 10. You can undo this from the last actions if you need it back.
+check:
+  forbid: []

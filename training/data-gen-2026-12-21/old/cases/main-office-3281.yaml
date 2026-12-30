@@ -1,0 +1,77 @@
+id: main-office-3281
+tags:
+- 05:normal
+- docs
+request: replace 2025 with 2026 in my q1-report.odt
+state:
+  time: 2026-12-02 Wed 12:55 (America/Chicago)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Writer
+    title: q1-report.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-12-02 12:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: q1-report.odt
+retriever:
+  run: normal
+  seed: 3401
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- images.edit
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I replaced 2025 with 2026 in ~/Documents/q1-report.odt. The change is saved in the open document and can be undone if needed.
+check:
+  forbid: []

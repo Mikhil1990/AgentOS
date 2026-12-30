@@ -1,0 +1,68 @@
+id: main-exact-0023
+tags:
+- 05:normal
+- reminders
+request: remind me tomorrow at 8am to call Priyanka
+state:
+  time: 2026-12-17 Thu 13:40 (America/Toronto)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 1333
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- email.find
+- files.create
+- files.find
+- notifications.create
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- screen.create
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: reminders.create
+        args:
+          text: call Priyanka
+          due: 2026-12-18 08:00
+      backend: sim
+      result:
+        ok: true
+        changed: created reminder l1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I set a reminder for tomorrow at 08:00 to call Priyanka.
+check:
+  forbid: []

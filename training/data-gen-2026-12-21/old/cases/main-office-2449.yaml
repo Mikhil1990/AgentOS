@@ -1,0 +1,73 @@
+id: main-office-2449
+tags:
+- 05:normal
+- slides
+request: add a slide called Open questions at the end of garden-notes.odp
+state:
+  time: 2027-01-09 Sat 07:55 (Europe/Berlin)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Impress
+    title: garden-notes.odp
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odp
+    modified: 2027-01-09 07:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Impress
+    title: garden-notes.odp
+retriever:
+  run: normal
+  seed: 90
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- email.find
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- slides.get
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: slides.create
+        args:
+          file: f1
+          title: Open questions
+      backend: sim
+      result:
+        ok: true
+        changed: added slide 4 to f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a new slide titled Open questions as slide 4 at the end of garden-notes.odp. You can undo it if it's not what you wanted.
+check:
+  forbid: []

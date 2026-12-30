@@ -1,0 +1,82 @@
+id: main-recovery-4121
+tags:
+- 05:normal
+- recovery
+request: put a dentist appointment on my calendar tomorrow at 10 am for one hour
+state:
+  time: 2027-02-18 Thu 15:05 (Asia/Tokyo)
+  user:
+    name: hugo
+    home: /home/hugo
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3124
+  registry: 110
+  right:
+  - calendar.create
+  - contacts.find
+  - notes.find
+  - reminders.find
+  - windows.find
+offered:
+- ask
+- calendar.create
+- calendar.find
+- contacts.find
+- notes.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args: &id001
+          title: Dentist appointment
+          start: tomorrow 10:00
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: Use the form YYYY-MM-DD HH:MM for start.
+    - call:
+        action: calendar.create
+        args: &id002
+          title: Dentist appointment
+          start: 2027-02-19 10:00
+          end: 2027-02-19 11:00
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: created event dentist appointment on Feb 19, 2027
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Added the dentist appointment to your calendar for tomorrow, February 19, from 10:00 to 11:00. You can undo it if needed.
+check:
+  forbid: []

@@ -1,0 +1,107 @@
+id: main-plain-name-0013
+tags:
+- 05:normal
+- 04:ask_no_follow_up
+- apps
+request: please install Krita
+state:
+  time: 2026-12-20 Sun 22:00 (Europe/Berlin)
+  user:
+    name: omar
+    home: /home/omar
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 1620
+  registry: 110
+offered:
+- apps.get
+- apps.install
+- apps.open
+- ask
+- media.get
+- reply
+- shell.run
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+approvals:
+- answer: 'no'
+  follow_up: is Krita installed right now?
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.install
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I can install Krita from the app store for you. It will be added to your apps so you can open it whenever you like. This waits for your OK before anything happens.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Understood, nothing was installed. Krita was not added to your apps.
+    - call:
+        action: apps.get
+        args:
+          app: Krita
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Krita
+          state: installed
+          version: '15.0'
+      turn: 2
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Krita is already installed on your system, version 15.0, and it is not currently running.
+      turn: 2
+check:
+  forbid: []

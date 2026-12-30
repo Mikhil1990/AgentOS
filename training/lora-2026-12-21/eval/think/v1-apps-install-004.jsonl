@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "reasoning_content": "The user wants Firefox installed. I'll use apps.install for it.", "tool_calls": [{"type": "function", "function": {"name": "apps.install", "arguments": "{\"app\":\"Firefox\"}"}, "id": "XkInIGZauuZrieMbjiOdmIyeNiNn9JcS"}]}

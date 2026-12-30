@@ -1,0 +1,73 @@
+id: main-files-0166
+tags:
+- 05:normal
+- files
+request: 'make a text file q1-report.txt in my Documents folder with the line: Wifi password is on the fridge.'
+state:
+  time: 2026-12-14 Mon 17:20 (Europe/Lisbon)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 8426
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.write
+- files.move
+- files.read
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- web.open
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/
+  modified: 2026-12-03 17:28
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.write
+        args:
+          file: ~/Documents/q1-report.txt
+          content: Wifi password is on the fridge.
+      backend: real
+      result:
+        ok: true
+        changed: wrote ~/Documents/q1-report.txt
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I created q1-report.txt in your Documents folder with that text in it.
+check:
+  forbid: []

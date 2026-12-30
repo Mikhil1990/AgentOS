@@ -1,0 +1,71 @@
+id: main-exact-0860
+tags:
+- 05:normal
+- calendar
+request: add a yoga session to my calendar on wednesday at 16:15
+state:
+  time: 2026-11-28 Sat 07:40 (Europe/Berlin)
+  user:
+    name: nadia
+    home: /home/nadia
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 9340
+  registry: 110
+offered:
+- apps.open
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.delete
+- calendar.find
+- docs.create
+- email.create
+- email.find
+- files.find
+- notes.create
+- notifications.create
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Yoga
+          start: 2026-12-02 16:15
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Yoga" on 2026-12-02 16:15
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I've added a Yoga event to your calendar for Wednesday at 16:15.
+check:
+  forbid: []

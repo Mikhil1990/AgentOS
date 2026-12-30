@@ -1,0 +1,111 @@
+id: main-recovery-1881
+tags:
+- 05:normal
+- recovery
+request: print the expenses spreadsheet, it should be open already
+state:
+  time: 2027-02-14 Sun 14:20 (Europe/Lisbon)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w4
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 346
+  registry: 110
+  right:
+  - bookmarks.create
+  - reminders.close
+  - reminders.find
+offered:
+- approval.find
+- ask
+- bookmarks.create
+- bookmarks.find
+- context.find
+- email.find
+- files.find
+- print.create
+- printers.find
+- processes.find
+- reminders.close
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: print.create
+        args: &id001
+          file: expenses.ods
+          printer: HP LaserJet
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: no printer named HP LaserJet, list printers with printers.find
+    - call:
+        action: printers.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          name: Brother HL-L2350DW
+          state: idle
+          default: true
+    - call:
+        action: print.create
+        args: &id002
+          file: expenses.ods
+          printer: p1
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: sent expenses.ods to Brother HL-L2350DW
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Printed expenses.ods on the Brother HL-L2350DW. There is no other printer set up, so I used the default one.
+check:
+  forbid: []

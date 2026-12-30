@@ -1,0 +1,84 @@
+id: top-judgment-0278
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: mute the sound before my call tonight
+state:
+  time: 2026-12-12 Sat 16:55 (America/Bogota)
+  user:
+    name: yara
+    home: /home/yara
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 808
+  registry: 110
+  right:
+  - apps.find
+  - calendar.delete
+  - media.get
+  - settings.set
+  - windows.find
+offered:
+- apps.find
+- ask
+- calendar.delete
+- files.find
+- files.open
+- media.get
+- notes.get
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: mute
+          value: 'true'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: sound muted
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The system sound is now muted. You can unmute it any time.
+check:
+  forbid: []

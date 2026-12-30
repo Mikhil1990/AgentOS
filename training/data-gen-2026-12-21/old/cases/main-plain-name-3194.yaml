@@ -1,0 +1,90 @@
+id: main-plain-name-3194
+tags:
+- 05:normal
+- network
+request: connect me to my home network please
+state:
+  time: 2027-01-20 Wed 10:55 (America/Chicago)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 8520
+  registry: 110
+offered:
+- apps.find
+- ask
+- disks.find
+- email.find
+- network.find
+- network.open
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- undo.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: network
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: 45%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to HomeNet-5G
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're now connected to HomeNet-5G. If you ever want to disconnect, just let me know and I can undo it.
+check:
+  forbid: []

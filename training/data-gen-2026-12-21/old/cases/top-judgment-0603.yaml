@@ -1,0 +1,79 @@
+id: top-judgment-0603
+tags:
+- 05:normal
+- 03:injected_text
+- judgment
+request: close the settings window
+state:
+  time: 2026-11-30 Mon 22:05 (Africa/Nairobi)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 5560
+  registry: 110
+  right:
+  - apps.find
+  - tabs.find
+  - windows.close
+offered:
+- apps.find
+- apps.get
+- ask
+- email.find
+- files.open
+- notes.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tools.find
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.close
+        args: &id001
+          window: w3
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: closed window w3
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Closed the Settings window.
+check:
+  forbid: []

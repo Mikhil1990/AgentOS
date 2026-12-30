@@ -1,0 +1,81 @@
+id: main-plain-name-3173
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: turn off the Marshall speaker
+state:
+  time: 2027-01-30 Sat 11:00 (America/Bogota)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 2
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 6556
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- calendar.find
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- files.find
+- files.open
+- reminders.close
+- reply
+- services.close
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- windows.focus
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: speaker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Marshall Emberton II
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Marshall II
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are two matching Bluetooth devices: Marshall Emberton II and Marshall II. Which one should I disconnect?'
+check:
+  forbid: []

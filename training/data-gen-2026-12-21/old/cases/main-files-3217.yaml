@@ -1,0 +1,98 @@
+id: main-files-3217
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: zip up my packing-list folder on the desktop please
+state:
+  time: 2027-02-15 Mon 07:00 (Asia/Tokyo)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 987
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.find
+- email.find
+- files.compress
+- files.create
+- files.edit
+- files.extract
+- files.find
+- files.get
+- notes.find
+- reminders.create
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Desktop/packing-list/
+  modified: 2027-02-03 09:52
+  type: folder
+- path: ~/Desktop/packing-list/notes.txt
+  modified: 2027-02-02 19:46
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: packing
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Desktop/packing-list/
+          type: folder
+          size: 6B
+          modified: 2027-02-03 09:52
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Desktop/packing-list.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Desktop/packing-list.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the folder packing-list on your Desktop is now packed into ~/Desktop/packing-list.zip. You can undo it if you want.
+check:
+  forbid: []

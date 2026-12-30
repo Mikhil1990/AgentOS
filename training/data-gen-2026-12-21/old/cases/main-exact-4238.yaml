@@ -1,0 +1,72 @@
+id: main-exact-4238
+tags:
+- 05:normal
+- calendar
+request: add a calendar event for Sunday at 9am, call with Marek
+state:
+  time: 2026-11-26 Thu 09:00 (Australia/Sydney)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 6874
+  registry: 110
+offered:
+- ask
+- calendar.create
+- calendar.delete
+- calendar.find
+- email.find
+- files.create
+- notes.create
+- reminders.create
+- reply
+- screen.create
+- shell.run
+- slides.create
+- suggest
+- tools.find
+- web.open
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Call with Marek
+          start: 2026-11-29 09:00
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Call with Marek" on 2026-11-29 09:00
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added "Call with Marek" to your calendar for Sunday at 09:00.
+check:
+  forbid: []

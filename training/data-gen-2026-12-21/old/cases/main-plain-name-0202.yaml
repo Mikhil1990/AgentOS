@@ -1,0 +1,95 @@
+id: main-plain-name-0202
+tags:
+- 05:normal
+- network
+request: connect me to the home network please
+state:
+  time: 2027-02-02 Tue 16:40 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3123
+  registry: 110
+offered:
+- ask
+- disks.open
+- email.find
+- files.find
+- files.open
+- network.find
+- network.open
+- notifications.find
+- reminders.find
+- reply
+- services.open
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- web.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: network
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: HomeNet-5G
+          signal: 68%
+          secure: 'yes'
+          state: available
+    - call:
+        action: network.open
+        args:
+          network: n1
+      backend: sim
+      result:
+        ok: true
+        changed: connected to HomeNet-5G
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Connected to HomeNet-5G, your home network. You're back online.
+check:
+  forbid: []

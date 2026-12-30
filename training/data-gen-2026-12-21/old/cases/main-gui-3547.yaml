@@ -1,0 +1,96 @@
+id: main-gui-3547
+tags:
+- 05:normal
+- gui
+request: type holiday-banner in the name field of the audacity dialog
+state:
+  time: 2027-01-08 Fri 15:55 (America/Bogota)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Audacity
+    title: Label Track
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Audacity
+    title: Label Track
+retriever:
+  run: normal
+  seed: 1744
+  registry: 110
+offered:
+- ask
+- files.get
+- gui.click
+- gui.type
+- reply
+- screen.create
+- screen.get
+- services.get
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: act
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.get
+        args:
+          what: elements
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: e2
+          role: button
+          label: OK
+          window: w1
+        - h: e1
+          role: field
+          label: Name
+          window: w1
+    - call:
+        action: gui.type
+        args:
+          text: holiday-banner
+          element: e1
+      backend: sim
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: gui.type
+        approval: p1
+        ok: true
+        changed: typed into e1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I found the Name field in the Audacity dialog. I'd like to type holiday-banner into it, but first I need your OK since it will change what's on screen.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, holiday-banner is now in the Name field.
+check:
+  forbid: []

@@ -1,0 +1,89 @@
+id: main-plain-name-0807
+tags:
+- 05:normal
+- disks
+request: can you close the photo drive, i'm done copying pictures
+state:
+  time: 2027-01-20 Wed 11:05 (Europe/Berlin)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w3
+    app: Files
+    title: '~'
+    ws: 3
+    flags:
+    - active
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w3
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 682
+  registry: 110
+offered:
+- apps.close
+- apps.open
+- ask
+- calendar.find
+- disks.close
+- disks.find
+- disks.open
+- files.find
+- processes.close
+- reminders.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tools.find
+- windows.close
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: disks.find
+        args:
+          query: drive
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: d1
+          name: Samsung T7 1TB
+          size: 1TB
+          state: mounted
+    - call:
+        action: disks.close
+        args:
+          disk: d1
+      backend: sim
+      result:
+        ok: true
+        changed: unmounted Samsung T7 1TB; safe to remove
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the photo drive (Samsung T7 1TB) is unmounted and safe to remove.
+check:
+  forbid: []

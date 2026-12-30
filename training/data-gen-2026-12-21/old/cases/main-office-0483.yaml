@@ -1,0 +1,75 @@
+id: main-office-0483
+tags:
+- 05:normal
+- docs
+request: update the invoice to say 2026 instead of 2025
+state:
+  time: 2027-01-07 Thu 10:31 (America/Chicago)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Writer
+    title: invoice-0412.odt
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/invoice-0412.odt
+    modified: 2027-01-07 10:31
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: invoice-0412.odt
+retriever:
+  run: normal
+  seed: 1492
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- docs.create
+- docs.edit
+- docs.export
+- docs.set
+- docs.write
+- email.find
+- files.edit
+- files.open
+- images.edit
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.edit
+        args:
+          file: f1
+          find: '2025'
+          replace: '2026'
+      backend: sim
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I replaced 2025 with 2026 in invoice-0412.odt, one match changed. The undo is available if you need it.
+check:
+  forbid: []

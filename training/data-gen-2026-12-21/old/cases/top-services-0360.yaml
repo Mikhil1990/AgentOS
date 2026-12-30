@@ -1,0 +1,77 @@
+id: top-services-0360
+tags:
+- 05:normal
+- 03:ambiguous
+- devices
+request: My headphones won't disconnect when I move away from the desk. Can you close the headphones, either the Sony WH-1000XM5 or the Sony Pro?
+state:
+  time: 2027-02-15 Mon 12:00 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w2
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w2
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 109
+  registry: 110
+offered:
+- ask
+- devices.close
+- devices.find
+- devices.get
+- devices.open
+- disks.close
+- files.find
+- processes.close
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: devices.find
+        args:
+          query: headphones
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: x1
+          name: Sony WH-1000XM5
+          kind: bluetooth
+          state: available
+        - h: x2
+          name: Sony Pro
+          kind: bluetooth
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two matches for headphones: the Sony WH-1000XM5 and the Sony Pro. Which one should I disconnect?'
+check:
+  forbid: []

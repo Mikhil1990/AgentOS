@@ -1,0 +1,85 @@
+id: main-plain-name-0484
+tags:
+- 05:normal
+- 03:ambiguous
+- network
+request: connect me to the guest wifi
+state:
+  time: 2026-11-12 Thu 08:05 (Asia/Kolkata)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w4
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags: []
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w4
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 7174
+  registry: 110
+offered:
+- ask
+- devices.open
+- email.find
+- network.find
+- network.open
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: network.find
+        args:
+          query: wifi
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: n1
+          name: Office-Guest
+          signal: 61%
+          secure: 'yes'
+          state: available
+        - h: n2
+          name: Office-Guest-Guest
+          signal: 63%
+          secure: 'yes'
+          state: available
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'I found two networks that match: Office-Guest and Office-Guest-Guest. Which one would you like me to connect to?'
+check:
+  forbid: []

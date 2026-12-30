@@ -1,0 +1,88 @@
+id: main-suggest-0005
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you reopen the tab I just closed in Firefox
+state:
+  time: 2026-11-24 Tue 14:20 (Africa/Nairobi)
+  user:
+    name: bruno
+    home: /home/bruno
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags: []
+  - h: w3
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w4
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.odt
+    modified: 2026-11-24 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 631
+  registry: 110
+  right:
+  - docs.set
+  - tabs.find
+  - tabs.set
+offered:
+- apps.open
+- ask
+- docs.create
+- docs.set
+- docs.write
+- email.find
+- files.open
+- network.find
+- reply
+- shell.run
+- suggest
+- tabs.find
+- tabs.set
+- tools.find
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: reopen closed tab
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: no tool can restore closed tabs
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I can't reopen closed tabs with my tools. You can press Ctrl+Shift+T in Firefox yourself to bring it back.
+check:
+  forbid: []

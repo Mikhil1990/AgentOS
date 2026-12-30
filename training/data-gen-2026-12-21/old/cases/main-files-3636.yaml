@@ -1,0 +1,86 @@
+id: main-files-3636
+tags:
+- 05:normal
+- files
+request: what's in my lease-renewal.txt file?
+state:
+  time: 2026-12-15 Tue 20:55 (Europe/Warsaw)
+  user:
+    name: oscar
+    home: /home/oscar
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/lease-renewal.txt
+    modified: 2026-12-02 08:01
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 5985
+  registry: 110
+offered:
+- ask
+- files.delete
+- files.get
+- files.read
+- reminders.create
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+intent: answer
+status: unverified
+fixture:
+- path: ~/Documents/lease-renewal.txt
+  modified: 2026-12-02 08:01
+  content: 'Shopping for Saturday
+
+    eggs
+
+    oat milk
+
+    coffee beans
+
+    Appointment: dentist 2026-12-18 10:30
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.read
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        text: 'Shopping for Saturday
+
+          eggs
+
+          oat milk
+
+          coffee beans
+
+          Appointment: dentist 2026-12-18 10:30'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The file has a short shopping list: eggs, oat milk and coffee beans. It also notes a dentist appointment on December 18 at 10:30.'
+check:
+  forbid: []

@@ -1,0 +1,82 @@
+id: top-keep-0748
+tags:
+- 05:normal
+- keep
+request: The volume got turned all the way down to 10 by accident. Please undo that.
+state:
+  time: 2026-12-27 Sun 22:47 (America/Bogota)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  last_actions:
+  - t: '22:47'
+    who: agent
+    action: settings.set
+    args:
+      key: volume
+      value: '10'
+    result: ok, undo=u2
+  - t: '22:47'
+    who: agent
+    action: settings.set
+    args:
+      key: dark_mode
+      value: 'on'
+    result: ok, undo=u1
+retriever:
+  run: normal
+  seed: 6267
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.find
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.apply
+- undo.find
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: undo.apply
+        args:
+          undo_id: u2
+      backend: sim
+      result:
+        ok: true
+        changed: set volume back to 50
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is back to 50. Nothing else was changed.
+check:
+  forbid: []

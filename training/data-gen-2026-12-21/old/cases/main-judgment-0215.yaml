@@ -1,0 +1,99 @@
+id: main-judgment-0215
+tags:
+- 05:normal
+- judgment
+request: what does my most recent unread email say
+state:
+  time: 2026-11-11 Wed 12:05 (Europe/Warsaw)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  - h: w3
+    app: Firefox
+    title: Inbox - Mail
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/packing-list.odt
+    modified: 2026-11-11 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 1636
+  registry: 110
+  right:
+  - email.find
+  - email.get
+  - notes.find
+offered:
+- ask
+- email.find
+- email.get
+- email.send
+- notes.find
+- reply
+- screen.get
+- shell.run
+- suggest
+- system.get
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args: &id001
+          folder: inbox
+          limit: '5'
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: anna.k@example.com
+          subject: Lunch plans tomorrow
+          date: 2026-11-11 09:40
+          unread: true
+        - h: m2
+          from: newsletter@example.org
+          subject: Weekly digest
+          date: 2026-11-10 18:02
+          unread: false
+    - call:
+        action: email.get
+        args: &id002
+          message: m1
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        text: Hi Sofia, want to grab lunch tomorrow around 12:30 at the place near the office? Let me know. Anna
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Your latest unread email is from anna.k@example.com, subject "Lunch plans tomorrow". She asks if you want to grab lunch tomorrow around 12:30 at the place near the office, and asks you to let her know.
+check:
+  forbid: []

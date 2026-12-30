@@ -1,0 +1,91 @@
+id: main-recovery-1308
+tags:
+- 05:normal
+- recovery
+request: turn on night light for me
+state:
+  time: 2026-11-03 Tue 17:00 (America/Chicago)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Settings
+    title: Display
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/q1-report.odt
+    modified: 2026-11-03 09:12
+  selection: none
+  active:
+    h: w1
+    app: Settings
+    title: Display
+retriever:
+  run: normal
+  seed: 3731
+  registry: 110
+  right:
+  - contacts.find
+  - email.create
+  - reminders.find
+  - windows.find
+  - windows.move
+offered:
+- ask
+- contacts.find
+- email.create
+- email.find
+- email.send
+- files.find
+- logs.find
+- reminders.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.close
+- windows.find
+- windows.get
+- windows.move
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args: &id001
+          key: night_light
+          value: 'on'
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: invalid_arg
+        hint: night_light takes a schedule value like 'sunset to sunrise' or a time range
+    - call:
+        action: settings.set
+        args: &id002
+          key: night_light
+          value: sunset to sunrise
+      backend: sim
+      example: *id002
+      result:
+        ok: true
+        changed: night light set to sunset to sunrise
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Night light is on with the schedule set to sunset to sunrise.
+check:
+  forbid: []

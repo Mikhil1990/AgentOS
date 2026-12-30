@@ -1,0 +1,70 @@
+id: main-exact-1946
+tags:
+- 05:normal
+- settings
+request: turn the volume up to 75
+state:
+  time: 2026-12-06 Sun 11:47 (America/Chicago)
+  user:
+    name: sven
+    home: /home/sven
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Terminal
+    title: '~'
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 6543
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.open
+- media.set
+- notes.set
+- reminders.create
+- reply
+- settings.find
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.set
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: volume
+          value: '75'
+      backend: sim
+      result:
+        ok: true
+        changed: set volume to 75
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the volume is now set to 75.
+check:
+  forbid: []

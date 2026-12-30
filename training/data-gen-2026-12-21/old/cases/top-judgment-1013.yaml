@@ -1,0 +1,85 @@
+id: top-judgment-1013
+tags:
+- 05:normal
+- judgment
+request: can you turn down the vloume
+state:
+  time: 2026-12-18 Fri 21:47 (America/Toronto)
+  user:
+    name: mateo
+    home: /home/mateo
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags: []
+  - h: w3
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7185
+  registry: 110
+  right:
+  - apps.find
+  - calendar.delete
+  - notes.find
+  - settings.get
+  - settings.set
+offered:
+- apps.find
+- ask
+- calendar.delete
+- notes.find
+- reply
+- settings.get
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.get
+        args: &id001
+          key: volume
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - key: volume
+          value: '72'
+          allowed: true
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: System volume is at 72. Did you want the system volume lowered, or just the VLC playback quieter?
+        options: system volume|vlc only
+check:
+  forbid: []

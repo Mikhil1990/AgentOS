@@ -1,0 +1,74 @@
+id: main-keep-3948
+tags:
+- 05:normal
+- windows
+request: which workspace is the terminal on?
+state:
+  time: 2026-12-27 Sun 21:05 (Europe/Berlin)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Terminal
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Terminal
+    title: '~'
+retriever:
+  run: normal
+  seed: 8471
+  registry: 110
+offered:
+- ask
+- files.get
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+- windows.get
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.get
+        args:
+          window: w1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w1
+          app: Terminal
+          title: '~'
+          workspace: 1
+          flags: active
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Terminal is on workspace 1. It's currently the active window.
+check:
+  forbid: []

@@ -1,0 +1,71 @@
+id: main-keep-3578
+tags:
+- 05:normal
+- keep
+request: can you save my thesis as a docx copy?
+state:
+  time: 2027-01-18 Mon 09:55 (Asia/Tokyo)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Writer
+    title: thesis-draft.odt
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/thesis-draft.odt
+    modified: 2027-01-18 09:55
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: thesis-draft.odt
+retriever:
+  run: normal
+  seed: 8972
+  registry: 110
+offered:
+- apps.open
+- ask
+- docs.edit
+- docs.export
+- docs.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: docs.export
+        args:
+          file: f1
+          format: docx
+      backend: sim
+      result:
+        ok: true
+        changed: exported f1 to ~/Documents/thesis-draft.docx
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I saved a DOCX copy of thesis-draft.odt as thesis-draft.docx in your Documents folder. The original is untouched.
+check:
+  forbid: []

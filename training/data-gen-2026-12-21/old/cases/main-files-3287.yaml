@@ -1,0 +1,84 @@
+id: main-files-3287
+tags:
+- 05:normal
+- files
+request: zip up my lease-renewal folder in Downloads
+state:
+  time: 2026-11-08 Sun 08:55 (Australia/Sydney)
+  user:
+    name: hana
+    home: /home/hana
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Downloads/lease-renewal/
+    modified: 2026-10-31 09:04
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 2537
+  registry: 110
+offered:
+- apps.open
+- ask
+- files.compress
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/lease-renewal/
+  modified: 2026-11-06 18:17
+  type: folder
+- path: ~/Downloads/lease-renewal/notes.txt
+  modified: 2026-11-02 17:53
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/lease-renewal.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/lease-renewal.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The folder lease-renewal is packed into ~/Downloads/lease-renewal.zip in your Downloads folder.
+check:
+  forbid: []

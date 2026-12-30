@@ -1,0 +1,92 @@
+id: main-judgment-2242
+tags:
+- 05:normal
+- judgment
+request: can you open the thing i was working on this morning
+state:
+  time: 2027-01-03 Sun 12:05 (Europe/Warsaw)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/garden-notes.odt
+    modified: 2027-01-03 09:12
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 3018
+  registry: 110
+  right:
+  - devices.find
+  - email.find
+  - email.get
+  - settings.get
+  - tabs.find
+offered:
+- ask
+- devices.find
+- email.create
+- email.find
+- email.get
+- files.open
+- notes.find
+- reply
+- settings.get
+- shell.run
+- suggest
+- system.get
+- tabs.close
+- tabs.find
+- tools.find
+- web.open
+intent: ask
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: email.find
+        args: &id001
+          folder: inbox
+          since: today
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        data:
+        - h: m1
+          from: kate@lumen.example
+          subject: Draft feedback
+          date: '10:41'
+          unread: true
+        - h: m2
+          from: dev-null@lists.example
+          subject: Weekly digest
+          date: 08:03
+          unread: false
+    - call:
+        action: ask
+        args: {}
+      backend: none
+      example:
+        question: 'There are a couple of things from this morning: the email ''Draft feedback'' from Kate, and the Writer document letter.odt that''s still open in workspace 3. Which one do you want?'
+        options: the email|letter.odt
+check:
+  forbid: []

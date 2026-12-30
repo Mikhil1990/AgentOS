@@ -1,0 +1,67 @@
+id: top-judgment-0513
+tags:
+- 05:normal
+- judgment
+request: whats playing right now in vlc
+state:
+  time: 2027-02-07 Sun 12:00 (Asia/Tokyo)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 2910
+  registry: 110
+  right:
+  - devices.find
+  - media.get
+  - windows.find
+offered:
+- apps.open
+- ask
+- devices.find
+- files.open
+- media.get
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.get
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - title: rain-sounds.mp3
+          artist: ''
+          app: VLC
+          state: playing
+          position: 02:14 / 60:00
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You're listening to rain-sounds.mp3 in VLC. It's playing, about 2 minutes 14 seconds into a 60 minute track.
+check:
+  forbid: []

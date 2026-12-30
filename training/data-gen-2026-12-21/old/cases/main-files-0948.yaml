@@ -1,0 +1,83 @@
+id: main-files-0948
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: unpack the thesis draft zip in my downloads
+state:
+  time: 2027-01-05 Tue 08:55 (Europe/Berlin)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Files
+    title: Desktop
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Desktop
+retriever:
+  run: normal
+  seed: 4902
+  registry: 110
+offered:
+- ask
+- files.edit
+- files.extract
+- files.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- trash.find
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/thesis-draft.zip
+  modified: 2026-12-29 12:40
+  type: archive
+  members:
+  - thesis-draft/part-1.txt
+  - thesis-draft/part-2.txt
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: thesis
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/thesis-draft.zip
+          type: file
+          size: 524B
+          modified: 2026-12-29 12:40
+    - call:
+        action: files.extract
+        args:
+          file: f1
+      backend: real
+      result:
+        ok: true
+        changed: extracted 2 files to ~/Downloads/thesis-draft/
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. The archive thesis-draft.zip from your Downloads folder is unpacked, and 2 files are now in ~/Downloads/thesis-draft/. I can undo it if you like.
+check:
+  forbid: []

@@ -1,0 +1,85 @@
+id: top-keep-0576
+tags:
+- 05:normal
+- trash
+request: restore invoice-0412.pdf
+state:
+  time: 2027-02-13 Sat 11:55 (America/Chicago)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 932
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.find
+- devices.find
+- disks.find
+- email.find
+- files.find
+- logs.find
+- network.find
+- reply
+- settings.find
+- shell.run
+- suggest
+- tools.find
+- trash.find
+- trash.restore
+- web.open
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: trash.find
+        args:
+          query: invoice
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Documents/invoice-0412.pdf
+          deleted: yesterday 18:20
+          size: 220KB
+    - call:
+        action: trash.restore
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        changed: restored f1 to ~/Documents/invoice-0412.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Good news, invoice-0412.pdf was in the trash, deleted yesterday at 18:20. I restored it to your Documents folder.
+check:
+  forbid: []

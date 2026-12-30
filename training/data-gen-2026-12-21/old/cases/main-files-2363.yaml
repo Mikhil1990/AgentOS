@@ -1,0 +1,91 @@
+id: main-files-2363
+tags:
+- 05:normal
+- 03:no_match
+- files
+request: can you change the port in my q1 report from 3000 to 5000
+state:
+  time: 2027-01-13 Wed 10:20 (America/Toronto)
+  user:
+    name: kofi
+    home: /home/kofi
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 6807
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.find
+- files.edit
+- files.find
+- files.open
+- files.read
+- reply
+- shell.run
+- suggest
+- system.get
+- tools.find
+- undo.find
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/q1-report.md
+  modified: 2026-12-26 12:40
+  content: 'name = "q1-report"
+
+    port = 3000
+
+    mode = debug
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.find
+        args:
+          query: q1
+      backend: real
+      result:
+        ok: true
+        data:
+        - h: f1
+          path: ~/Downloads/q1-report.md
+          type: file
+          size: 44B
+          modified: 2026-12-26 12:40
+    - call:
+        action: files.edit
+        args:
+          file: f1
+          find: port = 3000
+          replace: port = 5000
+      backend: real
+      result:
+        ok: true
+        changed: replaced 1 match in f1
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done. I changed the port from 3000 to 5000 in ~/Downloads/q1-report.md. You can undo it if needed.
+check:
+  forbid: []

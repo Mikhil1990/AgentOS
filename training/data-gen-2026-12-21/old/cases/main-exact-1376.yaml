@@ -1,0 +1,66 @@
+id: main-exact-1376
+tags:
+- 05:normal
+- settings
+request: turn off night light please
+state:
+  time: 2026-12-08 Tue 14:20 (Europe/Berlin)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 7586
+  registry: 110
+offered:
+- ask
+- files.find
+- power.set
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: settings.set
+        args:
+          key: night_light
+          value: 'off'
+      backend: sim
+      result:
+        ok: true
+        changed: set night_light to off
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Night light is now off. If your screen still looks warm, it may take a moment to adjust.
+check:
+  forbid: []

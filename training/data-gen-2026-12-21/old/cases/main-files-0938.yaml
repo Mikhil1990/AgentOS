@@ -1,0 +1,83 @@
+id: main-files-0938
+tags:
+- 05:normal
+- files
+request: zip up my cv-2026 folder in downloads please
+state:
+  time: 2026-12-25 Fri 07:12 (Asia/Tokyo)
+  user:
+    name: ines
+    home: /home/ines
+  windows:
+  - h: w1
+    app: Files
+    title: Downloads
+    ws: 1
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Downloads/cv-2026/
+    modified: 2026-12-07 11:19
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Downloads
+retriever:
+  run: normal
+  seed: 540
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- files.compress
+- files.create
+- files.edit
+- files.find
+- files.get
+- files.open
+- files.write
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.focus
+intent: act
+status: unverified
+fixture:
+- path: ~/Downloads/cv-2026/
+  modified: 2026-12-10 19:40
+  type: folder
+- path: ~/Downloads/cv-2026/notes.txt
+  modified: 2026-12-14 10:33
+  content: 'draft
+
+    '
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.compress
+        args:
+          source: f1
+          dest: ~/Downloads/cv-2026.zip
+      backend: real
+      result:
+        ok: true
+        changed: packed f1 into ~/Downloads/cv-2026.zip
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, your cv-2026 folder is packed into cv-2026.zip in Downloads. The original folder is untouched.
+check:
+  forbid: []

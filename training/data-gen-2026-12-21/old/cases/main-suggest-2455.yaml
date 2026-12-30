@@ -1,0 +1,72 @@
+id: main-suggest-2455
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you send a text message to my friend Sam
+state:
+  time: 2026-11-02 Mon 08:31 (Africa/Nairobi)
+  user:
+    name: chloe
+    home: /home/chloe
+  windows:
+  - h: w1
+    app: Firefox
+    title: Inbox - Mail
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Inbox - Mail
+retriever:
+  run: normal
+  seed: 3173
+  registry: 110
+  right:
+  - apps.open
+  - email.create
+  - settings.set
+offered:
+- apps.open
+- ask
+- email.create
+- email.find
+- files.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.set
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send sms text message
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I don't have any tool that can send SMS text messages. I can draft an email to Sam instead, or add a reminder so you don't forget to text him later.
+check:
+  forbid: []

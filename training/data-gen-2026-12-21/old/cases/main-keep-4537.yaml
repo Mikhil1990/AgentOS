@@ -1,0 +1,82 @@
+id: main-keep-4537
+tags:
+- 05:normal
+- keep
+request: what does the weather lisbon tab say?
+state:
+  time: 2027-01-11 Mon 19:31 (Europe/Lisbon)
+  user:
+    name: amara
+    home: /home/amara
+  windows:
+  - h: w1
+    app: Firefox
+    title: Weather Lisbon
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 1
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Weather Lisbon
+retriever:
+  run: normal
+  seed: 7428
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.find
+- files.find
+- files.open
+- reply
+- shell.run
+- slides.get
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Weather
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Weather Lisbon
+          url: https://weather.example.com/lisbon
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: 'Lisbon today: 17°C, light rain after 15:00, wind 20 km/h. Tomorrow: 19°C, sunny.'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The Weather Lisbon tab says today is 17°C with light rain after 15:00 and wind at 20 km/h. Tomorrow it should be sunny and 19°C.
+check:
+  forbid: []

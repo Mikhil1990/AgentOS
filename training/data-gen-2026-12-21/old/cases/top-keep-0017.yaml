@@ -1,0 +1,66 @@
+id: top-keep-0017
+tags:
+- 05:normal
+- keep
+request: can you go back a track, i'm heading out soon but want to hear that song again before I go
+state:
+  time: 2026-12-19 Sat 22:05 (Australia/Sydney)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Spotify
+    title: Spotify Premium
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Spotify
+    title: Spotify Premium
+retriever:
+  run: normal
+  seed: 6310
+  registry: 110
+offered:
+- ask
+- media.get
+- media.set
+- notes.set
+- reminders.create
+- reply
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: media.set
+        args:
+          state: previous
+      backend: sim
+      result:
+        ok: true
+        changed: media previous
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, it jumped back to the previous track for you.
+check:
+  forbid: []

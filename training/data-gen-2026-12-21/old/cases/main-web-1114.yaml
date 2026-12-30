@@ -1,0 +1,110 @@
+id: main-web-1114
+tags:
+- 05:normal
+- web
+request: summarize https://www.fedorastories.org/why-silverblue for me
+state:
+  time: 2026-11-02 Mon 20:31 (America/Toronto)
+  user:
+    name: tomas
+    home: /home/tomas
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 2
+    flags: []
+  - h: w4
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 3
+    flags: []
+  - h: w5
+    app: Firefox
+    title: Hacker News
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2026-11-02 09:12
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 3168
+  registry: 110
+  right:
+  - bookmarks.create
+  - tabs.find
+  - web.download
+  - web.find
+  - web.open
+offered:
+- ask
+- bookmarks.create
+- disks.find
+- email.find
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tools.find
+- web.download
+- web.find
+- web.get
+- web.open
+intent: answer
+approvals:
+- answer: 'yes'
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: web.get
+        args: &id001
+          url: https://www.fedorastories.org/why-silverblue
+      backend: sim
+      example: *id001
+      result:
+        ok: false
+        error: needs_approval
+        approval: p1
+        hint: auto
+      late:
+        for: web.get
+        approval: p1
+        ok: true
+        text: Fedora Silverblue is an immutable variant of Fedora Workstation. The system image is read-only and updated atomically, so updates either fully apply or not at all, and you can roll back to the previous image after a reboot. Applications are installed as Flatpaks, while command-line tools run in containers via Toolbx. This reduces breakage from partial updates and keeps the base system stable. Silverblue follows the same release schedule as regular Fedora and supports the same hardware.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Fetching that page requires your approval since it downloads content from the web. You said yes, so I will get the page text now and summarize it.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: The page describes Fedora Silverblue, an immutable variant of Fedora Workstation. The system image is read-only and updated atomically, so updates apply fully or not at all, and you can roll back to the previous image after a reboot. Apps install as Flatpaks, and command-line tools run in containers with Toolbx. It follows the same release schedule and hardware support as regular Fedora.
+check:
+  forbid: []

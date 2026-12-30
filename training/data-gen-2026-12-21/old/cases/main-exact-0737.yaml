@@ -1,0 +1,67 @@
+id: main-exact-0737
+tags:
+- 05:normal
+- calendar
+request: put dentist on the calendar this saturday at 4:15 pm
+state:
+  time: 2027-02-14 Sun 07:47 (America/Chicago)
+  user:
+    name: dana
+    home: /home/dana
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Firefox
+    title: Inbox - Mail
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 5282
+  registry: 110
+offered:
+- ask
+- bookmarks.create
+- calendar.create
+- calendar.delete
+- calendar.find
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: calendar.create
+        args:
+          title: Dentist
+          start: 2027-02-20 16:15
+      backend: sim
+      result:
+        ok: true
+        changed: created event v1 "Dentist" on 2027-02-20 16:15
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a Dentist event to your calendar for Saturday, February 20 at 16:15.
+check:
+  forbid: []

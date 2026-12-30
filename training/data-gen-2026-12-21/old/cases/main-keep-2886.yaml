@@ -1,0 +1,76 @@
+id: main-keep-2886
+tags:
+- 05:normal
+- keep
+request: what exactly would that waiting request do?
+state:
+  time: 2026-12-14 Mon 11:20 (Asia/Kolkata)
+  user:
+    name: piotr
+    home: /home/piotr
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+  pending:
+  - h: p1
+    action: apps.remove
+    detail: Spotify
+    asked: '11:20'
+  last_actions:
+  - t: '11:20'
+    who: agent
+    action: apps.remove
+    args: {}
+    result: needs_approval, approval=p1
+retriever:
+  run: normal
+  seed: 3611
+  registry: 110
+offered:
+- approval.find
+- approval.get
+- ask
+- devices.get
+- media.get
+- reminders.create
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: approval.get
+        args:
+          approval: p1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: p1
+          action: apps.remove
+          detail: Spotify
+          asked: '11:20'
+          status: pending
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: It's a pending request to uninstall the Spotify app. Nothing has been removed yet; it waits for your approval.
+check:
+  forbid: []

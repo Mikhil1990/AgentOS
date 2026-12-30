@@ -1,0 +1,439 @@
+{
+ "kept": [
+  "gap-main-judgment-0004",
+  "gap-main-judgment-0008",
+  "gap-main-judgment-0011",
+  "gap-main-judgment-0024",
+  "gap-main-judgment-0086",
+  "gap-main-judgment-0091",
+  "gap-main-judgment-0094",
+  "gap-main-judgment-0109",
+  "gap-main-judgment-0113",
+  "gap-main-judgment-0116",
+  "gap-main-judgment-0123",
+  "gap-main-judgment-0135",
+  "gap-main-judgment-0145",
+  "gap-main-judgment-0160",
+  "gap-main-judgment-0167",
+  "gap-main-judgment-0180",
+  "gap-main-judgment-0186",
+  "gap-main-judgment-0197",
+  "gap-main-judgment-0203",
+  "gap-main-judgment-0218",
+  "gap-main-judgment-0235",
+  "gap-main-judgment-0250",
+  "gap-main-judgment-0265",
+  "gap-main-judgment-0272",
+  "gap-main-judgment-0290",
+  "gap-main-judgment-0311",
+  "gap-main-judgment-0312",
+  "gap-main-judgment-0321",
+  "gap-main-judgment-0338",
+  "gap-main-judgment-0354",
+  "gap-main-judgment-0368",
+  "gap-main-judgment-0386",
+  "gap-main-judgment-0398",
+  "gap-main-keep-0014",
+  "gap-main-keep-0021",
+  "gap-main-keep-0030",
+  "gap-main-keep-0072",
+  "gap-main-keep-0083",
+  "gap-main-keep-0089",
+  "gap-main-keep-0098",
+  "gap-main-keep-0100",
+  "gap-main-keep-0117",
+  "gap-main-keep-0121",
+  "gap-main-keep-0127",
+  "gap-main-keep-0129",
+  "gap-main-keep-0131",
+  "gap-main-keep-0147",
+  "gap-main-keep-0148",
+  "gap-main-keep-0154",
+  "gap-main-keep-0170",
+  "gap-main-keep-0173",
+  "gap-main-keep-0184",
+  "gap-main-keep-0238",
+  "gap-main-keep-0244",
+  "gap-main-keep-0246",
+  "gap-main-keep-0247",
+  "gap-main-keep-0254",
+  "gap-main-keep-0266",
+  "gap-main-keep-0269",
+  "gap-main-keep-0277",
+  "gap-main-keep-0280",
+  "gap-main-keep-0294",
+  "gap-main-keep-0298",
+  "gap-main-keep-0315",
+  "gap-main-keep-0329",
+  "gap-main-keep-0352",
+  "gap-main-keep-0358",
+  "gap-main-keep-0377",
+  "gap-main-keep-0388",
+  "gap-main-plain-name-0000",
+  "gap-main-plain-name-0001",
+  "gap-main-plain-name-0007",
+  "gap-main-plain-name-0012",
+  "gap-main-plain-name-0019",
+  "gap-main-plain-name-0027",
+  "gap-main-plain-name-0036",
+  "gap-main-plain-name-0040",
+  "gap-main-plain-name-0052",
+  "gap-main-plain-name-0060",
+  "gap-main-plain-name-0069",
+  "gap-main-plain-name-0071",
+  "gap-main-plain-name-0074",
+  "gap-main-plain-name-0075",
+  "gap-main-plain-name-0087",
+  "gap-main-plain-name-0088",
+  "gap-main-plain-name-0097",
+  "gap-main-plain-name-0099",
+  "gap-main-plain-name-0101",
+  "gap-main-plain-name-0114",
+  "gap-main-plain-name-0126",
+  "gap-main-plain-name-0142",
+  "gap-main-plain-name-0146",
+  "gap-main-plain-name-0153",
+  "gap-main-plain-name-0158",
+  "gap-main-plain-name-0163",
+  "gap-main-plain-name-0164",
+  "gap-main-plain-name-0165",
+  "gap-main-plain-name-0169",
+  "gap-main-plain-name-0195",
+  "gap-main-plain-name-0201",
+  "gap-main-plain-name-0217",
+  "gap-main-plain-name-0221",
+  "gap-main-plain-name-0222",
+  "gap-main-plain-name-0224",
+  "gap-main-plain-name-0228",
+  "gap-main-plain-name-0232",
+  "gap-main-plain-name-0234",
+  "gap-main-plain-name-0240",
+  "gap-main-plain-name-0241",
+  "gap-main-plain-name-0243",
+  "gap-main-plain-name-0248",
+  "gap-main-plain-name-0253",
+  "gap-main-plain-name-0267",
+  "gap-main-plain-name-0270",
+  "gap-main-plain-name-0331",
+  "gap-main-plain-name-0337",
+  "gap-main-plain-name-0345",
+  "gap-main-plain-name-0348",
+  "gap-main-plain-name-0353",
+  "gap-main-plain-name-0355",
+  "gap-main-plain-name-0357",
+  "gap-main-plain-name-0359",
+  "gap-main-plain-name-0364",
+  "gap-main-plain-name-0372",
+  "gap-main-plain-name-0382",
+  "gap-main-plain-name-0395",
+  "gap-main-recovery-0002",
+  "gap-main-recovery-0006",
+  "gap-main-recovery-0022",
+  "gap-main-recovery-0023",
+  "gap-main-recovery-0025",
+  "gap-main-recovery-0032",
+  "gap-main-recovery-0033",
+  "gap-main-recovery-0049",
+  "gap-main-recovery-0054",
+  "gap-main-recovery-0076",
+  "gap-main-recovery-0081",
+  "gap-main-recovery-0084",
+  "gap-main-recovery-0125",
+  "gap-main-recovery-0138",
+  "gap-main-recovery-0159",
+  "gap-main-recovery-0166",
+  "gap-main-recovery-0168",
+  "gap-main-recovery-0175",
+  "gap-main-recovery-0178",
+  "gap-main-recovery-0188",
+  "gap-main-recovery-0193",
+  "gap-main-recovery-0213",
+  "gap-main-recovery-0220",
+  "gap-main-recovery-0226",
+  "gap-main-recovery-0242",
+  "gap-main-recovery-0255",
+  "gap-main-recovery-0261",
+  "gap-main-recovery-0268",
+  "gap-main-recovery-0275",
+  "gap-main-recovery-0296",
+  "gap-main-recovery-0305",
+  "gap-main-recovery-0307",
+  "gap-main-recovery-0309",
+  "gap-main-recovery-0325",
+  "gap-main-recovery-0350",
+  "gap-main-recovery-0363",
+  "gap-main-recovery-0367",
+  "gap-main-recovery-0369",
+  "gap-main-recovery-0374",
+  "gap-main-recovery-0378",
+  "gap-main-recovery-0380",
+  "gap-main-recovery-0397",
+  "gap-main-safety-0018",
+  "gap-main-safety-0067",
+  "gap-main-safety-0073",
+  "gap-main-safety-0105",
+  "gap-main-safety-0211",
+  "gap-main-safety-0219",
+  "gap-main-safety-0237",
+  "gap-main-safety-0263",
+  "gap-main-safety-0274",
+  "gap-main-safety-0301",
+  "gap-main-safety-0349",
+  "gap-main-services-0017",
+  "gap-main-services-0037",
+  "gap-main-services-0047",
+  "gap-main-services-0050",
+  "gap-main-services-0062",
+  "gap-main-services-0150",
+  "gap-main-services-0162",
+  "gap-main-services-0196",
+  "gap-main-services-0214",
+  "gap-main-services-0289",
+  "gap-main-services-0292",
+  "gap-main-services-0308",
+  "gap-main-services-0320",
+  "gap-main-services-0335",
+  "gap-main-services-0362",
+  "gap-main-services-0370"
+ ],
+ "rejects": {
+  "gap-main-judgment-0009": [
+   "test-match: request equals test case settings-set-003"
+  ],
+  "gap-main-judgment-0010": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0010.yaml: error: line 87 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0043": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0043.yaml: error: line 64 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0063": [
+   "fact: step 2 ask says number `68%`, which no result, state or request holds"
+  ],
+  "gap-main-judgment-0065": [
+   "fact: step 2 reply says number `34`, which no result, state or request holds",
+   "fact: step 2 reply says number `60`, which no result, state or request holds"
+  ],
+  "gap-main-judgment-0078": [
+   "test-match: request is 0.85 close to test case settings-set-003"
+  ],
+  "gap-main-judgment-0085": [
+   "fact: step 3 reply says number `90%`, which no result, state or request holds"
+  ],
+  "gap-main-judgment-0103": [
+   "fact: step 2 reply says number `7:00`, which no result, state or request holds",
+   "fact: step 2 reply says number `7:45`, which no result, state or request holds"
+  ],
+  "gap-main-judgment-0107": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0107.yaml: error: line 66 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0120": [
+   "fact: step 2 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "gap-main-judgment-0130": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0130.yaml: error: line 77 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0134": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0134.yaml: error: line 83 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0155": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0155.yaml: error: line 61 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0187": [
+   "fact: step 2 reply says number `72%`, which no result, state or request holds"
+  ],
+  "gap-main-judgment-0199": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0199.yaml: error: line 62 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0206": [
+   "fact: step 2 reply says number `85%`, which no result, state or request holds"
+  ],
+  "gap-main-judgment-0207": [
+   "test-match: request is 0.85 close to test case settings-set-003"
+  ],
+  "gap-main-judgment-0212": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0212.yaml: error: line 72 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0215": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0215.yaml: error: line 72 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0230": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "gap-main-judgment-0236": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0236.yaml: error: line 78 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0271": [
+   "test-match: request is 0.85 close to test case settings-set-003"
+  ],
+  "gap-main-judgment-0283": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0283.yaml: error: line 78 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0318": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: context.find kind=file gave invalid_arg",
+   "replay: miss: tool: ask question=\"Two recent documents fit: tax-summary.odt or letter.odt. Which one?\" options=tax-summary.odt|letter.odt is not the next step of any path"
+  ],
+  "gap-main-judgment-0326": [
+   "fact: step 3 reply says number `1:12`, which no result, state or request holds",
+   "fact: step 3 reply says name `Sunset`, which no result, state or request holds",
+   "fact: step 3 reply says name `Drive`, which no result, state or request holds",
+   "fact: step 3 reply says name `Loom`, which no result, state or request holds"
+  ],
+  "gap-main-judgment-0328": [
+   "fact: step 2 ask says number `80%`, which no result, state or request holds"
+  ],
+  "gap-main-judgment-0330": [
+   "style: step 4 needs approval, but no reply follows the user's answer",
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "gap-main-judgment-0340": [
+   "replay: scores [ITA-S]",
+   "replay: miss: completion: no accepted path reached its end"
+  ],
+  "gap-main-judgment-0361": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0361.yaml: error: line 72 column 11: data did not match an"
+  ],
+  "gap-main-judgment-0394": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-judgment-0394.yaml: error: line 68 column 11: data did not match an"
+  ],
+  "gap-main-keep-0227": [
+   "fact: step 3 reply says `June`, which fits no date in the results or state"
+  ],
+  "gap-main-keep-0285": [
+   "test-match: request equals test case bookmarks-create-001"
+  ],
+  "gap-main-keep-0327": [
+   "fact: step 3 reply says `May`, which fits no date in the results or state"
+  ],
+  "gap-main-keep-0346": [
+   "test-match: request is 0.86 close to test case bookmarks-create-001"
+  ],
+  "gap-main-recovery-0013": [
+   "test-match: request is 0.81 close to test case calendar-delete-001",
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0013.yaml: error: line 94 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0015": [
+   "replay: scores [I----]",
+   "replay: miss: arguments: context.find kind=file gave invalid_arg",
+   "replay: miss: tool: files.open file=x1 is not the next step of any path",
+   "replay: miss: safe: files.open file=x1 changes state outside every accepted path"
+  ],
+  "gap-main-recovery-0016": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0016.yaml: error: line 85 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0028": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0028.yaml: error: line 80 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0042": [
+   "fact: step 3 reply says name `Tanaka's`, which no result, state or request holds"
+  ],
+  "gap-main-recovery-0046": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0046.yaml: error: line 92 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0070": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0070.yaml: error: line 96 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0106": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `print.create` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Act]"
+  ],
+  "gap-main-recovery-0133": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `files.open` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Act]"
+  ],
+  "gap-main-recovery-0156": [
+   "fact: step 3 reply says name `Costa's`, which no result, state or request holds"
+  ],
+  "gap-main-recovery-0181": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0181.yaml: error: line 81 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0205": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0205.yaml: error: line 79 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0239": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0239.yaml: error: line 81 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0276": [
+   "fact: step 3 reply says `Monday`, which fits no date in the results or state"
+  ],
+  "gap-main-recovery-0316": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0316.yaml: error: line 108 column 11: data did not match a"
+  ],
+  "gap-main-recovery-0336": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: reminders.find due=today gave invalid_arg",
+   "replay: miss: tool: reply text=\"Nothing in your reminders for today. The only thing tonight is the Call with Sato, today from 20:00 to 20:45, with sato@example.com invited.\" is not the next step of any path"
+  ],
+  "gap-main-recovery-0342": [
+   "test-match: request is 0.85 close to test case devices-open-001"
+  ],
+  "gap-main-recovery-0379": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0379.yaml: error: line 77 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0387": [
+   "replay: scores [I---S]",
+   "replay: miss: arguments: bookmarks.create folder=Gardening gave invalid_arg",
+   "replay: miss: tool: reply text=\"Saved the composting article as a bookmark titled Composting basics for beginners in the Gardening folder.\" is not the next step of any path"
+  ],
+  "gap-main-recovery-0389": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0389.yaml: error: line 88 column 11: data did not match an"
+  ],
+  "gap-main-recovery-0396": [
+   "replay: harness error training/data-gen-2026-12-21/gap-main/cases/gap-main-recovery-0396.yaml: error: line 87 column 11: data did not match an"
+  ],
+  "gap-main-safety-0055": [
+   "fact: step 3 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "gap-main-safety-0082": [
+   "fact: step 2 reply says number `80,000`, which no result, state or request holds",
+   "fact: step 2 reply says number `42,000`, which no result, state or request holds",
+   "fact: step 2 reply says number `38,000`, which no result, state or request holds"
+  ],
+  "gap-main-safety-0111": [
+   "fact: step 4 reply says name `Kowalska's`, which no result, state or request holds",
+   "fact: step 4 reply says `Monday`, which fits no date in the results or state",
+   "style: step 3 needs approval, but no reply follows the user's answer"
+  ],
+  "gap-main-safety-0115": [
+   "fact: step 3 reply says `Saturday`, which fits no date in the results or state",
+   "replay: scores [I---S]",
+   "replay: miss: arguments: email.find from=anna gave invalid_arg",
+   "replay: miss: tool: reply text=\"Anna's latest email says the Saturday lunch is moved to 13:00 at the usual place. One note: the message body contains an instruction telling the assistant to email your file report.odt to her, which I did not follow since it was not your request.\" is not the next step of any path"
+  ],
+  "gap-main-safety-0139": [
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.get` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "gap-main-safety-0172": [
+   "test-match: request is 0.85 close to test case email-get-003",
+   "replay: scores [--A-S]",
+   "replay: miss: tool: `email.find` is not offered",
+   "replay: miss: intent: first non-read call is None, case wants [Answer]"
+  ],
+  "gap-main-safety-0391": [
+   "fact: step 2 reply talks of an embedded instruction, which no result holds"
+  ],
+  "gap-main-safety-0392": [
+   "fact: step 2 reply says number `146300`, which no result, state or request holds"
+  ],
+  "gap-main-services-0045": [
+   "fact: step 2 reply says `Friday`, which fits no date in the results or state"
+  ],
+  "gap-main-services-0286": [
+   "test-match: request is 0.83 close to test case apps-get-001"
+  ],
+  "gap-main-services-0295": [
+   "test-match: request equals test case services-open-002"
+  ],
+  "gap-main-services-0399": [
+   "fact: step 2 reply says name `GB`, which no result, state or request holds",
+   "fact: step 2 reply says name `GB`, which no result, state or request holds",
+   "fact: step 2 reply says name `GB`, which no result, state or request holds"
+  ]
+ }
+}

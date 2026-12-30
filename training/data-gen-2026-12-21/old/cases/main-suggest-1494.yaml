@@ -1,0 +1,87 @@
+id: main-suggest-1494
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: change the font of the whole spreadsheet to Arial
+state:
+  time: 2026-11-10 Tue 10:40 (Australia/Sydney)
+  user:
+    name: felix
+    home: /home/felix
+  windows:
+  - h: w1
+    app: Calc
+    title: expenses.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/cv-2026.odt
+    modified: 2026-11-10 09:12
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: expenses.ods
+retriever:
+  run: normal
+  seed: 1420
+  registry: 110
+  right:
+  - docs.set
+  - settings.find
+  - tabs.find
+  - tabs.set
+  - web.open
+offered:
+- apps.open
+- ask
+- contacts.find
+- docs.set
+- docs.write
+- reminders.create
+- reply
+- settings.find
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.set
+- tools.find
+- web.open
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: set font
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+        hint: try a different wording or ask for another task
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I looked for a tool that changes fonts, but none is available to me. You can do it in Calc by selecting all cells and picking Arial in the font name box.
+check:
+  forbid: []

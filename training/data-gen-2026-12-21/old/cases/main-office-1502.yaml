@@ -1,0 +1,115 @@
+id: main-office-1502
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my tax summary sheet and put the total under the last row
+state:
+  time: 2026-11-25 Wed 21:00 (Europe/Lisbon)
+  user:
+    name: sofia
+    home: /home/sofia
+  windows:
+  - h: w1
+    app: Calc
+    title: tax-summary.ods
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 1
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/tax-summary.ods
+    modified: 2026-11-25 21:00
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: tax-summary.ods
+retriever:
+  run: normal
+  seed: 8413
+  registry: 110
+offered:
+- apps.open
+- ask
+- contacts.get
+- context.get
+- devices.get
+- files.find
+- media.get
+- notes.get
+- notes.set
+- reply
+- settings.set
+- sheets.get
+- sheets.set
+- shell.run
+- slides.get
+- suggest
+- system.get
+- tools.find
+- web.open
+- windows.get
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Power 1
+          B: 187
+        - row: 3
+          A: Travel 2
+          B: 169
+        - row: 4
+          A: Food 3
+          B: 230
+        - row: 5
+          A: Travel 4
+          B: 373
+        - row: 6
+          A: Travel 5
+          B: 77
+        - row: 7
+          A: Gym 6
+          B: 180
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B8
+          value: =SUM(B2:B7)
+      backend: sim
+      result:
+        ok: true
+        changed: set B8 in f1; it shows 1216
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, I added a sum formula in cell B8 of tax-summary.ods, right under the last row. It totals the Cost column and shows 1216.
+check:
+  forbid: []

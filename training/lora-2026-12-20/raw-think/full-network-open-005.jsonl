@@ -1,0 +1,1 @@
+{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {"name": "network.open", "arguments": "{\"network\":\"hotel wifi\"}"}, "id": "jpd8l1EWWgQqN2wUYOZiATBXN5ttB96w"}]}

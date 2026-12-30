@@ -1,0 +1,101 @@
+id: main-judgment-3288
+tags:
+- 05:normal
+- judgment
+request: what's on my screen right now?
+state:
+  time: 2027-01-15 Fri 17:47 (Europe/Lisbon)
+  user:
+    name: ravi
+    home: /home/ravi
+  windows:
+  - h: w1
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Files
+    title: Home
+    ws: 3
+    flags: []
+  - h: w3
+    app: Settings
+    title: Display
+    ws: 2
+    flags: []
+  - h: w4
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/client-brief.odt
+    modified: 2027-01-15 09:12
+  selection: none
+  active:
+    h: w1
+    app: VLC
+    title: rain-sounds.mp3
+retriever:
+  run: normal
+  seed: 4443
+  registry: 110
+  right:
+  - media.get
+  - notes.find
+  - reminders.find
+  - windows.find
+offered:
+- ask
+- files.find
+- media.get
+- notes.find
+- reminders.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w1
+          app: VLC
+          title: rain-sounds.mp3
+          workspace: '1'
+          flags: active
+        - h: w2
+          app: Files
+          title: Home
+          workspace: '3'
+          flags: ''
+        - h: w3
+          app: Settings
+          title: Display
+          workspace: '2'
+          flags: ''
+        - h: w4
+          app: Writer
+          title: letter.odt
+          workspace: '3'
+          flags: ''
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: 'The active window is VLC playing rain-sounds.mp3 on workspace 1. Also open: Files showing Home on workspace 3, Settings on Display on workspace 2, and Writer with letter.odt on workspace 3.'
+check:
+  forbid: []

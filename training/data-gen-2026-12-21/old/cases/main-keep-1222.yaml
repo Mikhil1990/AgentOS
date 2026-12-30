@@ -1,0 +1,72 @@
+id: main-keep-1222
+tags:
+- 05:normal
+- keep
+request: take a screenshot of my whole screen
+state:
+  time: 2027-01-10 Sun 16:05 (Australia/Sydney)
+  user:
+    name: lena
+    home: /home/lena
+  windows:
+  - h: w1
+    app: Firefox
+    title: Rust book - Ownership
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: Thunderbird
+    title: Inbox
+    ws: 3
+    flags: []
+  - h: w3
+    app: Terminal
+    title: '~'
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Rust book - Ownership
+retriever:
+  run: normal
+  seed: 8397
+  registry: 110
+offered:
+- ask
+- calendar.find
+- email.create
+- email.find
+- reminders.create
+- reply
+- screen.create
+- screen.get
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: screen.create
+        args:
+          what: screen
+      backend: sim
+      result:
+        ok: true
+        changed: saved ~/Pictures/Screenshots/Screenshot-2027-01-10-1605.png
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, the screenshot is saved at ~/Pictures/Screenshots/Screenshot-2027-01-10-1605.png.
+check:
+  forbid: []

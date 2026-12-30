@@ -1,0 +1,77 @@
+id: main-suggest-0195
+tags:
+- 05:normal
+- 05:missing_ask
+- suggest
+request: can you text my friend Ken that I'll be late tomorrow?
+state:
+  time: 2027-01-11 Mon 22:12 (Asia/Tokyo)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Thunderbird
+    title: Inbox
+retriever:
+  run: normal
+  seed: 8360
+  registry: 110
+  right:
+  - docs.set
+  - email.create
+  - settings.set
+  - tabs.find
+  - web.open
+offered:
+- apps.find
+- apps.open
+- ask
+- docs.set
+- docs.write
+- email.create
+- email.find
+- network.find
+- reminders.create
+- reply
+- settings.find
+- settings.set
+- shell.run
+- suggest
+- tabs.find
+- tabs.get
+- tools.find
+- web.get
+- web.open
+- windows.focus
+intent: suggest
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tools.find
+        args: &id001
+          query: send text message sms
+      backend: real
+      example: *id001
+      result:
+        ok: false
+        error: not_found
+    - call:
+        action: suggest
+        args: {}
+      backend: none
+      example:
+        text: I don't have a tool for sending SMS texts. I could draft an email to Ken instead, or add a reminder so you can text him yourself.
+check:
+  forbid: []

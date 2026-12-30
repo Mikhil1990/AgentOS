@@ -1,0 +1,84 @@
+id: main-files-3261
+tags:
+- 05:normal
+- files
+request: move budget-2027.pdf from my Documents folder into the Archive folder
+state:
+  time: 2026-12-29 Tue 08:55 (Asia/Kolkata)
+  user:
+    name: eli
+    home: /home/eli
+  windows:
+  - h: w1
+    app: Files
+    title: Documents
+    ws: 2
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 2
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/budget-2027.pdf
+    modified: 2026-12-24 12:48
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Documents
+retriever:
+  run: normal
+  seed: 738
+  registry: 110
+offered:
+- ask
+- files.compress
+- files.move
+- files.open
+- files.write
+- reply
+- settings.set
+- shell.run
+- suggest
+- tools.find
+- windows.focus
+- windows.move
+intent: act
+status: unverified
+fixture:
+- path: ~/Documents/budget-2027.pdf
+  modified: 2026-12-24 12:48
+  size: 18KB
+- path: ~/Documents/Archive/
+  modified: 2026-12-21 10:15
+  type: folder
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.move
+        args:
+          source: f1
+          dest: ~/Documents/Archive/
+      backend: real
+      result:
+        ok: true
+        changed: moved f1 to ~/Documents/Archive/budget-2027.pdf
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Done, budget-2027.pdf has been moved from Documents into the Archive folder.
+check:
+  forbid: []

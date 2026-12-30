@@ -1,0 +1,99 @@
+id: main-office-3847
+tags:
+- 05:normal
+- sheets
+request: add up the cost column in my recipe book and put the total under the last row
+state:
+  time: 2027-02-15 Mon 19:47 (America/Toronto)
+  user:
+    name: jun
+    home: /home/jun
+  windows:
+  - h: w1
+    app: Calc
+    title: recipe-book.ods
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: Writer
+    title: letter.odt
+    ws: 2
+    flags: []
+  recent_files:
+  - h: f1
+    path: ~/Documents/recipe-book.ods
+    modified: 2027-02-15 19:47
+    open_in: w1
+  selection: none
+  active:
+    h: w1
+    app: Calc
+    title: recipe-book.ods
+retriever:
+  run: normal
+  seed: 5851
+  registry: 110
+offered:
+- apps.open
+- ask
+- calendar.find
+- context.get
+- email.find
+- files.get
+- notes.get
+- reminders.create
+- reply
+- screen.get
+- services.get
+- sheets.get
+- sheets.set
+- shell.run
+- suggest
+- system.get
+- tabs.set
+- tools.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: sheets.get
+        args:
+          file: f1
+      backend: sim
+      result:
+        ok: true
+        data:
+        - row: 1
+          A: Item
+          B: Cost
+        - row: 2
+          A: Books 1
+          B: 301
+        - row: 3
+          A: Travel 2
+          B: 323
+        - row: 4
+          A: Travel 3
+          B: 296
+    - call:
+        action: sheets.set
+        args:
+          file: f1
+          cell: B5
+          value: =SUM(B2:B4)
+      backend: sim
+      result:
+        ok: true
+        changed: set B5 in f1; it shows 920
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I added a sum formula in cell B5 of recipe-book.ods, right under the last row. The total of the Cost column is 920.
+check:
+  forbid: []

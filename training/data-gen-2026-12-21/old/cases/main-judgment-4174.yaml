@@ -1,0 +1,76 @@
+id: main-judgment-4174
+tags:
+- 05:normal
+- judgment
+request: open the workshop file
+state:
+  time: 2027-02-05 Fri 14:31 (America/Toronto)
+  user:
+    name: leila
+    home: /home/leila
+  windows:
+  - h: w1
+    app: Files
+    title: Home
+    ws: 2
+    flags:
+    - active
+  recent_files:
+  - h: f1
+    path: ~/Documents/workshop-agenda.odt
+    modified: 2027-02-05 09:12
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: Home
+retriever:
+  run: normal
+  seed: 4746
+  registry: 110
+  right:
+  - calendar.find
+  - notes.find
+  - windows.close
+offered:
+- apps.open
+- ask
+- calendar.create
+- calendar.find
+- files.open
+- notes.create
+- notes.find
+- notes.get
+- reminders.create
+- reply
+- services.find
+- shell.run
+- suggest
+- tabs.close
+- tools.find
+- undo.find
+- windows.close
+- windows.find
+intent: act
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: files.open
+        args: &id001
+          file: f1
+      backend: sim
+      example: *id001
+      result:
+        ok: true
+        changed: opened workshop-agenda.odt in Writer
+        undo: u1
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: Opened workshop-agenda.odt in Writer.
+check:
+  forbid: []

@@ -1,0 +1,81 @@
+id: main-services-3525
+tags:
+- 05:normal
+- apps
+request: which version of blender do i have installed?
+state:
+  time: 2026-12-07 Mon 19:00 (Africa/Nairobi)
+  user:
+    name: greta
+    home: /home/greta
+  windows:
+  - h: w1
+    app: Files
+    title: '~'
+    ws: 1
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Thunderbird
+    title: Inbox
+    ws: 2
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Files
+    title: '~'
+retriever:
+  run: normal
+  seed: 3152
+  registry: 110
+offered:
+- apps.close
+- apps.get
+- apps.install
+- apps.open
+- apps.remove
+- ask
+- calendar.find
+- contacts.get
+- context.get
+- devices.get
+- files.open
+- reminders.create
+- reply
+- settings.set
+- shell.run
+- suggest
+- system.get
+- tools.find
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: apps.get
+        args:
+          app: Blender
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: a1
+          name: Blender
+          state: installed
+          version: '76.9'
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have Blender version 76.9 installed.
+check:
+  forbid: []

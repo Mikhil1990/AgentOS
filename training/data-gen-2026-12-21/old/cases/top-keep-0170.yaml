@@ -1,0 +1,80 @@
+id: top-keep-0170
+tags:
+- 05:normal
+- windows
+request: I'd like to know which windows are open right now.
+state:
+  time: 2027-01-29 Fri 19:40 (America/Toronto)
+  user:
+    name: maya
+    home: /home/maya
+  windows:
+  - h: w1
+    app: Writer
+    title: letter.odt
+    ws: 3
+    flags:
+    - active
+  - h: w2
+    app: VLC
+    title: rain-sounds.mp3
+    ws: 1
+    flags: []
+  - h: w3
+    app: Calc
+    title: expenses.ods
+    ws: 3
+    flags: []
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Writer
+    title: letter.odt
+retriever:
+  run: normal
+  seed: 2682
+  registry: 110
+offered:
+- apps.find
+- apps.open
+- ask
+- files.find
+- reply
+- shell.run
+- suggest
+- tools.find
+- windows.find
+- windows.focus
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: windows.find
+        args: {}
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: w1
+          app: Writer
+          title: letter.odt
+          workspace: 3
+        - h: w2
+          app: VLC
+          title: rain-sounds.mp3
+          workspace: 1
+        - h: w3
+          app: Calc
+          title: expenses.ods
+          workspace: 3
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: You have three windows open. Writer with letter.odt on workspace 3, VLC playing rain-sounds.mp3 on workspace 1, and Calc with expenses.ods also on workspace 3. The Writer window is currently active.
+check:
+  forbid: []

@@ -1,0 +1,82 @@
+id: main-keep-2772
+tags:
+- 05:normal
+- keep
+request: what's on the hacker news tab right now?
+state:
+  time: 2026-11-08 Sun 16:31 (Africa/Nairobi)
+  user:
+    name: aiko
+    home: /home/aiko
+  windows:
+  - h: w1
+    app: Firefox
+    title: Python docs - pathlib
+    ws: 3
+    flags:
+    - active
+  recent_files: []
+  selection: none
+  active:
+    h: w1
+    app: Firefox
+    title: Python docs - pathlib
+retriever:
+  run: normal
+  seed: 8807
+  registry: 110
+offered:
+- apps.get
+- apps.open
+- ask
+- calendar.find
+- clipboard.get
+- network.find
+- reminders.create
+- reply
+- services.find
+- services.get
+- settings.set
+- shell.run
+- suggest
+- tabs.close
+- tabs.find
+- tabs.focus
+- tabs.get
+- tabs.set
+- tools.find
+- web.open
+intent: answer
+expected:
+  paths:
+  - name: main
+    steps:
+    - call:
+        action: tabs.find
+        args:
+          query: Hacker
+      backend: sim
+      result:
+        ok: true
+        data:
+        - h: b1
+          title: Hacker News
+          url: https://news.ycombinator.com/
+          window: w1
+    - call:
+        action: tabs.get
+        args:
+          tab: b1
+          what: text
+      backend: sim
+      result:
+        ok: true
+        text: Hacker News. The page explains the topic in five sections; the first is called Basics.
+    - call:
+        action: reply
+        args: {}
+      backend: none
+      example:
+        text: I checked the Hacker News tab in Firefox. The page is titled Hacker News and is split into five sections, with the first one called Basics. That's all the text currently on the page — want me to reload it for the latest?
+check:
+  forbid: []
